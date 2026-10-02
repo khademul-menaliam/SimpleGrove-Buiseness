@@ -9,6 +9,7 @@ import { mainNavigation } from "@/config/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
+import { categories } from "@/data/categories";
 
 function HeaderContent() {
   const pathname = usePathname();
@@ -17,6 +18,7 @@ function HeaderContent() {
   const { itemCount, subtotal, setIsCartOpen, wishlist } = useCart();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -177,6 +179,82 @@ function HeaderContent() {
           <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-1">
             {mainNavigation.map((item) => {
               const active = isNavActive(item.href);
+              const isCategory = item.titleBn === "ক্যাটাগরি" || item.href.includes("categories");
+
+              if (isCategory) {
+                return (
+                  <div key={item.href} className="relative group/category">
+                    <Link
+                      href="/shop#categories"
+                      className={`px-3 py-2 rounded-lg font-label-lg text-sm transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary inline-flex items-center gap-1 ${
+                        active
+                          ? "bg-primary-container text-on-primary font-semibold shadow-sm"
+                          : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
+                      }`}
+                    >
+                      <span>{item.titleBn}</span>
+                      <span className="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover/category:rotate-180">
+                        keyboard_arrow_down
+                      </span>
+                    </Link>
+
+                    {/* Category Dropdown Menu Card */}
+                    <div className="absolute top-full left-0 pt-2 w-72 opacity-0 translate-y-2 pointer-events-none group-hover/category:opacity-100 group-hover/category:translate-y-0 group-hover/category:pointer-events-auto transition-all duration-200 z-50">
+                      <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/80 p-3">
+                        <div className="text-[11px] font-bold text-muted-olive px-2.5 py-1 uppercase tracking-wider">
+                          পণ্য ক্যাটাগরি সংকলন
+                        </div>
+                        <div className="flex flex-col gap-1 mt-1">
+                          {categories.map((cat) => (
+                            <Link
+                              key={cat.id}
+                              href={`/shop?category=${cat.slug}`}
+                              onClick={closeAllMenus}
+                              className="flex items-center gap-3 p-2 rounded-xl hover:bg-surface-subtle transition-colors group/cat"
+                            >
+                              <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
+                                <Image
+                                  src={cat.imageUrl}
+                                  alt={cat.nameBn}
+                                  fill
+                                  sizes="36px"
+                                  className="object-cover group-hover/cat:scale-110 transition-transform duration-300"
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between">
+                                  <p className="text-xs font-bold text-primary group-hover/cat:text-success-leaf transition-colors truncate">
+                                    {cat.nameBn}
+                                  </p>
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/5 text-primary font-medium">
+                                    {cat.itemCount}+
+                                  </span>
+                                </div>
+                                <p className="text-[10px] text-muted-olive truncate">
+                                  {cat.descriptionBn}
+                                </p>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                        <div className="mt-2 pt-2 border-t border-border-warm/60">
+                          <Link
+                            href="/shop"
+                            onClick={closeAllMenus}
+                            className="flex items-center justify-center gap-1 py-1.5 px-3 rounded-lg bg-primary/5 hover:bg-primary/10 text-primary text-xs font-semibold transition-colors"
+                          >
+                            <span>সকল পণ্য ও ফিল্টার দেখুন</span>
+                            <span className="material-symbols-outlined text-[14px]">
+                              arrow_forward
+                            </span>
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href}
@@ -385,6 +463,62 @@ function HeaderContent() {
             <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
               {mainNavigation.map((item) => {
                 const active = isNavActive(item.href);
+                const isCategory = item.titleBn === "ক্যাটাগরি" || item.href.includes("categories");
+
+                if (isCategory) {
+                  return (
+                    <div key={item.href} className="flex flex-col">
+                      <button
+                        type="button"
+                        onClick={() => setMobileCategoryExpanded((prev) => !prev)}
+                        className={`flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors w-full text-left ${
+                          active || mobileCategoryExpanded
+                            ? "bg-surface-subtle text-primary font-semibold"
+                            : "text-primary hover:bg-surface-container"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
+                            category
+                          </span>
+                          <span>{item.titleBn}</span>
+                        </span>
+                        <span
+                          className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${
+                            mobileCategoryExpanded ? "rotate-180 text-primary" : "text-muted-olive"
+                          }`}
+                        >
+                          keyboard_arrow_down
+                        </span>
+                      </button>
+
+                      {mobileCategoryExpanded && (
+                        <div className="pl-6 pr-2 py-1 flex flex-col gap-1 border-l-2 border-bamboo-tan/40 ml-4 my-1">
+                          {categories.map((cat) => (
+                            <Link
+                              key={cat.id}
+                              href={`/shop?category=${cat.slug}`}
+                              onClick={closeAllMenus}
+                              className="flex items-center justify-between py-2 px-3 rounded-lg text-xs font-medium text-neutral-700 hover:text-primary hover:bg-surface-subtle transition-colors"
+                            >
+                              <span>{cat.nameBn}</span>
+                              <span className="text-[10px] text-muted-olive">({cat.itemCount}+)</span>
+                            </Link>
+                          ))}
+                          <Link
+                            href="/shop"
+                            onClick={closeAllMenus}
+                            className="flex items-center gap-1 py-2 px-3 text-xs font-semibold text-primary hover:underline"
+                          >
+                            <span>সকল পণ্য ও ফিল্টার দেখুন</span>
+                            <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={item.href}

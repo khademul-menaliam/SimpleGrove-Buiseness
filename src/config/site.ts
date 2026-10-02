@@ -18,6 +18,12 @@ export interface SiteConfig {
     width: number;
     height: number;
   };
+  footerLogo: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
   favicon: string;
   hotline: string;
   hotlineDisplay: string;
@@ -74,10 +80,16 @@ export const siteConfig: SiteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://simplegrove.com",
   adminPath: "/secure-panel",
   logo: {
-    src: "/brand/SimpleGrove.png",
+    src: "/brand/SimpleGrove-header.png",
     alt: "SimpleGrove Logo",
     width: 200,
     height: 60,
+  },
+  footerLogo: {
+    src: "/brand/simplegrove-web-logo.png",
+    alt: "SimpleGrove Logo",
+    width: 240,
+    height: 70,
   },
   favicon: "/favicon.ico",
   hotline: "01640305021",
