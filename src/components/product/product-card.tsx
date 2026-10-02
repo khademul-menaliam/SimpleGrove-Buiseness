@@ -8,10 +8,16 @@ import { Product } from "@/types/product";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 
+import { useLanguage } from "@/context/language-context";
+
 export function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
+  const { isEn, language } = useLanguage();
   const isWish = isInWishlist(product.id);
+
+  const productName = isEn ? product.name : product.nameBn;
+  const categoryName = isEn ? (product.categoryName || product.categoryNameBn) : product.categoryNameBn;
 
   const handleDirectOrder = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -46,11 +52,11 @@ export function ProductCard({ product }: { product: Product }) {
           href={`/products/${product.slug}`}
           onClick={handleProductClick}
           className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
-          aria-label={product.nameBn}
+          aria-label={productName}
         >
           <Image
             src={product.images[0]?.url || "/brand/logo.svg"}
-            alt={product.images[0]?.alt || product.nameBn}
+            alt={product.images[0]?.alt || productName}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-500"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -67,8 +73,8 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Wishlist Button */}
         <button
           type="button"
-          aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
-          title={isWish ? "উইশলিস্ট থেকে সরান" : "উইশলিস্টে যোগ করুন"}
+          aria-label={isWish ? (isEn ? "Remove from wishlist" : "উইশলিস্ট থেকে সরান") : (isEn ? "Add to wishlist" : "উইশলিস্টে যোগ করুন")}
+          title={isWish ? (isEn ? "Remove from wishlist" : "উইশলিস্ট থেকে সরান") : (isEn ? "Add to wishlist" : "উইশলিস্টে যোগ করুন")}
           onClick={handleToggleWishlist}
           className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-card/95 backdrop-blur-xs flex items-center justify-center transition-all duration-200 shadow-sm border border-border-warm/50 hover:scale-110 active:scale-95 ${
             isWish
@@ -89,7 +95,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="p-4 flex flex-col flex-1 justify-between gap-3">
         <div>
           <span className="font-label-sm text-xs text-muted-olive uppercase tracking-wider block">
-            {product.categoryNameBn}
+            {categoryName}
           </span>
           <Link
             href={`/products/${product.slug}`}
@@ -97,7 +103,7 @@ export function ProductCard({ product }: { product: Product }) {
             className="block focus:outline-none focus:underline"
           >
             <h3 className="font-headline-sm text-base text-primary font-semibold line-clamp-1 mt-0.5 hover:text-success-leaf transition-colors">
-              {product.nameBn}
+              {productName}
             </h3>
           </Link>
 
@@ -133,11 +139,11 @@ export function ProductCard({ product }: { product: Product }) {
           {/* Price */}
           <div className="flex items-baseline gap-2 mb-3">
             <span className="font-price-lg text-lg sm:text-xl text-primary font-bold">
-              {formatPrice(product.price)}
+              {formatPrice(product.price, { locale: language })}
             </span>
             {product.compareAtPrice && product.compareAtPrice > product.price && (
               <span className="font-body-sm text-xs text-muted-olive line-through">
-                {formatPrice(product.compareAtPrice)}
+                {formatPrice(product.compareAtPrice, { locale: language })}
               </span>
             )}
           </div>
@@ -149,17 +155,17 @@ export function ProductCard({ product }: { product: Product }) {
               onClick={handleDirectOrder}
               className="col-span-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-xs sm:text-sm font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-sm active:scale-98"
             >
-              <span>অর্ডার করুন</span>
+              <span>{isEn ? "Order Now" : "অর্ডার করুন"}</span>
               <span className="material-symbols-outlined text-[16px]">
                 shopping_cart_checkout
               </span>
             </button>
             <button
               type="button"
-              aria-label="Add to cart"
+              aria-label={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
               onClick={handleQuickAdd}
               className="col-span-1 py-2.5 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors flex items-center justify-center border border-border-warm/60 active:scale-95"
-              title="কার্টে যোগ করুন"
+              title={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
             >
               <span className="material-symbols-outlined text-[18px]">
                 add_shopping_cart

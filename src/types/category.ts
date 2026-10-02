@@ -3,6 +3,7 @@ export interface Category {
   slug: string;
   name: string;
   nameBn: string;
+  description?: string;
   descriptionBn: string;
   imageUrl: string;
   itemCount: number;

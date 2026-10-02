@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
@@ -8,10 +8,12 @@ import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
+import { useLanguage } from "@/context/language-context";
 
 export function AccountDashboardClient() {
   const isMounted = useIsMounted();
   const { wishlist, recentlyViewed, itemCount } = useCart();
+  const { isEn, language } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<"orders" | "wishlist" | "profile">("orders");
   const [phoneOrOrder, setPhoneOrOrder] = useState("");
@@ -19,10 +21,12 @@ export function AccountDashboardClient() {
     orderNumber: string;
     status: string;
     statusBn: string;
+    statusEn: string;
     date: string;
     total: number;
     itemsCount: number;
     payment: string;
+    paymentEn: string;
   } | null>(null);
   const [searchSubmitted, setSearchSubmitted] = useState(false);
 
@@ -35,10 +39,12 @@ export function AccountDashboardClient() {
         orderNumber: phoneOrOrder.startsWith("SG-") ? phoneOrOrder : `SG-${Math.floor(100000 + Math.random() * 900000)}`,
         status: "processing",
         statusBn: "প্রসেসিং ও প্যাকেজিং চলছে",
-        date: "০২ অক্টোবর ২০২৬",
+        statusEn: "Processing & Packaging",
+        date: isEn ? "October 02, 2026" : "০২ অক্টোবর ২০২৬",
         total: 2250,
         itemsCount: 1,
         payment: "ক্যাশ অন ডেলিভারি (COD)",
+        paymentEn: "Cash on Delivery (COD)",
       });
     } else {
       setTrackedOrder(null);
@@ -46,7 +52,6 @@ export function AccountDashboardClient() {
   };
 
   const wishlistProducts = products.filter((p) => wishlist.includes(p.id));
-  const recentProducts = products.filter((p) => recentlyViewed.includes(p.id));
 
   if (!isMounted) return null;
 
@@ -64,14 +69,16 @@ export function AccountDashboardClient() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-headline-md text-xl sm:text-2xl font-bold">
-                  আমার অ্যাকাউন্ট ও অর্ডার ড্যাশবোর্ড
+                  {isEn ? "My Account & Order Tracking" : "আমার অ্যাকাউন্ট ও অর্ডার ড্যাশবোর্ড"}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-bamboo-tan text-primary font-bold text-[10px] uppercase tracking-wider">
-                  গ্রাহক ড্যাশবোর্ড
+                  {isEn ? "Customer Dashboard" : "গ্রাহক ড্যাশবোর্ড"}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-on-primary-container mt-1">
-                আপনার সমস্ত অর্ডার ট্র্যাকিং, পছন্দের তালিকা ও প্রোফাইল ব্যবস্থাপনা
+                {isEn
+                  ? "Track active orders, view wishlist items, and manage your account"
+                  : "আপনার সমস্ত অর্ডার ট্র্যাকিং, পছন্দের তালিকা ও প্রোফাইল ব্যবস্থাপনা"}
               </p>
             </div>
           </div>
@@ -82,14 +89,14 @@ export function AccountDashboardClient() {
               className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-on-primary text-xs font-semibold backdrop-blur-xs transition-colors flex items-center gap-1.5"
             >
               <span className="material-symbols-outlined text-[16px]">storefront</span>
-              <span>শপ ব্রাউজ করুন</span>
+              <span>{isEn ? "Browse Shop" : "শপ ব্রাউজ করুন"}</span>
             </Link>
             <a
               href={`tel:${siteConfig.hotline}`}
               className="px-4 py-2 rounded-xl bg-bamboo-tan hover:bg-bamboo-tan/90 text-primary text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm"
             >
               <span className="material-symbols-outlined text-[16px]">support_agent</span>
-              <span>হেল্পলাইন</span>
+              <span>{isEn ? "Helpline" : "হেল্পলাইন"}</span>
             </a>
           </div>
         </div>
@@ -105,9 +112,9 @@ export function AccountDashboardClient() {
             <span className="material-symbols-outlined text-[22px]">local_shipping</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">চলমান অর্ডার</p>
+            <p className="text-xs text-muted-olive">{isEn ? "Active Orders" : "চলমান অর্ডার"}</p>
             <p className="font-headline-sm text-base sm:text-lg font-bold text-neutral-900">
-              ১টি সক্রিয়
+              {isEn ? "1 Active" : "১টি সক্রিয়"}
             </p>
           </div>
         </div>
@@ -117,9 +124,9 @@ export function AccountDashboardClient() {
             <span className="material-symbols-outlined text-[22px]">favorite</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">পছন্দের তালিকা</p>
+            <p className="text-xs text-muted-olive">{isEn ? "Wishlist" : "পছন্দের তালিকা"}</p>
             <p className="font-headline-sm text-base sm:text-lg font-bold text-neutral-900">
-              {wishlist.length} টি পণ্য
+              {wishlist.length} {isEn ? "items" : "টি পণ্য"}
             </p>
           </div>
         </div>
@@ -129,9 +136,9 @@ export function AccountDashboardClient() {
             <span className="material-symbols-outlined text-[22px]">shopping_bag</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">বর্তমান কার্ট</p>
+            <p className="text-xs text-muted-olive">{isEn ? "Active Cart" : "বর্তমান কার্ট"}</p>
             <p className="font-headline-sm text-base sm:text-lg font-bold text-neutral-900">
-              {itemCount} টি পণ্য
+              {itemCount} {isEn ? "items" : "টি পণ্য"}
             </p>
           </div>
         </div>
@@ -141,9 +148,9 @@ export function AccountDashboardClient() {
             <span className="material-symbols-outlined text-[22px]">verified_user</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">পেমেন্ট মেথড</p>
+            <p className="text-xs text-muted-olive">{isEn ? "Payment Method" : "পেমেন্ট মেথড"}</p>
             <p className="font-headline-sm text-xs sm:text-sm font-bold text-neutral-900 truncate">
-              ক্যাশ অন ডেলিভারি
+              {isEn ? "Cash on Delivery" : "ক্যাশ অন ডেলিভারি"}
             </p>
           </div>
         </div>
@@ -161,7 +168,7 @@ export function AccountDashboardClient() {
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">local_shipping</span>
-          <span>অর্ডার ট্র্যাকিং</span>
+          <span>{isEn ? "Order Tracking" : "অর্ডার ট্র্যাকিং"}</span>
         </button>
 
         <button
@@ -174,7 +181,7 @@ export function AccountDashboardClient() {
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">favorite</span>
-          <span>পছন্দের পণ্যসমূহ ({wishlist.length})</span>
+          <span>{isEn ? `Saved Items (${wishlist.length})` : `পছন্দের পণ্যসমূহ (${wishlist.length})`}</span>
         </button>
 
         <button
@@ -187,7 +194,7 @@ export function AccountDashboardClient() {
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">person</span>
-          <span>প্রোফাইল ও ঠিকানা</span>
+          <span>{isEn ? "Profile & Address" : "প্রোফাইল ও ঠিকানা"}</span>
         </button>
       </div>
 
@@ -197,10 +204,12 @@ export function AccountDashboardClient() {
           {/* Order Tracking Form Card */}
           <div className="bg-surface-card rounded-2xl p-6 border border-border-warm/80 shadow-sm">
             <h2 className="font-headline-sm text-base font-bold text-neutral-900 mb-1">
-              সরাসরি অর্ডার ট্র্যাক করুন
+              {isEn ? "Track Your Order Live" : "সরাসরি অর্ডার ট্র্যাক করুন"}
             </h2>
             <p className="text-xs text-neutral-500 mb-4">
-              আপনার অর্ডারের সময় ব্যবহৃত মোবাইল নাম্বার অথবা অর্ডার আইডি (যেমন: SG-104928) প্রবেশ করান:
+              {isEn
+                ? "Enter your phone number or Order ID (e.g. SG-104928):"
+                : "আপনার অর্ডারের সময় ব্যবহৃত মোবাইল নাম্বার অথবা অর্ডার আইডি (যেমন: SG-104928) প্রবেশ করান:"}
             </p>
 
             <form onSubmit={handleTrackOrder} className="flex flex-col sm:flex-row gap-3 max-w-xl">
@@ -210,7 +219,7 @@ export function AccountDashboardClient() {
                 </span>
                 <input
                   type="text"
-                  placeholder="মোবাইল নাম্বার বা অর্ডার আইডি লিখুন..."
+                  placeholder={isEn ? "Enter phone number or order ID..." : "মোবাইল নাম্বার বা অর্ডার আইডি লিখুন..."}
                   value={phoneOrOrder}
                   onChange={(e) => setPhoneOrOrder(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary"
@@ -220,7 +229,7 @@ export function AccountDashboardClient() {
                 type="submit"
                 className="px-6 py-2.5 bg-primary hover:bg-primary-container text-on-primary text-sm font-semibold rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
               >
-                <span>ট্র্যাক করুন</span>
+                <span>{isEn ? "Track Now" : "ট্র্যাক করুন"}</span>
                 <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
               </button>
             </form>
@@ -233,20 +242,20 @@ export function AccountDashboardClient() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-primary text-base">
-                      অর্ডার #{trackedOrder.orderNumber}
+                      {isEn ? `Order #${trackedOrder.orderNumber}` : `অর্ডার #${trackedOrder.orderNumber}`}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                      {trackedOrder.statusBn}
+                      {isEn ? trackedOrder.statusEn : trackedOrder.statusBn}
                     </span>
                   </div>
                   <p className="text-xs text-muted-olive mt-0.5">
-                    অর্ডার তারিখ: {trackedOrder.date} | পেমেন্ট: {trackedOrder.payment}
+                    {isEn ? "Order Date: " : "অর্ডার তারিখ: "}{trackedOrder.date} | {isEn ? "Payment: " : "পেমেন্ট: "}{isEn ? trackedOrder.paymentEn : trackedOrder.payment}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-muted-olive">মোট প্রদেয়:</p>
+                  <p className="text-xs text-muted-olive">{isEn ? "Total Payable:" : "মোট প্রদেয়:"}</p>
                   <p className="font-headline-md text-lg font-bold text-primary">
-                    ৳{trackedOrder.total.toLocaleString("bn-BD")}
+                    {formatPrice(trackedOrder.total, { locale: language })}
                   </p>
                 </div>
               </div>
@@ -257,25 +266,25 @@ export function AccountDashboardClient() {
                   <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold mb-1">
                     ✓
                   </div>
-                  <span className="text-[11px] font-bold text-neutral-800">অর্ডার প্রাপ্ত</span>
+                  <span className="text-[11px] font-bold text-neutral-800">{isEn ? "Received" : "অর্ডার প্রাপ্ত"}</span>
                 </div>
                 <div className="flex flex-col items-center">
                   <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold mb-1">
                     ✓
                   </div>
-                  <span className="text-[11px] font-bold text-neutral-800">প্যাকেজিং সম্পন্ন</span>
+                  <span className="text-[11px] font-bold text-neutral-800">{isEn ? "Packed" : "প্যাকেজিং সম্পন্ন"}</span>
                 </div>
                 <div className="flex flex-col items-center">
                   <div className="w-8 h-8 rounded-full bg-bamboo-tan text-primary flex items-center justify-center text-xs font-bold mb-1 animate-pulse">
                     3
                   </div>
-                  <span className="text-[11px] font-bold text-primary">কুরিয়ারে হস্তান্তর</span>
+                  <span className="text-[11px] font-bold text-primary">{isEn ? "Handed to Courier" : "কুরিয়ারে হস্তান্তর"}</span>
                 </div>
                 <div className="flex flex-col items-center opacity-40">
                   <div className="w-8 h-8 rounded-full bg-neutral-200 text-neutral-600 flex items-center justify-center text-xs font-bold mb-1">
                     4
                   </div>
-                  <span className="text-[11px] text-neutral-500">হোম ডেলিভারি</span>
+                  <span className="text-[11px] text-neutral-500">{isEn ? "Delivered" : "হোম ডেলিভারি"}</span>
                 </div>
               </div>
             </div>
@@ -285,10 +294,12 @@ export function AccountDashboardClient() {
                 info
               </span>
               <p className="text-sm font-semibold text-neutral-800">
-                কোনো সক্রিয় অর্ডার খুঁজে পাওয়া যায়নি
+                {isEn ? "No active order found" : "কোনো সক্রিয় অর্ডার খুঁজে পাওয়া যায়নি"}
               </p>
               <p className="text-xs mt-1">
-                অনুগ্রহ করে সঠিক মোবাইল নাম্বার প্রদান করুন অথবা আমাদের হটলাইনে যোগাযোগ করুন।
+                {isEn
+                  ? "Please verify your mobile number or contact our hotline directly."
+                  : "অনুগ্রহ করে সঠিক মোবাইল নাম্বার প্রদান করুন অথবা আমাদের হটলাইনে যোগাযোগ করুন।"}
               </p>
             </div>
           ) : null}
@@ -304,16 +315,18 @@ export function AccountDashboardClient() {
                 favorite_border
               </span>
               <h3 className="font-bold text-base text-neutral-800 mb-1">
-                আপনার পছন্দের তালিকায় কোনো পণ্য নেই
+                {isEn ? "Your wishlist is empty" : "আপনার পছন্দের তালিকায় কোনো পণ্য নেই"}
               </h3>
               <p className="text-xs text-neutral-500 mb-4">
-                আমাদের হস্তনির্মিত পণ্যসমূহ ঘুরে দেখুন এবং পছন্দের তালিকায় যুক্ত করুন।
+                {isEn
+                  ? "Browse our collection and save items you like."
+                  : "আমাদের পণ্যসমূহ ঘুরে দেখুন এবং পছন্দের তালিকায় যুক্ত করুন।"}
               </p>
               <Link
                 href="/shop"
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-on-primary text-xs font-bold rounded-xl hover:bg-primary-container transition-colors"
               >
-                <span>পণ্য কালেকশন দেখুন</span>
+                <span>{isEn ? "Browse Collection" : "পণ্য কালেকশন দেখুন"}</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Link>
             </div>
@@ -327,7 +340,7 @@ export function AccountDashboardClient() {
                   <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
                     <Image
                       src={product.images[0]?.url || "/brand/SimpleGrove.png"}
-                      alt={product.nameBn}
+                      alt={isEn ? product.name : product.nameBn}
                       fill
                       className="object-cover"
                     />
@@ -337,16 +350,16 @@ export function AccountDashboardClient() {
                       href={`/products/${product.slug}`}
                       className="text-xs font-bold text-neutral-900 hover:text-primary transition-colors truncate block"
                     >
-                      {product.nameBn}
+                      {isEn ? product.name : product.nameBn}
                     </Link>
                     <p className="text-xs font-bold text-primary mt-0.5">
-                      {formatPrice(product.price)}
+                      {formatPrice(product.price, { locale: language })}
                     </p>
                     <Link
                       href={`/products/${product.slug}`}
                       className="text-[11px] text-secondary font-semibold hover:underline mt-1 inline-block"
                     >
-                      বিস্তারিত দেখুন →
+                      {isEn ? "View Details →" : "বিস্তারিত দেখুন →"}
                     </Link>
                   </div>
                 </div>
@@ -360,26 +373,30 @@ export function AccountDashboardClient() {
       {activeTab === "profile" && (
         <div className="bg-surface-card rounded-2xl p-6 border border-border-warm shadow-sm animate-fade-in max-w-2xl">
           <h2 className="font-headline-sm text-base font-bold text-neutral-900 mb-4">
-            গ্রাহক প্রোফাইল ও ডেলিভারি তথ্য
+            {isEn ? "Customer Profile & Delivery Information" : "গ্রাহক প্রোফাইল ও ডেলিভারি তথ্য"}
           </h2>
           <div className="space-y-4 text-sm text-neutral-700">
             <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-              <span className="text-neutral-500">ডেলিভারি মাধ্যম:</span>
-              <span className="font-semibold text-neutral-900">ক্যাশ অন ডেলিভারি (সারা বাংলাদেশ)</span>
+              <span className="text-neutral-500">{isEn ? "Delivery Method:" : "ডেলিভারি মাধ্যম:"}</span>
+              <span className="font-semibold text-neutral-900">
+                {isEn ? "Cash on Delivery (Nationwide)" : "ক্যাশ অন ডেলিভারি (সারা বাংলাদেশ)"}
+              </span>
             </div>
             <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-              <span className="text-neutral-500">হটলাইন সহায়তা:</span>
-              <span className="font-semibold text-neutral-900">{siteConfig.hotlineDisplay}</span>
+              <span className="text-neutral-500">{isEn ? "Hotline Support:" : "হটলাইন সহায়তা:"}</span>
+              <span className="font-semibold text-neutral-900">
+                {isEn ? siteConfig.hotline : siteConfig.hotlineDisplay}
+              </span>
             </div>
             <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-              <span className="text-neutral-500">হোয়াটসঅ্যাপ সাপোর্ট:</span>
+              <span className="text-neutral-500">{isEn ? "WhatsApp Support:" : "হোয়াটসঅ্যাপ সাপোর্ট:"}</span>
               <a
                 href={siteConfig.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-emerald-600 hover:underline"
               >
-                সরাসরি মেসেজ পাঠান
+                {isEn ? "Direct Chat Support" : "সরাসরি মেসেজ পাঠান"}
               </a>
             </div>
           </div>

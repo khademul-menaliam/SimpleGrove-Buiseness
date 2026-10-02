@@ -9,10 +9,12 @@ import { formatPrice } from "@/lib/utils";
 import { analytics } from "@/lib/analytics/events";
 import { ProductGallery } from "./product-gallery";
 import { ProductTabs } from "./product-tabs";
+import { useLanguage } from "@/context/language-context";
 
 export function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
+  const { isEn, language } = useLanguage();
   const [qty, setQty] = useState(1);
   const isWish = isInWishlist(product.id);
 
@@ -20,6 +22,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
     analytics.viewContent(product);
     addRecentlyViewed(product.id);
   }, [product, addRecentlyViewed]);
+
+  const productName = isEn ? product.name : product.nameBn;
+  const categoryName = isEn ? (product.categoryName || product.categoryNameBn) : product.categoryNameBn;
 
   const handleDirectOrder = () => {
     addItem(product, qty);
@@ -29,7 +34,6 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const handleAddToCart = () => {
     addItem(product, qty);
   };
-
 
   const savingsAmount =
     product.compareAtPrice && product.compareAtPrice > product.price
@@ -51,21 +55,21 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <span className="px-3.5 py-1 rounded-full bg-surface-subtle text-primary font-label-md text-xs sm:text-sm font-semibold tracking-wide border border-border-warm/70">
-                {product.categoryNameBn}
+                {categoryName}
               </span>
               <div className="flex items-center gap-1.5 text-success-leaf font-label-md text-xs sm:text-sm font-bold">
                 <span className="material-symbols-outlined text-[18px]">
                   check_circle
                 </span>
-                <span>স্টকে পর্যাপ্ত আছে (ইন-স্টক)</span>
+                <span>{isEn ? "In Stock (Available)" : "স্টকে পর্যাপ্ত আছে (ইন-স্টক)"}</span>
               </div>
             </div>
 
             {/* Top Wishlist Trigger */}
             <button
               type="button"
-              aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
-              title={isWish ? "পছন্দের তালিকা থেকে সরান" : "পছন্দের তালিকায় রাখুন"}
+              aria-label={isWish ? (isEn ? "Remove from wishlist" : "উইশলিস্ট থেকে সরান") : (isEn ? "Add to wishlist" : "পছন্দের তালিকায় রাখুন")}
+              title={isWish ? (isEn ? "Remove from wishlist" : "পছন্দের তালিকা থেকে সরান") : (isEn ? "Add to wishlist" : "পছন্দের তালিকায় রাখুন")}
               onClick={() => toggleWishlist(product.id)}
               className={`p-2 rounded-xl border transition-all duration-200 flex items-center gap-1.5 text-xs font-semibold ${
                 isWish
@@ -79,18 +83,17 @@ export function ProductDetailClient({ product }: { product: Product }) {
               >
                 favorite
               </span>
-              <span>{isWish ? "সংরক্ষিত" : "পছন্দ"}</span>
+              <span>{isWish ? (isEn ? "Saved" : "সংরক্ষিত") : (isEn ? "Wishlist" : "পছন্দ")}</span>
             </button>
           </div>
-
 
           {/* Product Title */}
           <div className="space-y-1">
             <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight leading-tight">
-              {product.nameBn}
+              {productName}
             </h1>
             <p className="font-body-sm text-xs sm:text-sm text-muted-olive">
-              {product.name} (Model: {product.sku})
+              {isEn ? product.nameBn : product.name} (SKU: {product.sku})
             </p>
           </div>
 
@@ -111,7 +114,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
               {product.rating.toFixed(1)}
             </span>
             <span className="text-muted-olive font-body-sm text-xs">
-              ({product.reviewCount}টি ভেরিফায়েড কাস্টমার রিভিউ)
+              {isEn
+                ? `(${product.reviewCount} verified customer reviews)`
+                : `(${product.reviewCount}টি ভেরিফায়েড কাস্টমার রিভিউ)`}
             </span>
           </div>
 
@@ -119,11 +124,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="bg-surface-cream p-4 sm:p-5 rounded-2xl border border-border-warm space-y-2">
             <div className="flex items-baseline gap-3 flex-wrap">
               <span className="font-price-lg text-2xl sm:text-3xl text-primary font-bold">
-                {formatPrice(product.price)}
+                {formatPrice(product.price, { locale: language })}
               </span>
               {product.compareAtPrice && product.compareAtPrice > product.price && (
                 <span className="font-body-md text-base text-muted-olive line-through">
-                  {formatPrice(product.compareAtPrice)}
+                  {formatPrice(product.compareAtPrice, { locale: language })}
                 </span>
               )}
               {product.discountBadge && (
@@ -137,42 +142,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <span className="material-symbols-outlined text-[16px]">
                   savings
                 </span>
-                <span>আপনি নগদ সাশ্রয় করছেন {formatPrice(savingsAmount)} টাকা!</span>
+                <span>
+                  {isEn
+                    ? `You are saving ${formatPrice(savingsAmount, { locale: language })}!`
+                    : `আপনি নগদ সাশ্রয় করছেন ${formatPrice(savingsAmount, { locale: language })} টাকা!`}
+                </span>
               </p>
-            )}
-          </div>
-
-          {/* Essential Feature Highlights */}
-          <div className="space-y-2.5 text-on-surface-variant font-body-sm text-xs sm:text-sm">
-            {product.dimensions && (
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">
-                  straighten
-                </span>
-                <span>
-                  <strong>সাইজ:</strong> {product.dimensions}
-                </span>
-              </div>
-            )}
-            {product.material && (
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">
-                  verified_user
-                </span>
-                <span>
-                  <strong>উপাদান:</strong> {product.material}
-                </span>
-              </div>
-            )}
-            {product.holderType && (
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">
-                  lightbulb
-                </span>
-                <span>
-                  <strong>হোল্ডার ও সংযোগ:</strong> {product.holderType}
-                </span>
-              </div>
             )}
           </div>
 
@@ -181,12 +156,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
             {/* Quantity Row */}
             <div className="flex items-center justify-between">
               <span className="font-label-lg text-sm font-semibold text-on-surface">
-                পরিমাণ (Quantity):
+                {isEn ? "Quantity:" : "পরিমাণ (Quantity):"}
               </span>
               <div className="flex items-center rounded-xl bg-surface-subtle p-1 border border-border-warm shadow-sm">
                 <button
                   type="button"
-                  aria-label="Decrease quantity"
+                  aria-label={isEn ? "Decrease quantity" : "পরিমাণ কমান"}
                   onClick={() => setQty(Math.max(1, qty - 1))}
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-colors"
                 >
@@ -199,7 +174,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </span>
                 <button
                   type="button"
-                  aria-label="Increase quantity"
+                  aria-label={isEn ? "Increase quantity" : "পরিমাণ বাড়ান"}
                   onClick={() => setQty(qty + 1)}
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-colors"
                 >
@@ -220,7 +195,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <span className="material-symbols-outlined text-[20px]">
                   bolt
                 </span>
-                <span>সরাসরি অর্ডার করুন</span>
+                <span>{isEn ? "Order Now" : "সরাসরি অর্ডার করুন"}</span>
               </button>
 
               <button
@@ -231,7 +206,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
                   shopping_basket
                 </span>
-                <span>কার্টে যোগ করুন</span>
+                <span>{isEn ? "Add to Cart" : "কার্টে যোগ করুন"}</span>
               </button>
             </div>
 
@@ -244,9 +219,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 call
               </span>
               <span>
-                সরাসরি ফোনে অর্ডার করতে কল করুন:{" "}
+                {isEn ? "Order by phone call: " : "সরাসরি ফোনে অর্ডার করতে কল করুন: "}
                 <strong className="text-bamboo-tan tracking-wider">
-                  {siteConfig.hotlineDisplay}
+                  {isEn ? siteConfig.hotline : siteConfig.hotlineDisplay}
                 </strong>
               </span>
             </a>
@@ -260,10 +235,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </span>
               <div>
                 <p className="font-semibold text-xs text-primary">
-                  ক্যাশ অন ডেলিভারি
+                  {isEn ? "Cash on Delivery" : "ক্যাশ অন ডেলিভারি"}
                 </p>
                 <p className="text-[11px] leading-tight text-muted-olive">
-                  পণ্য হাতে পেয়ে দেখে মূল্য পরিশোধ করুন
+                  {isEn ? "Pay safely after receiving your package" : "পণ্য হাতে পেয়ে দেখে মূল্য পরিশোধ করুন"}
                 </p>
               </div>
             </div>
@@ -274,10 +249,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </span>
               <div>
                 <p className="font-semibold text-xs text-primary">
-                  ২-৫ দিনে ডেলিভারি
+                  {isEn ? "2-4 Days Delivery" : "২-৪ দিনে ডেলিভারি"}
                 </p>
                 <p className="text-[11px] leading-tight text-muted-olive">
-                  সারা বাংলাদেশে দ্রুততম হোম ডেলিভারি
+                  {isEn ? "Fast doorstep delivery nationwide" : "সারা বাংলাদেশে দ্রুততম হোম ডেলিভারি"}
                 </p>
               </div>
             </div>
@@ -288,24 +263,24 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </span>
               <div>
                 <p className="font-semibold text-xs text-primary">
-                  ৭ দিনের রিপ্লেসমেন্ট
+                  {isEn ? "7 Days Warranty" : "৭ দিনের ওয়ারেন্টি"}
                 </p>
                 <p className="text-[11px] leading-tight text-muted-olive">
-                  ভাঙা বা কোনো ত্রুটি পেলে বদল
+                  {isEn ? "Easy replacement for any defect" : "যেকোনো ত্রুটি পেলে সহজ রিপ্লেসমেন্ট"}
                 </p>
               </div>
             </div>
 
             <div className="bg-surface-subtle p-3 rounded-xl border border-border-warm/70 flex items-start gap-2 shadow-sm">
               <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
-                compost
+                verified
               </span>
               <div>
                 <p className="font-semibold text-xs text-primary">
-                  ১০০% হাতে তৈরি
+                  {isEn ? "100% Authentic" : "১০০% খাঁটি পণ্য"}
                 </p>
                 <p className="text-[11px] leading-tight text-muted-olive">
-                  সম্পূর্ণ প্রাকৃতিক ও ইকো-ফ্রেন্ডলি
+                  {isEn ? "Food-grade safe & quality tested" : "খাদ্য-নিরাপদ ও গুণগত মান পরীক্ষিত"}
                 </p>
               </div>
             </div>

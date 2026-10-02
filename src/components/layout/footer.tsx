@@ -1,10 +1,15 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { footerNavigation } from "@/config/navigation";
+import { useLanguage } from "@/context/language-context";
 
 export function Footer() {
+  const { isEn } = useLanguage();
+
   return (
     <footer className="w-full bg-primary text-on-primary pt-14 pb-8 border-t border-primary-container">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -29,19 +34,23 @@ export function Footer() {
             </Link>
 
             <p className="font-body-sm text-sm text-on-primary-container leading-relaxed">
-              {siteConfig.descriptionBn}
+              {isEn ? siteConfig.description : siteConfig.descriptionBn}
             </p>
 
             <div className="flex items-center gap-2 text-bamboo-tan text-xs font-medium pt-1">
               <span className="material-symbols-outlined text-[18px]">verified</span>
-              <span>শতভাগ নিরাপদ ফুড-গ্রেড উপকরণ ও নির্ভরযোগ্য কোয়ালিটি নিশ্চয়তা</span>
+              <span>
+                {isEn
+                  ? "100% Safe Food-Grade Materials & Quality Guarantee"
+                  : "শতভাগ নিরাপদ ফুড-গ্রেড উপকরণ ও নির্ভরযোগ্য কোয়ালিটি নিশ্চয়তা"}
+              </span>
             </div>
           </div>
 
           {/* Col 2: Categories (3 cols on lg) */}
           <div className="lg:col-span-3 flex flex-col gap-3">
             <h3 className="font-headline-md text-base sm:text-lg font-semibold tracking-tight text-on-primary mb-1">
-              প্রোডাক্ট ক্যাটাগরি
+              {isEn ? "Product Categories" : "প্রোডাক্ট ক্যাটাগরি"}
             </h3>
             <nav aria-label="Footer Categories" className="flex flex-col gap-2">
               {footerNavigation.categories.map((cat, idx) => (
@@ -51,7 +60,7 @@ export function Footer() {
                   className="text-sm text-on-primary-container hover:text-on-primary transition-colors flex items-center gap-1.5 focus:outline-none focus:underline"
                 >
                   <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
-                  <span>{cat.titleBn}</span>
+                  <span>{isEn ? cat.title : cat.titleBn}</span>
                 </Link>
               ))}
             </nav>
@@ -60,7 +69,7 @@ export function Footer() {
           {/* Col 3: Customer Service & Policies (2 cols on lg) */}
           <div className="lg:col-span-2 flex flex-col gap-3">
             <h3 className="font-headline-md text-base sm:text-lg font-semibold tracking-tight text-on-primary mb-1">
-              গ্রাহক সেবা ও নীতি
+              {isEn ? "Customer Support" : "গ্রাহক সেবা ও নীতি"}
             </h3>
             <nav aria-label="Customer Service & Policies" className="flex flex-col gap-2">
               {footerNavigation.customerService.map((item, idx) => (
@@ -70,7 +79,7 @@ export function Footer() {
                   className="text-sm text-on-primary-container hover:text-on-primary transition-colors flex items-center gap-1.5 focus:outline-none focus:underline"
                 >
                   <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
-                  <span>{item.titleBn}</span>
+                  <span>{isEn ? item.title : item.titleBn}</span>
                 </Link>
               ))}
             </nav>
@@ -79,7 +88,7 @@ export function Footer() {
           {/* Col 4: Verified Contact & Social (3 cols on lg) */}
           <div className="lg:col-span-3 flex flex-col gap-3">
             <h3 className="font-headline-md text-base sm:text-lg font-semibold tracking-tight text-on-primary mb-1">
-              যোগাযোগ ও ঠিকানা
+              {isEn ? "Contact & Address" : "যোগাযোগ ও ঠিকানা"}
             </h3>
             <div className="flex flex-col gap-2.5 text-sm text-on-primary-container">
               <p className="flex items-start gap-2">
@@ -97,7 +106,7 @@ export function Footer() {
                   className="hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
                   aria-label={`Call hotline ${siteConfig.hotlineDisplay}`}
                 >
-                  হটলাইন: {siteConfig.hotlineDisplay}
+                  {isEn ? `Hotline: ${siteConfig.hotline}` : `হটলাইন: ${siteConfig.hotlineDisplay}`}
                 </a>
               </p>
               <p className="flex items-center gap-2">
@@ -128,14 +137,14 @@ export function Footer() {
               </p>
             </div>
 
-            {/* Social Icons (Only render non-empty configured links) */}
+            {/* Social Icons */}
             {(siteConfig.social.facebook ||
               siteConfig.social.instagram ||
               siteConfig.social.youtube ||
               siteConfig.social.tiktok) && (
               <div className="mt-2">
                 <p className="font-label-sm text-xs text-on-primary uppercase tracking-wider mb-2">
-                  সোশ্যাল মিডিয়ায় যুক্ত থাকুন
+                  {isEn ? "Stay Connected" : "সোশ্যাল মিডিয়ায় যুক্ত থাকুন"}
                 </p>
                 <div className="flex items-center gap-2">
                   {siteConfig.social.facebook && (
@@ -180,7 +189,7 @@ export function Footer() {
         {/* Payment Partner Trust Badges */}
         <div className="pt-6 pb-6 border-t border-primary-container/80 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-xs text-on-primary-container">
-            <span>নিরাপদ পেমেন্ট পার্টনারস:</span>
+            <span>{isEn ? "Secure Payment Partners:" : "নিরাপদ পেমেন্ট পার্টনারস:"}</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="px-3 py-1 rounded bg-surface-cream text-primary font-bold text-xs shadow-xs">
@@ -204,7 +213,10 @@ export function Footer() {
         {/* Copyright */}
         <div className="text-center text-xs text-on-primary-container/80 border-t border-primary-container/40 pt-6">
           <p>
-            © {new Date().getFullYear()} {siteConfig.name}. সর্বস্বত্ব সংরক্ষিত। নিরাপদ ও নির্ভরযোগ্য দৈনন্দিন লাইফস্টাইল এসেনশিয়ালস।
+            © {new Date().getFullYear()} {siteConfig.name}.{" "}
+            {isEn
+              ? "All rights reserved. Safe, trusted, and durable daily lifestyle essentials."
+              : "সর্বস্বত্ব সংরক্ষিত। নিরাপদ ও নির্ভরযোগ্য দৈনন্দিন লাইফস্টাইল এসেনশিয়ালস।"}
           </p>
         </div>
       </div>

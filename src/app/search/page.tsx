@@ -5,24 +5,21 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { products } from "@/data/products";
 import { ProductCard } from "@/components/product/product-card";
+import { useLanguage } from "@/context/language-context";
 
 function SearchContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || searchParams.get("search") || "";
+  const { isEn } = useLanguage();
 
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
 
-  const popularKeywords = [
-    "ঝিনুক ল্যাম্পশেড",
-    "সিলিং লাইট",
-    "কম্বো অফার",
-    "ফলঝুড়ি",
-    "ব্যাম্বু ফুলদানি",
-    "হাতে বোনা",
-  ];
+  const popularKeywords = isEn
+    ? ["Baby Feeding", "Water Bottle", "Smart Flask", "Baby Bowl", "Tumbler", "Silicone Spoon"]
+    : ["বেবি ফিডিং বোল", "ইনসুলেটেড বোতল", "স্মার্ট ফ্লাস্ক", "পোর্টেবল ব্লেন্ডার", "টাম্বলার", "সিলিকন চামচ"];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,8 +49,7 @@ function SearchContent() {
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
           p.categoryNameBn.toLowerCase().includes(q) ||
-          p.bambooVariety.toLowerCase().includes(q) ||
-          p.shortDescriptionBn.toLowerCase().includes(q)
+          (p.categoryName && p.categoryName.toLowerCase().includes(q))
         );
       });
     }
@@ -79,24 +75,26 @@ function SearchContent() {
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-olive mb-6">
         <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
           <span className="material-symbols-outlined text-[16px]">home</span>
-          <span>হোম</span>
+          <span>{isEn ? "Home" : "হোম"}</span>
         </Link>
         <span className="opacity-40">/</span>
         <Link href="/shop" className="hover:text-primary transition-colors">
-          শপ
+          {isEn ? "Shop" : "শপ"}
         </Link>
         <span className="opacity-40">/</span>
-        <span className="text-primary font-semibold">অনুসন্ধান (Search)</span>
+        <span className="text-primary font-semibold">{isEn ? "Search" : "অনুসন্ধান (Search)"}</span>
       </nav>
 
       {/* Search Bar Header */}
       <div className="bg-surface-card rounded-2xl border border-border-warm p-6 sm:p-8 shadow-sm mb-8">
         <div className="max-w-3xl mx-auto text-center mb-6">
           <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mb-2">
-            পণ্য অনুসন্ধান করুন
+            {isEn ? "Search Products & Deals" : "পণ্য অনুসন্ধান করুন"}
           </h1>
           <p className="text-xs sm:text-sm text-on-surface-variant">
-            সিম্পলগ্রোভের হস্তশিল্প ক্যাটালগ থেকে আপনার কাঙ্ক্ষিত পণ্যটি খুঁজে নিন।
+            {isEn
+              ? "Find your favorite baby care sets, hydration bottles, or lifestyle finds."
+              : "আপনার কাঙ্ক্ষিত পণ্য বা মডেলের নাম লিখে সহজে খুঁজে নিন।"}
           </p>
         </div>
 
@@ -109,14 +107,18 @@ function SearchContent() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="পণ্য, মডেল বা ক্যাটাগরির নাম লিখুন..."
+              placeholder={
+                isEn
+                  ? "Enter product name, category, or model SKU..."
+                  : "পণ্য, মডেল বা ক্যাটাগরির নাম লিখুন..."
+              }
               className="w-full pl-11 pr-10 py-3 bg-surface-subtle rounded-xl border border-border-warm text-sm sm:text-base text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             />
             {query && (
               <button
                 type="button"
                 onClick={handleClear}
-                aria-label="Clear search query"
+                aria-label={isEn ? "Clear search" : "ক্লিয়ার করুন"}
                 className="absolute right-3 top-3 text-muted-olive hover:text-on-surface p-0.5 rounded-full"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
@@ -127,13 +129,13 @@ function SearchContent() {
             type="submit"
             className="px-6 py-3 bg-primary text-on-primary rounded-xl font-semibold text-sm sm:text-base hover:bg-success-leaf transition-colors shadow-sm active:scale-95 shrink-0"
           >
-            খুঁজুন
+            {isEn ? "Search" : "খুঁজুন"}
           </button>
         </form>
 
         {/* Trending / Popular Keywords */}
         <div className="max-w-3xl mx-auto mt-4 flex flex-wrap items-center justify-center gap-2">
-          <span className="text-xs text-muted-olive font-medium">জনপ্রিয় অনুসন্ধান:</span>
+          <span className="text-xs text-muted-olive font-medium">{isEn ? "Popular Searches:" : "জনপ্রিয় অনুসন্ধান:"}</span>
           {popularKeywords.map((kw) => (
             <button
               key={kw}
@@ -151,10 +153,16 @@ function SearchContent() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border-warm mb-6">
         <div className="flex items-center gap-2 text-sm text-on-surface">
           <span className="font-semibold text-primary">
-            {query ? `"${query}" এর জন্য ফলাফল:` : "ক্যাটালগের সকল পণ্য:"}
+            {query
+              ? isEn
+                ? `Results for "${query}":`
+                : `"${query}" এর জন্য ফলাফল:`
+              : isEn
+              ? "All Catalog Items:"
+              : "ক্যাটালগের সকল পণ্য:"}
           </span>
           <span className="px-2 py-0.5 rounded-full bg-surface-container text-xs font-bold text-primary">
-            {filteredProducts.length}টি পণ্য
+            {filteredProducts.length} {isEn ? "items" : "টি পণ্য"}
           </span>
         </div>
 
@@ -165,11 +173,11 @@ function SearchContent() {
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="px-3 py-2 rounded-lg bg-surface-card border border-border-warm text-xs sm:text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary"
           >
-            <option value="all">সকল ক্যাটাগরি</option>
-            <option value="lampshade">বাঁশের ল্যাম্পশেড</option>
-            <option value="combo">কম্বো অফার</option>
-            <option value="basket">র‍্যাক ও বাস্কেট</option>
-            <option value="vase">ব্যাম্বু ফুলদানি</option>
+            <option value="all">{isEn ? "All Categories" : "সকল ক্যাটাগরি"}</option>
+            <option value="baby-care">{isEn ? "Baby Care & Feeding" : "বেবি কেয়ার ও ফিডিং"}</option>
+            <option value="drinkware">{isEn ? "Hydration & Drinkware" : "হাইড্রেশন ও বোতল"}</option>
+            <option value="trending">{isEn ? "Trending Finds" : "স্মার্ট গ্যাজেট"}</option>
+            <option value="lifestyle">{isEn ? "Lifestyle & Home" : "লাইফস্টাইল ডেকর"}</option>
           </select>
 
           {/* Sort Filter */}
@@ -178,10 +186,10 @@ function SearchContent() {
             onChange={(e) => setSortBy(e.target.value)}
             className="px-3 py-2 rounded-lg bg-surface-card border border-border-warm text-xs sm:text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary"
           >
-            <option value="default">সাজানো: ডিফল্ট</option>
-            <option value="popular">জনপ্রিয়তা অনুযায়ী</option>
-            <option value="price-asc">দাম: কম থেকে বেশি</option>
-            <option value="price-desc">দাম: বেশি থেকে কম</option>
+            <option value="default">{isEn ? "Default Sorting" : "সাজানো: ডিফল্ট"}</option>
+            <option value="popular">{isEn ? "Popularity" : "জনপ্রিয়তা অনুযায়ী"}</option>
+            <option value="price-asc">{isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}</option>
+            <option value="price-desc">{isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}</option>
           </select>
         </div>
       </div>
@@ -195,10 +203,16 @@ function SearchContent() {
             </span>
           </div>
           <h2 className="font-headline-sm text-xl font-bold text-primary">
-            কোনো পণ্য পাওয়া যায়নি
+            {isEn ? "No products found" : "কোনো পণ্য পাওয়া যায়নি"}
           </h2>
           <p className="text-xs sm:text-sm text-on-surface-variant max-w-md leading-relaxed">
-            {query ? `"${query}" সম্পর্কিত কোনো পণ্য পাওয়া যায়নি।` : "নির্বাচিত ফিল্টারে কোনো ফলাফল নেই।"} বানান সঠিক আছে কিনা যাচাই করুন অথবা অন্য কি-ওয়ার্ড দিয়ে চেষ্টা করুন।
+            {query
+              ? isEn
+                ? `No products found matching "${query}". Try different keywords or browse our shop.`
+                : `"${query}" সম্পর্কিত কোনো পণ্য পাওয়া যায়নি। বানান সঠিক আছে কিনা যাচাই করুন অথবা অন্য কি-ওয়ার্ড দিয়ে চেষ্টা করুন।`
+              : isEn
+              ? "No items match your filters."
+              : "নির্বাচিত ফিল্টারে কোনো ফলাফল নেই।"}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
@@ -210,13 +224,13 @@ function SearchContent() {
               }}
               className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-xs sm:text-sm hover:bg-success-leaf transition-colors shadow-md active:scale-95"
             >
-              সকল ফিল্টার রিসেট করুন
+              {isEn ? "Reset Filters" : "সকল ফিল্টার রিসেট করুন"}
             </button>
             <Link
               href="/shop"
               className="px-5 py-2.5 rounded-xl bg-surface-subtle text-primary font-semibold text-xs sm:text-sm hover:bg-surface-container transition-colors border border-border-warm active:scale-95"
             >
-              সকল পণ্য দেখুন
+              {isEn ? "Browse All Products" : "সকল পণ্য দেখুন"}
             </Link>
           </div>
         </div>

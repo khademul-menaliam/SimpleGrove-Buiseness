@@ -7,10 +7,12 @@ import { Product } from "@/types/product";
 import { products as staticProducts } from "@/data/products";
 import { ProductCard } from "@/components/product/product-card";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
+import { useLanguage } from "@/context/language-context";
 
 export default function RecentlyViewedPage() {
   const { recentlyViewed, clearRecentlyViewed } = useCart();
   const isMounted = useIsMounted();
+  const { isEn } = useLanguage();
 
   // Map recently viewed product IDs to product objects maintaining latest-first order
   const recentProducts: Product[] = isMounted
@@ -25,14 +27,16 @@ export default function RecentlyViewedPage() {
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-olive mb-6">
         <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
           <span className="material-symbols-outlined text-[16px]">home</span>
-          <span>হোম</span>
+          <span>{isEn ? "Home" : "হোম"}</span>
         </Link>
         <span className="opacity-40">/</span>
         <Link href="/shop" className="hover:text-primary transition-colors">
-          শপ
+          {isEn ? "Shop" : "শপ"}
         </Link>
         <span className="opacity-40">/</span>
-        <span className="text-primary font-semibold">সম্প্রতি দেখা পণ্য (Recently Viewed)</span>
+        <span className="text-primary font-semibold">
+          {isEn ? "Recently Viewed Products" : "সম্প্রতি দেখা পণ্য (Recently Viewed)"}
+        </span>
       </nav>
 
       {/* Page Header */}
@@ -42,13 +46,17 @@ export default function RecentlyViewedPage() {
             <span className="material-symbols-outlined text-[15px] text-secondary">
               history
             </span>
-            <span>ব্রাউজিং ইতিহাস</span>
+            <span>{isEn ? "Browsing History" : "ব্রাউজিং ইতিহাস"}</span>
           </div>
           <h1 className="font-headline-lg text-2xl sm:text-3xl lg:text-4xl font-bold text-primary tracking-tight">
-            সম্প্রতি দেখা পণ্য ({isMounted ? recentProducts.length : 0})
+            {isEn
+              ? `Recently Viewed Products (${isMounted ? recentProducts.length : 0})`
+              : `সম্প্রতি দেখা পণ্য (${isMounted ? recentProducts.length : 0})`}
           </h1>
           <p className="font-body-md text-xs sm:text-sm text-on-surface-variant mt-1">
-            যেসব পণ্য আপনি সম্প্রতি ব্রাউজ বা পরিদর্শন করেছেন।
+            {isEn
+              ? "Products you have recently explored or inspected."
+              : "যেসব পণ্য আপনি সম্প্রতি ব্রাউজ বা পরিদর্শন করেছেন।"}
           </p>
         </div>
 
@@ -61,7 +69,7 @@ export default function RecentlyViewedPage() {
             <span className="material-symbols-outlined text-[18px]">
               delete_sweep
             </span>
-            <span>হিস্ট্রি মুছে ফেলুন</span>
+            <span>{isEn ? "Clear History" : "হিস্ট্রি মুছে ফেলুন"}</span>
           </button>
         )}
       </div>
@@ -81,17 +89,19 @@ export default function RecentlyViewedPage() {
             </span>
           </div>
           <h2 className="font-headline-sm text-xl sm:text-2xl font-bold text-primary">
-            আপনি সম্প্রতি কোনো পণ্য দেখেননি
+            {isEn ? "No recently viewed products" : "আপনি সম্প্রতি কোনো পণ্য দেখেননি"}
           </h2>
           <p className="text-xs sm:text-sm text-on-surface-variant max-w-md leading-relaxed">
-            আমাদের হস্তশিল্প ক্যাটালগ থেকে বিভিন্ন ল্যাম্পশেড ও হোম ডেকর দেখুন, সেগুলো স্বয়ংক্রিয়ভাবে এখানে সংরক্ষিত হবে।
+            {isEn
+              ? "Explore our product catalog, and products you view will automatically appear here."
+              : "আমাদের ক্যাটালগ থেকে বিভিন্ন পণ্য দেখুন, সেগুলো স্বয়ংক্রিয়ভাবে এখানে সংরক্ষিত হবে।"}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               href="/shop"
               className="px-6 py-3 rounded-xl bg-primary text-on-primary font-semibold text-xs sm:text-sm hover:bg-success-leaf transition-colors shadow-md active:scale-95"
             >
-              ক্যাটালগ ব্রাউজ করুন
+              {isEn ? "Browse Shop Catalog" : "ক্যাটালগ ব্রাউজ করুন"}
             </Link>
           </div>
         </div>

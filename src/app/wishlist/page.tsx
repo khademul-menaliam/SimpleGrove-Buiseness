@@ -7,10 +7,12 @@ import { Product } from "@/types/product";
 import { products as staticProducts } from "@/data/products";
 import { ProductCard } from "@/components/product/product-card";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
+import { useLanguage } from "@/context/language-context";
 
 export default function WishlistPage() {
   const { wishlist, clearWishlist, addItem } = useCart();
   const isMounted = useIsMounted();
+  const { isEn } = useLanguage();
 
   // Filter products that are in the user's wishlist
   const wishlistProducts: Product[] = isMounted
@@ -29,14 +31,14 @@ export default function WishlistPage() {
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-olive mb-6">
         <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
           <span className="material-symbols-outlined text-[16px]">home</span>
-          <span>হোম</span>
+          <span>{isEn ? "Home" : "হোম"}</span>
         </Link>
         <span className="opacity-40">/</span>
         <Link href="/shop" className="hover:text-primary transition-colors">
-          শপ
+          {isEn ? "Shop" : "শপ"}
         </Link>
         <span className="opacity-40">/</span>
-        <span className="text-primary font-semibold">পছন্দের তালিকা (Wishlist)</span>
+        <span className="text-primary font-semibold">{isEn ? "Wishlist" : "পছন্দের তালিকা (Wishlist)"}</span>
       </nav>
 
       {/* Page Header */}
@@ -46,13 +48,17 @@ export default function WishlistPage() {
             <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>
               favorite
             </span>
-            <span>সংরক্ষিত হস্তশিল্প</span>
+            <span>{isEn ? "Saved Items" : "সংরক্ষিত পণ্য"}</span>
           </div>
           <h1 className="font-headline-lg text-2xl sm:text-3xl lg:text-4xl font-bold text-primary tracking-tight">
-            আপনার পছন্দের তালিকা ({isMounted ? wishlist.length : 0})
+            {isEn
+              ? `Your Wishlist (${isMounted ? wishlist.length : 0})`
+              : `আপনার পছন্দের তালিকা (${isMounted ? wishlist.length : 0})`}
           </h1>
           <p className="font-body-md text-xs sm:text-sm text-on-surface-variant mt-1">
-            যেসব আকর্ষণীয় বাঁশ ও বেতের পণ্য আপনি পরবর্তীতে কেনার জন্য সংরক্ষণ করেছেন।
+            {isEn
+              ? "Items you have saved to purchase later or keep track of."
+              : "যেসব পণ্য আপনি পরবর্তীতে কেনার জন্য সংরক্ষণ করে রেখেছেন।"}
           </p>
         </div>
 
@@ -66,7 +72,7 @@ export default function WishlistPage() {
               <span className="material-symbols-outlined text-[18px]">
                 shopping_cart_checkout
               </span>
-              <span>সবগুলো কার্টে যোগ করুন</span>
+              <span>{isEn ? "Add All to Cart" : "সবগুলো কার্টে যোগ করুন"}</span>
             </button>
             <button
               type="button"
@@ -76,7 +82,7 @@ export default function WishlistPage() {
               <span className="material-symbols-outlined text-[18px]">
                 delete_sweep
               </span>
-              <span>মুছে ফেলুন</span>
+              <span>{isEn ? "Clear Wishlist" : "মুছে ফেলুন"}</span>
             </button>
           </div>
         )}
@@ -97,23 +103,25 @@ export default function WishlistPage() {
             </span>
           </div>
           <h2 className="font-headline-sm text-xl sm:text-2xl font-bold text-primary">
-            আপনার পছন্দের তালিকা বর্তমানে খালি
+            {isEn ? "Your wishlist is empty" : "আপনার পছন্দের তালিকা বর্তমানে খালি"}
           </h2>
           <p className="text-xs sm:text-sm text-on-surface-variant max-w-md leading-relaxed">
-            কোনো পণ্য আপনার পছন্দ হলে পণ্যের ওপরের হার্ট (Heart) আইকনে ক্লিক করে এখানে সংরক্ষণ করে রাখতে পারেন।
+            {isEn
+              ? "Click the heart icon on any product to save it here for future easy access."
+              : "কোনো পণ্য আপনার পছন্দ হলে পণ্যের ওপরের হার্ট (Heart) আইকনে ক্লিক করে এখানে সংরক্ষণ করে রাখতে পারেন।"}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               href="/shop"
               className="px-6 py-3 rounded-xl bg-primary text-on-primary font-semibold text-xs sm:text-sm hover:bg-success-leaf transition-colors shadow-md active:scale-95"
             >
-              কালেকশন দেখুন (Shop All)
+              {isEn ? "Explore Shop (Shop All)" : "কালেকশন দেখুন (Shop All)"}
             </Link>
             <Link
-              href="/shop?category=combo"
+              href="/shop?category=baby-care"
               className="px-6 py-3 rounded-xl bg-surface-subtle text-primary font-semibold text-xs sm:text-sm hover:bg-surface-container transition-colors border border-border-warm active:scale-95"
             >
-              হট কম্বো অফার দেখুন
+              {isEn ? "Baby Care Essentials" : "বেবি কেয়ার সামগ্রী"}
             </Link>
           </div>
         </div>
@@ -133,10 +141,12 @@ export default function WishlistPage() {
               </span>
               <div>
                 <h3 className="font-headline-sm text-sm font-bold text-primary">
-                  সারা বাংলাদেশে দ্রুততম হোম ডেলিভারি
+                  {isEn ? "Fast Doorstep Delivery Nationwide" : "সারা বাংলাদেশে দ্রুততম হোম ডেলিভারি"}
                 </h3>
                 <p className="text-xs text-muted-olive">
-                  ঢাকার ভিতরে ৮০ টাকা, ঢাকার বাইরে ১৫০ টাকা। ৩টি বা ততোধিক পণ্যে ফ্রি ডেলিভারি!
+                  {isEn
+                    ? "Inside Dhaka ৳80, Outside Dhaka ৳150. Free shipping on pre-payment orders!"
+                    : "ঢাকার ভিতরে ৮০ টাকা, ঢাকার বাইরে ১৫০ টাকা। প্রি-পেমেন্ট অর্ডারে ফ্রি ডেলিভারি!"}
                 </p>
               </div>
             </div>
@@ -144,7 +154,7 @@ export default function WishlistPage() {
               href="/shop"
               className="text-xs sm:text-sm text-primary font-bold hover:underline shrink-0 flex items-center gap-1"
             >
-              <span>আরও পণ্য খুঁজুন</span>
+              <span>{isEn ? "Discover more products" : "আরও পণ্য খুঁজুন"}</span>
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </Link>
           </div>

@@ -8,6 +8,7 @@ import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { analytics } from "@/lib/analytics/events";
 import { CustomerShippingAddress, Order } from "@/types/order";
+import { useLanguage } from "@/context/language-context";
 
 export function CheckoutClient() {
   const {
@@ -23,6 +24,7 @@ export function CheckoutClient() {
     clearCart,
     setIsCartOpen,
   } = useCart();
+  const { isEn, language } = useLanguage();
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -30,7 +32,14 @@ export function CheckoutClient() {
   const [notes, setNotes] = useState("");
   const [couponInput, setCouponInput] = useState(appliedCoupon);
   const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(
-    appliedCoupon ? { text: `'${appliedCoupon}' স্পেশাল ডিসকাউন্ট প্রয়োগ হয়েছে (-${formatPrice(discountAmount)})`, isError: false } : null
+    appliedCoupon
+      ? {
+          text: isEn
+            ? `'${appliedCoupon}' discount code applied (-${formatPrice(discountAmount, { locale: language })})`
+            : `'${appliedCoupon}' স্পেশাল ডিসকাউন্ট প্রয়োগ হয়েছে (-${formatPrice(discountAmount, { locale: language })})`,
+          isError: false,
+        }
+      : null
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,12 +58,12 @@ export function CheckoutClient() {
     if (matched) {
       setAppliedCoupon(code);
       setCouponMessage({
-        text: `'${code}' ডিসকাউন্ট কোডটি সফলভাবে প্রযোজ্য হয়েছে!`,
+        text: isEn ? `'${code}' discount applied successfully!` : `'${code}' ডিসকাউন্ট কোডটি সফলভাবে প্রযোজ্য হয়েছে!`,
         isError: false,
       });
     } else {
       setCouponMessage({
-        text: "দুঃখিত, কুপন কোডটি সঠিক নয় বা মেয়াদ উত্তীর্ণ।",
+        text: isEn ? "Invalid or expired coupon code." : "দুঃখিত, কুপন কোডটি সঠিক নয় বা মেয়াদ উত্তীর্ণ।",
         isError: true,
       });
     }
@@ -64,12 +73,12 @@ export function CheckoutClient() {
     e.preventDefault();
 
     if (items.length === 0) {
-      alert("আপনার কার্ট বর্তমানে খালি!");
+      alert(isEn ? "Your cart is empty!" : "আপনার কার্ট বর্তমানে খালি!");
       return;
     }
 
     if (!phone || phone.length < 11) {
-      alert("অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।");
+      alert(isEn ? "Please provide a valid 11-digit phone number." : "অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।");
       return;
     }
 
@@ -102,10 +111,10 @@ export function CheckoutClient() {
         setConfirmedOrder(data.order);
         clearCart();
       } else {
-        alert(data.error || "অর্ডার প্রক্রিয়াকরণে ত্রুটি হয়েছে।");
+        alert(data.error || (isEn ? "Error placing order." : "অর্ডার প্রক্রিয়াকরণে ত্রুটি হয়েছে।"));
       }
     } catch {
-      alert("সার্ভার ত্রুটি। অনুগ্রহ করে সরাসরি আমাদের ফোন বা হোয়াটসঅ্যাপে যোগাযোগ করুন।");
+      alert(isEn ? "Server error. Please contact us via phone or WhatsApp." : "সার্ভার ত্রুটি। অনুগ্রহ করে সরাসরি আমাদের ফোন বা হোয়াটসঅ্যাপে যোগাযোগ করুন।");
     } finally {
       setIsSubmitting(false);
     }
@@ -123,13 +132,13 @@ export function CheckoutClient() {
 
           <div>
             <span className="px-3 py-1 rounded-full bg-success-leaf/10 text-success-leaf text-xs font-bold uppercase tracking-wider">
-              অর্ডার সফলভাবে নিশ্চিত হয়েছে
+              {isEn ? "Order Confirmed Successfully" : "অর্ডার সফলভাবে নিশ্চিত হয়েছে"}
             </span>
             <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary mt-2">
-              ধন্যবাদ, {confirmedOrder.customer.fullName}!
+              {isEn ? `Thank you, ${confirmedOrder.customer.fullName}!` : `ধন্যবাদ, ${confirmedOrder.customer.fullName}!`}
             </h1>
             <p className="text-sm text-muted-olive mt-1">
-              আপনার অর্ডার নম্বর:{" "}
+              {isEn ? "Order Number: " : "আপনার অর্ডার নম্বর: "}
               <strong className="text-primary font-mono text-base">
                 {confirmedOrder.orderNumber}
               </strong>
@@ -138,35 +147,37 @@ export function CheckoutClient() {
 
           <div className="bg-surface-subtle p-6 rounded-2xl border border-border-warm text-left space-y-3 text-sm">
             <div className="flex justify-between border-b border-border-warm/70 pb-2">
-              <span className="text-muted-olive">ডেলিভারি ঠিকানা:</span>
+              <span className="text-muted-olive">{isEn ? "Delivery Address:" : "ডেলিভারি ঠিকানা:"}</span>
               <span className="font-semibold text-primary text-right max-w-xs">
                 {confirmedOrder.customer.fullAddress}
               </span>
             </div>
             <div className="flex justify-between border-b border-border-warm/70 pb-2">
-              <span className="text-muted-olive">যোগাযোগের নম্বর:</span>
+              <span className="text-muted-olive">{isEn ? "Contact Phone:" : "যোগাযোগের নম্বর:"}</span>
               <span className="font-semibold text-primary">
                 {confirmedOrder.customer.phone}
               </span>
             </div>
             <div className="flex justify-between border-b border-border-warm/70 pb-2">
-              <span className="text-muted-olive">পেমেন্ট পদ্ধতি:</span>
+              <span className="text-muted-olive">{isEn ? "Payment Method:" : "পেমেন্ট পদ্ধতি:"}</span>
               <span className="font-semibold text-success-leaf">
-                ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে পরিশোধ)
+                {isEn ? "Cash on Delivery" : "ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে পরিশোধ)"}
               </span>
             </div>
             <div className="flex justify-between pt-1 font-bold text-base">
-              <span className="text-primary">সর্বমোট পরিশোধযোগ্য:</span>
+              <span className="text-primary">{isEn ? "Total Payable:" : "সর্বমোট পরিশোধযোগ্য:"}</span>
               <span className="text-primary font-price-lg">
-                {formatPrice(confirmedOrder.totalAmount)}
+                {formatPrice(confirmedOrder.totalAmount, { locale: language })}
               </span>
             </div>
           </div>
 
           <p className="text-xs sm:text-sm text-on-surface-variant">
-            আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে ফোনে যোগাযোগ করে ডেলিভারি নিশ্চিত করবেন। কোনো প্রয়োজনে কল করুন:{" "}
+            {isEn
+              ? "Our representative will contact you shortly to confirm shipment. For queries call: "
+              : "আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে ফোনে যোগাযোগ করে ডেলিভারি নিশ্চিত করবেন। কোনো প্রয়োজনে কল করুন: "}
             <a href={`tel:${siteConfig.hotline}`} className="text-primary font-bold hover:underline">
-              {siteConfig.hotlineDisplay}
+              {isEn ? siteConfig.hotline : siteConfig.hotlineDisplay}
             </a>
           </p>
 
@@ -175,13 +186,13 @@ export function CheckoutClient() {
               href="/"
               className="px-6 py-3 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:bg-success-leaf transition-colors"
             >
-              হোমপেজে ফিরে যান
+              {isEn ? "Back to Homepage" : "হোমপেজে ফিরে যান"}
             </Link>
             <Link
               href="/shop"
               className="px-6 py-3 rounded-xl bg-surface-subtle text-primary font-semibold text-sm hover:bg-surface-container transition-colors border border-border-warm"
             >
-              আরও কেনাকাটা করুন
+              {isEn ? "Continue Shopping" : "আরও কেনাকাটা করুন"}
             </Link>
           </div>
         </div>
@@ -201,13 +212,15 @@ export function CheckoutClient() {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 bg-bamboo-tan/20 text-bamboo-tan px-3 py-1 rounded-full font-label-sm text-xs font-semibold">
                 <span className="material-symbols-outlined text-[16px]">bolt</span>
-                <span>দ্রুত ও সহজ ১-পৃষ্ঠা চেকআউট</span>
+                <span>{isEn ? "Quick 1-Page Express Checkout" : "দ্রুত ও সহজ ১-পৃষ্ঠা চেকআউট"}</span>
               </div>
               <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold tracking-tight text-on-primary">
-                নিরাপদ ক্যাশ অন ডেলিভারি চেকআউট
+                {isEn ? "Secure Cash on Delivery Checkout" : "নিরাপদ ক্যাশ অন ডেলিভারি চেকআউট"}
               </h1>
               <p className="font-body-md text-xs sm:text-sm text-on-primary-container max-w-2xl">
-                কোনো রেজিস্ট্রেশনের ঝামেলা নেই! মাত্র ৩০ সেকেন্ডে তথ্য দিয়ে অর্ডার সম্পন্ন করুন। পণ্য হাতে পেয়ে মূল্য পরিশোধের সুবিধা।
+                {isEn
+                  ? "No registration required! Order in 30 seconds with nationwide Cash on Delivery."
+                  : "কোনো রেজিস্ট্রেশনের ঝামেলা নেই! মাত্র ৩০ সেকেন্ডে তথ্য দিয়ে অর্ডার সম্পন্ন করুন। পণ্য হাতে পেয়ে মূল্য পরিশোধের সুবিধা।"}
               </p>
             </div>
 
@@ -219,17 +232,17 @@ export function CheckoutClient() {
                 shopping_bag
               </span>
               <span className="font-label-lg text-sm font-semibold">
-                স্লাইড কার্ট দেখুন ({items.length})
+                {isEn ? `View Cart (${items.length})` : `স্লাইড কার্ট দেখুন (${items.length})`}
               </span>
               <span className="bg-secondary text-on-secondary px-2 py-0.5 rounded-full font-label-sm text-[11px] font-bold">
-                {formatPrice(subtotal)}
+                {formatPrice(subtotal, { locale: language })}
               </span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* Main Checkout Interface (Split Bento Layout) */}
+      {/* Main Checkout Interface */}
       <div className="w-full bg-surface-cream py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           {/* Trust Indicator Bar */}
@@ -242,10 +255,10 @@ export function CheckoutClient() {
               </div>
               <div>
                 <h4 className="font-label-lg text-xs sm:text-sm text-primary font-semibold">
-                  সমগ্র বাংলাদেশে ডেলিভারি
+                  {isEn ? "Nationwide Delivery" : "সমগ্র বাংলাদেশে ডেলিভারি"}
                 </h4>
                 <p className="font-body-sm text-xs text-muted-olive">
-                  ২ থেকে ৫ কার্যদিবসের মধ্যে
+                  {isEn ? "Within 2-4 working days" : "২ থেকে ৪ কার্যদিবসের মধ্যে"}
                 </p>
               </div>
             </div>
@@ -258,10 +271,10 @@ export function CheckoutClient() {
               </div>
               <div>
                 <h4 className="font-label-lg text-xs sm:text-sm text-primary font-semibold">
-                  ক্যাশ অন ডেলিভারি
+                  {isEn ? "Cash on Delivery" : "ক্যাশ অন ডেলিভারি"}
                 </h4>
                 <p className="font-body-sm text-xs text-muted-olive">
-                  দেখে মূল্য পরিশোধের নিশ্চয়তা
+                  {isEn ? "Pay safely at your doorstep" : "দেখে মূল্য পরিশোধের নিশ্চয়তা"}
                 </p>
               </div>
             </div>
@@ -274,10 +287,10 @@ export function CheckoutClient() {
               </div>
               <div>
                 <h4 className="font-label-lg text-xs sm:text-sm text-primary font-semibold">
-                  ১০০% হাতে তৈরি বাঁশপণ্য
+                  {isEn ? "100% Quality Assured" : "১০০% নিরাপদ ও গুণগত মান"}
                 </h4>
                 <p className="font-body-sm text-xs text-muted-olive">
-                  যশোরের গ্রামীণ কারিগরদের কাজ
+                  {isEn ? "Tested daily essentials" : "টেকসই ও খাদ্য-নিরাপদ সামগ্রী"}
                 </p>
               </div>
             </div>
@@ -290,10 +303,10 @@ export function CheckoutClient() {
               </div>
               <div>
                 <h4 className="font-label-lg text-xs sm:text-sm text-primary font-semibold">
-                  ২৪/৭ লাইভ সাপোর্ট
+                  {isEn ? "24/7 Helpline" : "২৪/৭ লাইভ সাপোর্ট"}
                 </h4>
                 <p className="font-body-sm text-xs text-muted-olive">
-                  {siteConfig.hotlineDisplay}
+                  {isEn ? siteConfig.hotline : siteConfig.hotlineDisplay}
                 </p>
               </div>
             </div>
@@ -307,14 +320,14 @@ export function CheckoutClient() {
                 <div className="flex items-center justify-between pb-4 mb-4 border-b border-border-warm">
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-lg text-sm font-bold">
-                      ১
+                      1
                     </span>
                     <div>
                       <h2 className="font-headline-sm text-base sm:text-lg font-bold text-primary">
-                        সহজ অর্ডার ফর্ম
+                        {isEn ? "Shipping & Contact Details" : "সহজ অর্ডার ফর্ম"}
                       </h2>
                       <p className="text-xs text-muted-olive">
-                        সঠিক তথ্য দিন যাতে আপনার পার্সেল দ্রুত পৌঁছে যায়
+                        {isEn ? "Provide accurate details for fast delivery" : "সঠিক তথ্য দিন যাতে আপনার পার্সেল দ্রুত পৌঁছে যায়"}
                       </p>
                     </div>
                   </div>
@@ -327,7 +340,7 @@ export function CheckoutClient() {
                 <form onSubmit={handleSubmitOrder} className="space-y-4">
                   <div>
                     <label className="block text-xs sm:text-sm font-semibold text-primary mb-1">
-                      আপনার পূর্ণ নাম (Full Name) <span className="text-error">*</span>
+                      {isEn ? "Full Name" : "আপনার পূর্ণ নাম (Full Name)"} <span className="text-error">*</span>
                     </label>
                     <div className="relative">
                       <span className="material-symbols-outlined absolute left-3 top-3 text-muted-olive text-[20px]">
@@ -338,7 +351,7 @@ export function CheckoutClient() {
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="যেমন: তারিকুল ইসলাম"
+                        placeholder={isEn ? "e.g. John Doe" : "যেমন: তারিকুল ইসলাম"}
                         className="w-full bg-surface-cream text-on-surface pl-10 pr-4 py-2.5 rounded-xl text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
                       />
                     </div>
@@ -346,7 +359,7 @@ export function CheckoutClient() {
 
                   <div>
                     <label className="block text-xs sm:text-sm font-semibold text-primary mb-1">
-                      সচল মোবাইল নম্বর (Active Mobile Number){" "}
+                      {isEn ? "Active Mobile Phone" : "সচল মোবাইল নম্বর (Active Mobile Number)"}{" "}
                       <span className="text-error">*</span>
                     </label>
                     <div className="relative">
@@ -358,18 +371,20 @@ export function CheckoutClient() {
                         required
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="017XXXXXXXX বা 013XXXXXXXX"
+                        placeholder="017XXXXXXXX / 018XXXXXXXX"
                         className="w-full bg-surface-cream text-on-surface pl-10 pr-4 py-2.5 rounded-xl text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
                       />
                     </div>
                     <p className="text-[11px] text-muted-olive mt-1">
-                      ডেলিভারি সংক্রান্ত কলের জন্য সচল ১১ ডিজিটের নম্বর দিন।
+                      {isEn
+                        ? "Provide an 11-digit active number for courier call."
+                        : "ডেলিভারি সংক্রান্ত কলের জন্য সচল ১১ ডিজিটের নম্বর দিন।"}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-xs sm:text-sm font-semibold text-primary mb-1">
-                      সম্পূর্ণ ডেলিভারি ঠিকানা (Full Address){" "}
+                      {isEn ? "Full Street Address" : "সম্পূর্ণ ডেলিভারি ঠিকানা (Full Address)"}{" "}
                       <span className="text-error">*</span>
                     </label>
                     <div className="relative">
@@ -381,7 +396,11 @@ export function CheckoutClient() {
                         rows={3}
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
-                        placeholder="বাসা নং, রোড নং, এলাকা/গ্রাম, থানা/উপজেলা এবং জেলার নাম লিখুন..."
+                        placeholder={
+                          isEn
+                            ? "House/Flat no, Street/Road, Area/Village, Thana, District..."
+                            : "বাসা নং, রোড নং, এলাকা/গ্রাম, থানা/উপজেলা এবং জেলার নাম লিখুন..."
+                        }
                         className="w-full bg-surface-cream text-on-surface pl-10 pr-4 py-2.5 rounded-xl text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all resize-none"
                       />
                     </div>
@@ -390,7 +409,7 @@ export function CheckoutClient() {
                   {/* Delivery Area Switcher */}
                   <div>
                     <label className="block text-xs sm:text-sm font-semibold text-primary mb-2">
-                      ডেলিভারি এরিয়া নির্বাচন করুন <span className="text-error">*</span>
+                      {isEn ? "Select Delivery Area" : "ডেলিভারি এরিয়া নির্বাচন করুন"} <span className="text-error">*</span>
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <label
@@ -410,15 +429,17 @@ export function CheckoutClient() {
                           />
                           <div>
                             <div className="text-sm text-primary font-semibold">
-                              ঢাকার ভিতরে
+                              {isEn ? "Inside Dhaka" : "ঢাকার ভিতরে"}
                             </div>
                             <div className="text-xs text-muted-olive">
-                              হোম ডেলিভারি ({siteConfig.shipping.estimatedDeliveryDhaka})
+                              {isEn
+                                ? `Home Delivery (${siteConfig.shipping.estimatedDeliveryDhaka})`
+                                : `হোম ডেলিভারি (${siteConfig.shipping.estimatedDeliveryDhaka})`}
                             </div>
                           </div>
                         </div>
                         <span className="font-price-md text-sm text-primary font-bold">
-                          {formatPrice(siteConfig.shipping.insideDhakaFee)}
+                          {formatPrice(siteConfig.shipping.insideDhakaFee, { locale: language })}
                         </span>
                       </label>
 
@@ -439,15 +460,17 @@ export function CheckoutClient() {
                           />
                           <div>
                             <div className="text-sm text-primary font-semibold">
-                              ঢাকার বাইরে
+                              {isEn ? "Outside Dhaka" : "ঢাকার বাইরে"}
                             </div>
                             <div className="text-xs text-muted-olive">
-                              সারা বাংলাদেশে ({siteConfig.shipping.estimatedDeliveryOutside})
+                              {isEn
+                                ? `All Bangladesh (${siteConfig.shipping.estimatedDeliveryOutside})`
+                                : `সারা বাংলাদেশে (${siteConfig.shipping.estimatedDeliveryOutside})`}
                             </div>
                           </div>
                         </div>
                         <span className="font-price-md text-sm text-primary font-bold">
-                          {formatPrice(siteConfig.shipping.outsideDhakaFee)}
+                          {formatPrice(siteConfig.shipping.outsideDhakaFee, { locale: language })}
                         </span>
                       </label>
                     </div>
@@ -456,7 +479,7 @@ export function CheckoutClient() {
                   {/* Order Special Notes */}
                   <div>
                     <label className="block text-xs sm:text-sm font-semibold text-primary mb-1">
-                      বিশেষ নির্দেশনা (ঐচ্ছিক)
+                      {isEn ? "Special Delivery Note (Optional)" : "বিশেষ নির্দেশনা (ঐচ্ছিক)"}
                     </label>
                     <div className="relative">
                       <span className="material-symbols-outlined absolute left-3 top-3 text-muted-olive text-[20px]">
@@ -466,20 +489,14 @@ export function CheckoutClient() {
                         type="text"
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
-                        placeholder="যেমন: ডেলিভারির আগে ফোন করবেন, শুক্রবারে চাই ইত্যাদি"
+                        placeholder={
+                          isEn
+                            ? "e.g. Call before delivery, deliver on Friday, etc."
+                            : "যেমন: ডেলিভারির আগে ফোন করবেন, শুক্রবারে চাই ইত্যাদি"
+                        }
                         className="w-full bg-surface-cream text-on-surface pl-10 pr-4 py-2.5 rounded-xl text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
                       />
                     </div>
-                  </div>
-
-                  {/* Artisan Support Message */}
-                  <div className="bg-primary/5 rounded-xl p-4 flex items-center gap-3 border border-border-warm/60">
-                    <span className="material-symbols-outlined text-[28px] text-wood-brown">
-                      volunteer_activism
-                    </span>
-                    <p className="text-xs text-on-surface leading-relaxed">
-                      আপনার প্রতিটি অর্ডারের একটি অংশ সরাসরি যশোরের স্থানীয় বাঁশ কারিগর পরিবারের টেকসই জীবিকায় সাহায্য করে।
-                    </p>
                   </div>
 
                   {/* Mobile Submit Button inside form */}
@@ -490,10 +507,10 @@ export function CheckoutClient() {
                       className="w-full py-4 rounded-xl bg-primary text-on-primary font-bold text-base hover:bg-success-leaf transition-colors flex items-center justify-center gap-2 shadow-lg"
                     >
                       {isSubmitting ? (
-                        <span>প্রক্রিয়াকরণ হচ্ছে...</span>
+                        <span>{isEn ? "Processing order..." : "প্রক্রিয়াকরণ হচ্ছে..."}</span>
                       ) : (
                         <>
-                          <span>অর্ডার নিশ্চিত করুন (ক্যাশ অন ডেলিভারি)</span>
+                          <span>{isEn ? "Confirm Order (Cash on Delivery)" : "অর্ডার নিশ্চিত করুন (ক্যাশ অন ডেলিভারি)"}</span>
                           <span className="material-symbols-outlined text-[20px]">
                             arrow_forward
                           </span>
@@ -511,17 +528,17 @@ export function CheckoutClient() {
                 <div className="flex items-center justify-between pb-3 border-b border-border-warm">
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-lg text-sm font-bold">
-                      ২
+                      2
                     </span>
                     <h3 className="font-headline-sm text-base sm:text-lg font-bold text-primary">
-                      অর্ডার রিভিউ ({items.length}টি পণ্য)
+                      {isEn ? `Order Review (${items.length} items)` : `অর্ডার রিভিউ (${items.length}টি পণ্য)`}
                     </h3>
                   </div>
                   <Link
                     href="/cart"
                     className="text-xs text-wood-brown hover:underline flex items-center gap-0.5"
                   >
-                    <span>পরিবর্তন করুন</span>
+                    <span>{isEn ? "Edit Cart" : "পরিবর্তন করুন"}</span>
                     <span className="material-symbols-outlined text-[14px]">
                       tune
                     </span>
@@ -538,7 +555,7 @@ export function CheckoutClient() {
                       <div className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container">
                         <Image
                           src={item.product.images[0]?.url || "/brand/logo.svg"}
-                          alt={item.product.nameBn}
+                          alt={isEn ? item.product.name : item.product.nameBn}
                           fill
                           className="object-cover"
                           sizes="60px"
@@ -546,16 +563,16 @@ export function CheckoutClient() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h5 className="text-xs sm:text-sm font-semibold text-primary truncate">
-                          {item.product.nameBn}
+                          {isEn ? item.product.name : item.product.nameBn}
                         </h5>
                         <div className="flex items-center gap-2 text-xs text-muted-olive">
-                          <span>পরিমাণ: {item.quantity} টি</span>
+                          <span>{isEn ? `Qty: ${item.quantity}` : `পরিমাণ: ${item.quantity} টি`}</span>
                           <span>•</span>
-                          <span className="text-success-leaf font-medium">ইন স্টক</span>
+                          <span className="text-success-leaf font-medium">{isEn ? "In Stock" : "ইন স্টক"}</span>
                         </div>
                       </div>
                       <span className="font-price-md text-sm font-bold text-primary shrink-0">
-                        {formatPrice(item.product.price * item.quantity)}
+                        {formatPrice(item.product.price * item.quantity, { locale: language })}
                       </span>
                     </div>
                   ))}
@@ -567,14 +584,14 @@ export function CheckoutClient() {
                     <span className="material-symbols-outlined text-[18px] text-wood-brown">
                       loyalty
                     </span>
-                    <span>ডিসকাউন্ট বা প্রমো কোড</span>
+                    <span>{isEn ? "Discount / Promo Code" : "ডিসকাউন্ট বা প্রমো কোড"}</span>
                   </div>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="BAMBOO50 বা ECOFREE"
+                      placeholder="ECOFREE"
                       className="flex-1 px-3 py-2 rounded-lg bg-surface-card text-xs sm:text-sm font-bold uppercase tracking-wider text-primary border border-border-warm outline-none"
                     />
                     <button
@@ -582,7 +599,7 @@ export function CheckoutClient() {
                       onClick={handleApplyCoupon}
                       className="px-4 py-2 bg-primary text-on-primary text-xs sm:text-sm font-semibold rounded-lg hover:bg-success-leaf transition-colors shrink-0"
                     >
-                      প্রয়োগ করুন
+                      {isEn ? "Apply" : "প্রয়োগ করুন"}
                     </button>
                   </div>
                   {couponMessage && (
@@ -599,27 +616,27 @@ export function CheckoutClient() {
                 {/* Price Breakdown Calculation */}
                 <div className="space-y-2.5 py-3 border-t border-b border-border-warm text-sm text-on-surface">
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-olive">পণ্যগুলোর সাবটোটাল:</span>
-                    <span className="font-semibold">{formatPrice(subtotal)}</span>
+                    <span className="text-muted-olive">{isEn ? "Items Subtotal:" : "পণ্যগুলোর সাবটোটাল:"}</span>
+                    <span className="font-semibold">{formatPrice(subtotal, { locale: language })}</span>
                   </div>
 
                   {discountAmount > 0 && (
                     <div className="flex justify-between items-center text-success-leaf font-semibold">
-                      <span>কুপন ডিসকাউন্ট:</span>
-                      <span>- {formatPrice(discountAmount)}</span>
+                      <span>{isEn ? `Coupon Discount (${appliedCoupon}):` : "কুপন ডিসকাউন্ট:"}</span>
+                      <span>- {formatPrice(discountAmount, { locale: language })}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-olive">ডেলিভারি চার্জ:</span>
+                    <span className="text-muted-olive">{isEn ? "Delivery Charge:" : "ডেলিভারি চার্জ:"}</span>
                     <span className="font-semibold">
-                      {deliveryFee === 0 ? "ফ্রি (Free)" : formatPrice(deliveryFee)}
+                      {deliveryFee === 0 ? (isEn ? "Free" : "ফ্রি") : formatPrice(deliveryFee, { locale: language })}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center pt-2 border-t border-border-warm/60 font-bold text-base sm:text-lg text-primary">
-                    <span>সর্বমোট প্রদেয় মূল্য:</span>
-                    <span className="font-price-lg">{formatPrice(total)}</span>
+                    <span>{isEn ? "Total Payable:" : "সর্বমোট প্রদেয় মূল্য:"}</span>
+                    <span className="font-price-lg">{formatPrice(total, { locale: language })}</span>
                   </div>
                 </div>
 
@@ -630,10 +647,10 @@ export function CheckoutClient() {
                   className="w-full py-4 rounded-xl bg-primary text-on-primary font-bold text-base hover:bg-success-leaf transition-all shadow-lg flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"
                 >
                   {isSubmitting ? (
-                    <span>অর্ডার সম্পন্ন হচ্ছে...</span>
+                    <span>{isEn ? "Processing order..." : "অর্ডার সম্পন্ন হচ্ছে..."}</span>
                   ) : (
                     <>
-                      <span>অর্ডার নিশ্চিত করুন (ক্যাশ অন ডেলিভারি)</span>
+                      <span>{isEn ? "Confirm Order (Cash on Delivery)" : "অর্ডার নিশ্চিত করুন (ক্যাশ অন ডেলিভারি)"}</span>
                       <span className="material-symbols-outlined text-[20px]">
                         arrow_forward
                       </span>

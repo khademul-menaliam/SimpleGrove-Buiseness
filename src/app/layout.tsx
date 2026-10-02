@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import { defaultSEO } from "@/config/seo";
+import { LanguageProvider } from "@/context/language-context";
 import { CartProvider } from "@/context/cart-context";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -50,13 +51,15 @@ export default function RootLayout({
         <OrganizationJsonLd />
       </head>
       <body className="bg-surface text-on-surface antialiased min-h-screen flex flex-col selection:bg-bamboo-tan selection:text-primary">
-        <CartProvider>
-          <Header />
-          <main className="flex-1 pt-28">{children}</main>
-          <CartDrawer />
-          <WhatsAppBubble />
-          <Footer />
-        </CartProvider>
+        <LanguageProvider>
+          <CartProvider>
+            <Header />
+            <main className="flex-1 pt-28">{children}</main>
+            <CartDrawer />
+            <WhatsAppBubble />
+            <Footer />
+          </CartProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

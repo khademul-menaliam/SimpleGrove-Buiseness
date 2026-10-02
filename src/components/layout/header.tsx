@@ -10,18 +10,19 @@ import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
 import { categories } from "@/data/categories";
+import { useLanguage } from "@/context/language-context";
 
 function HeaderContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { itemCount, subtotal, setIsCartOpen, wishlist, recentlyViewed } = useCart();
+  const { language, setLanguage, isEn, t } = useLanguage();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [language, setLanguage] = useState<"bn" | "en">("bn");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Lock body scroll when mobile menu is open
@@ -113,10 +114,12 @@ function HeaderContent() {
               className="hover:underline font-semibold"
               aria-label={`Hotline call ${siteConfig.hotlineDisplay}`}
             >
-              হটলাইন: {siteConfig.hotlineDisplay}
+              {isEn ? `Hotline: ${siteConfig.hotline}` : `হটলাইন: ${siteConfig.hotlineDisplay}`}
             </a>
             <span className="opacity-40">|</span>
-            <span className="hidden sm:inline">সারা দেশে ক্যাশ অন ডেলিভারি</span>
+            <span className="hidden sm:inline">
+              {isEn ? "Cash on Delivery Available Nationwide" : "সারা দেশে ক্যাশ অন ডেলিভারি"}
+            </span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -128,7 +131,9 @@ function HeaderContent() {
               aria-label="WhatsApp Chat"
             >
               <span className="material-symbols-outlined text-[15px]">chat</span>
-              <span className="hidden md:inline text-xs">WhatsApp চ্যাট</span>
+              <span className="hidden md:inline text-xs">
+                {isEn ? "WhatsApp Chat" : "WhatsApp চ্যাট"}
+              </span>
             </a>
             <span className="opacity-40">|</span>
             <div className="flex items-center bg-black/25 rounded-full p-0.5 text-xs">
@@ -168,7 +173,7 @@ function HeaderContent() {
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              aria-label={mobileMenuOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
+              aria-label={mobileMenuOpen ? (isEn ? "Close menu" : "মেনু বন্ধ করুন") : (isEn ? "Open menu" : "মেনু খুলুন")}
               aria-expanded={mobileMenuOpen}
               className="xl:hidden p-2 rounded-lg text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -202,6 +207,7 @@ function HeaderContent() {
             {mainNavigation.map((item) => {
               const active = isNavActive(item.href);
               const isCategory = item.titleBn === "ক্যাটাগরি" || item.href.includes("categories");
+              const navLabel = isEn ? item.title : item.titleBn;
 
               if (isCategory) {
                 return (
@@ -214,7 +220,7 @@ function HeaderContent() {
                           : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
                       }`}
                     >
-                      <span>{item.titleBn}</span>
+                      <span>{navLabel}</span>
                       <span className="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover/category:rotate-180">
                         keyboard_arrow_down
                       </span>
@@ -224,7 +230,7 @@ function HeaderContent() {
                     <div className="absolute top-full left-0 pt-2 w-72 opacity-0 translate-y-2 pointer-events-none group-hover/category:opacity-100 group-hover/category:translate-y-0 group-hover/category:pointer-events-auto transition-all duration-200 z-50">
                       <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/80 p-3">
                         <div className="text-[11px] font-bold text-muted-olive px-2.5 py-1 uppercase tracking-wider">
-                          পণ্য ক্যাটাগরি সংকলন
+                          {isEn ? "Product Categories" : "পণ্য ক্যাটাগরি সংকলন"}
                         </div>
                         <div className="flex flex-col gap-1 mt-1">
                           {categories.map((cat) => (
@@ -237,7 +243,7 @@ function HeaderContent() {
                               <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
                                 <Image
                                   src={cat.imageUrl}
-                                  alt={cat.nameBn}
+                                  alt={isEn ? cat.name : cat.nameBn}
                                   fill
                                   sizes="36px"
                                   className="object-cover group-hover/cat:scale-110 transition-transform duration-300"
@@ -246,14 +252,14 @@ function HeaderContent() {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between">
                                   <p className="text-xs font-bold text-primary group-hover/cat:text-success-leaf transition-colors truncate">
-                                    {cat.nameBn}
+                                    {isEn ? cat.name : cat.nameBn}
                                   </p>
                                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/5 text-primary font-medium">
                                     {cat.itemCount}+
                                   </span>
                                 </div>
                                 <p className="text-[10px] text-muted-olive truncate">
-                                  {cat.descriptionBn}
+                                  {isEn ? cat.name : cat.descriptionBn}
                                 </p>
                               </div>
                             </Link>
@@ -265,7 +271,7 @@ function HeaderContent() {
                             onClick={closeAllMenus}
                             className="flex items-center justify-center gap-1 py-1.5 px-3 rounded-lg bg-primary/5 hover:bg-primary/10 text-primary text-xs font-semibold transition-colors"
                           >
-                            <span>সকল পণ্য ও ফিল্টার দেখুন</span>
+                            <span>{isEn ? "View All Products & Filters" : "সকল পণ্য ও ফিল্টার দেখুন"}</span>
                             <span className="material-symbols-outlined text-[14px]">
                               arrow_forward
                             </span>
@@ -287,10 +293,10 @@ function HeaderContent() {
                       : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
                   }`}
                 >
-                  {item.titleBn}
+                  {navLabel}
                   {item.badge && (
                     <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold">
-                      {item.badge}
+                      {isEn ? (item.badge === "হট ডিল" ? "HOT" : item.badge === "অফার" ? "SALE" : "NEW") : item.badge}
                     </span>
                   )}
                 </Link>
@@ -303,7 +309,7 @@ function HeaderContent() {
             {/* Search Trigger */}
             <button
               type="button"
-              aria-label="পণ্য খুঁজুন"
+              aria-label={isEn ? "Search products" : "পণ্য খুঁজুন"}
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen(!searchOpen)}
               className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
@@ -319,11 +325,11 @@ function HeaderContent() {
 
             {/* Wishlist Link */}
             <Link
-              aria-label="পছন্দের তালিকা (Wishlist)"
+              aria-label={isEn ? "Wishlist" : "পছন্দের তালিকা (Wishlist)"}
               href="/wishlist"
               onClick={closeAllMenus}
               className="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-              title="পছন্দের তালিকা"
+              title={isEn ? "Wishlist" : "পছন্দের তালিকা"}
             >
               <span className="material-symbols-outlined text-[22px]">favorite</span>
               {wishlist.length > 0 && (
@@ -336,7 +342,7 @@ function HeaderContent() {
             {/* Interactive Cart Button */}
             <button
               type="button"
-              aria-label="শপিং কার্ট খুলুন"
+              aria-label={isEn ? "Open shopping cart" : "শপিং কার্ট খুলুন"}
               onClick={() => setIsCartOpen(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary"
             >
@@ -344,15 +350,15 @@ function HeaderContent() {
                 shopping_bag
               </span>
               <span className="font-label-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
-                কার্ট ({itemCount}) / {formatPrice(subtotal)}
+                {isEn ? `Cart (${itemCount}) / ${formatPrice(subtotal, { locale: language })}` : `কার্ট (${itemCount}) / ${formatPrice(subtotal, { locale: language })}`}
               </span>
             </button>
 
             {/* Customer Account / Dashboard Link */}
             <Link
               href="/account"
-              title="আমার অ্যাকাউন্ট ও অর্ডার ড্যাশবোর্ড"
-              aria-label="আমার অ্যাকাউন্ট"
+              title={isEn ? "My Account & Orders" : "আমার অ্যাকাউন্ট ও অর্ডার ড্যাশবোর্ড"}
+              aria-label={isEn ? "My Account" : "আমার অ্যাকাউন্ট"}
               onClick={closeAllMenus}
               className="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
             >
@@ -373,7 +379,11 @@ function HeaderContent() {
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder="পণ্য বা মডেলের নাম লিখে খুঁজুন (যেমন: ঝিনুক ল্যাম্পশেড, ফলঝুড়ি, কম্বো)..."
+                    placeholder={
+                      isEn
+                        ? "Search products or models (e.g. Baby bowl, Tumbler, Flask)..."
+                        : "পণ্য বা মডেলের নাম লিখে খুঁজুন (যেমন: ফিডিং বোল, ইনসুলেটেড বোতল, ফ্লাস্ক)..."
+                    }
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-9 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
@@ -393,7 +403,7 @@ function HeaderContent() {
                   type="submit"
                   className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-medium text-sm hover:bg-success-leaf transition-colors shrink-0"
                 >
-                  খুঁজুন
+                  {isEn ? "Search" : "খুঁজুন"}
                 </button>
                 <button
                   type="button"
@@ -409,7 +419,7 @@ function HeaderContent() {
               {liveSuggestions.length > 0 && (
                 <div className="mt-3 bg-surface-subtle rounded-xl p-3 border border-border-warm divide-y divide-border-warm/60">
                   <span className="text-[11px] uppercase tracking-wider text-muted-olive font-semibold px-2 pb-1.5 block">
-                    তাৎক্ষণিক ফলাফল:
+                    {isEn ? "Instant Results:" : "তাৎক্ষণিক ফলাফল:"}
                   </span>
                   {liveSuggestions.map((product) => (
                     <Link
@@ -422,7 +432,7 @@ function HeaderContent() {
                         <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-surface-card shrink-0 border border-border-warm">
                           <Image
                             src={product.images[0]?.url || "/brand/logo.svg"}
-                            alt={product.nameBn}
+                            alt={isEn ? product.name : product.nameBn}
                             fill
                             className="object-cover"
                             sizes="36px"
@@ -430,15 +440,15 @@ function HeaderContent() {
                         </div>
                         <div>
                           <p className="text-xs sm:text-sm font-semibold text-primary group-hover:text-success-leaf transition-colors">
-                            {product.nameBn}
+                            {isEn ? product.name : product.nameBn}
                           </p>
                           <p className="text-[11px] text-muted-olive">
-                            {product.categoryNameBn} • Model: {product.sku}
+                            {isEn ? (product.categoryName || product.categoryNameBn) : product.categoryNameBn} • Model: {product.sku}
                           </p>
                         </div>
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-primary font-price-md">
-                        {formatPrice(product.price)}
+                        {formatPrice(product.price, { locale: language })}
                       </span>
                     </Link>
                   ))}
@@ -451,7 +461,9 @@ function HeaderContent() {
                       }}
                       className="text-xs text-primary font-bold hover:underline"
                     >
-                      সকল ফলাফল দেখুন ({liveSuggestions.length}+) →
+                      {isEn
+                        ? `View all results (${liveSuggestions.length}+) →`
+                        : `সকল ফলাফল দেখুন (${liveSuggestions.length}+) →`}
                     </button>
                   </div>
                 </div>
@@ -475,7 +487,7 @@ function HeaderContent() {
               </span>
               <input
                 type="text"
-                placeholder="পণ্য বা মডেল অনুসন্ধান করুন..."
+                placeholder={isEn ? "Search products or models..." : "পণ্য বা মডেল অনুসন্ধান করুন..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
@@ -486,6 +498,7 @@ function HeaderContent() {
               {mainNavigation.map((item) => {
                 const active = isNavActive(item.href);
                 const isCategory = item.titleBn === "ক্যাটাগরি" || item.href.includes("categories");
+                const navTitle = isEn ? item.title : item.titleBn;
 
                 if (isCategory) {
                   return (
@@ -503,7 +516,7 @@ function HeaderContent() {
                           <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
                             category
                           </span>
-                          <span>{item.titleBn}</span>
+                          <span>{navTitle}</span>
                         </span>
                         <span
                           className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${
@@ -523,7 +536,7 @@ function HeaderContent() {
                               onClick={closeAllMenus}
                               className="flex items-center justify-between py-2 px-3 rounded-lg text-xs font-medium text-neutral-700 hover:text-primary hover:bg-surface-subtle transition-colors"
                             >
-                              <span>{cat.nameBn}</span>
+                              <span>{isEn ? cat.name : cat.nameBn}</span>
                               <span className="text-[10px] text-muted-olive">({cat.itemCount}+)</span>
                             </Link>
                           ))}
@@ -532,7 +545,7 @@ function HeaderContent() {
                             onClick={closeAllMenus}
                             className="flex items-center gap-1 py-2 px-3 text-xs font-semibold text-primary hover:underline"
                           >
-                            <span>সকল পণ্য ও ফিল্টার দেখুন</span>
+                            <span>{isEn ? "View All Products & Filters" : "সকল পণ্য ও ফিল্টার দেখুন"}</span>
                             <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                           </Link>
                         </div>
@@ -552,10 +565,10 @@ function HeaderContent() {
                         : "text-primary hover:bg-surface-container"
                     }`}
                   >
-                    <span>{item.titleBn}</span>
+                    <span>{navTitle}</span>
                     {item.badge && (
                       <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-xs font-bold">
-                        {item.badge}
+                        {isEn ? (item.badge === "হট ডিল" ? "HOT" : item.badge === "অফার" ? "SALE" : "NEW") : item.badge}
                       </span>
                     )}
                   </Link>
@@ -578,10 +591,12 @@ function HeaderContent() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-neutral-900 truncate">
-                        পছন্দের তালিকা
+                        {isEn ? "Wishlist" : "পছন্দের তালিকা"}
                       </p>
                       <p className="text-[10px] text-rose-700 font-medium">
-                        {wishlist.length > 0 ? `${wishlist.length}টি পণ্য` : "খালি"}
+                        {wishlist.length > 0
+                          ? (isEn ? `${wishlist.length} item(s)` : `${wishlist.length}টি পণ্য`)
+                          : (isEn ? "Empty" : "খালি")}
                       </p>
                     </div>
                   </Link>
@@ -599,10 +614,12 @@ function HeaderContent() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-neutral-900 truncate">
-                        সম্প্রতি দেখা
+                        {isEn ? "Recently Viewed" : "সম্প্রতি দেখা"}
                       </p>
                       <p className="text-[10px] text-amber-800 font-medium">
-                        {recentlyViewed.length > 0 ? `${recentlyViewed.length}টি দেখা` : "ব্রাউজ করুন"}
+                        {recentlyViewed.length > 0
+                          ? (isEn ? `${recentlyViewed.length} items` : `${recentlyViewed.length}টি দেখা`)
+                          : (isEn ? "Browse" : "ব্রাউজ করুন")}
                       </p>
                     </div>
                   </Link>
@@ -622,10 +639,10 @@ function HeaderContent() {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-neutral-900">
-                        আমার অ্যাকাউন্ট ও অর্ডার ট্র্যাক
+                        {isEn ? "My Account & Orders" : "আমার অ্যাকাউন্ট ও অর্ডার ট্র্যাক"}
                       </p>
                       <p className="text-[10px] text-neutral-500">
-                        অর্ডার স্ট্যাটাস, ট্র্যাকিং ও প্রোফাইল
+                        {isEn ? "Order status, tracking & profile" : "অর্ডার স্ট্যাটাস, ট্র্যাকিং ও প্রোফাইল"}
                       </p>
                     </div>
                   </div>
@@ -642,7 +659,7 @@ function HeaderContent() {
                   className="flex items-center gap-2 px-4 py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold active:scale-98"
                 >
                   <span className="material-symbols-outlined text-[20px]">call</span>
-                  <span>কল করুন: {siteConfig.hotlineDisplay}</span>
+                  <span>{isEn ? `Call Us: ${siteConfig.hotline}` : `কল করুন: ${siteConfig.hotlineDisplay}`}</span>
                 </a>
                 <a
                   href={siteConfig.whatsappUrl}
@@ -651,7 +668,7 @@ function HeaderContent() {
                   className="flex items-center gap-2 px-4 py-3 rounded-xl bg-success-leaf text-on-primary text-sm font-semibold active:scale-98"
                 >
                   <span className="material-symbols-outlined text-[20px]">chat</span>
-                  <span>হোয়াটসঅ্যাপ মেসেজ</span>
+                  <span>{isEn ? "WhatsApp Support" : "হোয়াটসঅ্যাপ মেসেজ"}</span>
                 </a>
               </div>
             </nav>

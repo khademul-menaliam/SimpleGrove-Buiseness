@@ -29,9 +29,13 @@ export interface Product {
   name: string;
   nameBn: string;
   categorySlug: string;
+  categoryName?: string;
   categoryNameBn: string;
+  shortDescription?: string;
   shortDescriptionBn: string;
+  description?: string;
   descriptionBn: string;
+  careGuide?: string;
   careGuideBn?: string;
   price: number;
   compareAtPrice?: number;
@@ -48,6 +52,7 @@ export interface Product {
   holderType?: string;
   images: ProductImage[];
   specifications: ProductSpecification[];
+  features?: string[];
   featuresBn: string[];
   reviews?: ProductReview[];
   createdAt: string;
