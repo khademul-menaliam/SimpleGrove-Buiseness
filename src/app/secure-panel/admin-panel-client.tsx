@@ -50,6 +50,7 @@ export function AdminPanelClient({
   const [productSearch, setProductSearch] = useState("");
   const [selectedOrderFilter, setSelectedOrderFilter] = useState<string>("all");
   const [orderSearch, setOrderSearch] = useState("");
+  const [reviewStarFilter, setReviewStarFilter] = useState<string>("all");
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Saving CMS state
@@ -954,40 +955,269 @@ export function AdminPanelClient({
                   </div>
                 </div>
 
-                {/* Hero Image URL */}
-                <div className="pt-2 border-t border-border-warm/60 space-y-3">
-                  <label className="block text-xs font-bold text-primary">
-                    Hero Showcase Image URL
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={cmsData.heroBanner.imageUrl}
-                      onChange={(e) =>
-                        setCmsData({
-                          ...cmsData,
-                          heroBanner: { ...cmsData.heroBanner, imageUrl: e.target.value },
-                        })
-                      }
-                      className="flex-1 px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-mono"
-                    />
-                    <label className="px-3 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer hover:bg-forest-deep flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[16px]">upload</span>
-                      <span>Upload</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) =>
-                          handleFileUpload(e, (url) => {
+                {/* Hero Showcase Image & Overlay Card */}
+                <div className="pt-4 border-t border-border-warm/60 space-y-4">
+                  <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
+                    Hero Visual Showcase & Floating Card
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <label className="block text-xs font-bold text-primary">
+                        Showcase Image (URL or Upload Direct File)
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="https://... or upload below"
+                          value={cmsData.heroBanner.imageUrl}
+                          onChange={(e) =>
                             setCmsData({
                               ...cmsData,
-                              heroBanner: { ...cmsData.heroBanner, imageUrl: url },
-                            });
-                          })
-                        }
-                      />
-                    </label>
+                              heroBanner: { ...cmsData.heroBanner, imageUrl: e.target.value },
+                            })
+                          }
+                          className="flex-1 px-3 py-2 rounded-xl border border-border-warm bg-white text-xs font-mono"
+                        />
+                        <label className="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer hover:bg-forest-deep flex items-center gap-1.5 shrink-0 shadow-xs">
+                          {isUploadingImage ? (
+                            <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
+                          )}
+                          <span>Upload</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={isUploadingImage}
+                            className="hidden"
+                            onChange={(e) =>
+                              handleFileUpload(e, (url) => {
+                                setCmsData({
+                                  ...cmsData,
+                                  heroBanner: { ...cmsData.heroBanner, imageUrl: url },
+                                });
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+
+                      {/* Image Preview Thumbnail */}
+                      {cmsData.heroBanner.imageUrl && (
+                        <div className="relative w-full h-36 rounded-xl overflow-hidden border border-border-warm bg-surface-subtle group">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={cmsData.heroBanner.imageUrl}
+                            alt="Hero Showcase Preview"
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span className="text-white text-xs font-semibold">Current Hero Showcase Image</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-3 p-4 rounded-xl bg-surface-subtle border border-border-warm">
+                      <p className="text-xs font-bold text-primary">Floating Card Overlay Text</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Badge (EN)"
+                          value={cmsData.heroBanner.cardBadge?.en || ""}
+                          onChange={(e) =>
+                            setCmsData({
+                              ...cmsData,
+                              heroBanner: {
+                                ...cmsData.heroBanner,
+                                cardBadge: { ...(cmsData.heroBanner.cardBadge || { en: "", bn: "" }), en: e.target.value },
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="ব্যাজ (BN)"
+                          value={cmsData.heroBanner.cardBadge?.bn || ""}
+                          onChange={(e) =>
+                            setCmsData({
+                              ...cmsData,
+                              heroBanner: {
+                                ...cmsData.heroBanner,
+                                cardBadge: { ...(cmsData.heroBanner.cardBadge || { en: "", bn: "" }), bn: e.target.value },
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Card Title (EN)"
+                          value={cmsData.heroBanner.cardTitle?.en || ""}
+                          onChange={(e) =>
+                            setCmsData({
+                              ...cmsData,
+                              heroBanner: {
+                                ...cmsData.heroBanner,
+                                cardTitle: { ...(cmsData.heroBanner.cardTitle || { en: "", bn: "" }), en: e.target.value },
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="কার্ড শিরোনাম (BN)"
+                          value={cmsData.heroBanner.cardTitle?.bn || ""}
+                          onChange={(e) =>
+                            setCmsData({
+                              ...cmsData,
+                              heroBanner: {
+                                ...cmsData.heroBanner,
+                                cardTitle: { ...(cmsData.heroBanner.cardTitle || { en: "", bn: "" }), bn: e.target.value },
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Subtitle (EN)"
+                          value={cmsData.heroBanner.cardSubtitle?.en || ""}
+                          onChange={(e) =>
+                            setCmsData({
+                              ...cmsData,
+                              heroBanner: {
+                                ...cmsData.heroBanner,
+                                cardSubtitle: { ...(cmsData.heroBanner.cardSubtitle || { en: "", bn: "" }), en: e.target.value },
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="সাবটাইটেল (BN)"
+                          value={cmsData.heroBanner.cardSubtitle?.bn || ""}
+                          onChange={(e) =>
+                            setCmsData({
+                              ...cmsData,
+                              heroBanner: {
+                                ...cmsData.heroBanner,
+                                cardSubtitle: { ...(cmsData.heroBanner.cardSubtitle || { en: "", bn: "" }), bn: e.target.value },
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3 Quick Highlight Cards (Below Hero) */}
+                <div className="pt-4 border-t border-border-warm/60 space-y-4">
+                  <div>
+                    <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
+                      3 Quick Highlight / Trust Cards (Below Hero)
+                    </h4>
+                    <p className="text-[11px] text-muted-olive">
+                      Customize the 3 cards displayed directly below the hero headline (e.g. 100% Authentic & Safe, Free Shipping On Pre-Payment, COD Available).
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {(cmsData.heroBanner.metrics || []).map((metric, mIdx) => (
+                      <div key={metric.id || mIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
+                        <span className="text-xs font-bold text-primary">Highlight Card #{mIdx + 1}</span>
+
+                        <div>
+                          <label className="block text-[10px] font-semibold text-primary mb-0.5">Main Highlight / Value</label>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <input
+                              type="text"
+                              placeholder="Value (EN - e.g. 100%)"
+                              value={metric.value.en}
+                              onChange={(e) => {
+                                const updated = [...cmsData.heroBanner.metrics];
+                                updated[mIdx] = {
+                                  ...updated[mIdx],
+                                  value: { ...updated[mIdx].value, en: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  heroBanner: { ...cmsData.heroBanner, metrics: updated },
+                                });
+                              }}
+                              className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                            />
+                            <input
+                              type="text"
+                              placeholder="ভ্যালু (BN - e.g. ১০০%)"
+                              value={metric.value.bn}
+                              onChange={(e) => {
+                                const updated = [...cmsData.heroBanner.metrics];
+                                updated[mIdx] = {
+                                  ...updated[mIdx],
+                                  value: { ...updated[mIdx].value, bn: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  heroBanner: { ...cmsData.heroBanner, metrics: updated },
+                                });
+                              }}
+                              className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-semibold text-primary mb-0.5">Subtitle / Label</label>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <input
+                              type="text"
+                              placeholder="Label (EN - e.g. Authentic & Safe)"
+                              value={metric.label.en}
+                              onChange={(e) => {
+                                const updated = [...cmsData.heroBanner.metrics];
+                                updated[mIdx] = {
+                                  ...updated[mIdx],
+                                  label: { ...updated[mIdx].label, en: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  heroBanner: { ...cmsData.heroBanner, metrics: updated },
+                                });
+                              }}
+                              className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs"
+                            />
+                            <input
+                              type="text"
+                              placeholder="লেবেল (BN - e.g. অথেনটিক ও সেফ)"
+                              value={metric.label.bn}
+                              onChange={(e) => {
+                                const updated = [...cmsData.heroBanner.metrics];
+                                updated[mIdx] = {
+                                  ...updated[mIdx],
+                                  label: { ...updated[mIdx].label, bn: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  heroBanner: { ...cmsData.heroBanner, metrics: updated },
+                                });
+                              }}
+                              className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -1559,10 +1789,16 @@ export function AdminPanelClient({
             {/* 7. CUSTOMER REVIEWS CMS */}
             {cmsSubTab === "reviews" && (
               <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
-                <div className="flex items-center justify-between border-b border-border-warm pb-3">
-                  <h3 className="font-headline-sm text-base font-bold text-primary">
-                    Customer Testimonials & Reviews
-                  </h3>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-warm pb-4">
+                  <div>
+                    <h3 className="font-headline-sm text-base font-bold text-primary">
+                      Customer Testimonials & Verified Reviews
+                    </h3>
+                    <p className="text-xs text-muted-olive mt-0.5">
+                      Manage real customer feedback, star ratings, and decide which reviews appear on the homepage.
+                    </p>
+                  </div>
+
                   <button
                     onClick={() => {
                       const newReview = {
@@ -1570,99 +1806,227 @@ export function AdminPanelClient({
                         name: { en: "Customer Name", bn: "গ্রাহকের নাম" },
                         location: { en: "Dhaka, Bangladesh", bn: "ঢাকা, বাংলাদেশ" },
                         rating: 5,
-                        comment: {
-                          en: "“Excellent product quality and fast delivery!”",
-                          bn: "“অসাধারণ প্রোডাক্ট কোয়ালিটি ও দ্রুত ডেলিভারি!”",
-                        },
+                        comment: "“Excellent product quality, fast delivery and authentic experience!”",
                         isVerified: true,
+                        featured: true,
+                        date: new Date().toISOString().split("T")[0],
                       };
                       setCmsData({
                         ...cmsData,
                         customerReviews: [newReview, ...cmsData.customerReviews],
                       });
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <span className="material-symbols-outlined text-[16px]">add</span>
-                    <span>Add Review</span>
+                    <span>Add New Review</span>
                   </button>
                 </div>
 
-                <div className="space-y-4">
-                  {cmsData.customerReviews.map((rev, idx) => (
-                    <div key={rev.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-primary">Review #{idx + 1}</span>
-                        <button
-                          onClick={() => {
-                            const updated = cmsData.customerReviews.filter((_, i) => i !== idx);
-                            setCmsData({ ...cmsData, customerReviews: updated });
-                          }}
-                          className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
-                        >
-                          Delete
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name (EN)</label>
-                          <input
-                            type="text"
-                            value={rev.name.en}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              updated[idx].name.en = e.target.value;
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name (BN)</label>
-                          <input
-                            type="text"
-                            value={rev.name.bn}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              updated[idx].name.bn = e.target.value;
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-primary mb-1">Comment (EN)</label>
-                          <textarea
-                            rows={2}
-                            value={rev.comment.en}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              updated[idx].comment.en = e.target.value;
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-primary mb-1">Comment (BN)</label>
-                          <textarea
-                            rows={2}
-                            value={rev.comment.bn}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              updated[idx].comment.bn = e.target.value;
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                {/* Filter Bar */}
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+                  <span className="font-semibold text-muted-olive mr-1">Filter Reviews:</span>
+                  {[
+                    { key: "all", label: "All Reviews" },
+                    { key: "5", label: "5 Stars (★★★★★)" },
+                    { key: "4", label: "4 Stars (★★★★☆)" },
+                    { key: "3", label: "3 Stars (★★★☆☆)" },
+                    { key: "featured", label: "Featured on Homepage" },
+                  ].map((filter) => (
+                    <button
+                      key={filter.key}
+                      onClick={() => setReviewStarFilter(filter.key)}
+                      className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                        reviewStarFilter === filter.key
+                          ? "bg-primary text-on-primary shadow-xs"
+                          : "bg-surface-subtle text-primary border border-border-warm hover:bg-surface-warm"
+                      }`}
+                    >
+                      {filter.label}
+                    </button>
                   ))}
+                </div>
+
+                <div className="space-y-4">
+                  {cmsData.customerReviews
+                    .filter((r) => {
+                      if (reviewStarFilter === "all") return true;
+                      if (reviewStarFilter === "featured") return r.featured !== false;
+                      return r.rating === parseInt(reviewStarFilter, 10);
+                    })
+                    .map((rev) => {
+                      const origIndex = cmsData.customerReviews.findIndex((item) => item.id === rev.id);
+                      const idx = origIndex !== -1 ? origIndex : 0;
+                      const commentValue =
+                        typeof rev.comment === "string"
+                          ? rev.comment
+                          : rev.comment?.en || rev.comment?.bn || "";
+                      const nameEn = typeof rev.name === "object" ? rev.name.en : rev.name;
+                      const nameBn = typeof rev.name === "object" ? rev.name.bn : rev.name;
+                      const locEn = typeof rev.location === "object" ? rev.location.en : rev.location || "";
+                      const locBn = typeof rev.location === "object" ? rev.location.bn : rev.location || "";
+
+                      return (
+                        <div key={rev.id || idx} className="p-5 rounded-2xl bg-surface-subtle border border-border-warm space-y-4 shadow-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-warm/60 pb-3">
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-bold text-primary">Review #{idx + 1}</span>
+                              <div className="flex items-center gap-1">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                  <button
+                                    key={star}
+                                    type="button"
+                                    onClick={() => {
+                                      const updated = [...cmsData.customerReviews];
+                                      updated[idx].rating = star;
+                                      setCmsData({ ...cmsData, customerReviews: updated });
+                                    }}
+                                    className={`text-[16px] cursor-pointer ${
+                                      star <= (rev.rating || 5) ? "text-amber-500" : "text-neutral-300"
+                                    }`}
+                                  >
+                                    ★
+                                  </button>
+                                ))}
+                                <span className="text-xs font-bold text-neutral-700 ml-1">
+                                  {rev.rating || 5}.0 Stars
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                              <label className="flex items-center gap-1.5 text-xs text-primary font-medium cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={rev.isVerified}
+                                  onChange={(e) => {
+                                    const updated = [...cmsData.customerReviews];
+                                    updated[idx].isVerified = e.target.checked;
+                                    setCmsData({ ...cmsData, customerReviews: updated });
+                                  }}
+                                  className="rounded border-border-warm text-primary focus:ring-0"
+                                />
+                                <span>Verified Buyer</span>
+                              </label>
+
+                              <label className="flex items-center gap-1.5 text-xs text-primary font-medium cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={rev.featured !== false}
+                                  onChange={(e) => {
+                                    const updated = [...cmsData.customerReviews];
+                                    updated[idx].featured = e.target.checked;
+                                    setCmsData({ ...cmsData, customerReviews: updated });
+                                  }}
+                                  className="rounded border-border-warm text-primary focus:ring-0"
+                                />
+                                <span>Show on Homepage</span>
+                              </label>
+
+                              <button
+                                onClick={() => {
+                                  const updated = cmsData.customerReviews.filter((_, i) => i !== idx);
+                                  setCmsData({ ...cmsData, customerReviews: updated });
+                                }}
+                                className="text-xs text-destructive hover:underline font-semibold cursor-pointer ml-2"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name (EN)</label>
+                              <input
+                                type="text"
+                                value={nameEn}
+                                onChange={(e) => {
+                                  const updated = [...cmsData.customerReviews];
+                                  if (typeof updated[idx].name === "object") {
+                                    (updated[idx].name as any).en = e.target.value;
+                                  } else {
+                                    updated[idx].name = e.target.value;
+                                  }
+                                  setCmsData({ ...cmsData, customerReviews: updated });
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name (BN)</label>
+                              <input
+                                type="text"
+                                value={nameBn}
+                                onChange={(e) => {
+                                  const updated = [...cmsData.customerReviews];
+                                  if (typeof updated[idx].name === "object") {
+                                    (updated[idx].name as any).bn = e.target.value;
+                                  } else {
+                                    updated[idx].name = e.target.value;
+                                  }
+                                  setCmsData({ ...cmsData, customerReviews: updated });
+                                }}
+                                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-primary mb-1">Location / City</label>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <input
+                                  type="text"
+                                  placeholder="Location (EN)"
+                                  value={locEn}
+                                  onChange={(e) => {
+                                    const updated = [...cmsData.customerReviews];
+                                    if (typeof updated[idx].location === "object") {
+                                      (updated[idx].location as any).en = e.target.value;
+                                    } else {
+                                      updated[idx].location = { en: e.target.value, bn: locBn };
+                                    }
+                                    setCmsData({ ...cmsData, customerReviews: updated });
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                                />
+                                <input
+                                  type="text"
+                                  placeholder="লোকেশন (BN)"
+                                  value={locBn}
+                                  onChange={(e) => {
+                                    const updated = [...cmsData.customerReviews];
+                                    if (typeof updated[idx].location === "object") {
+                                      (updated[idx].location as any).bn = e.target.value;
+                                    } else {
+                                      updated[idx].location = { en: locEn, bn: e.target.value };
+                                    }
+                                    setCmsData({ ...cmsData, customerReviews: updated });
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Single Unified Review Comment */}
+                          <div>
+                            <label className="block text-[11px] font-semibold text-primary mb-1">
+                              Review Comment (English / বাংলা / Any Language)
+                            </label>
+                            <textarea
+                              rows={3}
+                              placeholder="Write actual customer feedback / review comment here..."
+                              value={commentValue}
+                              onChange={(e) => {
+                                const updated = [...cmsData.customerReviews];
+                                updated[idx].comment = e.target.value;
+                                setCmsData({ ...cmsData, customerReviews: updated });
+                              }}
+                              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-white text-xs leading-relaxed"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                 </div>
               </div>
             )}
@@ -2192,9 +2556,56 @@ export function AdminPanelClient({
                   </div>
                 </div>
 
+                {/* Promotion Offer Notice */}
+                <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-secondary/10 to-bamboo-tan/10 border border-secondary/20 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-secondary text-[20px]">local_fire_department</span>
+                    <p className="text-xs font-bold text-primary">Special Delivery / Promotion Offer Notice</p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-primary mb-1">Promo Wording (EN)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Free nationwide delivery on orders with 3+ items or pre-payment!"
+                        value={cmsData.deliveryPaymentPage.promoNotice?.en || ""}
+                        onChange={(e) =>
+                          setCmsData({
+                            ...cmsData,
+                            deliveryPaymentPage: {
+                              ...cmsData.deliveryPaymentPage,
+                              promoNotice: { ...(cmsData.deliveryPaymentPage.promoNotice || { en: "", bn: "" }), en: e.target.value },
+                            },
+                          })
+                        }
+                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-primary mb-1">প্রমোশন টেক্সট (BN)</label>
+                      <input
+                        type="text"
+                        placeholder="যেমন: ৩টি বা তার বেশি পণ্য অর্ডারে অথবা প্রি-পেমেন্টে ফ্রি ডেলিভারি!"
+                        value={cmsData.deliveryPaymentPage.promoNotice?.bn || ""}
+                        onChange={(e) =>
+                          setCmsData({
+                            ...cmsData,
+                            deliveryPaymentPage: {
+                              ...cmsData.deliveryPaymentPage,
+                              promoNotice: { ...(cmsData.deliveryPaymentPage.promoNotice || { en: "", bn: "" }), bn: e.target.value },
+                            },
+                          })
+                        }
+                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Inside & Outside Dhaka Settings */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 rounded-xl bg-surface-subtle space-y-2">
-                    <p className="text-xs font-bold text-primary">Inside Dhaka Settings</p>
+                    <p className="text-xs font-bold text-primary">Inside Dhaka Delivery Timeline</p>
                     <input
                       type="text"
                       placeholder="Timeline (EN - e.g. 24 - 48 Hours)"
@@ -2228,7 +2639,7 @@ export function AdminPanelClient({
                   </div>
 
                   <div className="p-4 rounded-xl bg-surface-subtle space-y-2">
-                    <p className="text-xs font-bold text-primary">Outside Dhaka Settings</p>
+                    <p className="text-xs font-bold text-primary">Outside Dhaka Delivery Timeline</p>
                     <input
                       type="text"
                       placeholder="Timeline (EN - e.g. 2 - 4 Working Days)"
@@ -2259,6 +2670,340 @@ export function AdminPanelClient({
                       }
                       className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
                     />
+                  </div>
+                </div>
+
+                {/* Payment Methods Manager */}
+                <div className="pt-4 border-t border-border-warm space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
+                        Available Payment Methods ({cmsData.deliveryPaymentPage.paymentMethods?.length || 0})
+                      </h4>
+                      <p className="text-[11px] text-muted-olive">
+                        Add, configure, and customize payment options shown on the delivery and payment page.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newPm = {
+                          id: `pm-${Date.now()}`,
+                          icon: "payments",
+                          badge: { en: "Fast & Safe", bn: "নিরাপদ ও দ্রুত" },
+                          title: { en: "New Payment Method", bn: "নতুন পেমেন্ট মাধ্যম" },
+                          content: {
+                            en: "Payment description and instructions for customer checkout.",
+                            bn: "পেমেন্টের নিয়মাবলী ও নির্দেশনাসমূহ।",
+                          },
+                          instruction: { en: "Follow payment gateway instructions.", bn: "পেমেন্ট গেটওয়ের নিয়ম মেনে চলুন।" },
+                        };
+                        setCmsData({
+                          ...cmsData,
+                          deliveryPaymentPage: {
+                            ...cmsData.deliveryPaymentPage,
+                            paymentMethods: [...(cmsData.deliveryPaymentPage.paymentMethods || []), newPm],
+                          },
+                        });
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">add</span>
+                      <span>Add Payment Method</span>
+                    </button>
+                  </div>
+
+                  {/* Payment Section Titles */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 rounded-xl bg-surface-subtle border border-border-warm">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-primary mb-1">Section Title (EN)</label>
+                      <input
+                        type="text"
+                        value={cmsData.deliveryPaymentPage.paymentMethodsTitle?.en || "Available Payment Methods"}
+                        onChange={(e) =>
+                          setCmsData({
+                            ...cmsData,
+                            deliveryPaymentPage: {
+                              ...cmsData.deliveryPaymentPage,
+                              paymentMethodsTitle: {
+                                ...(cmsData.deliveryPaymentPage.paymentMethodsTitle || { en: "", bn: "" }),
+                                en: e.target.value,
+                              },
+                            },
+                          })
+                        }
+                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-primary mb-1">সেকশন শিরোনাম (BN)</label>
+                      <input
+                        type="text"
+                        value={cmsData.deliveryPaymentPage.paymentMethodsTitle?.bn || "পেমেন্ট মাধ্যমসমূহ"}
+                        onChange={(e) =>
+                          setCmsData({
+                            ...cmsData,
+                            deliveryPaymentPage: {
+                              ...cmsData.deliveryPaymentPage,
+                              paymentMethodsTitle: {
+                                ...(cmsData.deliveryPaymentPage.paymentMethodsTitle || { en: "", bn: "" }),
+                                bn: e.target.value,
+                              },
+                            },
+                          })
+                        }
+                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Payment Methods List */}
+                  <div className="space-y-4">
+                    {(cmsData.deliveryPaymentPage.paymentMethods || []).map((pm, pmIdx) => (
+                      <div key={pm.id || pmIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="material-symbols-outlined text-[20px] text-primary">
+                              {pm.icon || "payments"}
+                            </span>
+                            <span className="text-xs font-bold text-primary">
+                              Payment Method #{pmIdx + 1}: {pm.title.en}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = cmsData.deliveryPaymentPage.paymentMethods.filter((_, i) => i !== pmIdx);
+                              setCmsData({
+                                ...cmsData,
+                                deliveryPaymentPage: {
+                                  ...cmsData.deliveryPaymentPage,
+                                  paymentMethods: updated,
+                                },
+                              });
+                            }}
+                            className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">Icon Symbol</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. payments, account_balance_wallet, credit_card"
+                              value={pm.icon || ""}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = { ...updated[pmIdx], icon: e.target.value };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-mono"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">Badge Text (EN)</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Most Popular"
+                              value={pm.badge?.en || ""}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  badge: { ...(updated[pmIdx].badge || { en: "", bn: "" }), en: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">ব্যাজ টেক্সট (BN)</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. সবচেয়ে জনপ্রিয়"
+                              value={pm.badge?.bn || ""}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  badge: { ...(updated[pmIdx].badge || { en: "", bn: "" }), bn: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">Method Title (EN)</label>
+                            <input
+                              type="text"
+                              value={pm.title.en}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  title: { ...updated[pmIdx].title, en: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">পদ্ধতির নাম (BN)</label>
+                            <input
+                              type="text"
+                              value={pm.title.bn}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  title: { ...updated[pmIdx].title, bn: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">Description (EN)</label>
+                            <textarea
+                              rows={2}
+                              value={pm.content.en}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  content: { ...updated[pmIdx].content, en: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">বিবরণ (BN)</label>
+                            <textarea
+                              rows={2}
+                              value={pm.content.bn}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  content: { ...updated[pmIdx].content, bn: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">Instruction / Tip (EN)</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Have exact cash ready at delivery"
+                              value={pm.instruction?.en || ""}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  instruction: { ...(updated[pmIdx].instruction || { en: "", bn: "" }), en: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-primary mb-0.5">নির্দেশনা / টিপ (BN)</label>
+                            <input
+                              type="text"
+                              placeholder="যেমন: ডেলিভারির সময় নির্ধারিত টাকা সাথে রাখুন"
+                              value={pm.instruction?.bn || ""}
+                              onChange={(e) => {
+                                const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                                updated[pmIdx] = {
+                                  ...updated[pmIdx],
+                                  instruction: { ...(updated[pmIdx].instruction || { en: "", bn: "" }), bn: e.target.value },
+                                };
+                                setCmsData({
+                                  ...cmsData,
+                                  deliveryPaymentPage: {
+                                    ...cmsData.deliveryPaymentPage,
+                                    paymentMethods: updated,
+                                  },
+                                });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>

@@ -56,14 +56,17 @@ export const defaultCmsData: FullCmsData = {
     },
     metrics: [
       {
+        id: "m-1",
         value: { en: "100%", bn: "১০০%" },
         label: { en: "Authentic & Safe", bn: "অথেনটিক ও সেফ" },
       },
       {
+        id: "m-2",
         value: { en: "Free Shipping", bn: "ফ্রি শিপিং" },
         label: { en: "On Pre-Payment", bn: "প্রি-পেমেন্ট অর্ডারে" },
       },
       {
+        id: "m-3",
         value: { en: "COD Available", bn: "ক্যাশ অন" },
         label: { en: "Nationwide Delivery", bn: "ডেলিভারি সুবিধা" },
       },
@@ -238,6 +241,8 @@ export const defaultCmsData: FullCmsData = {
         bn: "“বেবি ফিডিং বোল ও চামচ সেটটি দারুণ! বাটি টেবিল থেকে উল্টে পড়ার কোনো ভয় নেই। সিলিকন কোয়ালিটি সত্যিই ফুড-গ্রেড এবং সফট।”",
       },
       isVerified: true,
+      featured: true,
+      date: "2026-09-28",
     },
     {
       id: "rev-2",
@@ -249,6 +254,8 @@ export const defaultCmsData: FullCmsData = {
         bn: "“ইনসুলেটেড বোতলটি সত্যিই সারাদিন পানি বরফ ঠান্ডা রাখে। জিম এবং অফিসের জন্য নিখুঁত পছন্দ।”",
       },
       isVerified: true,
+      featured: true,
+      date: "2026-09-25",
     },
     {
       id: "rev-3",
@@ -260,6 +267,21 @@ export const defaultCmsData: FullCmsData = {
         bn: "“স্মার্ট টেম্পারেচার ফ্লাস্ক ও পোর্টেবল ব্লেন্ডার দুটোই দারুণ কার্যকর। ক্যাশ অন ডেলিভারিতে ২ দিনেই হাতে পেয়েছি।”",
       },
       isVerified: true,
+      featured: true,
+      date: "2026-09-20",
+    },
+    {
+      id: "rev-4",
+      name: { en: "Tanvir Ahmed", bn: "তানভীর আহমেদ" },
+      location: { en: "Chattogram", bn: "চট্টগ্রাম" },
+      rating: 4,
+      comment: {
+        en: "“Good packaging and genuine quality products. Delivery was completed in 3 days outside Dhaka.”",
+        bn: "“খুব ভালো প্যাকেজিং এবং জেনুইন কোয়ালিটি। ঢাকার বাইরে ৩ দিনের মধ্যে ডেলিভারি পেয়েছি।”",
+      },
+      isVerified: true,
+      featured: false,
+      date: "2026-09-15",
     },
   ],
   contactPage: {
@@ -407,34 +429,96 @@ export const defaultCmsData: FullCmsData = {
     },
     outsideDhakaFee: 150,
     promoNotice: {
-      en: "Free nationwide delivery on orders containing 3 or more items!",
-      bn: "৩টি বা তার বেশি পণ্য অর্ডারে সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি!",
+      en: "Special Promotion: Free nationwide delivery on orders containing 3 or more items or pre-payment via bKash/Nagad!",
+      bn: "বিশেষ অফার: ৩টি বা তার বেশি পণ্য অর্ডারে অথবা বিকাশ/নগদে প্রি-পেমেন্টে সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি!",
     },
     paymentMethodsTitle: {
       en: "Available Payment Methods",
       bn: "পেমেন্ট মাধ্যমসমূহ",
     },
+    paymentMethodsSubtitle: {
+      en: "We offer 100% secure, transparent, and flexible payment options across Bangladesh.",
+      bn: "আমরা দিচ্ছি নিরাপদ ও সহজ সব ধরনের পেমেন্ট সুবিধা।",
+    },
     paymentMethods: [
       {
         id: "pm-1",
+        icon: "payments",
+        badge: {
+          en: "Most Popular",
+          bn: "সবচেয়ে জনপ্রিয়",
+        },
         title: {
           en: "Cash on Delivery (COD)",
           bn: "ক্যাশ অন ডেলিভারি (হাতে পেয়ে মূল্য পরিশোধ)",
         },
         content: {
-          en: "Pay the full amount in cash after inspecting the parcel at your doorstep anywhere in Bangladesh.",
-          bn: "সারাদেশের যেকোনো প্রান্তে ডেলিভারিম্যানের কাছ থেকে পণ্য হাতে পেয়ে মূল্য পরিশোধ করার পূর্ণ সুবিধা।",
+          en: "Pay the full amount in cash after inspecting the parcel at your doorstep anywhere in Bangladesh. No advance required.",
+          bn: "সারাদেশের যেকোনো প্রান্তে ডেলিভারিম্যানের কাছ থেকে পার্সেল দেখে নেওয়ার পর নগদ অর্থে মূল্য পরিশোধ করার পূর্ণ সুবিধা। কোনো অগ্রিম পেমেন্টের প্রয়োজন নেই।",
+        },
+        instruction: {
+          en: "Have exact cash ready at the time of delivery.",
+          bn: "ডেলিভারি গ্রহণের সময় নির্ধারিত টাকা সাথে রাখুন।",
         },
       },
       {
         id: "pm-2",
+        icon: "account_balance_wallet",
+        badge: {
+          en: "Instant & Free Shipping",
+          bn: "ইনস্ট্যান্ট ও ফ্রি ডেলিভারি",
+        },
         title: {
           en: "bKash / Nagad / Rocket Mobile Banking",
           bn: "বিকাশ / নগদ / রকেট পেমেন্ট",
         },
         content: {
-          en: "Pre-pay conveniently through mobile banking for faster dispatch and special promotional perks.",
-          bn: "দ্রুততম প্রসেসিং ও বিশেষ অফারের জন্য বিকাশ বা নগদের মাধ্যমে পেমেন্ট সম্পন্ন করুন।",
+          en: "Pre-pay conveniently through your personal bKash, Nagad, or Rocket account. Enjoy instant order dispatch and special pre-payment free shipping perks.",
+          bn: "আপনার বিকাশ, নগদ বা রকেট অ্যাকাউন্ট থেকে সহজে পেমেন্ট সম্পন্ন করুন। প্রি-পেমেন্ট অর্ডারে অগ্রাধিকার ডেলিভারি ও ফ্রি শিপিং সুবিধা উপভোগ করুন।",
+        },
+        instruction: {
+          en: "Reference order ID during payment transfer.",
+          bn: "পেমেন্ট করার সময় রেফারেন্সে আপনার অর্ডার আইডি উল্লেখ করুন।",
+        },
+      },
+      {
+        id: "pm-3",
+        icon: "credit_card",
+        badge: {
+          en: "Visa / Mastercard / AMEX",
+          bn: "ভিসা / মাস্টারকার্ড",
+        },
+        title: {
+          en: "Debit & Credit Cards",
+          bn: "ডেবিট ও ক্রেডিট কার্ড পেমেন্ট",
+        },
+        content: {
+          en: "Pay securely with any local or international Visa, Mastercard, or American Express card protected by 256-bit SSL encryption.",
+          bn: "যেকোনো বাংলাদেশি বা আন্তর্জাতিক ডেবিট/ক্রেডিট কার্ডের মাধ্যমে শতভাগ সুরক্ষিত গেটওয়েতে লেনদেন করুন।",
+        },
+        instruction: {
+          en: "Supports 3D Secure OTP verification.",
+          bn: "৩ডি সিকিউর ওয়ান-টাইম পাসওয়ার্ড (OTP) দ্বারা সুরক্ষিত।",
+        },
+      },
+      {
+        id: "pm-4",
+        icon: "account_balance",
+        badge: {
+          en: "For Bulk & Corporate",
+          bn: "বাল্ক ও কর্পোরেট",
+        },
+        title: {
+          en: "Direct Bank Transfer",
+          bn: "সরাসরি ব্যাংক ট্রান্সফার",
+        },
+        content: {
+          en: "Available for corporate gifting, wholesale purchases, and custom orders with official VAT invoice and receipt.",
+          bn: "কর্পোরেট গিফটিং, পাইকারি এবং কাস্টম অর্ডারের ক্ষেত্রে সরাসরি ব্যাংক অ্যাকাউন্টে জমা দেওয়ার সুবিধা।",
+        },
+        instruction: {
+          en: "Contact our accounts hotline for banking details.",
+          bn: "ব্যাংক তথ্যের জন্য আমাদের হটলাইনে যোগাযোগ করুন।",
         },
       },
     ],

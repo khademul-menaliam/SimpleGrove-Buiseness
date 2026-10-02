@@ -82,15 +82,18 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </Link>
               </div>
 
-              {/* Quick Metrics */}
+              {/* Quick Metrics / 3 Highlight Cards */}
               {hero.metrics && hero.metrics.length > 0 && (
                 <div className="grid grid-cols-3 gap-3 pt-4 max-w-lg">
                   {hero.metrics.map((m, idx) => (
-                    <div key={idx} className="p-3.5 rounded-xl bg-surface-card border border-border-warm/80 shadow-xs">
-                      <p className="font-headline-md text-base sm:text-lg text-primary font-bold">
+                    <div
+                      key={m.id || idx}
+                      className="p-3.5 rounded-2xl bg-surface-card border border-border-warm/80 shadow-xs hover:border-bamboo-tan/70 transition-colors"
+                    >
+                      <p className="font-headline-md text-base sm:text-lg text-primary font-bold leading-tight">
                         {isEn ? m.value.en : m.value.bn}
                       </p>
-                      <p className="font-body-sm text-xs text-muted-olive">
+                      <p className="font-body-sm text-xs text-muted-olive leading-tight mt-1">
                         {isEn ? m.label.en : m.label.bn}
                       </p>
                     </div>
@@ -357,41 +360,101 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       )}
 
       {/* ========================================================
-          7. CUSTOMER REVIEWS (FROM CMS)
+          7. CUSTOMER REVIEWS (FROM CMS & DB)
           ======================================================== */}
       {reviews && reviews.length > 0 && (
-        <section className="py-14 sm:py-18 bg-surface-card">
+        <section className="py-14 sm:py-20 bg-surface-card border-t border-border-warm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-10">
+            <div className="text-center max-w-2xl mx-auto mb-12">
               <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest">
-                {isEn ? "CUSTOMER REVIEWS" : "গ্রাহক সন্তুষ্টি"}
+                {isEn ? "VERIFIED CUSTOMER REVIEWS" : "গ্রাহক সন্তুষ্টি ও মতামত"}
               </span>
-              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
-                {isEn ? "What Our Customers Say" : "আমাদের পণ্য সম্পর্কে গ্রাহকদের রিভিউ"}
+              <h2 className="font-headline-lg text-2xl sm:text-3xl md:text-4xl font-bold text-primary tracking-tight mt-1.5">
+                {isEn ? "What Our Verified Customers Say" : "আমাদের পণ্য সম্পর্কে আসল গ্রাহকদের রিভিউ"}
               </h2>
+              <p className="text-xs sm:text-sm text-neutral-600 mt-2">
+                {isEn
+                  ? "Real experiences from parents & shoppers across Bangladesh."
+                  : "সারাদেশের ক্রেতাদের বাস্তব অভিজ্ঞতা ও সন্তুষ্টির প্রমাণ।"}
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {reviews.map((rev, rIdx) => (
-                <div key={rev.id || rIdx} className="bg-surface-subtle p-6 rounded-2xl border border-border-warm flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-3">
-                      {"★".repeat(Math.max(1, Math.min(5, rev.rating || 5)))}
+              {reviews
+                .filter((r) => r.featured !== false)
+                .slice(0, 6)
+                .map((rev, rIdx) => {
+                  const ratingVal = Math.max(1, Math.min(5, rev.rating || 5));
+                  const nameStr =
+                    typeof rev.name === "string"
+                      ? rev.name
+                      : (isEn ? rev.name?.en : rev.name?.bn) || "Customer";
+                  const initial = (nameStr || "C").charAt(0).toUpperCase();
+                  const commentStr =
+                    typeof rev.comment === "string"
+                      ? rev.comment
+                      : (isEn ? rev.comment?.en : rev.comment?.bn) || "";
+                  const locationStr =
+                    typeof rev.location === "string"
+                      ? rev.location
+                      : (isEn ? rev.location?.en : rev.location?.bn) || "";
+
+                  return (
+                    <div
+                      key={rev.id || rIdx}
+                      className="bg-surface-subtle p-6 rounded-2xl border border-border-warm flex flex-col justify-between hover:shadow-md transition-shadow"
+                    >
+                      <div>
+                        {/* Rating Stars & Verified Chip */}
+                        <div className="flex items-center justify-between gap-2 mb-4">
+                          <div className="flex items-center gap-1 text-amber-500">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <span
+                                key={star}
+                                className={`text-[16px] ${
+                                  star <= ratingVal ? "text-amber-500" : "text-neutral-300"
+                                }`}
+                              >
+                                ★
+                              </span>
+                            ))}
+                            <span className="text-xs font-bold text-neutral-700 ml-1">
+                              {ratingVal}.0
+                            </span>
+                          </div>
+                          {rev.isVerified && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-leaf/10 text-success-leaf text-[10px] font-bold">
+                              <span className="material-symbols-outlined text-[13px]">verified</span>
+                              <span>{isEn ? "Verified" : "ভেরিফাইড"}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Comment */}
+                        <p className="text-xs sm:text-sm text-neutral-700 italic mb-5 leading-relaxed">
+                          {commentStr}
+                        </p>
+                      </div>
+
+                      {/* Author Info */}
+                      <div className="flex items-center gap-3 pt-3 border-t border-border-warm/60">
+                        <div className="w-8 h-8 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                          {initial}
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-neutral-900 leading-tight">
+                            {nameStr}
+                          </p>
+                          {locationStr && (
+                            <p className="text-[11px] text-muted-olive leading-tight mt-0.5">
+                              {locationStr}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-xs sm:text-sm text-neutral-700 italic mb-4 leading-relaxed">
-                      {isEn ? rev.comment.en : rev.comment.bn}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-neutral-900">
-                      {isEn ? rev.name.en : rev.name.bn}
-                    </p>
-                    <p className="text-[11px] text-muted-olive">
-                      {isEn ? rev.location.en : rev.location.bn} {rev.isVerified ? (isEn ? "(Verified Buyer)" : "(ভেরিফাইড ক্রেতা)") : ""}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
             </div>
           </div>
         </section>

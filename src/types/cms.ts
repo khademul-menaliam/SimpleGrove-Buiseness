@@ -12,6 +12,7 @@ export interface AnnouncementBarConfig {
 }
 
 export interface HeroMetricItem {
+  id?: string;
   value: BilingualText;
   label: BilingualText;
 }
@@ -70,11 +71,13 @@ export interface TeaserBannerConfig {
 
 export interface ReviewItem {
   id: string;
-  name: BilingualText;
-  location: BilingualText;
+  name: BilingualText | string;
+  location?: BilingualText | string;
   rating: number;
-  comment: BilingualText;
+  comment: string | BilingualText;
   isVerified: boolean;
+  featured?: boolean;
+  date?: string;
 }
 
 export interface FaqItem {
@@ -119,6 +122,15 @@ export interface PolicySectionItem {
   content: BilingualText;
 }
 
+export interface PaymentMethodItem {
+  id: string;
+  icon?: string;
+  badge?: BilingualText;
+  title: BilingualText;
+  content: BilingualText;
+  instruction?: BilingualText;
+}
+
 export interface PolicyPageConfig {
   title: BilingualText;
   subtitle?: BilingualText;
@@ -136,7 +148,8 @@ export interface DeliveryPaymentConfig {
   outsideDhakaFee: number;
   promoNotice: BilingualText;
   paymentMethodsTitle: BilingualText;
-  paymentMethods: PolicySectionItem[];
+  paymentMethodsSubtitle?: BilingualText;
+  paymentMethods: PaymentMethodItem[];
 }
 
 export interface SiteSettingsConfig {
