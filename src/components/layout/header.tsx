@@ -21,6 +21,7 @@ function HeaderContent() {
   const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [language, setLanguage] = useState<"bn" | "en">("bn");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Lock body scroll when mobile menu is open
@@ -130,10 +131,31 @@ function HeaderContent() {
               <span className="hidden md:inline text-xs">WhatsApp চ্যাট</span>
             </a>
             <span className="opacity-40">|</span>
-            <div className="flex items-center gap-1 text-xs">
-              <span className="font-semibold text-bamboo-tan">বাংলা</span>
-              <span className="opacity-40">/</span>
-              <span className="opacity-70 hover:opacity-100 cursor-pointer">ENG</span>
+            <div className="flex items-center bg-black/25 rounded-full p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setLanguage("bn")}
+                className={`px-2 py-0.5 rounded-full font-medium transition-all ${
+                  language === "bn"
+                    ? "bg-bamboo-tan text-primary font-bold shadow-xs"
+                    : "text-on-primary/80 hover:text-on-primary"
+                }`}
+                aria-label="Switch language to Bangla"
+              >
+                বাংলা
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage("en")}
+                className={`px-2 py-0.5 rounded-full font-medium transition-all ${
+                  language === "en"
+                    ? "bg-bamboo-tan text-primary font-bold shadow-xs"
+                    : "text-on-primary/80 hover:text-on-primary"
+                }`}
+                aria-label="Switch language to English"
+              >
+                ENG
+              </button>
             </div>
           </div>
         </div>
@@ -326,15 +348,15 @@ function HeaderContent() {
               </span>
             </button>
 
-            {/* Admin / Secure Panel Link */}
+            {/* Customer Account / Dashboard Link */}
             <Link
-              href={siteConfig.adminPath}
-              title="নিরাপদ অ্যাডমিন প্যানেল"
-              aria-label="Admin Panel"
+              href="/account"
+              title="আমার অ্যাকাউন্ট ও অর্ডার ড্যাশবোর্ড"
+              aria-label="আমার অ্যাকাউন্ট"
               onClick={closeAllMenus}
-              className="w-8 h-8 rounded-full bg-primary hover:bg-success-leaf transition-colors flex items-center justify-center ml-1 text-on-primary shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              className="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
             >
-              <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+              <span className="material-symbols-outlined text-[22px]">person</span>
             </Link>
           </div>
         </div>
@@ -540,8 +562,22 @@ function HeaderContent() {
                 );
               })}
 
-              {/* Mobile Quick Links: Wishlist & Recently Viewed */}
+              {/* Mobile Quick Links: Account, Wishlist & Recently Viewed */}
               <div className="pt-2 border-t border-border-warm mt-1 flex flex-col gap-1">
+                <Link
+                  href="/account"
+                  onClick={closeAllMenus}
+                  className="flex items-center justify-between px-4 py-2.5 rounded-xl text-primary font-medium hover:bg-surface-container transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[20px] text-primary">person</span>
+                    <span>আমার অ্যাকাউন্ট ও অর্ডার ট্র্যাক</span>
+                  </span>
+                  <span className="material-symbols-outlined text-[16px] text-muted-olive">
+                    chevron_right
+                  </span>
+                </Link>
+
                 <Link
                   href="/wishlist"
                   onClick={closeAllMenus}
