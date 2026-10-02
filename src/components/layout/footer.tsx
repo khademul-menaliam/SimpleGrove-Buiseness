@@ -34,7 +34,7 @@ export function Footer() {
 
             <div className="flex items-center gap-2 text-bamboo-tan text-xs font-medium pt-1">
               <span className="material-symbols-outlined text-[18px]">verified</span>
-              <span>শতভাগ প্রাকৃতিক পাহাড়ি তল্লা বাঁশ ও লোকজ কারিগর মর্যাদা</span>
+              <span>শতভাগ নিরাপদ ফুড-গ্রেড উপকরণ ও নির্ভরযোগ্য কোয়ালিটি নিশ্চয়তা</span>
             </div>
           </div>
 
@@ -204,7 +204,7 @@ export function Footer() {
         {/* Copyright */}
         <div className="text-center text-xs text-on-primary-container/80 border-t border-primary-container/40 pt-6">
           <p>
-            © {new Date().getFullYear()} {siteConfig.name}. সর্বস্বত্ব সংরক্ষিত। গ্রামীণ ঐতিহ্যের টেকসই হস্তশিল্প।
+            © {new Date().getFullYear()} {siteConfig.name}. সর্বস্বত্ব সংরক্ষিত। নিরাপদ ও নির্ভরযোগ্য দৈনন্দিন লাইফস্টাইল এসেনশিয়ালস।
           </p>
         </div>
       </div>

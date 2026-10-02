@@ -15,7 +15,7 @@ function HeaderContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { itemCount, subtotal, setIsCartOpen, wishlist } = useCart();
+  const { itemCount, subtotal, setIsCartOpen, wishlist, recentlyViewed } = useCart();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
@@ -562,46 +562,75 @@ function HeaderContent() {
                 );
               })}
 
-              {/* Mobile Quick Links: Account, Wishlist & Recently Viewed */}
-              <div className="pt-2 border-t border-border-warm mt-1 flex flex-col gap-1">
+              {/* Mobile Quick Links: Visual Quick-Action Cards */}
+              <div className="pt-3 border-t border-border-warm mt-2 space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  {/* Wishlist Card */}
+                  <Link
+                    href="/wishlist"
+                    onClick={closeAllMenus}
+                    className="flex items-center gap-2.5 p-3 rounded-2xl bg-rose-50/80 hover:bg-rose-100/70 border border-rose-200/70 transition-all group"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+                      <span className="material-symbols-outlined text-[20px]">
+                        favorite
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-neutral-900 truncate">
+                        পছন্দের তালিকা
+                      </p>
+                      <p className="text-[10px] text-rose-700 font-medium">
+                        {wishlist.length > 0 ? `${wishlist.length}টি পণ্য` : "খালি"}
+                      </p>
+                    </div>
+                  </Link>
+
+                  {/* Recently Viewed History Card */}
+                  <Link
+                    href="/recently-viewed"
+                    onClick={closeAllMenus}
+                    className="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50/80 hover:bg-amber-100/70 border border-amber-200/70 transition-all group"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-bamboo-tan text-primary flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+                      <span className="material-symbols-outlined text-[20px]">
+                        history
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-neutral-900 truncate">
+                        সম্প্রতি দেখা
+                      </p>
+                      <p className="text-[10px] text-amber-800 font-medium">
+                        {recentlyViewed.length > 0 ? `${recentlyViewed.length}টি দেখা` : "ব্রাউজ করুন"}
+                      </p>
+                    </div>
+                  </Link>
+                </div>
+
+                {/* Account & Order Tracking Card */}
                 <Link
                   href="/account"
                   onClick={closeAllMenus}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-xl text-primary font-medium hover:bg-surface-container transition-colors"
+                  className="flex items-center justify-between p-3 rounded-2xl bg-surface-subtle hover:bg-surface-warm border border-border-warm transition-all group"
                 >
-                  <span className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[20px] text-primary">person</span>
-                    <span>আমার অ্যাকাউন্ট ও অর্ডার ট্র্যাক</span>
-                  </span>
-                  <span className="material-symbols-outlined text-[16px] text-muted-olive">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+                      <span className="material-symbols-outlined text-[20px]">
+                        person
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-neutral-900">
+                        আমার অ্যাকাউন্ট ও অর্ডার ট্র্যাক
+                      </p>
+                      <p className="text-[10px] text-neutral-500">
+                        অর্ডার স্ট্যাটাস, ট্র্যাকিং ও প্রোফাইল
+                      </p>
+                    </div>
+                  </div>
+                  <span className="material-symbols-outlined text-[18px] text-neutral-400 group-hover:translate-x-0.5 transition-transform">
                     chevron_right
-                  </span>
-                </Link>
-
-                <Link
-                  href="/wishlist"
-                  onClick={closeAllMenus}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-xl text-primary font-medium hover:bg-surface-container transition-colors"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[20px] text-error">favorite</span>
-                    <span>পছন্দের তালিকা (Wishlist)</span>
-                  </span>
-                  {wishlist.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-error text-on-primary text-xs font-bold">
-                      {wishlist.length}
-                    </span>
-                  )}
-                </Link>
-
-                <Link
-                  href="/recently-viewed"
-                  onClick={closeAllMenus}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-xl text-primary font-medium hover:bg-surface-container transition-colors"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[20px] text-secondary">history</span>
-                    <span>সম্প্রতি দেখা পণ্য (History)</span>
                   </span>
                 </Link>
               </div>

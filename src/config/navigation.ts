@@ -12,11 +12,6 @@ export const mainNavigation: NavItem[] = [
     href: "/",
   },
   {
-    title: "Shop All",
-    titleBn: "সকল পণ্য",
-    href: "/shop",
-  },
-  {
     title: "Categories",
     titleBn: "ক্যাটাগরি",
     href: "/shop#categories",
@@ -34,6 +29,12 @@ export const mainNavigation: NavItem[] = [
     badge: "অফার",
   },
   {
+    title: "Trending Gadgets",
+    titleBn: "ট্রেন্ডিং গ্যাজেট",
+    href: "/shop?category=trending",
+    badge: "নতুন",
+  },
+  {
     title: "Contact & Custom",
     titleBn: "যোগাযোগ ও কাস্টম",
     href: "/contact",
@@ -42,18 +43,18 @@ export const mainNavigation: NavItem[] = [
 
 export const footerNavigation = {
   categories: [
-    { titleBn: "বাঁশের সিলিং ল্যাম্প", href: "/shop?category=lampshade" },
-    { titleBn: "টেবিল ও ওয়াল ল্যাম্প", href: "/shop?category=lampshade" },
-    { titleBn: "কম্বো প্যাক অফার", href: "/shop?category=combo" },
-    { titleBn: "ব্যাম্বু ফুলদানি কালেকশন", href: "/shop?category=vase" },
-    { titleBn: "বাঁশের ট্রে ও ফলঝুড়ি", href: "/shop?category=basket" },
+    { titleBn: "বেবি ফিডিং ও কেয়ার সেট", href: "/shop?category=baby-care" },
+    { titleBn: "ইনসুলেটেড ওয়াটার বটল", href: "/shop?category=drinkware" },
+    { titleBn: "ট্রেন্ডিং ও স্মার্ট গ্যাজেটস", href: "/shop?category=trending" },
+    { titleBn: "লাইফস্টাইল ও হোম এক্সেসরিজ", href: "/shop?category=lifestyle" },
   ],
   quickLinks: [
     { titleBn: "সকল পণ্য ক্যাটালগ", href: "/shop" },
-    { titleBn: "পছন্দের তালিকা (Wishlist)", href: "/wishlist" },
-    { titleBn: "সম্প্রতি দেখা পণ্য (History)", href: "/recently-viewed" },
-    { titleBn: "শপিং কার্ট", href: "/cart" },
-    { titleBn: "কাস্টম অর্ডার আবেদন", href: "/contact" },
+    { titleBn: "বেবি ফিডিং কালেকশন", href: "/shop?category=baby-care" },
+    { titleBn: "ড্রিংকওয়্যার ও বোতল", href: "/shop?category=drinkware" },
+    { titleBn: "স্মার্ট গ্যাজেট ডিলস", href: "/shop?category=trending" },
+    { titleBn: "অর্ডার ট্র্যাকিং", href: "/account" },
+    { titleBn: "যোগাযোগ ও সহায়তা", href: "/contact" },
   ],
   customerService: [
     { titleBn: "রিটার্ন ও রিফান্ড পলিসি", href: "/return-and-refund" },
@@ -63,4 +64,3 @@ export const footerNavigation = {
     { titleBn: "সরাসরি যোগাযোগ", href: "/contact" },
   ],
 };
-

@@ -71,12 +71,12 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   name: "SimpleGrove",
   nameBn: "SimpleGrove (সিম্পলগ্রোভ)",
-  tagline: "Pure Botanical & Artisanal Living",
-  taglineBn: "শতভাগ প্রাকৃতিক ও টেকসই বাঁশ-বেতের কারুশিল্প • বিশুদ্ধ নান্দনিক আলো",
+  tagline: "Daily Essentials Made Safe, Simple & Stylish",
+  taglineBn: "নিরাপদ, সহজ ও প্রিমিয়াম দৈনন্দিন প্রয়োজনীয় লাইফস্টাইল প্রডাক্টস",
   description:
-    "SimpleGrove offers handcrafted sustainable bamboo lampshades, cane home decor, hanging lights, and artisanal living accessories handwoven by master craftsmen.",
+    "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep.",
   descriptionBn:
-    "সিম্পলগ্রোভ (SimpleGrove) - প্রাকৃতিক বাঁশ ও বেতের নিখুঁত কারুকাজে তৈরি পরিবেশবান্ধব ল্যাম্পশেড, হোম ডেকর, ঝুড়ি ও আধুনিক লিভিং এক্সেসরিজ। ঘরে আনুন প্রকৃতির প্রশান্তি ও নান্দনিক উষ্ণ আলো।",
+    "সিম্পলগ্রোভ (SimpleGrove) - নিরাপদ ফুড-গ্রেড বেবি ফিডিং সেট, প্রিমিয়াম ওয়াটার বটল ও ট্রেন্ডিং দৈনন্দিন প্রয়োজনীয় লাইফস্টাইল পণ্য সরাসরি আপনার দোরগোড়ায়।",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://simplegrove.com",
   adminPath: "/secure-panel",
   logo: {
