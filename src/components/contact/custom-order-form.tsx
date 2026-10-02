@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLanguage } from "@/context/language-context";
 
 export function CustomOrderForm() {
+  const { isEn } = useLanguage();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -36,14 +38,14 @@ export function CustomOrderForm() {
       <div className="flex items-center justify-between pb-4 mb-6 border-b border-border-warm">
         <div>
           <span className="font-label-sm text-xs text-secondary uppercase tracking-widest font-semibold block">
-            বুটিক কাস্টমাইজেশন
+            {isEn ? "Direct Inquiries & Custom Orders" : "সরাসরি সহায়তা ও কাস্টম অর্ডার"}
           </span>
           <h2 className="font-headline-lg text-xl sm:text-2xl font-bold text-primary mt-1">
-            কাস্টম ডিজাইনের রিকোয়েস্ট পাঠান
+            {isEn ? "Send Us a Message / Inquire" : "আমাদের বার্তা পাঠান / অনুসন্ধান"}
           </h2>
         </div>
         <span className="material-symbols-outlined text-bamboo-tan text-[36px]">
-          architecture
+          support_agent
         </span>
       </div>
 
@@ -55,10 +57,14 @@ export function CustomOrderForm() {
             </span>
           </div>
           <h3 className="font-headline-sm text-xl font-bold text-primary">
-            রিকোয়েস্টটি সফলভাবে গৃহীত হয়েছে!
+            {isEn ? "Request Successfully Received!" : "রিকোয়েস্টটি সফলভাবে গৃহীত হয়েছে!"}
           </h3>
           <p className="text-sm text-on-surface-variant max-w-md mx-auto">
-            ধন্যবাদ <strong>{fullName}</strong>! আমাদের ডিজাইন ও কারিগর টিম আগামী ২৪ ঘণ্টার মধ্যে আপনার সাথে ফোন ({phone}) অথবা হোয়াটসঅ্যাপে যোগাযোগ করে বিস্তারিত বাজেট ও নকশার স্কেচ শেয়ার করবে।
+            {isEn ? (
+              <>Thank you <strong>{fullName}</strong>! Our customer care team will contact you via phone ({phone}) or WhatsApp within 24 hours.</>
+            ) : (
+              <>ধন্যবাদ <strong>{fullName}</strong>! আমাদের কাস্টমার কেয়ার টিম আগামী ২৪ ঘণ্টার মধ্যে আপনার সাথে ফোন ({phone}) অথবা হোয়াটসঅ্যাপে যোগাযোগ করবে।</>
+            )}
           </p>
           <button
             onClick={() => {
@@ -72,9 +78,9 @@ export function CustomOrderForm() {
               setSpecialNotes("");
               setFileName(null);
             }}
-            className="px-6 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors"
+            className="px-6 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors cursor-pointer"
           >
-            নতুন রিকোয়েস্ট পাঠান
+            {isEn ? "Send Another Message" : "নতুন বার্তা পাঠান"}
           </button>
         </div>
       ) : (
@@ -83,37 +89,37 @@ export function CustomOrderForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-xs sm:text-sm font-semibold text-primary">
-                আপনার নাম (Full Name) <span className="text-error">*</span>
+                {isEn ? "Full Name" : "আপনার নাম"} <span className="text-error">*</span>
               </label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="যেমন: তারিকুল ইসলাম"
+                placeholder={isEn ? "e.g., Tariqul Islam" : "যেমন: তারিকুল ইসলাম"}
                 className="px-4 py-2.5 rounded-xl bg-surface-cream text-on-surface text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
               />
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-xs sm:text-sm font-semibold text-primary">
-                মোবাইল নম্বর (Phone Number) <span className="text-error">*</span>
+                {isEn ? "Phone Number" : "মোবাইল নম্বর"} <span className="text-error">*</span>
               </label>
               <input
                 type="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="০১৭XXXXXXXX"
+                placeholder="017XXXXXXXX"
                 className="px-4 py-2.5 rounded-xl bg-surface-cream text-on-surface text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
               />
             </div>
           </div>
 
-          {/* Row 2: Email & Category Dropdown */}
+          {/* Row 2: Email & Subject */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-xs sm:text-sm font-semibold text-primary">
-                ইমেইল (ঐচ্ছিক)
+                {isEn ? "Email (Optional)" : "ইমেইল (ঐচ্ছিক)"}
               </label>
               <input
                 type="email"
@@ -125,7 +131,7 @@ export function CustomOrderForm() {
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-xs sm:text-sm font-semibold text-primary">
-                কাঙ্ক্ষিত পণ্যের ধরন <span className="text-error">*</span>
+                {isEn ? "Inquiry Category" : "জিজ্ঞাসার ধরন"} <span className="text-error">*</span>
               </label>
               <div className="relative">
                 <select
@@ -134,12 +140,13 @@ export function CustomOrderForm() {
                   onChange={(e) => setCraftType(e.target.value)}
                   className="w-full appearance-none px-4 py-2.5 rounded-xl bg-surface-cream text-on-surface text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all pr-10 cursor-pointer"
                 >
-                  <option value="" disabled>ক্যাটাগরি নির্বাচন করুন</option>
-                  <option value="ceiling-lamp">সিলিং ল্যাম্পশেড (Ceiling Lamp)</option>
-                  <option value="restaurant-lighting">রেস্তোরাঁর অ্যাম্বিয়েন্স লাইটিং (Restaurant Lighting)</option>
-                  <option value="resort-furniture">রিসোর্টের ফার্নিচার ও স্টোরেজ র‍্যাক</option>
-                  <option value="home-decor">কম্বো হোম ডেকর সেট ও ফুলদানি</option>
-                  <option value="custom-other">অন্যান্য কাস্টমাইজড কনসেপ্ট</option>
+                  <option value="" disabled>{isEn ? "Select Category" : "ক্যাটাগরি নির্বাচন করুন"}</option>
+                  <option value="baby-care">{isEn ? "Baby Care & Feeding Sets" : "বেবি কেয়ার ও ফিডিং সেট"}</option>
+                  <option value="drinkware">{isEn ? "Hydration & Water Bottles" : "ওয়াটার বটল ও ড্রিঙ্কওয়্যার"}</option>
+                  <option value="trending">{isEn ? "Smart Gadgets & Small Electronics" : "স্মার্ট গ্যাজেট ও ইলেকট্রনিক্স"}</option>
+                  <option value="lifestyle">{isEn ? "Lifestyle, Decor & Handicrafts" : "লাইফস্টাইল ও হোম ডেকর"}</option>
+                  <option value="bulk-order">{isEn ? "Bulk Order & Corporate Gift" : "বাল্ক অর্ডার ও কর্পোরেট গিফট"}</option>
+                  <option value="other">{isEn ? "Other Questions" : "অন্যান্য জিজ্ঞাসা"}</option>
                 </select>
                 <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-olive text-[20px]">
                   expand_more
@@ -148,30 +155,29 @@ export function CustomOrderForm() {
             </div>
           </div>
 
-          {/* Row 3: Dimensions and Quantity */}
+          {/* Row 3: Quantity */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-xs sm:text-sm font-semibold text-primary">
-                সম্ভাব্য সাইজ বা পরিমাপ
+                {isEn ? "Quantity (If ordering items)" : "পরিমাণ (কত পিস প্রয়োজন)"}
               </label>
               <input
-                type="text"
-                value={dimensions}
-                onChange={(e) => setDimensions(e.target.value)}
-                placeholder="যেমন: উচ্চতা ২০ ইঞ্চি, ব্যাস ১৮ ইঞ্চি"
+                type="number"
+                min={1}
+                value={quantity}
+                onChange={(e) => setQuantity(Number(e.target.value))}
                 className="px-4 py-2.5 rounded-xl bg-surface-cream text-on-surface text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
               />
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-xs sm:text-sm font-semibold text-primary">
-                পরিমাণ (কত পিস প্রয়োজন) <span className="text-error">*</span>
+                {isEn ? "Preferred Delivery Location" : "ডেলিভারি লোকেশন"}
               </label>
               <input
-                type="number"
-                min={1}
-                required
-                value={quantity}
-                onChange={(e) => setQuantity(Number(e.target.value))}
+                type="text"
+                value={dimensions}
+                onChange={(e) => setDimensions(e.target.value)}
+                placeholder={isEn ? "e.g., Dhanmondi, Dhaka" : "যেমন: ধানমন্ডি, ঢাকা"}
                 className="px-4 py-2.5 rounded-xl bg-surface-cream text-on-surface text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
               />
             </div>
@@ -180,7 +186,7 @@ export function CustomOrderForm() {
           {/* File Upload Zone */}
           <div className="flex flex-col gap-1">
             <label className="text-xs sm:text-sm font-semibold text-primary">
-              রেফারেন্স ছবি বা স্কেচ আপলোড করুন
+              {isEn ? "Attach Reference Image or Document" : "রেফারেন্স ছবি বা ফাইল যুক্ত করুন"}
             </label>
             <div
               onClick={() => document.getElementById("fileInput")?.click()}
@@ -199,10 +205,10 @@ export function CustomOrderForm() {
                 </span>
               </div>
               <p className="font-semibold text-sm text-primary mb-0.5">
-                {fileName ? `নির্বাচিত ফাইল: ${fileName}` : "ছবি ড্র্যাগ করুন অথবা ক্লিক করে ব্রাউজ করুন"}
+                {fileName ? (isEn ? `Selected file: ${fileName}` : `নির্বাচিত ফাইল: ${fileName}`) : (isEn ? "Click or drag to attach file" : "ছবি ড্র্যাগ করুন অথবা ক্লিক করে ব্রাউজ করুন")}
               </p>
               <p className="text-xs text-muted-olive">
-                সাপোর্টেড ফরম্যাট: JPG, PNG, WEBP বা PDF (সর্বোচ্চ ১০ মেগাবাইট)
+                {isEn ? "Supported formats: JPG, PNG, WEBP, PDF (Max 10MB)" : "সাপোর্টেড ফরম্যাট: JPG, PNG, WEBP বা PDF (সর্বোচ্চ ১০ মেগাবাইট)"}
               </p>
             </div>
           </div>
@@ -210,13 +216,13 @@ export function CustomOrderForm() {
           {/* Detailed Specifications Textarea */}
           <div className="flex flex-col gap-1">
             <label className="text-xs sm:text-sm font-semibold text-primary">
-              আপনার বিশেষ চাহিদা বা বিস্তারিত বিবরণ লিখুন
+              {isEn ? "Your Message or Special Requirements" : "আপনার বার্তা বা বিস্তারিত বিবরণ লিখুন"}
             </label>
             <textarea
               rows={4}
               value={specialNotes}
               onChange={(e) => setSpecialNotes(e.target.value)}
-              placeholder="বাঁশের প্যাটার্ন, ফিনিশিং শেড (ন্যাচারাল/ডার্ক বার্নিশ), কোনো নির্দিষ্ট হোল্ডার ফ্রেম প্রয়োজন কি না ইত্যাদি উল্লেখ করুন..."
+              placeholder={isEn ? "Enter your question, delivery requirement, or order details here..." : "আপনার প্রশ্ন, ডেলিভারি রিকোয়ারমেন্ট বা বিস্তারিত এখানে লিখুন..."}
               className="px-4 py-2.5 rounded-xl bg-surface-cream text-on-surface text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all resize-y"
             />
           </div>
@@ -227,7 +233,10 @@ export function CustomOrderForm() {
               info
             </span>
             <p className="text-xs text-on-surface-variant leading-relaxed">
-              <strong className="font-semibold text-primary">বিজ্ঞপ্তি:</strong> আমাদের ডিজাইন টিম ২৪ ঘণ্টার মধ্যে আপনার সাথে ফোন বা হোয়াটসঅ্যাপে বিস্তারিত আলোচনা ও প্রাথমিক কোটেশন শেয়ার করবে।
+              <strong className="font-semibold text-primary">{isEn ? "Note:" : "বিজ্ঞপ্তি:"}</strong>{" "}
+              {isEn
+                ? "Our support team will review your message and reach out via WhatsApp or phone within 24 hours."
+                : "আমাদের কাস্টমার কেয়ার টিম ২৪ ঘণ্টার মধ্যে আপনার সাথে ফোন বা হোয়াটসঅ্যাপে বিস্তারিত আলোচনা করবে।"}
             </p>
           </div>
 
@@ -235,13 +244,13 @@ export function CustomOrderForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-4 px-6 rounded-xl bg-primary text-on-primary font-bold text-base hover:bg-success-leaf transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+            className="w-full py-4 px-6 rounded-xl bg-primary text-on-primary font-bold text-base hover:bg-success-leaf transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg cursor-pointer"
           >
             {isSubmitting ? (
-              <span>জমা হচ্ছে...</span>
+              <span>{isEn ? "Submitting..." : "জমা হচ্ছে..."}</span>
             ) : (
               <>
-                <span>কাস্টম রিকোয়েস্ট জমা দিন (Submit Request)</span>
+                <span>{isEn ? "Send Message (Submit Request)" : "বার্তা জমা দিন (Submit Request)"}</span>
                 <span className="material-symbols-outlined text-[22px]">send</span>
               </>
             )}
