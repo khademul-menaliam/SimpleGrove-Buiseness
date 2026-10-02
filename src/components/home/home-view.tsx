@@ -500,9 +500,7 @@ export function HomeView({ products, categories }: HomeViewProps) {
                 {"★★★★★"}
               </div>
               <p className="text-xs sm:text-sm text-neutral-700 italic mb-4 leading-relaxed">
-                {isEn
-                  ? "“The baby feeding bowl and spoon set is fantastic! The suction base keeps the bowl firmly in place. High food-grade quality and super soft.”"
-                  : "“বেবি ফিডিং বোল ও চামচ সেটটি দারুণ! বাটি টেবিল থেকে উল্টে পড়ার কোনো ভয় নেই। সিলিকন কোয়ালিটি সত্যিই ফুড-গ্রেড এবং সফট।”"}
+                “বেবি ফিডিং বোল ও চামচ সেটটি দারুণ! বাটি টেবিল থেকে উল্টে পড়ার কোনো ভয় নেই। সিলিকন কোয়ালিটি সত্যিই ফুড-গ্রেড এবং সফট।”
               </p>
               <div>
                 <p className="text-xs font-bold text-neutral-900">
@@ -519,9 +517,7 @@ export function HomeView({ products, categories }: HomeViewProps) {
                 {"★★★★★"}
               </div>
               <p className="text-xs sm:text-sm text-neutral-700 italic mb-4 leading-relaxed">
-                {isEn
-                  ? "“The insulated tumbler keeps water ice-cold throughout the day. Perfect companion for office and gym workouts.”"
-                  : "“ইনসুলেটেড বোতলটি সত্যিই সারাদিন পানি বরফ ঠান্ডা রাখে। জিম এবং অফিসের জন্য নিখুঁত পছন্দ।”"}
+                “ইনসুলেটেড বোতলটি সত্যিই সারাদিন পানি বরফ ঠান্ডা রাখে। জিম এবং অফিসের জন্য নিখুঁত পছন্দ।”
               </p>
               <div>
                 <p className="text-xs font-bold text-neutral-900">
@@ -538,9 +534,7 @@ export function HomeView({ products, categories }: HomeViewProps) {
                 {"★★★★★"}
               </div>
               <p className="text-xs sm:text-sm text-neutral-700 italic mb-4 leading-relaxed">
-                {isEn
-                  ? "“Smart temperature flask and blender are both super useful. Received in 2 days with Cash on Delivery!”"
-                  : "“স্মার্ট টেম্পারেচার ফ্লাস্ক ও পোর্টেবল ব্লেন্ডার দুটোই দারুণ কার্যকর। ক্যাশ অন ডেলিভারিতে ২ দিনেই হাতে পেয়েছি।”"}
+                “স্মার্ট টেম্পারেচার ফ্লাস্ক ও পোর্টেবল ব্লেন্ডার দুটোই দারুণ কার্যকর। ক্যাশ অন ডেলিভারিতে ২ দিনেই হাতে পেয়েছি।”
               </p>
               <div>
                 <p className="text-xs font-bold text-neutral-900">

@@ -22,7 +22,7 @@ export function ShopCatalogClient({
   const { isEn, language } = useLanguage();
 
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
-  const [inStockOnly, setInStockOnly] = useState<boolean>(true);
+  const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<string>("default");
 
   const filterChips = [
@@ -175,22 +175,32 @@ export function ShopCatalogClient({
 
           {/* Controls: Stock Toggle & Sort Dropdown */}
           <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0">
-            {/* In-Stock Toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <div className="relative">
-                <input
-                  type="checkbox"
-                  id="stockToggle"
-                  checked={inStockOnly}
-                  onChange={(e) => setInStockOnly(e.target.checked)}
-                  className="sr-only peer"
+            {/* In-Stock Toggle Button */}
+            <button
+              type="button"
+              role="switch"
+              id="stockToggle"
+              aria-checked={inStockOnly}
+              onClick={() => setInStockOnly((prev) => !prev)}
+              className="flex items-center gap-2 cursor-pointer select-none py-1.5 px-3 rounded-lg hover:bg-surface-container transition-colors group"
+            >
+              <div
+                className={`w-9 h-5 rounded-full transition-colors relative flex items-center px-0.5 ${
+                  inStockOnly ? "bg-primary" : "bg-neutral-300 dark:bg-neutral-600"
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform duration-200 ease-in-out ${
+                    inStockOnly ? "translate-x-4" : "translate-x-0"
+                  }`}
                 />
-                <div className="w-9 h-5 bg-surface-container-highest peer-checked:bg-primary-container rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-card after:rounded-full after:h-4 after:w-4 after:transition-all shadow-inner" />
               </div>
-              <span className="font-label-md text-xs sm:text-sm text-on-surface-variant font-medium whitespace-nowrap">
+              <span className={`font-label-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+                inStockOnly ? "text-primary font-bold" : "text-on-surface-variant"
+              }`}>
                 {isEn ? "In Stock Only" : "স্টকে আছে এমন পণ্য"}
               </span>
-            </label>
+            </button>
 
             {/* Sorting Select */}
             <div className="relative min-w-[170px]">

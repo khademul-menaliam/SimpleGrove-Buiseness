@@ -62,12 +62,16 @@ export function ProductCard({ product }: { product: Product }) {
           />
         </Link>
 
-        {/* Discount Badge */}
-        {product.discountBadge && (
+        {/* Discount / Out of Stock Badge */}
+        {!product.inStock ? (
+          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-neutral-800 text-white font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
+            {isEn ? "Out of Stock" : "স্টক আউট"}
+          </span>
+        ) : product.discountBadge ? (
           <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
             {product.discountBadge}
           </span>
-        )}
+        ) : null}
 
         {/* Wishlist Button */}
         <button
@@ -148,29 +152,44 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
 
           {/* CTAs */}
-          <div className="grid grid-cols-5 gap-1">
-            <button
-              type="button"
-              onClick={handleDirectOrder}
-              className="col-span-4 py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98"
-            >
-              <span>{isEn ? "Order" : "অর্ডার"}</span>
-              <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
-                shopping_cart_checkout
-              </span>
-            </button>
-            <button
-              type="button"
-              aria-label={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
-              onClick={handleQuickAdd}
-              className="col-span-1 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors flex items-center justify-center border border-border-warm/60 active:scale-95"
-              title={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
-            >
-              <span className="material-symbols-outlined text-[16px] sm:text-[17px]">
-                add_shopping_cart
-              </span>
-            </button>
-          </div>
+          {product.inStock ? (
+            <div className="grid grid-cols-5 gap-1">
+              <button
+                type="button"
+                onClick={handleDirectOrder}
+                className="col-span-4 py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98"
+              >
+                <span>{isEn ? "Order" : "অর্ডার"}</span>
+                <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
+                  shopping_cart_checkout
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
+                onClick={handleQuickAdd}
+                className="col-span-1 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors flex items-center justify-center border border-border-warm/60 active:scale-95"
+                title={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
+              >
+                <span className="material-symbols-outlined text-[16px] sm:text-[17px]">
+                  add_shopping_cart
+                </span>
+              </button>
+            </div>
+          ) : (
+            <div className="w-full">
+              <button
+                type="button"
+                disabled
+                className="w-full py-2 px-2 rounded-lg bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 font-label-md text-[11px] sm:text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-1"
+              >
+                <span className="material-symbols-outlined text-[14px]">
+                  block
+                </span>
+                <span>{isEn ? "Stock Out" : "স্টক শেষ"}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
