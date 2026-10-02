@@ -1,5 +1,16 @@
-import { redirect } from "next/navigation";
+import React from "react";
+import { Metadata } from "next";
+import { cmsService } from "@/services/cms-service";
+import { PolicyClientView } from "@/components/policies/policy-client-view";
 
-export default function TermsRedirect() {
-  redirect("/terms-and-conditions");
+export const metadata: Metadata = {
+  title: "শর্তাবলী ও নীতিমালা | SimpleGrove Terms",
+  description: "SimpleGrove এর সাথে কেনাকাটার সাধারণ শর্তাবলী ও নীতিমালা।",
+};
+
+export const revalidate = 0;
+
+export default async function TermsPage() {
+  const cms = await cmsService.getCmsData();
+  return <PolicyClientView policy={cms.termsPage} />;
 }

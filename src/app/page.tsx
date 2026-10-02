@@ -1,10 +1,17 @@
 import React from "react";
 import { productService } from "@/services/product-service";
+import { cmsService } from "@/services/cms-service";
 import { HomeView } from "@/components/home/home-view";
 
-export default async function HomePage() {
-  const allProducts = await productService.getAllProducts();
-  const categories = await productService.getAllCategories();
+export const revalidate = 60; // Cache for 60s with instant responses
 
-  return <HomeView products={allProducts} categories={categories} />;
+export default async function HomePage() {
+  const [allProducts, categories, cmsData] = await Promise.all([
+    productService.getAllProducts(),
+    productService.getAllCategories(),
+    cmsService.getCmsData(),
+  ]);
+
+  return <HomeView products={allProducts} categories={categories} cms={cmsData} />;
 }
+

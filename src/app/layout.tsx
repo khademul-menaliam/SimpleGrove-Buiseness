@@ -4,10 +4,7 @@ import "./globals.css";
 import { defaultSEO } from "@/config/seo";
 import { LanguageProvider } from "@/context/language-context";
 import { CartProvider } from "@/context/cart-context";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
-import { CartDrawer } from "@/components/cart/cart-drawer";
-import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
+import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
 import { OrganizationJsonLd } from "@/components/seo/structured-data";
 
 const inter = Inter({
@@ -23,9 +20,9 @@ const playfair = Playfair_Display({
 });
 
 const hindSiliguri = Hind_Siliguri({
-  variable: "--font-hind",
   weight: ["400", "500", "600", "700"],
   subsets: ["bengali"],
+  variable: "--font-hind",
   display: "swap",
 });
 
@@ -53,11 +50,7 @@ export default function RootLayout({
       <body className="bg-surface text-on-surface antialiased min-h-screen flex flex-col selection:bg-bamboo-tan selection:text-primary">
         <LanguageProvider>
           <CartProvider>
-            <Header />
-            <main className="flex-1 pt-28">{children}</main>
-            <CartDrawer />
-            <WhatsAppBubble />
-            <Footer />
+            <StoreLayoutShell>{children}</StoreLayoutShell>
           </CartProvider>
         </LanguageProvider>
       </body>

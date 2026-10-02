@@ -1,0 +1,31 @@
+"use client";
+
+import React from "react";
+import { usePathname } from "next/navigation";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
+
+interface StoreLayoutShellProps {
+  children: React.ReactNode;
+}
+
+export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith("/secure-panel") || pathname?.startsWith("/admin");
+
+  if (isAdminRoute) {
+    return <div className="min-h-screen bg-surface w-full">{children}</div>;
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="flex-1 pt-28">{children}</main>
+      <CartDrawer />
+      <WhatsAppBubble />
+      <Footer />
+    </>
+  );
+}
