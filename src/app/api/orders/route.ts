@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({ success: true, order }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { success: false, error: "অর্ডার প্রক্রিয়াকরণে ব্যর্থ হয়েছে।" },
       { status: 500 }

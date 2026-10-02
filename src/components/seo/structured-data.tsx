@@ -53,8 +53,7 @@ export function ProductJsonLd({ product }: { product: Product }) {
       "@type": "Offer",
       url: `${siteConfig.url}/products/${product.slug}`,
       priceCurrency: "BDT",
-      price: product.price,
-      priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      priceValidUntil: "2026-12-31",
       itemCondition: "https://schema.org/NewCondition",
       availability: product.inStock
         ? "https://schema.org/InStock"

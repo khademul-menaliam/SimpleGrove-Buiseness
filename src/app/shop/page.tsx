@@ -1,6 +1,5 @@
 import React, { Suspense } from "react";
 import { Metadata } from "next";
-import { siteConfig } from "@/config/site";
 import { productService } from "@/services/product-service";
 import { ShopCatalogClient } from "@/components/shop/shop-catalog-client";
 

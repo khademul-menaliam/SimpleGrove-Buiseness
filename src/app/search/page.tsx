@@ -1,0 +1,246 @@
+"use client";
+
+import React, { useState, useMemo, Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
+import { products } from "@/data/products";
+import { ProductCard } from "@/components/product/product-card";
+
+function SearchContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") || searchParams.get("search") || "";
+
+  const [query, setQuery] = useState(initialQuery);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("default");
+
+  const popularKeywords = [
+    "ঝিনুক ল্যাম্পশেড",
+    "সিলিং লাইট",
+    "কম্বো অফার",
+    "ফলঝুড়ি",
+    "ব্যাম্বু ফুলদানি",
+    "হাতে বোনা",
+  ];
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) {
+      router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+    }
+  };
+
+  const handleKeywordClick = (kw: string) => {
+    setQuery(kw);
+    router.push(`/search?q=${encodeURIComponent(kw)}`);
+  };
+
+  const handleClear = () => {
+    setQuery("");
+    router.push("/search");
+  };
+
+  const filteredProducts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = [...products];
+
+    if (q) {
+      list = list.filter((p) => {
+        return (
+          p.nameBn.toLowerCase().includes(q) ||
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.categoryNameBn.toLowerCase().includes(q) ||
+          p.bambooVariety.toLowerCase().includes(q) ||
+          p.shortDescriptionBn.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    if (selectedCategory !== "all") {
+      list = list.filter((p) => p.categorySlug === selectedCategory);
+    }
+
+    if (sortBy === "price-asc") {
+      list.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-desc") {
+      list.sort((a, b) => b.price - a.price);
+    } else if (sortBy === "popular") {
+      list.sort((a, b) => b.reviewCount - a.reviewCount);
+    }
+
+    return list;
+  }, [query, selectedCategory, sortBy]);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full pb-16">
+      {/* Breadcrumb Navigation */}
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-olive mb-6">
+        <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
+          <span className="material-symbols-outlined text-[16px]">home</span>
+          <span>হোম</span>
+        </Link>
+        <span className="opacity-40">/</span>
+        <Link href="/shop" className="hover:text-primary transition-colors">
+          শপ
+        </Link>
+        <span className="opacity-40">/</span>
+        <span className="text-primary font-semibold">অনুসন্ধান (Search)</span>
+      </nav>
+
+      {/* Search Bar Header */}
+      <div className="bg-surface-card rounded-2xl border border-border-warm p-6 sm:p-8 shadow-sm mb-8">
+        <div className="max-w-3xl mx-auto text-center mb-6">
+          <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mb-2">
+            পণ্য অনুসন্ধান করুন
+          </h1>
+          <p className="text-xs sm:text-sm text-on-surface-variant">
+            সিম্পলগ্রোভের হস্তশিল্প ক্যাটালগ থেকে আপনার কাঙ্ক্ষিত পণ্যটি খুঁজে নিন।
+          </p>
+        </div>
+
+        <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto relative flex items-center gap-2">
+          <div className="relative flex-1">
+            <span className="material-symbols-outlined absolute left-3.5 top-3 text-muted-olive text-[22px]">
+              search
+            </span>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="পণ্য, মডেল বা ক্যাটাগরির নাম লিখুন..."
+              className="w-full pl-11 pr-10 py-3 bg-surface-subtle rounded-xl border border-border-warm text-sm sm:text-base text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label="Clear search query"
+                className="absolute right-3 top-3 text-muted-olive hover:text-on-surface p-0.5 rounded-full"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            className="px-6 py-3 bg-primary text-on-primary rounded-xl font-semibold text-sm sm:text-base hover:bg-success-leaf transition-colors shadow-sm active:scale-95 shrink-0"
+          >
+            খুঁজুন
+          </button>
+        </form>
+
+        {/* Trending / Popular Keywords */}
+        <div className="max-w-3xl mx-auto mt-4 flex flex-wrap items-center justify-center gap-2">
+          <span className="text-xs text-muted-olive font-medium">জনপ্রিয় অনুসন্ধান:</span>
+          {popularKeywords.map((kw) => (
+            <button
+              key={kw}
+              type="button"
+              onClick={() => handleKeywordClick(kw)}
+              className="px-3 py-1 rounded-full bg-surface-subtle text-primary hover:bg-surface-container text-xs font-medium border border-border-warm transition-colors"
+            >
+              {kw}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Controls & Filter Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border-warm mb-6">
+        <div className="flex items-center gap-2 text-sm text-on-surface">
+          <span className="font-semibold text-primary">
+            {query ? `"${query}" এর জন্য ফলাফল:` : "ক্যাটালগের সকল পণ্য:"}
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-surface-container text-xs font-bold text-primary">
+            {filteredProducts.length}টি পণ্য
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Category Quick Filter */}
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-surface-card border border-border-warm text-xs sm:text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="all">সকল ক্যাটাগরি</option>
+            <option value="lampshade">বাঁশের ল্যাম্পশেড</option>
+            <option value="combo">কম্বো অফার</option>
+            <option value="basket">র‍্যাক ও বাস্কেট</option>
+            <option value="vase">ব্যাম্বু ফুলদানি</option>
+          </select>
+
+          {/* Sort Filter */}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-surface-card border border-border-warm text-xs sm:text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="default">সাজানো: ডিফল্ট</option>
+            <option value="popular">জনপ্রিয়তা অনুযায়ী</option>
+            <option value="price-asc">দাম: কম থেকে বেশি</option>
+            <option value="price-desc">দাম: বেশি থেকে কম</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Results Grid */}
+      {filteredProducts.length === 0 ? (
+        <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-4 max-w-xl mx-auto shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-muted-olive">
+            <span className="material-symbols-outlined text-[36px]">
+              search_off
+            </span>
+          </div>
+          <h2 className="font-headline-sm text-xl font-bold text-primary">
+            কোনো পণ্য পাওয়া যায়নি
+          </h2>
+          <p className="text-xs sm:text-sm text-on-surface-variant max-w-md leading-relaxed">
+            {query ? `"${query}" সম্পর্কিত কোনো পণ্য পাওয়া যায়নি।` : "নির্বাচিত ফিল্টারে কোনো ফলাফল নেই।"} বানান সঠিক আছে কিনা যাচাই করুন অথবা অন্য কি-ওয়ার্ড দিয়ে চেষ্টা করুন।
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setSelectedCategory("all");
+                setSortBy("default");
+              }}
+              className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-xs sm:text-sm hover:bg-success-leaf transition-colors shadow-md active:scale-95"
+            >
+              সকল ফিল্টার রিসেট করুন
+            </button>
+            <Link
+              href="/shop"
+              className="px-5 py-2.5 rounded-xl bg-surface-subtle text-primary font-semibold text-xs sm:text-sm hover:bg-surface-container transition-colors border border-border-warm active:scale-95"
+            >
+              সকল পণ্য দেখুন
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 w-full flex justify-center">
+          <div className="animate-spin w-8 h-8 rounded-full border-2 border-primary border-t-transparent" />
+        </div>
+      }
+    >
+      <SearchContent />
+    </Suspense>
+  );
+}

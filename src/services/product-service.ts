@@ -9,7 +9,7 @@ import { categories } from "@/data/categories";
  */
 // Dynamic product store that retains runtime admin edits and additions
 let dynamicProducts: Product[] = [...products];
-let dynamicCategories: Category[] = [...categories];
+const dynamicCategories: Category[] = [...categories];
 
 /**
  * Product Service Layer

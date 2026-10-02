@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { productService } from "@/services/product-service";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const products = await productService.getAllProducts();
     return NextResponse.json({ success: true, products });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "An error occurred";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -19,8 +20,9 @@ export async function POST(req: NextRequest) {
 
     const created = await productService.createProduct(body);
     return NextResponse.json({ success: true, product: created });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "An error occurred";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -38,8 +40,9 @@ export async function PUT(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, product: updated });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "An error occurred";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -53,7 +56,8 @@ export async function DELETE(req: NextRequest) {
 
     const deleted = await productService.deleteProduct(id);
     return NextResponse.json({ success: deleted });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "An error occurred";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

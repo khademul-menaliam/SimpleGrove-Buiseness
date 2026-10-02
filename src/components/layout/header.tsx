@@ -1,27 +1,25 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { mainNavigation } from "@/config/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
+import { products } from "@/data/products";
 
-export function Header() {
+function HeaderContent() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const { itemCount, subtotal, setIsCartOpen, wishlist } = useCart();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setSearchOpen(false);
-  }, [pathname]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -38,8 +36,12 @@ export function Header() {
   // Focus search input when search opens & handle Escape key
   useEffect(() => {
     if (searchOpen) {
-      setTimeout(() => searchInputRef.current?.focus(), 50);
+      const timer = setTimeout(() => searchInputRef.current?.focus(), 60);
+      return () => clearTimeout(timer);
     }
+  }, [searchOpen]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSearchOpen(false);
@@ -48,18 +50,55 @@ export function Header() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [searchOpen]);
+  }, []);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/shop?search=${encodeURIComponent(searchQuery.trim())}`;
+      setSearchOpen(false);
+      setMobileMenuOpen(false);
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     }
+  };
+
+  // Instant live suggestions as user types in search bar
+  const liveSuggestions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || q.length < 2) return [];
+    return products
+      .filter(
+        (p) =>
+          p.nameBn.toLowerCase().includes(q) ||
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.categoryNameBn.toLowerCase().includes(q)
+      )
+      .slice(0, 5);
+  }, [searchQuery]);
+
+  // Active link check helper
+  const isNavActive = (href: string) => {
+    if (href === "/") {
+      return pathname === "/";
+    }
+    if (href.includes("?")) {
+      const [targetPath, queryString] = href.split("?");
+      const targetParams = new URLSearchParams(queryString);
+      const targetCategory = targetParams.get("category");
+      const currentCategory = searchParams.get("category");
+      return pathname === targetPath && targetCategory === currentCategory;
+    }
+    return pathname === href && !searchParams.get("category");
+  };
+
+  const closeAllMenus = () => {
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
   };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-      {/* Top Hotline & Announcement Strip */}
+      {/* Top Announcement Strip */}
       <div className="bg-primary text-on-primary py-1 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between font-label-md text-xs sm:text-sm">
           <div className="flex items-center gap-2">
@@ -69,24 +108,27 @@ export function Header() {
             <a
               href={`tel:${siteConfig.hotline}`}
               className="hover:underline font-semibold"
+              aria-label={`Hotline call ${siteConfig.hotlineDisplay}`}
             >
               হটলাইন: {siteConfig.hotlineDisplay}
             </a>
             <span className="opacity-40">|</span>
-            <span className="hidden sm:inline">ডেলিভারি সারা বাংলাদেশে ক্যাশ অন ডেলিভারি</span>
+            <span className="hidden sm:inline">সারা দেশে ক্যাশ অন ডেলিভারি</span>
           </div>
+
           <div className="flex items-center gap-4">
             <a
               className="flex items-center gap-1 text-bamboo-tan hover:text-on-primary transition-colors font-medium"
               href={siteConfig.whatsappUrl}
               rel="noopener noreferrer"
               target="_blank"
+              aria-label="WhatsApp Chat"
             >
               <span className="material-symbols-outlined text-[15px]">chat</span>
               <span className="hidden md:inline text-xs">WhatsApp চ্যাট</span>
             </a>
             <span className="opacity-40">|</span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 text-xs">
               <span className="font-semibold text-bamboo-tan">বাংলা</span>
               <span className="opacity-40">/</span>
               <span className="opacity-70 hover:opacity-100 cursor-pointer">ENG</span>
@@ -96,14 +138,15 @@ export function Header() {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="h-20 bg-surface/90 backdrop-blur-xl border-b border-border-warm/50">
+      <div className="h-20 bg-surface/95 backdrop-blur-xl border-b border-border-warm/50">
         <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
-          {/* Logo & Brand Identity */}
+          {/* Left: Mobile Hamburger & Logo */}
           <div className="flex items-center gap-3 shrink-0">
-            {/* Mobile Hamburger Button */}
             <button
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              className="xl:hidden p-2 rounded-lg text-primary hover:bg-surface-container transition-colors"
+              type="button"
+              aria-label={mobileMenuOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
+              aria-expanded={mobileMenuOpen}
+              className="xl:hidden p-2 rounded-lg text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <span className="material-symbols-outlined text-[24px]">
@@ -111,7 +154,12 @@ export function Header() {
               </span>
             </button>
 
-            <Link href="/" className="flex items-center gap-2.5 group">
+            <Link
+              href="/"
+              onClick={closeAllMenus}
+              className="flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-primary rounded-lg"
+              aria-label={`${siteConfig.name} Home`}
+            >
               <div className="relative h-10 w-28 sm:w-36 flex items-center">
                 <Image
                   src={siteConfig.logo.src}
@@ -125,18 +173,16 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-1">
+          {/* Center: Desktop Navigation Links */}
+          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-1">
             {mainNavigation.map((item) => {
-              const isActive =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(item.href));
+              const active = isNavActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3 py-2 rounded-lg font-label-lg text-sm transition-all whitespace-nowrap relative ${
-                    isActive
+                  className={`px-3 py-2 rounded-lg font-label-lg text-sm transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary ${
+                    active
                       ? "bg-primary-container text-on-primary font-semibold shadow-sm"
                       : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
                   }`}
@@ -156,22 +202,32 @@ export function Header() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Search Trigger */}
             <button
-              aria-label="Search catalog"
+              type="button"
+              aria-label="পণ্য খুঁজুন"
+              aria-expanded={searchOpen}
               onClick={() => setSearchOpen(!searchOpen)}
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+              className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
+                searchOpen
+                  ? "bg-primary-container text-on-primary"
+                  : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+              }`}
             >
-              <span className="material-symbols-outlined text-[22px]">search</span>
+              <span className="material-symbols-outlined text-[22px]">
+                {searchOpen ? "close" : "search"}
+              </span>
             </button>
 
-            {/* Wishlist Icon */}
+            {/* Wishlist Link */}
             <Link
-              aria-label="Wishlist"
-              href="/shop"
-              className="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+              aria-label="পছন্দের তালিকা (Wishlist)"
+              href="/wishlist"
+              onClick={closeAllMenus}
+              className="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              title="পছন্দের তালিকা"
             >
               <span className="material-symbols-outlined text-[22px]">favorite</span>
               {wishlist.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] flex items-center justify-center font-bold">
+                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] flex items-center justify-center font-bold">
                   {wishlist.length}
                 </span>
               )}
@@ -179,9 +235,10 @@ export function Header() {
 
             {/* Interactive Cart Button */}
             <button
-              aria-label="Open Cart"
+              type="button"
+              aria-label="শপিং কার্ট খুলুন"
               onClick={() => setIsCartOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <span className="material-symbols-outlined text-[20px] text-primary">
                 shopping_bag
@@ -191,99 +248,227 @@ export function Header() {
               </span>
             </button>
 
-            {/* Non-obvious Admin Link Icon */}
+            {/* Admin / Secure Panel Link */}
             <Link
               href={siteConfig.adminPath}
-              title="Secure Panel"
-              className="w-8 h-8 rounded-full bg-primary hover:bg-success-leaf transition-colors flex items-center justify-center ml-1 text-on-primary shadow-sm"
+              title="নিরাপদ অ্যাডমিন প্যানেল"
+              aria-label="Admin Panel"
+              onClick={closeAllMenus}
+              className="w-8 h-8 rounded-full bg-primary hover:bg-success-leaf transition-colors flex items-center justify-center ml-1 text-on-primary shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
             </Link>
           </div>
         </div>
 
-        {/* Expandable Search Input Bar */}
+        {/* Expandable Live Search Bar & Suggestions Overlay */}
         {searchOpen && (
-          <div className="bg-surface-card border-b border-border-warm px-4 py-3 shadow-md animate-fade-in">
-            <form onSubmit={handleSearch} className="max-w-3xl mx-auto flex items-center gap-2">
-              <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3 top-2.5 text-muted-olive text-[20px]">
-                  search
-                </span>
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder="পণ্য বা মডেলের নাম লিখে খুঁজুন (যেমন: ঝিনুক ল্যাম্পশেড, ফলঝুড়ি, কম্বো)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-surface-subtle rounded-lg border border-border-warm text-sm text-on-surface focus:outline-none focus:border-primary"
-                />
-              </div>
-              <button
-                type="submit"
-                className="px-4 py-2 bg-primary text-on-primary rounded-lg font-medium text-sm hover:bg-success-leaf transition-colors"
-              >
-                খুঁজুন
-              </button>
-              <button
-                type="button"
-                onClick={() => setSearchOpen(false)}
-                className="p-2 text-muted-olive hover:text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[20px]">close</span>
-              </button>
-            </form>
+          <div className="bg-surface-card border-b border-border-warm px-4 py-4 shadow-xl animate-fade-in relative z-50">
+            <div className="max-w-3xl mx-auto">
+              <form onSubmit={handleSearchSubmit} className="relative flex items-center gap-2">
+                <div className="relative flex-1">
+                  <span className="material-symbols-outlined absolute left-3.5 top-2.5 text-muted-olive text-[20px]">
+                    search
+                  </span>
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="পণ্য বা মডেলের নাম লিখে খুঁজুন (যেমন: ঝিনুক ল্যাম্পশেড, ফলঝুড়ি, কম্বো)..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-9 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear text"
+                      className="absolute right-3 top-2.5 text-muted-olive hover:text-on-surface"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-medium text-sm hover:bg-success-leaf transition-colors shrink-0"
+                >
+                  খুঁজুন
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="p-2 text-muted-olive hover:text-on-surface rounded-lg"
+                  aria-label="Close search"
+                >
+                  <span className="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </form>
+
+              {/* Instant Suggestions Dropdown */}
+              {liveSuggestions.length > 0 && (
+                <div className="mt-3 bg-surface-subtle rounded-xl p-3 border border-border-warm divide-y divide-border-warm/60">
+                  <span className="text-[11px] uppercase tracking-wider text-muted-olive font-semibold px-2 pb-1.5 block">
+                    তাৎক্ষণিক ফলাফল:
+                  </span>
+                  {liveSuggestions.map((product) => (
+                    <Link
+                      key={product.id}
+                      href={`/products/${product.slug}`}
+                      onClick={closeAllMenus}
+                      className="flex items-center justify-between py-2 px-2 hover:bg-surface-container rounded-lg transition-colors group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-surface-card shrink-0 border border-border-warm">
+                          <Image
+                            src={product.images[0]?.url || "/brand/logo.svg"}
+                            alt={product.nameBn}
+                            fill
+                            className="object-cover"
+                            sizes="36px"
+                          />
+                        </div>
+                        <div>
+                          <p className="text-xs sm:text-sm font-semibold text-primary group-hover:text-success-leaf transition-colors">
+                            {product.nameBn}
+                          </p>
+                          <p className="text-[11px] text-muted-olive">
+                            {product.categoryNameBn} • Model: {product.sku}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs sm:text-sm font-bold text-primary font-price-md">
+                        {formatPrice(product.price)}
+                      </span>
+                    </Link>
+                  ))}
+                  <div className="pt-2 text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+                      }}
+                      className="text-xs text-primary font-bold hover:underline"
+                    >
+                      সকল ফলাফল দেখুন ({liveSuggestions.length}+) →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
 
       {/* Mobile Backdrop & Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="xl:hidden fixed inset-0 top-28 z-40 bg-black/50 backdrop-blur-xs flex flex-col justify-start">
+        <div className="xl:hidden fixed inset-0 top-28 z-40 bg-black/50 backdrop-blur-xs flex flex-col justify-start animate-fade-in">
           <div
             className="w-full bg-surface-card border-b border-border-warm shadow-2xl p-4 max-h-[calc(100vh-7rem)] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <nav className="flex flex-col space-y-1">
-              {mainNavigation.map((item) => (
+            {/* Quick Mobile Search Input */}
+            <form onSubmit={handleSearchSubmit} className="relative mb-3">
+              <span className="material-symbols-outlined absolute left-3 top-2.5 text-muted-olive text-[20px]">
+                search
+              </span>
+              <input
+                type="text"
+                placeholder="পণ্য বা মডেল অনুসন্ধান করুন..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </form>
+
+            <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
+              {mainNavigation.map((item) => {
+                const active = isNavActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={closeAllMenus}
+                    className={`flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors ${
+                      active
+                        ? "bg-primary text-on-primary font-semibold shadow-sm"
+                        : "text-primary hover:bg-surface-container"
+                    }`}
+                  >
+                    <span>{item.titleBn}</span>
+                    {item.badge && (
+                      <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-xs font-bold">
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+
+              {/* Mobile Quick Links: Wishlist & Recently Viewed */}
+              <div className="pt-2 border-t border-border-warm mt-1 flex flex-col gap-1">
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-4 py-3 rounded-lg text-primary font-medium hover:bg-surface-container transition-colors"
+                  href="/wishlist"
+                  onClick={closeAllMenus}
+                  className="flex items-center justify-between px-4 py-2.5 rounded-xl text-primary font-medium hover:bg-surface-container transition-colors"
                 >
-                  <span>{item.titleBn}</span>
-                  {item.badge && (
-                    <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-xs font-bold">
-                      {item.badge}
+                  <span className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[20px] text-error">favorite</span>
+                    <span>পছন্দের তালিকা (Wishlist)</span>
+                  </span>
+                  {wishlist.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-error text-on-primary text-xs font-bold">
+                      {wishlist.length}
                     </span>
                   )}
                 </Link>
-              ))}
+
+                <Link
+                  href="/recently-viewed"
+                  onClick={closeAllMenus}
+                  className="flex items-center justify-between px-4 py-2.5 rounded-xl text-primary font-medium hover:bg-surface-container transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[20px] text-secondary">history</span>
+                    <span>সম্প্রতি দেখা পণ্য (History)</span>
+                  </span>
+                </Link>
+              </div>
+
+              {/* Mobile Contact CTAs */}
               <div className="pt-3 border-t border-border-warm mt-2 flex flex-col gap-2">
                 <a
                   href={`tel:${siteConfig.hotline}`}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold"
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold active:scale-98"
                 >
-                  <span className="material-symbols-outlined text-[18px]">call</span>
+                  <span className="material-symbols-outlined text-[20px]">call</span>
                   <span>কল করুন: {siteConfig.hotlineDisplay}</span>
                 </a>
                 <a
                   href={siteConfig.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-success-leaf text-on-primary text-sm font-semibold"
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-success-leaf text-on-primary text-sm font-semibold active:scale-98"
                 >
-                  <span className="material-symbols-outlined text-[18px]">chat</span>
+                  <span className="material-symbols-outlined text-[20px]">chat</span>
                   <span>হোয়াটসঅ্যাপ মেসেজ</span>
                 </a>
               </div>
             </nav>
           </div>
           {/* Click outside to close */}
-          <div className="flex-1" onClick={() => setMobileMenuOpen(false)} />
+          <div className="flex-1" onClick={closeAllMenus} />
         </div>
       )}
     </header>
+  );
+}
+
+export function Header() {
+  return (
+    <React.Suspense fallback={<div className="h-28 bg-surface" />}>
+      <HeaderContent />
+    </React.Suspense>
   );
 }

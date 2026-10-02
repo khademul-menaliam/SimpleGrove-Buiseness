@@ -21,8 +21,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ success: false, message: "ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।" }, { status: 401 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "An error occurred";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 

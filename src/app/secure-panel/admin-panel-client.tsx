@@ -97,7 +97,7 @@ export function AdminPanelClient({ initialProducts, initialOrders }: AdminPanelC
       } else {
         setAuthError(data.message || "ভুল পাসওয়ার্ড।");
       }
-    } catch (err) {
+    } catch {
       setAuthError("সার্ভার ত্রুটি। আবার চেষ্টা করুন।");
     } finally {
       setIsSubmittingAuth(false);
@@ -137,7 +137,7 @@ export function AdminPanelClient({ initialProducts, initialOrders }: AdminPanelC
       } else {
         showNotification("error", data.message || "ছবি আপলোড ব্যর্থ হয়েছে।");
       }
-    } catch (err) {
+    } catch {
       showNotification("error", "ছবি আপলোডে ত্রুটি দেখা দিয়েছে।");
     } finally {
       setIsUploadingImage(false);
@@ -177,7 +177,7 @@ export function AdminPanelClient({ initialProducts, initialOrders }: AdminPanelC
       } else {
         showNotification("error", data.message || "পণ্য যুক্ত করতে ব্যর্থ হয়েছে।");
       }
-    } catch (err) {
+    } catch {
       showNotification("error", "সার্ভার সংযোগে ত্রুটি।");
     }
   };
@@ -194,7 +194,7 @@ export function AdminPanelClient({ initialProducts, initialOrders }: AdminPanelC
         setProducts(products.filter((p) => p.id !== id));
         showNotification("success", "পণ্য ডিলিট করা হয়েছে।");
       }
-    } catch (err) {
+    } catch {
       showNotification("error", "ডিলিট ব্যর্থ হয়েছে।");
     }
   };
@@ -213,7 +213,7 @@ export function AdminPanelClient({ initialProducts, initialOrders }: AdminPanelC
         setOrders(orders.map((o) => (o.id === orderId ? { ...o, orderStatus: status } : o)));
         showNotification("success", `অর্ডারের স্ট্যাটাস '${status}' এ আপডেট করা হয়েছে।`);
       }
-    } catch (err) {
+    } catch {
       showNotification("error", "অর্ডার স্ট্যাটাস আপডেট ব্যর্থ হয়েছে।");
     }
   };

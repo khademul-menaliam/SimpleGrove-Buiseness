@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { v2 as cloudinary } from "cloudinary";
+import { v2 as cloudinary, UploadApiResponse } from "cloudinary";
 
 cloudinary.config({
   cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "cfuyl8uk",
@@ -22,15 +22,15 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(arrayBuffer);
 
     // Upload to Cloudinary stream
-    const result = await new Promise<any>((resolve, reject) => {
+    const result = await new Promise<UploadApiResponse>((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder: folder,
           resource_type: "auto",
         },
-        (error, result) => {
-          if (error) reject(error);
-          else resolve(result);
+        (error, res) => {
+          if (error || !res) reject(error || new Error("Cloudinary upload failed"));
+          else resolve(res);
         }
       );
       uploadStream.end(buffer);
@@ -44,10 +44,11 @@ export async function POST(req: NextRequest) {
       width: result.width,
       height: result.height,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Upload failed";
     console.error("Cloudinary upload error:", error);
     return NextResponse.json(
-      { success: false, message: error?.message || "Upload failed" },
+      { success: false, message },
       { status: 500 }
     );
   }

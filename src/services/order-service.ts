@@ -10,7 +10,7 @@ export interface CreateOrderInput {
 }
 
 // Stateful orders storage
-let storeOrders: Order[] = [
+const storeOrders: Order[] = [
   {
     id: "ord-498210",
     orderNumber: "BHD-498210",

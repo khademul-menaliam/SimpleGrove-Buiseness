@@ -12,12 +12,14 @@ import { ProductTabs } from "./product-tabs";
 
 export function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
   const [qty, setQty] = useState(1);
+  const isWish = isInWishlist(product.id);
 
   useEffect(() => {
     analytics.viewContent(product);
-  }, [product]);
+    addRecentlyViewed(product.id);
+  }, [product, addRecentlyViewed]);
 
   const handleDirectOrder = () => {
     addItem(product, qty);
@@ -27,6 +29,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const handleAddToCart = () => {
     addItem(product, qty);
   };
+
 
   const savingsAmount =
     product.compareAtPrice && product.compareAtPrice > product.price
@@ -46,16 +49,40 @@ export function ProductDetailClient({ product }: { product: Product }) {
         <div className="lg:col-span-5 flex flex-col gap-5 bg-surface-card p-6 sm:p-8 rounded-2xl border border-border-warm shadow-sm">
           {/* Category & Stock Status */}
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="px-3.5 py-1 rounded-full bg-surface-subtle text-primary font-label-md text-xs sm:text-sm font-semibold tracking-wide border border-border-warm/70">
-              {product.categoryNameBn}
-            </span>
-            <div className="flex items-center gap-1.5 text-success-leaf font-label-md text-xs sm:text-sm font-bold">
-              <span className="material-symbols-outlined text-[18px]">
-                check_circle
+            <div className="flex items-center gap-2">
+              <span className="px-3.5 py-1 rounded-full bg-surface-subtle text-primary font-label-md text-xs sm:text-sm font-semibold tracking-wide border border-border-warm/70">
+                {product.categoryNameBn}
               </span>
-              <span>স্টকে পর্যাপ্ত আছে (ইন-স্টক)</span>
+              <div className="flex items-center gap-1.5 text-success-leaf font-label-md text-xs sm:text-sm font-bold">
+                <span className="material-symbols-outlined text-[18px]">
+                  check_circle
+                </span>
+                <span>স্টকে পর্যাপ্ত আছে (ইন-স্টক)</span>
+              </div>
             </div>
+
+            {/* Top Wishlist Trigger */}
+            <button
+              type="button"
+              aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
+              title={isWish ? "পছন্দের তালিকা থেকে সরান" : "পছন্দের তালিকায় রাখুন"}
+              onClick={() => toggleWishlist(product.id)}
+              className={`p-2 rounded-xl border transition-all duration-200 flex items-center gap-1.5 text-xs font-semibold ${
+                isWish
+                  ? "bg-error-container/40 text-error border-error/30"
+                  : "bg-surface-subtle text-muted-olive hover:text-error border-border-warm/80"
+              }`}
+            >
+              <span
+                className="material-symbols-outlined text-[18px]"
+                style={{ fontVariationSettings: isWish ? "'FILL' 1" : "'FILL' 0" }}
+              >
+                favorite
+              </span>
+              <span>{isWish ? "সংরক্ষিত" : "পছন্দ"}</span>
+            </button>
           </div>
+
 
           {/* Product Title */}
           <div className="space-y-1">

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { siteConfig } from "@/config/site";
 
 export function CustomOrderForm() {
   const [fullName, setFullName] = useState("");
