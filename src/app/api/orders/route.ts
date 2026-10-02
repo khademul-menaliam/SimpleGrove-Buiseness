@@ -38,3 +38,15 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function GET() {
+  try {
+    const orders = await orderService.getAllOrders();
+    return NextResponse.json({ success: true, orders });
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "অর্ডার লোড করতে ব্যর্থ হয়েছে।" },
+      { status: 500 }
+    );
+  }
+}

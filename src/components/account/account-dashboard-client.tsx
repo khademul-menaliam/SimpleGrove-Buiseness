@@ -1,99 +1,125 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
 import { useLanguage } from "@/context/language-context";
+import { Order } from "@/types/order";
 
 export function AccountDashboardClient() {
+  const router = useRouter();
   const isMounted = useIsMounted();
-  const { wishlist, recentlyViewed, itemCount } = useCart();
+  const { wishlist, toggleWishlist, addItem, setIsCartOpen, itemCount } = useCart();
   const { isEn, language } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<"orders" | "wishlist" | "profile">("orders");
-  const [phoneOrOrder, setPhoneOrOrder] = useState("");
-  const [trackedOrder, setTrackedOrder] = useState<{
-    orderNumber: string;
-    status: string;
-    statusBn: string;
-    statusEn: string;
-    date: string;
-    total: number;
-    itemsCount: number;
-    payment: string;
-    paymentEn: string;
-  } | null>(null);
-  const [searchSubmitted, setSearchSubmitted] = useState(false);
+  const [orderStatusFilter, setOrderStatusFilter] = useState<string>("all");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(true);
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [addedProductId, setAddedProductId] = useState<string | null>(null);
 
-  // Mock sample recent order for demonstration if user searches or opens
-  const handleTrackOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearchSubmitted(true);
-    if (phoneOrOrder.trim()) {
-      setTrackedOrder({
-        orderNumber: phoneOrOrder.startsWith("SG-") ? phoneOrOrder : `SG-${Math.floor(100000 + Math.random() * 900000)}`,
-        status: "processing",
-        statusBn: "প্রসেসিং ও প্যাকেজিং চলছে",
-        statusEn: "Processing & Packaging",
-        date: isEn ? "October 02, 2026" : "০২ অক্টোবর ২০২৬",
-        total: 2250,
-        itemsCount: 1,
-        payment: "ক্যাশ অন ডেলিভারি (COD)",
-        paymentEn: "Cash on Delivery (COD)",
-      });
-    } else {
-      setTrackedOrder(null);
+  // Fetch orders from backend API
+  useEffect(() => {
+    async function loadOrders() {
+      try {
+        const res = await fetch("/api/orders");
+        const data = await res.json();
+        if (data.orders && Array.isArray(data.orders)) {
+          setOrders(data.orders);
+        }
+      } catch (err) {
+        console.error("Failed to load orders", err);
+      } finally {
+        setLoadingOrders(false);
+      }
     }
-  };
+    loadOrders();
+  }, []);
+
+  // Filtered orders list
+  const filteredOrders = orders.filter((order) => {
+    if (orderStatusFilter === "all") return true;
+    if (orderStatusFilter === "delivered") return order.orderStatus === "delivered";
+    if (orderStatusFilter === "processing")
+      return order.orderStatus === "processing" || order.orderStatus === "confirmed" || order.orderStatus === "shipped" || order.orderStatus === "pending";
+    if (orderStatusFilter === "cancelled") return order.orderStatus === "cancelled";
+    return true;
+  });
+
+  // Orders statistics breakdown
+  const totalOrdersCount = orders.length;
+  const completedOrdersCount = orders.filter((o) => o.orderStatus === "delivered").length;
+  const processingOrdersCount = orders.filter(
+    (o) => o.orderStatus === "processing" || o.orderStatus === "confirmed" || o.orderStatus === "shipped" || o.orderStatus === "pending"
+  ).length;
+  const cancelledOrdersCount = orders.filter((o) => o.orderStatus === "cancelled").length;
 
   const wishlistProducts = products.filter((p) => wishlist.includes(p.id));
+
+  const handleAddToCart = (product: (typeof products)[0]) => {
+    addItem(product, 1);
+    setAddedProductId(product.id);
+    setTimeout(() => setAddedProductId(null), 1800);
+    setIsCartOpen(true);
+  };
+
+  const handleBuyNow = (product: (typeof products)[0]) => {
+    addItem(product, 1);
+    router.push("/checkout");
+  };
+
+  const toggleOrderDetails = (id: string) => {
+    setExpandedOrderId((prev) => (prev === id ? null : id));
+  };
 
   if (!isMounted) return null;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      {/* User Header Profile Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary to-primary-container text-on-primary p-6 sm:p-8 shadow-xl mb-8">
+      {/* High-Contrast User Header Profile Card */}
+      <div className="relative overflow-hidden rounded-3xl bg-[#1B4332] text-white p-6 sm:p-8 shadow-xl mb-8 border border-white/10">
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-bamboo-tan shadow-inner">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-bamboo-tan shadow-inner">
               <span className="material-symbols-outlined text-[36px] sm:text-[44px]">
-                person
+                account_circle
               </span>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-headline-md text-xl sm:text-2xl font-bold">
-                  {isEn ? "My Account & Order Tracking" : "আমার অ্যাকাউন্ট ও অর্ডার ড্যাশবোর্ড"}
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  {isEn ? "My Account & Orders" : "আমার অ্যাকাউন্ট ও অর্ডার"}
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-bamboo-tan text-primary font-bold text-[10px] uppercase tracking-wider">
-                  {isEn ? "Customer Dashboard" : "গ্রাহক ড্যাশবোর্ড"}
+                <span className="px-2.5 py-0.5 rounded-full bg-bamboo-tan text-primary font-bold text-[11px] uppercase tracking-wider">
+                  {isEn ? "Customer Panel" : "গ্রাহক প্যানেল"}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-on-primary-container mt-1">
+              <p className="text-xs sm:text-sm text-neutral-200 mt-1">
                 {isEn
-                  ? "Track active orders, view wishlist items, and manage your account"
-                  : "আপনার সমস্ত অর্ডার ট্র্যাকিং, পছন্দের তালিকা ও প্রোফাইল ব্যবস্থাপনা"}
+                  ? "View your order history, delivery details, and favorite wishlist items."
+                  : "আপনার সমস্ত অর্ডারের বিবরণ, ডেলিভারি স্ট্যাটাস ও পছন্দের তালিকা পরিচালনা করুন।"}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/shop"
-              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-on-primary text-xs font-semibold backdrop-blur-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-xs transition-colors flex items-center gap-1.5 border border-white/20"
             >
               <span className="material-symbols-outlined text-[16px]">storefront</span>
-              <span>{isEn ? "Browse Shop" : "শপ ব্রাউজ করুন"}</span>
+              <span>{isEn ? "Browse Shop" : "শপ দেখুন"}</span>
             </Link>
             <a
               href={`tel:${siteConfig.hotline}`}
-              className="px-4 py-2 rounded-xl bg-bamboo-tan hover:bg-bamboo-tan/90 text-primary text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm"
+              className="px-4 py-2.5 rounded-xl bg-bamboo-tan hover:bg-bamboo-tan/90 text-primary text-xs font-bold transition-colors flex items-center gap-1.5 shadow-md"
             >
               <span className="material-symbols-outlined text-[16px]">support_agent</span>
               <span>{isEn ? "Helpline" : "হেল্পলাইন"}</span>
@@ -101,302 +127,557 @@ export function AccountDashboardClient() {
           </div>
         </div>
 
-        {/* Subtle Decorative Atmosphere */}
-        <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-bamboo-tan/20 blur-2xl pointer-events-none" />
+        {/* Decorative ambient highlights */}
+        <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-bamboo-tan/15 blur-3xl pointer-events-none" />
       </div>
 
-      {/* Quick Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
-        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm/80 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[22px]">local_shipping</span>
+      {/* Quick Overview Stats Bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[22px]">receipt_long</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">{isEn ? "Active Orders" : "চলমান অর্ডার"}</p>
-            <p className="font-headline-sm text-base sm:text-lg font-bold text-neutral-900">
-              {isEn ? "1 Active" : "১টি সক্রিয়"}
+            <p className="text-xs text-muted-olive">{isEn ? "Total Orders" : "মোট অর্ডার"}</p>
+            <p className="text-base sm:text-lg font-bold text-primary">
+              {totalOrdersCount} {isEn ? "Orders" : "টি"}
             </p>
           </div>
         </div>
 
-        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm/80 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-error/10 text-error flex items-center justify-center">
-            <span className="material-symbols-outlined text-[22px]">favorite</span>
+        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[22px]">task_alt</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">{isEn ? "Wishlist" : "পছন্দের তালিকা"}</p>
-            <p className="font-headline-sm text-base sm:text-lg font-bold text-neutral-900">
-              {wishlist.length} {isEn ? "items" : "টি পণ্য"}
+            <p className="text-xs text-muted-olive">{isEn ? "Completed" : "সম্পন্ন / ডেলিভার্ড"}</p>
+            <p className="text-base sm:text-lg font-bold text-emerald-700">
+              {completedOrdersCount} {isEn ? "Delivered" : "টি ডেলিভার্ড"}
             </p>
           </div>
         </div>
 
-        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm/80 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[22px]">shopping_bag</span>
+        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[22px]">pending_actions</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">{isEn ? "Active Cart" : "বর্তমান কার্ট"}</p>
-            <p className="font-headline-sm text-base sm:text-lg font-bold text-neutral-900">
-              {itemCount} {isEn ? "items" : "টি পণ্য"}
+            <p className="text-xs text-muted-olive">{isEn ? "Processing" : "চলমান / প্রসেসিং"}</p>
+            <p className="text-base sm:text-lg font-bold text-amber-700">
+              {processingOrdersCount} {isEn ? "Active" : "টি সক্রিয়"}
             </p>
           </div>
         </div>
 
-        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm/80 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-success-leaf/10 text-success-leaf flex items-center justify-center">
-            <span className="material-symbols-outlined text-[22px]">verified_user</span>
+        <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[22px]">cancel</span>
           </div>
           <div>
-            <p className="text-xs text-muted-olive">{isEn ? "Payment Method" : "পেমেন্ট মেথড"}</p>
-            <p className="font-headline-sm text-xs sm:text-sm font-bold text-neutral-900 truncate">
-              {isEn ? "Cash on Delivery" : "ক্যাশ অন ডেলিভারি"}
+            <p className="text-xs text-muted-olive">{isEn ? "Cancelled" : "বাতিল অর্ডার"}</p>
+            <p className="text-base sm:text-lg font-bold text-rose-700">
+              {cancelledOrdersCount} {isEn ? "Cancelled" : "টি বাতিল"}
             </p>
           </div>
         </div>
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex border-b border-border-warm mb-6">
+      <div className="flex border-b border-border-warm mb-6 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab("orders")}
-          className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+          className={`pb-3 px-5 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "orders"
               ? "border-primary text-primary"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">local_shipping</span>
-          <span>{isEn ? "Order Tracking" : "অর্ডার ট্র্যাকিং"}</span>
+          <span className="material-symbols-outlined text-[18px]">shopping_bag</span>
+          <span>{isEn ? `Order History (${orders.length})` : `অর্ডারের তালিকা (${orders.length})`}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("wishlist")}
-          className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+          className={`pb-3 px-5 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "wishlist"
               ? "border-primary text-primary"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">favorite</span>
-          <span>{isEn ? `Saved Items (${wishlist.length})` : `পছন্দের পণ্যসমূহ (${wishlist.length})`}</span>
+          <span>{isEn ? `Saved Favorites (${wishlist.length})` : `পছন্দের পণ্যসমূহ (${wishlist.length})`}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("profile")}
-          className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+          className={`pb-3 px-5 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "profile"
               ? "border-primary text-primary"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">person</span>
-          <span>{isEn ? "Profile & Address" : "প্রোফাইল ও ঠিকানা"}</span>
+          <span>{isEn ? "Profile & Support" : "প্রোফাইল ও সাপোর্ট"}</span>
         </button>
       </div>
 
-      {/* Tab 1: Orders Tracker */}
+      {/* Tab 1: Orders List & Detailed View */}
       {activeTab === "orders" && (
-        <div className="space-y-6 animate-fade-in">
-          {/* Order Tracking Form Card */}
-          <div className="bg-surface-card rounded-2xl p-6 border border-border-warm/80 shadow-sm">
-            <h2 className="font-headline-sm text-base font-bold text-neutral-900 mb-1">
-              {isEn ? "Track Your Order Live" : "সরাসরি অর্ডার ট্র্যাক করুন"}
-            </h2>
-            <p className="text-xs text-neutral-500 mb-4">
-              {isEn
-                ? "Enter your phone number or Order ID (e.g. SG-104928):"
-                : "আপনার অর্ডারের সময় ব্যবহৃত মোবাইল নাম্বার অথবা অর্ডার আইডি (যেমন: SG-104928) প্রবেশ করান:"}
-            </p>
-
-            <form onSubmit={handleTrackOrder} className="flex flex-col sm:flex-row gap-3 max-w-xl">
-              <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3.5 top-3 text-muted-olive text-[20px]">
-                  search
-                </span>
-                <input
-                  type="text"
-                  placeholder={isEn ? "Enter phone number or order ID..." : "মোবাইল নাম্বার বা অর্ডার আইডি লিখুন..."}
-                  value={phoneOrOrder}
-                  onChange={(e) => setPhoneOrOrder(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
+        <div className="space-y-6">
+          {/* Status Filter Chips */}
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-card p-3 rounded-2xl border border-border-warm">
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                type="submit"
-                className="px-6 py-2.5 bg-primary hover:bg-primary-container text-on-primary text-sm font-semibold rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
+                type="button"
+                onClick={() => setOrderStatusFilter("all")}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  orderStatusFilter === "all"
+                    ? "bg-primary text-white shadow-xs"
+                    : "bg-surface-subtle text-neutral-700 hover:bg-surface-container"
+                }`}
               >
-                <span>{isEn ? "Track Now" : "ট্র্যাক করুন"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                {isEn ? "All Orders" : "সকল অর্ডার"} ({totalOrdersCount})
               </button>
-            </form>
+
+              <button
+                type="button"
+                onClick={() => setOrderStatusFilter("delivered")}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  orderStatusFilter === "delivered"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "bg-surface-subtle text-emerald-800 hover:bg-emerald-50"
+                }`}
+              >
+                {isEn ? "Delivered" : "সম্পন্ন / ডেলিভার্ড"} ({completedOrdersCount})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setOrderStatusFilter("processing")}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  orderStatusFilter === "processing"
+                    ? "bg-amber-600 text-white shadow-xs"
+                    : "bg-surface-subtle text-amber-800 hover:bg-amber-50"
+                }`}
+              >
+                {isEn ? "Processing" : "প্রক্রিয়াধীন"} ({processingOrdersCount})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setOrderStatusFilter("cancelled")}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  orderStatusFilter === "cancelled"
+                    ? "bg-rose-600 text-white shadow-xs"
+                    : "bg-surface-subtle text-rose-800 hover:bg-rose-50"
+                }`}
+              >
+                {isEn ? "Cancelled" : "বাতিল"} ({cancelledOrdersCount})
+              </button>
+            </div>
+
+            <span className="text-xs text-muted-olive hidden sm:inline">
+              {isEn ? `Showing ${filteredOrders.length} records` : `দেখাচ্ছে মোট ${filteredOrders.length}টি রেকর্ড`}
+            </span>
           </div>
 
-          {/* Tracked Order Result Card */}
-          {trackedOrder ? (
-            <div className="bg-surface-card rounded-2xl p-6 border border-primary/20 shadow-md">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 mb-4 border-b border-border-warm gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-primary text-base">
-                      {isEn ? `Order #${trackedOrder.orderNumber}` : `অর্ডার #${trackedOrder.orderNumber}`}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                      {isEn ? trackedOrder.statusEn : trackedOrder.statusBn}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-olive mt-0.5">
-                    {isEn ? "Order Date: " : "অর্ডার তারিখ: "}{trackedOrder.date} | {isEn ? "Payment: " : "পেমেন্ট: "}{isEn ? trackedOrder.paymentEn : trackedOrder.payment}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-muted-olive">{isEn ? "Total Payable:" : "মোট প্রদেয়:"}</p>
-                  <p className="font-headline-md text-lg font-bold text-primary">
-                    {formatPrice(trackedOrder.total, { locale: language })}
-                  </p>
-                </div>
-              </div>
-
-              {/* Progress Steps */}
-              <div className="grid grid-cols-4 gap-2 text-center py-3">
-                <div className="flex flex-col items-center">
-                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold mb-1">
-                    ✓
-                  </div>
-                  <span className="text-[11px] font-bold text-neutral-800">{isEn ? "Received" : "অর্ডার প্রাপ্ত"}</span>
-                </div>
-                <div className="flex flex-col items-center">
-                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold mb-1">
-                    ✓
-                  </div>
-                  <span className="text-[11px] font-bold text-neutral-800">{isEn ? "Packed" : "প্যাকেজিং সম্পন্ন"}</span>
-                </div>
-                <div className="flex flex-col items-center">
-                  <div className="w-8 h-8 rounded-full bg-bamboo-tan text-primary flex items-center justify-center text-xs font-bold mb-1 animate-pulse">
-                    3
-                  </div>
-                  <span className="text-[11px] font-bold text-primary">{isEn ? "Handed to Courier" : "কুরিয়ারে হস্তান্তর"}</span>
-                </div>
-                <div className="flex flex-col items-center opacity-40">
-                  <div className="w-8 h-8 rounded-full bg-neutral-200 text-neutral-600 flex items-center justify-center text-xs font-bold mb-1">
-                    4
-                  </div>
-                  <span className="text-[11px] text-neutral-500">{isEn ? "Delivered" : "হোম ডেলিভারি"}</span>
-                </div>
-              </div>
+          {/* Orders Cards List */}
+          {loadingOrders ? (
+            <div className="py-16 text-center">
+              <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-xs text-muted-olive">{isEn ? "Loading orders..." : "অর্ডার লোড হচ্ছে..."}</p>
             </div>
-          ) : searchSubmitted ? (
-            <div className="bg-surface-subtle rounded-2xl p-8 text-center text-neutral-500">
-              <span className="material-symbols-outlined text-[40px] text-muted-olive mb-2">
-                info
-              </span>
-              <p className="text-sm font-semibold text-neutral-800">
-                {isEn ? "No active order found" : "কোনো সক্রিয় অর্ডার খুঁজে পাওয়া যায়নি"}
-              </p>
-              <p className="text-xs mt-1">
-                {isEn
-                  ? "Please verify your mobile number or contact our hotline directly."
-                  : "অনুগ্রহ করে সঠিক মোবাইল নাম্বার প্রদান করুন অথবা আমাদের হটলাইনে যোগাযোগ করুন।"}
-              </p>
-            </div>
-          ) : null}
-        </div>
-      )}
-
-      {/* Tab 2: Wishlist */}
-      {activeTab === "wishlist" && (
-        <div className="animate-fade-in">
-          {wishlistProducts.length === 0 ? (
-            <div className="bg-surface-card rounded-2xl p-12 text-center border border-border-warm">
-              <span className="material-symbols-outlined text-[48px] text-muted-olive mb-2">
-                favorite_border
-              </span>
-              <h3 className="font-bold text-base text-neutral-800 mb-1">
-                {isEn ? "Your wishlist is empty" : "আপনার পছন্দের তালিকায় কোনো পণ্য নেই"}
+          ) : filteredOrders.length === 0 ? (
+            <div className="bg-surface-card rounded-2xl p-12 text-center border border-border-warm flex flex-col items-center gap-3">
+              <div className="w-14 h-14 rounded-full bg-surface-subtle flex items-center justify-center text-muted-olive">
+                <span className="material-symbols-outlined text-[32px]">receipt</span>
+              </div>
+              <h3 className="font-bold text-base text-primary">
+                {isEn ? "No orders found in this status" : "এই স্ট্যাটাসে কোনো অর্ডার নেই"}
               </h3>
-              <p className="text-xs text-neutral-500 mb-4">
+              <p className="text-xs text-muted-olive max-w-sm">
                 {isEn
-                  ? "Browse our collection and save items you like."
-                  : "আমাদের পণ্যসমূহ ঘুরে দেখুন এবং পছন্দের তালিকায় যুক্ত করুন।"}
+                  ? "You have not placed any orders matching this filter yet."
+                  : "আপনার এই ফিল্টারে কোনো অর্ডার পাওয়া যায়নি। শপ থেকে পণ্য বেছে নিন।"}
               </p>
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-on-primary text-xs font-bold rounded-xl hover:bg-primary-container transition-colors"
+                className="mt-2 px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-xl hover:bg-success-leaf transition-colors shadow-xs"
               >
-                <span>{isEn ? "Browse Collection" : "পণ্য কালেকশন দেখুন"}</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                {isEn ? "Explore Products" : "পণ্য কালেকশন দেখুন"}
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {wishlistProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="bg-surface-card rounded-2xl p-4 border border-border-warm flex items-center gap-3.5"
-                >
-                  <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
-                    <Image
-                      src={product.images[0]?.url || "/brand/SimpleGrove.png"}
-                      alt={isEn ? product.name : product.nameBn}
-                      fill
-                      className="object-cover"
-                    />
+            <div className="space-y-4">
+              {filteredOrders.map((order) => {
+                const isExpanded = expandedOrderId === order.id;
+                const statusBadge =
+                  order.orderStatus === "delivered"
+                    ? {
+                        label: isEn ? "Delivered" : "ডেলিভার্ড সম্পন্ন",
+                        cls: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                        icon: "check_circle",
+                      }
+                    : order.orderStatus === "cancelled"
+                    ? {
+                        label: isEn ? "Cancelled" : "বাতিল",
+                        cls: "bg-rose-100 text-rose-800 border-rose-300",
+                        icon: "cancel",
+                      }
+                    : {
+                        label: isEn ? "Processing / Shipped" : "প্রক্রিয়াধীন",
+                        cls: "bg-amber-100 text-amber-800 border-amber-300",
+                        icon: "local_shipping",
+                      };
+
+                const paymentLabel =
+                  order.paymentMethod === "bkash"
+                    ? "bKash (বিকাশ)"
+                    : order.paymentMethod === "nagad"
+                    ? "Nagad (নগদ)"
+                    : isEn
+                    ? "Cash on Delivery"
+                    : "ক্যাশ অন ডেলিভারি (COD)";
+
+                return (
+                  <div
+                    key={order.id}
+                    className="bg-surface-card rounded-2xl border border-border-warm shadow-xs hover:shadow-sm transition-all overflow-hidden"
+                  >
+                    {/* Order Card Header */}
+                    <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-warm/60 bg-surface-subtle/50">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex items-center gap-1.5 font-mono font-bold text-primary text-sm sm:text-base">
+                          <span className="material-symbols-outlined text-[18px] text-wood-brown">
+                            tag
+                          </span>
+                          <span>{order.orderNumber}</span>
+                        </div>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border flex items-center gap-1 ${statusBadge.cls}`}>
+                          <span className="material-symbols-outlined text-[13px]">{statusBadge.icon}</span>
+                          <span>{statusBadge.label}</span>
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold">
+                          {paymentLabel}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3">
+                        <span className="text-xs text-muted-olive">
+                          {new Date(order.createdAt).toLocaleDateString(language === "bn" ? "bn-BD" : "en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </span>
+                        <span className="font-bold text-primary font-price-md text-sm sm:text-base">
+                          {formatPrice(order.totalAmount, { locale: language })}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Order Items Preview */}
+                    <div className="p-4 sm:p-5 space-y-3">
+                      {order.items.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
+                              <Image
+                                src={item.productImage || "/brand/SimpleGrove.png"}
+                                alt={isEn ? item.productName : item.productNameBn}
+                                fill
+                                className="object-cover"
+                                sizes="44px"
+                              />
+                            </div>
+                            <div>
+                              <p className="text-xs sm:text-sm font-semibold text-neutral-900 leading-snug">
+                                {isEn ? item.productName : item.productNameBn}
+                              </p>
+                              <p className="text-xs text-muted-olive">
+                                {isEn ? `Quantity: ${item.quantity}` : `পরিমাণ: ${item.quantity} টি`} × {formatPrice(item.price, { locale: language })}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-price-md text-xs sm:text-sm font-bold text-primary shrink-0">
+                            {formatPrice(item.total, { locale: language })}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Expandable Details Accordion */}
+                    {isExpanded && (
+                      <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-border-warm/60 bg-surface-subtle/30 space-y-3 text-xs sm:text-sm animate-fade-in">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                          <div className="p-3.5 rounded-xl bg-surface-card border border-border-warm space-y-1.5">
+                            <span className="text-xs font-bold text-primary block flex items-center gap-1">
+                              <span className="material-symbols-outlined text-[16px]">home_pin</span>
+                              <span>{isEn ? "Shipping Address" : "ডেলিভারি ঠিকানা"}</span>
+                            </span>
+                            <p className="text-xs text-neutral-800 font-semibold">{order.customer.fullName}</p>
+                            <p className="text-xs text-neutral-600">{order.customer.phone}</p>
+                            <p className="text-xs text-neutral-600 leading-relaxed">{order.customer.fullAddress}</p>
+                            {order.customer.specialNotes && (
+                              <p className="text-[11px] text-wood-brown bg-wood-brown/5 p-2 rounded-lg mt-1">
+                                <strong>{isEn ? "Note: " : "নির্দেশনা: "}</strong>
+                                {order.customer.specialNotes}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="p-3.5 rounded-xl bg-surface-card border border-border-warm space-y-1.5">
+                            <span className="text-xs font-bold text-primary block flex items-center gap-1">
+                              <span className="material-symbols-outlined text-[16px]">receipt</span>
+                              <span>{isEn ? "Payment & Pricing Summary" : "পেমেন্ট ও প্রাইস বিবরণী"}</span>
+                            </span>
+                            <div className="flex justify-between text-xs py-0.5 text-neutral-600">
+                              <span>{isEn ? "Items Subtotal:" : "পণ্য মূল্য:"}</span>
+                              <span className="font-semibold">{formatPrice(order.subtotal, { locale: language })}</span>
+                            </div>
+                            {order.discountAmount > 0 && (
+                              <div className="flex justify-between text-xs py-0.5 text-emerald-600 font-semibold">
+                                <span>{isEn ? "Discount:" : "ডিসকাউন্ট:"}</span>
+                                <span>- {formatPrice(order.discountAmount, { locale: language })}</span>
+                              </div>
+                            )}
+                            <div className="flex justify-between text-xs py-0.5 text-neutral-600">
+                              <span>{isEn ? "Delivery Charge:" : "ডেলিভারি চার্জ:"}</span>
+                              <span className="font-semibold">
+                                {order.deliveryFee === 0 ? (isEn ? "Free" : "ফ্রি") : formatPrice(order.deliveryFee, { locale: language })}
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-xs sm:text-sm py-1 border-t border-border-warm font-bold text-primary">
+                              <span>{isEn ? "Total Amount:" : "সর্বমোট মূল্য:"}</span>
+                              <span className="font-price-md text-primary font-bold">
+                                {formatPrice(order.totalAmount, { locale: language })}
+                              </span>
+                            </div>
+                            {order.transactionId && (
+                              <div className="text-[11px] text-pink-700 bg-pink-50 p-2 rounded-lg mt-1 font-mono">
+                                <strong>TrxID:</strong> {order.transactionId}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Order Action Footer */}
+                    <div className="px-4 sm:px-5 py-3 bg-surface-subtle border-t border-border-warm flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleOrderDetails(order.id)}
+                        className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>{isExpanded ? (isEn ? "Hide Details" : "বিস্তারিত বন্ধ করুন") : (isEn ? "View Order Details" : "বিস্তারিত দেখুন")}</span>
+                        <span className={`material-symbols-outlined text-[16px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>
+                          expand_more
+                        </span>
+                      </button>
+
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={siteConfig.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-800 text-neutral-700 hover:text-emerald-600 border border-border-warm text-xs font-semibold flex items-center gap-1 transition-colors"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">chat</span>
+                          <span>{isEn ? "Help" : "সহায়তা"}</span>
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="text-xs font-bold text-neutral-900 hover:text-primary transition-colors truncate block"
-                    >
-                      {isEn ? product.name : product.nameBn}
-                    </Link>
-                    <p className="text-xs font-bold text-primary mt-0.5">
-                      {formatPrice(product.price, { locale: language })}
-                    </p>
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="text-[11px] text-secondary font-semibold hover:underline mt-1 inline-block"
-                    >
-                      {isEn ? "View Details →" : "বিস্তারিত দেখুন →"}
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       )}
 
-      {/* Tab 3: Profile & Address */}
+      {/* Tab 2: Saved Favorites / Wishlist */}
+      {activeTab === "wishlist" && (
+        <div className="space-y-6">
+          {wishlistProducts.length === 0 ? (
+            <div className="bg-surface-card rounded-2xl p-12 text-center border border-border-warm flex flex-col items-center gap-3">
+              <div className="w-14 h-14 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
+                <span className="material-symbols-outlined text-[32px]">favorite_border</span>
+              </div>
+              <h3 className="font-bold text-base text-primary">
+                {isEn ? "Your Wishlist is Empty" : "আপনার পছন্দের তালিকায় কোনো পণ্য নেই"}
+              </h3>
+              <p className="text-xs text-muted-olive max-w-sm">
+                {isEn
+                  ? "Explore our safe baby feeding essentials and hydration products, and save your favorites here."
+                  : "আমাদের নিরাপদ বেবি ফিডিং ও প্রিমিয়াম ওয়াটার বোতল কালেকশন দেখুন এবং পছন্দের পণ্যে হার্ট আইকনে ক্লিক করে সংরক্ষণ করুন।"}
+              </p>
+              <Link
+                href="/shop"
+                className="mt-2 px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-xl hover:bg-success-leaf transition-colors shadow-xs flex items-center gap-1.5"
+              >
+                <span>{isEn ? "Browse Shop Catalog" : "শপ ক্যাটালগ দেখুন"}</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {wishlistProducts.map((product) => {
+                const isJustAdded = addedProductId === product.id;
+                return (
+                  <div
+                    key={product.id}
+                    className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3 relative group"
+                  >
+                    {/* Remove Wishlist Action */}
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist(product.id)}
+                      aria-label="Remove from wishlist"
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-rose-600 hover:bg-rose-50 border border-border-warm flex items-center justify-center transition-colors z-10 shadow-xs cursor-pointer"
+                      title={isEn ? "Remove from wishlist" : "তালিকা থেকে মুছুন"}
+                    >
+                      <span className="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+
+                    <div className="flex items-start gap-3.5">
+                      <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
+                        <Image
+                          src={product.images[0]?.url || "/brand/SimpleGrove.png"}
+                          alt={isEn ? product.name : product.nameBn}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform"
+                          sizes="80px"
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0 pr-6">
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className="text-xs sm:text-sm font-bold text-primary hover:underline line-clamp-2 leading-tight"
+                        >
+                          {isEn ? product.name : product.nameBn}
+                        </Link>
+
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <span className="text-sm font-bold text-primary font-price-md">
+                            {formatPrice(product.price, { locale: language })}
+                          </span>
+                          {product.compareAtPrice && product.compareAtPrice > product.price && (
+                            <span className="text-xs text-muted-olive line-through">
+                              {formatPrice(product.compareAtPrice, { locale: language })}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* In Stock / Out of Stock Badge */}
+                        <div className="mt-1.5">
+                          {product.inStock ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              <span>{isEn ? "In Stock" : "স্টকে আছে"}</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                              <span>{isEn ? "Out of Stock" : "স্টক আউট"}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons: Add to Cart & Place Order */}
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border-warm/60">
+                      <button
+                        type="button"
+                        disabled={!product.inStock}
+                        onClick={() => handleAddToCart(product)}
+                        className={`py-2 px-2.5 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer ${
+                          product.inStock
+                            ? isJustAdded
+                              ? "bg-emerald-600 text-white"
+                              : "bg-surface-subtle hover:bg-surface-container text-primary border border-border-warm"
+                            : "bg-neutral-100 text-neutral-400 cursor-not-allowed border border-neutral-200"
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[16px]">
+                          {isJustAdded ? "check" : "add_shopping_cart"}
+                        </span>
+                        <span>{isJustAdded ? (isEn ? "Added!" : "যুক্ত হয়েছে!") : (isEn ? "Add to Cart" : "কার্টে যোগ করুন")}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={!product.inStock}
+                        onClick={() => handleBuyNow(product)}
+                        className={`py-2 px-2.5 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1 shadow-xs cursor-pointer ${
+                          product.inStock
+                            ? "bg-primary hover:bg-success-leaf text-white"
+                            : "bg-neutral-200 text-neutral-400 cursor-not-allowed"
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[16px]">bolt</span>
+                        <span>{isEn ? "Order Now" : "অর্ডার করুন"}</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 3: Profile & Customer Information */}
       {activeTab === "profile" && (
-        <div className="bg-surface-card rounded-2xl p-6 border border-border-warm shadow-sm animate-fade-in max-w-2xl">
-          <h2 className="font-headline-sm text-base font-bold text-neutral-900 mb-4">
-            {isEn ? "Customer Profile & Delivery Information" : "গ্রাহক প্রোফাইল ও ডেলিভারি তথ্য"}
-          </h2>
-          <div className="space-y-4 text-sm text-neutral-700">
-            <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-              <span className="text-neutral-500">{isEn ? "Delivery Method:" : "ডেলিভারি মাধ্যম:"}</span>
-              <span className="font-semibold text-neutral-900">
-                {isEn ? "Cash on Delivery (Nationwide)" : "ক্যাশ অন ডেলিভারি (সারা বাংলাদেশ)"}
-              </span>
-            </div>
-            <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-              <span className="text-neutral-500">{isEn ? "Hotline Support:" : "হটলাইন সহায়তা:"}</span>
-              <span className="font-semibold text-neutral-900">
+        <div className="bg-surface-card rounded-2xl p-6 sm:p-8 border border-border-warm shadow-sm max-w-2xl space-y-6">
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-primary">
+              {isEn ? "Customer Information & Support" : "গ্রাহক তথ্য ও সরাসরি সাপোর্ট"}
+            </h2>
+            <p className="text-xs text-muted-olive mt-0.5">
+              {isEn
+                ? "Helpful information regarding your orders and customer care."
+                : "আপনার যেকোনো প্রশ্ন বা দ্রুত সেবার জন্য হটলাইন ও তথ্য।"}
+            </p>
+          </div>
+
+          <div className="space-y-3.5 text-xs sm:text-sm text-neutral-800">
+            <div className="flex items-center justify-between py-3 border-b border-border-warm/60">
+              <span className="text-muted-olive font-medium">{isEn ? "Hotline Helpline:" : "হটলাইন হেল্পলাইন:"}</span>
+              <a href={`tel:${siteConfig.hotline}`} className="font-bold text-primary hover:underline">
                 {isEn ? siteConfig.hotline : siteConfig.hotlineDisplay}
-              </span>
+              </a>
             </div>
-            <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-              <span className="text-neutral-500">{isEn ? "WhatsApp Support:" : "হোয়াটসঅ্যাপ সাপোর্ট:"}</span>
+
+            <div className="flex items-center justify-between py-3 border-b border-border-warm/60">
+              <span className="text-muted-olive font-medium">{isEn ? "WhatsApp Direct Chat:" : "হোয়াটসঅ্যাপ চ্যাট:"}</span>
               <a
                 href={siteConfig.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-emerald-600 hover:underline"
+                className="font-bold text-emerald-600 hover:underline flex items-center gap-1"
               >
-                {isEn ? "Direct Chat Support" : "সরাসরি মেসেজ পাঠান"}
+                <span>{siteConfig.hotline}</span>
+                <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+              </a>
+            </div>
+
+            <div className="flex items-center justify-between py-3 border-b border-border-warm/60">
+              <span className="text-muted-olive font-medium">{isEn ? "Nationwide Delivery:" : "ডেলিভারি সুবিধা:"}</span>
+              <span className="font-semibold text-primary">
+                {isEn ? "2-4 Days Nationwide (Cash on Delivery / bKash / Nagad)" : "২-৪ দিনে সারা দেশে ক্যাশ অন ডেলিভারি ও প্রি-পেমেন্ট"}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between py-3">
+              <span className="text-muted-olive font-medium">{isEn ? "Customer Email:" : "ইমেইল সাপোর্ট:"}</span>
+              <a href={`mailto:${siteConfig.email}`} className="font-semibold text-primary hover:underline">
+                {siteConfig.email}
               </a>
             </div>
           </div>
