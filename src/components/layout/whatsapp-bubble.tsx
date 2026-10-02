@@ -66,30 +66,30 @@ export function WhatsAppBubble() {
       className="fixed bottom-5 right-5 z-50 flex flex-col items-end pointer-events-none select-none"
       aria-label={isEn ? "Customer Support" : "সরাসরি গ্রাহক সহায়তা"}
     >
-      {/* Expanded Interactive Card Container */}
+      {/* Expanded Interactive Card Container - Clean Light Background */}
       <div
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className={`w-72 sm:w-80 rounded-2xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md shadow-2xl border border-border-warm/80 dark:border-neutral-700 p-4 transition-all duration-300 origin-bottom-right mb-3 ${
+        className={`w-72 sm:w-80 rounded-2xl bg-white text-neutral-900 shadow-[0_12px_40px_rgba(0,0,0,0.18)] border border-border-warm p-4 transition-all duration-300 origin-bottom-right mb-3 ${
           isOpen
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
             : "opacity-0 scale-90 translate-y-4 pointer-events-none"
         }`}
       >
         {/* Card Header */}
-        <div className="flex items-start justify-between pb-3 mb-3 border-b border-neutral-100 dark:border-neutral-800">
+        <div className="flex items-start justify-between pb-3 mb-3 border-b border-neutral-100">
           <div className="flex items-center gap-2.5">
-            <div className="relative w-10 h-10 rounded-full bg-[#25D366]/15 flex items-center justify-center text-[#128C7E] shrink-0">
+            <div className="relative w-10 h-10 rounded-full bg-[#25D366]/15 flex items-center justify-center text-[#128C7E] shrink-0 border border-[#25D366]/30">
               <span className="material-symbols-outlined text-[22px]">
                 support_agent
               </span>
-              <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-neutral-900" />
+              <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" />
             </div>
             <div>
-              <h3 className="font-headline-sm text-sm font-bold text-neutral-900 dark:text-neutral-100 leading-tight">
+              <h3 className="font-headline-sm text-sm font-bold text-neutral-900 leading-tight">
                 {isEn ? "Direct Support & Order" : "সরাসরি সহায়তা ও অর্ডার"}
               </h3>
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+              <p className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 {isEn ? "Online & Active" : "অনলাইনে সক্রিয় আছেন"}
               </p>
@@ -103,13 +103,13 @@ export function WhatsAppBubble() {
               setIsOpen(false);
             }}
             aria-label={isEn ? "Close" : "বন্ধ করুন"}
-            className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-1 rounded-md transition-colors cursor-pointer"
+            className="text-neutral-400 hover:text-neutral-700 p-1 rounded-md transition-colors cursor-pointer hover:bg-neutral-100"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
 
-        <p className="text-xs text-neutral-600 dark:text-neutral-300 mb-3 leading-relaxed">
+        <p className="text-xs text-neutral-600 mb-3 leading-relaxed">
           {isEn
             ? "For any inquiries, product questions, or direct orders, reach out to us:"
             : "যেকোনো প্রশ্ন, পণ্য কাস্টমাইজেশন বা সরাসরি অর্ডারের জন্য আমাদের সাথে যোগাযোগ করুন:"}
@@ -122,22 +122,22 @@ export function WhatsAppBubble() {
             href={siteConfig.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-semibold text-xs transition-colors group/btn"
+            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/25 hover:border-[#25D366]/40 font-semibold text-xs transition-all duration-200 group/btn"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <span className="material-symbols-outlined text-[20px] text-[#25D366]">
                 chat
               </span>
               <div className="text-left">
-                <p className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                <p className="text-xs font-bold text-neutral-900 group-hover/btn:text-[#128C7E] transition-colors">
                   {isEn ? "Chat on WhatsApp" : "হোয়াটসঅ্যাপে চ্যাট করুন"}
                 </p>
-                <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal">
+                <p className="text-[10px] text-neutral-500 font-normal">
                   {isEn ? "Instant response" : "তাৎক্ষণিক উত্তর পাবেন"}
                 </p>
               </div>
             </div>
-            <span className="material-symbols-outlined text-[16px] text-neutral-400 group-hover/btn:translate-x-0.5 transition-transform">
+            <span className="material-symbols-outlined text-[16px] text-neutral-400 group-hover/btn:text-[#128C7E] group-hover/btn:translate-x-0.5 transition-all">
               arrow_forward
             </span>
           </a>
@@ -145,22 +145,22 @@ export function WhatsAppBubble() {
           {/* Hotline Call */}
           <a
             href={`tel:${siteConfig.hotline}`}
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/15 text-primary dark:text-emerald-400 font-semibold text-xs transition-colors group/btn"
+            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/25 hover:border-[#25D366]/40 font-semibold text-xs transition-all duration-200 group/btn"
           >
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px] text-primary dark:text-emerald-400">
+            <div className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[20px] text-[#25D366]">
                 call
               </span>
               <div className="text-left">
-                <p className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                <p className="text-xs font-bold text-neutral-900 group-hover/btn:text-[#128C7E] transition-colors">
                   {isEn ? "Direct Hotline Call" : "হটলাইনে সরাসরি কল"}
                 </p>
-                <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal">
+                <p className="text-[10px] text-neutral-500 font-normal">
                   {isEn ? siteConfig.hotline : siteConfig.hotlineDisplay}
                 </p>
               </div>
             </div>
-            <span className="material-symbols-outlined text-[16px] text-neutral-400 group-hover/btn:translate-x-0.5 transition-transform">
+            <span className="material-symbols-outlined text-[16px] text-neutral-400 group-hover/btn:text-[#128C7E] group-hover/btn:translate-x-0.5 transition-all">
               arrow_forward
             </span>
           </a>
