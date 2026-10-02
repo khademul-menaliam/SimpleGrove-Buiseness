@@ -7,6 +7,8 @@ export interface CreateOrderInput {
   items: { productId: string; quantity: number }[];
   couponCode?: string;
   paymentMethod?: "cash_on_delivery" | "bkash" | "nagad";
+  transactionId?: string;
+  senderNumber?: string;
 }
 
 // Stateful orders storage
@@ -197,7 +199,9 @@ export const orderService = {
       deliveryFee: calculation.deliveryFee,
       totalAmount: calculation.totalAmount,
       paymentMethod: input.paymentMethod || "cash_on_delivery",
-      paymentStatus: "pending",
+      paymentStatus: input.paymentMethod === "cash_on_delivery" ? "pending" : "pending",
+      transactionId: input.transactionId,
+      senderNumber: input.senderNumber,
       orderStatus: "confirmed",
       appliedCoupon: input.couponCode,
       createdAt: new Date().toISOString(),

@@ -61,7 +61,7 @@ function HeaderContent() {
     if (searchQuery.trim()) {
       setSearchOpen(false);
       setMobileMenuOpen(false);
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
@@ -457,13 +457,13 @@ function HeaderContent() {
                       type="button"
                       onClick={() => {
                         setSearchOpen(false);
-                        router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+                        router.push(`/shop?search=${encodeURIComponent(searchQuery)}`);
                       }}
-                      className="text-xs text-primary font-bold hover:underline"
+                      className="text-xs text-primary font-bold hover:underline cursor-pointer"
                     >
                       {isEn
-                        ? `View all results (${liveSuggestions.length}+) →`
-                        : `সকল ফলাফল দেখুন (${liveSuggestions.length}+) →`}
+                        ? `View all matching products in shop →`
+                        : `শপ ক্যাটালগে সকল ফলাফল দেখুন →`}
                     </button>
                   </div>
                 </div>

@@ -39,6 +39,8 @@ export interface Order {
   totalAmount: number;
   paymentMethod: "cash_on_delivery" | "bkash" | "nagad";
   paymentStatus: "pending" | "paid" | "failed";
+  transactionId?: string;
+  senderNumber?: string;
   orderStatus: OrderStatus;
   appliedCoupon?: string;
   createdAt: string;

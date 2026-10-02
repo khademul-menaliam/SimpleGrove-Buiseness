@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { ProductCard } from "@/components/product/product-card";
-import { formatPrice } from "@/lib/utils";
 import { useLanguage } from "@/context/language-context";
 
 export function ShopCatalogClient({
@@ -16,14 +15,28 @@ export function ShopCatalogClient({
   initialProducts: Product[];
   categories: Category[];
 }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
   const initialCategory = searchParams.get("category") || "all";
-  const initialSearch = searchParams.get("search") || "";
   const { isEn, language } = useLanguage();
 
+  const [searchQuery, setSearchQuery] = useState<string>(urlSearch);
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<string>("default");
+
+  // Keep search query state in sync whenever URL param changes (e.g. from navbar search)
+  useEffect(() => {
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
+
+  // Keep category in sync if URL param changes
+  useEffect(() => {
+    if (initialCategory) {
+      setActiveCategory(initialCategory);
+    }
+  }, [initialCategory]);
 
   const filterChips = [
     { label: isEn ? "All Products" : "সকল পণ্য", value: "all", icon: "apps" },
@@ -33,17 +46,69 @@ export function ShopCatalogClient({
     { label: isEn ? "Lifestyle & Decor" : "লাইফস্টাইল ডেকর", value: "lifestyle", icon: "home" },
   ];
 
+  const popularSearches = isEn
+    ? ["Baby Feeding", "Smart Flask", "Baby Bowl", "Tumbler", "Silicone Spoon"]
+    : ["বেবি ফিডিং বোল", "স্মার্ট ফ্লাস্ক", "ইনসুলেটেড বোতল", "টাম্বলার", "সিলিকন চামচ"];
+
+  const handleSearchChange = (val: string) => {
+    setSearchQuery(val);
+    if (!val.trim()) {
+      // Clean up URL if empty
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("search");
+      params.delete("q");
+      const newUrl = params.toString() ? `/shop?${params.toString()}` : "/shop";
+      router.replace(newUrl, { scroll: false });
+    }
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    const params = new URLSearchParams(searchParams.toString());
+    if (q) {
+      params.set("search", q);
+      params.delete("q");
+    } else {
+      params.delete("search");
+      params.delete("q");
+    }
+    const newUrl = params.toString() ? `/shop?${params.toString()}` : "/shop";
+    router.replace(newUrl, { scroll: false });
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery("");
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("search");
+    params.delete("q");
+    const newUrl = params.toString() ? `/shop?${params.toString()}` : "/shop";
+    router.replace(newUrl, { scroll: false });
+  };
+
+  const handlePopularSearch = (term: string) => {
+    setSearchQuery(term);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("search", term);
+    params.delete("q");
+    router.replace(`/shop?${params.toString()}`, { scroll: false });
+  };
+
   const filteredProducts = useMemo(() => {
     let result = [...initialProducts];
 
-    // Search query filter
-    if (initialSearch) {
-      const q = initialSearch.toLowerCase();
+    // Search query filter (matches name, nameBn, SKU, category, and descriptions)
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
       result = result.filter(
         (p) =>
           p.nameBn.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q)
+          p.sku.toLowerCase().includes(q) ||
+          p.categoryNameBn.toLowerCase().includes(q) ||
+          (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
+          (p.descriptionBn && p.descriptionBn.toLowerCase().includes(q)) ||
+          (p.description && p.description.toLowerCase().includes(q))
       );
     }
 
@@ -71,7 +136,7 @@ export function ShopCatalogClient({
     return result;
   }, [
     initialProducts,
-    initialSearch,
+    searchQuery,
     activeCategory,
     inStockOnly,
     sortBy,
@@ -117,11 +182,11 @@ export function ShopCatalogClient({
               </Link>
               <span className="opacity-40">/</span>
               <span className="text-primary font-semibold">{isEn ? "Shop" : "শপ"}</span>
-              {initialSearch && (
+              {searchQuery && (
                 <>
                   <span className="opacity-40">/</span>
                   <span className="text-muted-olive">
-                    {isEn ? `Search results for "${initialSearch}"` : `"${initialSearch}" অনুসন্ধানের ফলাফল`}
+                    {isEn ? `Search: "${searchQuery}"` : `অনুসন্ধান: "${searchQuery}"`}
                   </span>
                 </>
               )}
@@ -143,6 +208,60 @@ export function ShopCatalogClient({
                 {isEn ? `Showing ${filteredProducts.length} items` : `দেখাচ্ছে মোট ${filteredProducts.length}টি পণ্য`}
               </span>
             </div>
+          </div>
+        </div>
+
+        {/* Integrated In-Shop Search & Quick Tags */}
+        <div className="max-w-7xl mx-auto mt-5 pt-4 border-t border-border-warm/50 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative flex-1 max-w-xl flex items-center"
+          >
+            <span className="material-symbols-outlined absolute left-3.5 text-muted-olive text-[20px] pointer-events-none">
+              search
+            </span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder={
+                isEn
+                  ? "Search by product name, model SKU, or category..."
+                  : "পণ্য, মডেল SKU অথবা ক্যাটাগরি খুঁজুন..."
+              }
+              className="w-full pl-10 pr-10 py-2.5 bg-surface-card rounded-xl border border-border-warm text-xs sm:text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                aria-label={isEn ? "Clear search" : "ক্লিয়ার করুন"}
+                className="absolute right-3 text-muted-olive hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            )}
+          </form>
+
+          {/* Quick Search Tags */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <span className="text-[11px] font-semibold text-muted-olive shrink-0">
+              {isEn ? "Popular:" : "জনপ্রিয়:"}
+            </span>
+            {popularSearches.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => handlePopularSearch(term)}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors whitespace-nowrap ${
+                  searchQuery.toLowerCase() === term.toLowerCase()
+                    ? "bg-primary text-on-primary border-primary"
+                    : "bg-surface-card text-on-surface-variant hover:text-primary hover:bg-surface-container border-border-warm"
+                }`}
+              >
+                {term}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -222,6 +341,35 @@ export function ShopCatalogClient({
             </div>
           </div>
         </div>
+
+        {/* Active Search & Filter Indicator */}
+        {searchQuery && (
+          <div className="max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-border-warm/60 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-muted-olive font-medium">
+                {isEn ? "Active Search:" : "বর্তমান অনুসন্ধান:"}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-bold inline-flex items-center gap-1.5 border border-primary/20">
+                <span>&ldquo;{searchQuery}&rdquo;</span>
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="Clear active search"
+                  className="hover:text-red-500 rounded-full p-0.5"
+                >
+                  <span className="material-symbols-outlined text-[14px]">close</span>
+                </button>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              className="text-primary font-semibold hover:underline text-xs"
+            >
+              {isEn ? "Clear Search" : "অনুসন্ধান মুছুন"}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Main Shop Layout: Full-width Catalog Grid */}
@@ -235,19 +383,34 @@ export function ShopCatalogClient({
               {isEn ? "No products found" : "কোনো পণ্য পাওয়া যায়নি"}
             </h3>
             <p className="text-sm text-muted-olive max-w-md">
-              {isEn
+              {searchQuery
+                ? isEn
+                  ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
+                  : `"${searchQuery}" এর সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে বানান পরিবর্তন বা রিসেট করুন।`
+                : isEn
                 ? "No products match your selected category or filters. Please adjust or reset."
                 : "আপনার নির্বাচিত ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে ফিল্টার পরিবর্তন বা রিসেট করুন।"}
             </p>
-            <button
-              onClick={() => {
-                setActiveCategory("all");
-                setInStockOnly(false);
-              }}
-              className="mt-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors"
-            >
-              {isEn ? "Reset All Filters" : "সকল ফিল্টার রিসেট করুন"}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+              {searchQuery && (
+                <button
+                  onClick={handleClearSearch}
+                  className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors shadow-sm"
+                >
+                  {isEn ? "Clear Search Query" : "অনুসন্ধান ক্লিয়ার করুন"}
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  setActiveCategory("all");
+                  setInStockOnly(false);
+                  handleClearSearch();
+                }}
+                className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm"
+              >
+                {isEn ? "Reset All Filters" : "সকল ফিল্টার রিসেট করুন"}
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">

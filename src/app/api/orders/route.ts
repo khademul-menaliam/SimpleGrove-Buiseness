@@ -4,7 +4,7 @@ import { orderService } from "@/services/order-service";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { customer, items, couponCode, paymentMethod } = body;
+    const { customer, items, couponCode, paymentMethod, transactionId, senderNumber } = body;
 
     if (!customer || !customer.fullName || !customer.phone || !customer.fullAddress) {
       return NextResponse.json(
@@ -26,6 +26,8 @@ export async function POST(request: NextRequest) {
       items,
       couponCode,
       paymentMethod,
+      transactionId,
+      senderNumber,
     });
 
     return NextResponse.json({ success: true, order }, { status: 201 });
