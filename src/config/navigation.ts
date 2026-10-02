@@ -17,9 +17,9 @@ export const mainNavigation: NavItem[] = [
     href: "/shop",
   },
   {
-    title: "Bamboo Lampshades",
-    titleBn: "বাঁশের ল্যাম্পশেড",
-    href: "/shop?category=lampshade",
+    title: "Categories",
+    titleBn: "ক্যাটাগরি",
+    href: "/shop#categories",
   },
   {
     title: "Combo Offers",
@@ -28,14 +28,10 @@ export const mainNavigation: NavItem[] = [
     badge: "হট ডিল",
   },
   {
-    title: "Bamboo Vases",
-    titleBn: "ব্যাম্বু ফুলদানি",
-    href: "/shop?category=vase",
-  },
-  {
-    title: "Racks & Baskets",
-    titleBn: "র‍্যাক ও বাস্কেট",
-    href: "/shop?category=basket",
+    title: "Flash Sale",
+    titleBn: "ফ্ল্যাশ সেল",
+    href: "/shop?category=flash-sale",
+    badge: "অফার",
   },
   {
     title: "Contact & Custom",

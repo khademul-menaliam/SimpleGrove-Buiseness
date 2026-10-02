@@ -17,7 +17,7 @@ export function Footer() {
               className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-bamboo-tan rounded-lg w-fit"
               aria-label={`${siteConfig.name} Home`}
             >
-              <div className="relative h-10 w-36 overflow-hidden rounded-md flex items-center">
+              <div className="relative h-12 w-44 overflow-hidden rounded-md flex items-center bg-white/10 p-1.5 backdrop-blur-xs">
                 <Image
                   src={siteConfig.logo.src}
                   alt={siteConfig.logo.alt}
