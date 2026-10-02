@@ -1,11 +1,25 @@
 -- ================================================================
--- BAMBOO HANDICRAFT BD - SUPABASE POSTGRESQL DATABASE SCHEMA
+-- SIMPLEGROVE - SUPABASE POSTGRESQL DATABASE SCHEMA
 -- ================================================================
 
 -- 1. Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 2. Categories Table
+-- 2. Users Table (Strict 1-to-1 Email & Phone Connection)
+CREATE TABLE IF NOT EXISTS public.users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  phone TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT DEFAULT 'customer',
+  status TEXT DEFAULT 'active',
+  default_address TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 3. Categories Table
 CREATE TABLE IF NOT EXISTS public.categories (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   slug TEXT UNIQUE NOT NULL,
@@ -19,7 +33,7 @@ CREATE TABLE IF NOT EXISTS public.categories (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 3. Products Table
+-- 4. Products Table
 CREATE TABLE IF NOT EXISTS public.products (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   slug TEXT UNIQUE NOT NULL,
@@ -39,7 +53,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   review_count INT DEFAULT 0,
   in_stock BOOLEAN DEFAULT true,
   stock_quantity INT DEFAULT 10,
-  bamboo_variety TEXT DEFAULT 'তল্লা বাঁশ',
+  bamboo_variety TEXT DEFAULT 'ফুড-গ্রেড সিলিকন ও গ্লাস',
   is_featured BOOLEAN DEFAULT false,
   is_best_seller BOOLEAN DEFAULT false,
   dimensions TEXT,
@@ -49,7 +63,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 4. Product Images Table
+-- 5. Product Images Table
 CREATE TABLE IF NOT EXISTS public.product_images (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
@@ -61,12 +75,14 @@ CREATE TABLE IF NOT EXISTS public.product_images (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 5. Orders Table
+-- 6. Orders Table
 CREATE TABLE IF NOT EXISTS public.orders (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   order_number TEXT UNIQUE NOT NULL,
+  user_id UUID REFERENCES public.users(id) ON DELETE SET NULL,
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
+  customer_email TEXT,
   customer_address TEXT NOT NULL,
   delivery_area TEXT NOT NULL, -- 'inside_dhaka' or 'outside_dhaka'
   special_notes TEXT,
@@ -82,7 +98,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 6. Order Items Table
+-- 7. Order Items Table
 CREATE TABLE IF NOT EXISTS public.order_items (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
@@ -95,7 +111,7 @@ CREATE TABLE IF NOT EXISTS public.order_items (
   total DECIMAL(10, 2) NOT NULL
 );
 
--- 7. Product Reviews Table
+-- 8. Product Reviews Table
 CREATE TABLE IF NOT EXISTS public.reviews (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   product_id UUID REFERENCES public.products(id) ON DELETE CASCADE,
@@ -107,20 +123,36 @@ CREATE TABLE IF NOT EXISTS public.reviews (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 8. Row Level Security (RLS) Policies
+-- 9. Site Settings Table
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 10. Row Level Security (RLS) Policies
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 
--- Read policies for public store browsing
+-- Read policies
+CREATE POLICY "Allow public read access to users" ON public.users FOR SELECT USING (true);
+CREATE POLICY "Allow public insert to users" ON public.users FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update to users" ON public.users FOR UPDATE USING (true);
 CREATE POLICY "Allow public read access to categories" ON public.categories FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to products" ON public.products FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to product images" ON public.product_images FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to reviews" ON public.reviews FOR SELECT USING (true);
+CREATE POLICY "Allow public read access to orders" ON public.orders FOR SELECT USING (true);
+CREATE POLICY "Allow public read access to site_settings" ON public.site_settings FOR SELECT USING (true);
 
 -- Allow public order placement
 CREATE POLICY "Allow public insert into orders" ON public.orders FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow public insert into order_items" ON public.order_items FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public insert into site_settings" ON public.site_settings FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update into site_settings" ON public.site_settings FOR UPDATE USING (true);

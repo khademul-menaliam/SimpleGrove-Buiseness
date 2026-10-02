@@ -7,7 +7,24 @@
 SET FOREIGN_KEY_CHECKS = 0;
 SET NAMES utf8mb4;
 
--- 1. Site Settings & Dynamic Bilingual CMS Table
+-- 1. Users Table (Strict 1-to-1 Email & Phone Connection)
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `email` VARCHAR(191) NOT NULL,
+  `phone` VARCHAR(30) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
+  `role` ENUM('customer', 'admin') DEFAULT 'customer',
+  `status` ENUM('active', 'suspended') DEFAULT 'active',
+  `default_address` TEXT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_users_email` (`email`),
+  UNIQUE KEY `idx_users_phone` (`phone`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2. Site Settings & Dynamic Bilingual CMS Table
 CREATE TABLE IF NOT EXISTS `site_settings` (
   `key` VARCHAR(100) NOT NULL,
   `value` JSON NOT NULL,
@@ -15,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
   PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Categories Table
+-- 3. Categories Table
 CREATE TABLE IF NOT EXISTS `categories` (
   `id` VARCHAR(36) NOT NULL,
   `slug` VARCHAR(100) NOT NULL,
@@ -31,7 +48,7 @@ CREATE TABLE IF NOT EXISTS `categories` (
   UNIQUE KEY `idx_categories_slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Products Table
+-- 4. Products Table
 CREATE TABLE IF NOT EXISTS `products` (
   `id` VARCHAR(36) NOT NULL,
   `slug` VARCHAR(150) NOT NULL,
@@ -68,7 +85,7 @@ CREATE TABLE IF NOT EXISTS `products` (
   CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Product Images Table
+-- 5. Product Images Table
 CREATE TABLE IF NOT EXISTS `product_images` (
   `id` VARCHAR(36) NOT NULL,
   `product_id` VARCHAR(36) NOT NULL,
@@ -83,12 +100,14 @@ CREATE TABLE IF NOT EXISTS `product_images` (
   CONSTRAINT `fk_product_images_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Orders Table
+-- 6. Orders Table
 CREATE TABLE IF NOT EXISTS `orders` (
   `id` VARCHAR(36) NOT NULL,
   `order_number` VARCHAR(50) NOT NULL,
+  `user_id` VARCHAR(36) NULL,
   `customer_name` VARCHAR(150) NOT NULL,
   `customer_phone` VARCHAR(30) NOT NULL,
+  `customer_email` VARCHAR(191) NULL,
   `customer_address` TEXT NOT NULL,
   `delivery_area` ENUM('inside_dhaka', 'outside_dhaka') NOT NULL DEFAULT 'inside_dhaka',
   `special_notes` TEXT NULL,
@@ -104,12 +123,14 @@ CREATE TABLE IF NOT EXISTS `orders` (
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_orders_number` (`order_number`),
+  KEY `idx_orders_user_id` (`user_id`),
   KEY `idx_orders_status` (`order_status`),
   KEY `idx_orders_phone` (`customer_phone`),
-  KEY `idx_orders_created` (`created_at`)
+  KEY `idx_orders_created` (`created_at`),
+  CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Order Items Table
+-- 7. Order Items Table
 CREATE TABLE IF NOT EXISTS `order_items` (
   `id` VARCHAR(36) NOT NULL,
   `order_id` VARCHAR(36) NOT NULL,
@@ -126,7 +147,7 @@ CREATE TABLE IF NOT EXISTS `order_items` (
   CONSTRAINT `fk_order_items_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 7. Customer Reviews Table
+-- 8. Customer Reviews Table
 CREATE TABLE IF NOT EXISTS `reviews` (
   `id` VARCHAR(36) NOT NULL,
   `product_id` VARCHAR(36) NULL,

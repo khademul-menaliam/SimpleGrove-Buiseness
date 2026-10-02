@@ -1,0 +1,477 @@
+import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
+import { User, CustomerWithStats } from "@/types/user";
+import { hashPassword } from "@/lib/auth-crypto";
+import { orderService } from "./order-service";
+
+interface DbUserRow {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  password_hash: string;
+  role?: string;
+  status?: string;
+  default_address?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+// In-memory fallback user database with default seed accounts
+const initialSeedUsers: DbUserRow[] = [
+  {
+    id: "u0000000-0000-0000-0000-000000000001",
+    name: "তানভীর হাসান",
+    email: "tanvir.hasan@gmail.com",
+    phone: "01712345678",
+    password_hash: hashPassword("tanvir123"),
+    role: "customer",
+    status: "active",
+    default_address: "হাউস #১২, রোড #৪, ধানমন্ডি, ঢাকা",
+    created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: "u0000000-0000-0000-0000-000000000002",
+    name: "সাদিয়া ইসলাম",
+    email: "sadia.islam@yahoo.com",
+    phone: "01812345678",
+    password_hash: hashPassword("sadia123"),
+    role: "customer",
+    status: "active",
+    default_address: "ফ্ল্যাট ৪বি, বনশ্রী ব্লক সি, রামপুরা, ঢাকা",
+    created_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: "u0000000-0000-0000-0000-000000000003",
+    name: "মাহমুদুর রহমান",
+    email: "mahmud.bd@gmail.com",
+    phone: "01912345678",
+    password_hash: hashPassword("mahmud123"),
+    role: "customer",
+    status: "active",
+    default_address: "জিইসি মোড়, নাসিরাবাদ, চট্টগ্রাম",
+    created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+];
+
+let inMemoryUsers: DbUserRow[] = [...initialSeedUsers];
+
+// Normalize BD phone number for strict 1-to-1 matching (e.g. +8801712345678 -> 01712345678)
+export function normalizePhone(rawPhone: string): string {
+  let cleaned = rawPhone.trim().replace(/[\s\-()]/g, "");
+  if (cleaned.startsWith("+880")) {
+    cleaned = "0" + cleaned.slice(4);
+  } else if (cleaned.startsWith("880")) {
+    cleaned = "0" + cleaned.slice(3);
+  }
+  return cleaned;
+}
+
+export function normalizeEmail(rawEmail: string): string {
+  return rawEmail.trim().toLowerCase();
+}
+
+function mapRowToUser(row: DbUserRow): User {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    phone: row.phone,
+    role: (row.role as "customer" | "admin") || "customer",
+    status: (row.status as "active" | "suspended") || "active",
+    defaultAddress: row.default_address,
+    createdAt: row.created_at || new Date().toISOString(),
+    updatedAt: row.updated_at || new Date().toISOString(),
+  };
+}
+
+export const userService = {
+  /**
+   * Find user by unique ID
+   */
+  async getUserById(id: string): Promise<User | null> {
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("users")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+
+        if (data && !error) {
+          return mapRowToUser(data as DbUserRow);
+        }
+      } catch (err) {
+        console.warn("Supabase getUserById fallback:", err);
+      }
+    }
+
+    const found = inMemoryUsers.find((u) => u.id === id);
+    return found ? mapRowToUser(found) : null;
+  },
+
+  /**
+   * Find user with password hash by Email or Phone (Supports 1-to-1 login)
+   */
+  async getUserByIdentifier(identifier: string): Promise<(User & { passwordHash: string }) | null> {
+    const raw = identifier.trim();
+    const isEmail = raw.includes("@");
+    const normalized = isEmail ? normalizeEmail(raw) : normalizePhone(raw);
+
+    if (isDbConfigured()) {
+      try {
+        const query = supabaseServer.from("users").select("*");
+        const { data, error } = isEmail
+          ? await query.ilike("email", normalized).maybeSingle()
+          : await query.eq("phone", normalized).maybeSingle();
+
+        if (data && !error) {
+          const row = data as DbUserRow;
+          return {
+            ...mapRowToUser(row),
+            passwordHash: row.password_hash,
+          };
+        }
+      } catch (err) {
+        console.warn("Supabase getUserByIdentifier fallback:", err);
+      }
+    }
+
+    const found = inMemoryUsers.find((u) => {
+      if (isEmail) {
+        return normalizeEmail(u.email) === normalized;
+      }
+      return normalizePhone(u.phone) === normalized;
+    });
+
+    if (found) {
+      return {
+        ...mapRowToUser(found),
+        passwordHash: found.password_hash,
+      };
+    }
+
+    return null;
+  },
+
+  /**
+   * Check if email or phone is already registered (Strict 1-to-1 validation)
+   */
+  async checkConflict(email: string, phone: string, excludeUserId?: string): Promise<{ emailConflict: boolean; phoneConflict: boolean }> {
+    const normEmail = normalizeEmail(email);
+    const normPhone = normalizePhone(phone);
+
+    if (isDbConfigured()) {
+      try {
+        const { data } = await supabaseServer
+          .from("users")
+          .select("id, email, phone")
+          .or(`email.ilike.${normEmail},phone.eq.${normPhone}`);
+
+        if (data && data.length > 0) {
+          const filtered = excludeUserId ? data.filter((u: { id: string }) => u.id !== excludeUserId) : data;
+          const emailConflict = filtered.some((u: { email: string }) => normalizeEmail(u.email) === normEmail);
+          const phoneConflict = filtered.some((u: { phone: string }) => normalizePhone(u.phone) === normPhone);
+          return { emailConflict, phoneConflict };
+        }
+      } catch (err) {
+        console.warn("Supabase checkConflict fallback:", err);
+      }
+    }
+
+    const filtered = excludeUserId ? inMemoryUsers.filter((u) => u.id !== excludeUserId) : inMemoryUsers;
+    const emailConflict = filtered.some((u) => normalizeEmail(u.email) === normEmail);
+    const phoneConflict = filtered.some((u) => normalizePhone(u.phone) === normPhone);
+    return { emailConflict, phoneConflict };
+  },
+
+  /**
+   * Create a new user with guaranteed 1-to-1 email and phone mapping
+   */
+  async createUser(data: {
+    name: string;
+    email: string;
+    phone: string;
+    password?: string;
+    defaultAddress?: string;
+    role?: "customer" | "admin";
+  }): Promise<{ user: User | null; error?: string }> {
+    const normEmail = normalizeEmail(data.email);
+    const normPhone = normalizePhone(data.phone);
+
+    // Validate 1-to-1 unique mapping
+    const conflict = await this.checkConflict(normEmail, normPhone);
+    if (conflict.emailConflict) {
+      return { user: null, error: "এই ইমেইল ঠিকানাটি ইতোমধ্যে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।" };
+    }
+    if (conflict.phoneConflict) {
+      return { user: null, error: "এই ফোন নম্বরটি ইতোমধ্যে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।" };
+    }
+
+    const plainPassword = data.password && data.password.trim() ? data.password.trim() : normPhone;
+    const passwordHash = hashPassword(plainPassword);
+    const id = `u${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    const now = new Date().toISOString();
+
+    const newRow: DbUserRow = {
+      id,
+      name: data.name.trim(),
+      email: normEmail,
+      phone: normPhone,
+      password_hash: passwordHash,
+      role: data.role || "customer",
+      status: "active",
+      default_address: data.defaultAddress?.trim() || "",
+      created_at: now,
+      updated_at: now,
+    };
+
+    if (isDbConfigured()) {
+      try {
+        const { error } = await supabaseServer.from("users").insert({
+          id: newRow.id,
+          name: newRow.name,
+          email: newRow.email,
+          phone: newRow.phone,
+          password_hash: newRow.password_hash,
+          role: newRow.role,
+          status: newRow.status,
+          default_address: newRow.default_address,
+          created_at: newRow.created_at,
+          updated_at: newRow.updated_at,
+        });
+
+        if (error) {
+          console.warn("Supabase createUser insert error:", error);
+        }
+      } catch (err) {
+        console.warn("Supabase createUser fallback:", err);
+      }
+    }
+
+    inMemoryUsers.unshift(newRow);
+    return { user: mapRowToUser(newRow) };
+  },
+
+  /**
+   * Auto find-or-create user during order checkout
+   */
+  async findOrCreateFromCheckout(data: {
+    fullName: string;
+    phone: string;
+    email?: string;
+    fullAddress: string;
+  }): Promise<User> {
+    const normPhone = normalizePhone(data.phone);
+    const existing = await this.getUserByIdentifier(normPhone);
+
+    if (existing) {
+      // If user exists, update their address if not present
+      if (!existing.defaultAddress && data.fullAddress) {
+        await this.updateUser(existing.id, { defaultAddress: data.fullAddress });
+      }
+      return existing;
+    }
+
+    // Generate fallback unique email if not provided
+    const email = data.email && data.email.trim() ? normalizeEmail(data.email) : `user_${normPhone}@simplegrove.com`;
+
+    const res = await this.createUser({
+      name: data.fullName,
+      email,
+      phone: normPhone,
+      password: normPhone, // Default password is their mobile number
+      defaultAddress: data.fullAddress,
+      role: "customer",
+    });
+
+    if (res.user) {
+      return res.user;
+    }
+
+    // If email conflicted, create with unique timestamp
+    const safeEmail = `user_${normPhone}_${Date.now()}@simplegrove.com`;
+    const retryRes = await this.createUser({
+      name: data.fullName,
+      email: safeEmail,
+      phone: normPhone,
+      password: normPhone,
+      defaultAddress: data.fullAddress,
+      role: "customer",
+    });
+
+    return (
+      retryRes.user || {
+        id: `u-${normPhone}`,
+        name: data.fullName,
+        email: safeEmail,
+        phone: normPhone,
+        role: "customer",
+        status: "active",
+        defaultAddress: data.fullAddress,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }
+    );
+  },
+
+  /**
+   * Get all registered users with their order statistics for Admin Panel
+   */
+  async getAllUsersWithStats(): Promise<CustomerWithStats[]> {
+    let usersList: DbUserRow[] = [];
+
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("users")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (data && !error && data.length > 0) {
+          usersList = data as DbUserRow[];
+        }
+      } catch (err) {
+        console.warn("Supabase getAllUsersWithStats fallback:", err);
+      }
+    }
+
+    if (usersList.length === 0) {
+      usersList = [...inMemoryUsers];
+    }
+
+    // Fetch all orders to compute stats
+    const allOrders = await orderService.getAllOrders();
+
+    return usersList.map((row) => {
+      const user = mapRowToUser(row);
+      const userPhone = normalizePhone(user.phone);
+      const userEmail = normalizeEmail(user.email);
+
+      // Match orders by user_id, phone, or email
+      const userOrders = allOrders.filter(
+        (o) =>
+          o.userId === user.id ||
+          normalizePhone(o.customer.phone) === userPhone ||
+          (o.customer.email && normalizeEmail(o.customer.email) === userEmail)
+      );
+
+      const totalSpend = userOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+      const lastOrder = userOrders.length > 0 ? userOrders[0] : undefined;
+
+      return {
+        ...user,
+        totalOrders: userOrders.length,
+        totalSpend,
+        lastOrderDate: lastOrder?.createdAt,
+        recentOrders: userOrders,
+      };
+    });
+  },
+
+  /**
+   * Get full details for a single customer including their orders
+   */
+  async getUserDetails(id: string): Promise<CustomerWithStats | null> {
+    const user = await this.getUserById(id);
+    if (!user) return null;
+
+    const allOrders = await orderService.getAllOrders();
+    const userPhone = normalizePhone(user.phone);
+    const userEmail = normalizeEmail(user.email);
+
+    const userOrders = allOrders.filter(
+      (o) =>
+        o.userId === user.id ||
+        normalizePhone(o.customer.phone) === userPhone ||
+        (o.customer.email && normalizeEmail(o.customer.email) === userEmail)
+    );
+
+    const totalSpend = userOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+    const lastOrder = userOrders.length > 0 ? userOrders[0] : undefined;
+
+    return {
+      ...user,
+      totalOrders: userOrders.length,
+      totalSpend,
+      lastOrderDate: lastOrder?.createdAt,
+      recentOrders: userOrders,
+    };
+  },
+
+  /**
+   * Update user profile fields
+   */
+  async updateUser(
+    id: string,
+    updates: Partial<{ name: string; email: string; phone: string; defaultAddress: string; status: "active" | "suspended" }>
+  ): Promise<User | null> {
+    if (isDbConfigured()) {
+      try {
+        const payload: Record<string, unknown> = {
+          updated_at: new Date().toISOString(),
+        };
+        if (updates.name !== undefined) payload.name = updates.name.trim();
+        if (updates.email !== undefined) payload.email = normalizeEmail(updates.email);
+        if (updates.phone !== undefined) payload.phone = normalizePhone(updates.phone);
+        if (updates.defaultAddress !== undefined) payload.default_address = updates.defaultAddress.trim();
+        if (updates.status !== undefined) payload.status = updates.status;
+
+        const { data, error } = await supabaseServer
+          .from("users")
+          .update(payload)
+          .eq("id", id)
+          .select()
+          .maybeSingle();
+
+        if (data && !error) {
+          return mapRowToUser(data as DbUserRow);
+        }
+      } catch (err) {
+        console.warn("Supabase updateUser fallback:", err);
+      }
+    }
+
+    const idx = inMemoryUsers.findIndex((u) => u.id === id);
+    if (idx !== -1) {
+      if (updates.name !== undefined) inMemoryUsers[idx].name = updates.name;
+      if (updates.email !== undefined) inMemoryUsers[idx].email = normalizeEmail(updates.email);
+      if (updates.phone !== undefined) inMemoryUsers[idx].phone = normalizePhone(updates.phone);
+      if (updates.defaultAddress !== undefined) inMemoryUsers[idx].default_address = updates.defaultAddress;
+      if (updates.status !== undefined) inMemoryUsers[idx].status = updates.status;
+      inMemoryUsers[idx].updated_at = new Date().toISOString();
+      return mapRowToUser(inMemoryUsers[idx]);
+    }
+
+    return null;
+  },
+
+  /**
+   * Update user password
+   */
+  async updatePassword(id: string, newPlainPassword: string): Promise<boolean> {
+    const passwordHash = hashPassword(newPlainPassword);
+
+    if (isDbConfigured()) {
+      try {
+        await supabaseServer
+          .from("users")
+          .update({ password_hash: passwordHash, updated_at: new Date().toISOString() })
+          .eq("id", id);
+      } catch (err) {
+        console.warn("Supabase updatePassword fallback:", err);
+      }
+    }
+
+    const idx = inMemoryUsers.findIndex((u) => u.id === id);
+    if (idx !== -1) {
+      inMemoryUsers[idx].password_hash = passwordHash;
+      inMemoryUsers[idx].updated_at = new Date().toISOString();
+      return true;
+    }
+
+    return false;
+  },
+};

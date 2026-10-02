@@ -1,8 +1,10 @@
 import { Order, OrderItem, CustomerShippingAddress } from "@/types/order";
 import { siteConfig } from "@/config/site";
-import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
+import { productService } from "./product-service";
 
 export interface CreateOrderInput {
+  userId?: string;
   customer: CustomerShippingAddress;
   items: { productId: string; quantity: number }[];
   couponCode?: string;
@@ -11,18 +13,16 @@ export interface CreateOrderInput {
   senderNumber?: string;
 }
 
-// Check if Database is configured
-const isDbConfigured = () =>
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co"));
-
 // Fallback in-memory store if DB is temporarily empty
 let fallbackOrders: Order[] = [
   {
     id: "ord-498210",
     orderNumber: "SG-498210",
+    userId: "u0000000-0000-0000-0000-000000000001",
     customer: {
-      fullName: "তাসনিম আহমেদ",
+      fullName: "তানভীর হাসান",
       phone: "01712345678",
+      email: "tanvir.hasan@gmail.com",
       fullAddress: "বাসা # ১২, রোড # ৪, ধানমন্ডি, ঢাকা",
       deliveryArea: "inside_dhaka",
       specialNotes: "বিকালের দিকে ডেলিভারি দিলে ভালো হয়",
@@ -30,7 +30,7 @@ let fallbackOrders: Order[] = [
     items: [
       {
         id: "item-1",
-        productId: "prod-1",
+        productId: "b0000000-0000-0000-0000-000000000001",
         productName: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
         productNameBn: "অ্যান্টি-কোলিক থার্মাল গ্লাস বেবি ফিডিং বোতল (২৪০ মিলি)",
         productImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
@@ -52,16 +52,18 @@ let fallbackOrders: Order[] = [
   {
     id: "ord-498209",
     orderNumber: "SG-498209",
+    userId: "u0000000-0000-0000-0000-000000000002",
     customer: {
-      fullName: "ফারজানা উর্মি",
-      phone: "01887654321",
-      fullAddress: "ফ্ল্যাট ৩বি, ব্লক ডি, বসুন্ধরা আ/এ, ঢাকা",
+      fullName: "সাদিয়া ইসলাম",
+      phone: "01812345678",
+      email: "sadia.islam@yahoo.com",
+      fullAddress: "ফ্ল্যাট ৪বি, বনশ্রী ব্লক সি, রামপুরা, ঢাকা",
       deliveryArea: "inside_dhaka",
     },
     items: [
       {
         id: "item-2",
-        productId: "prod-2",
+        productId: "b0000000-0000-0000-0000-000000000002",
         productName: "Ergonomic Suction Baby Feeding Bowl with Spoon",
         productNameBn: "অ্যান্টি-স্লিপ সাকশন বেবি ফিডিং বাটি ও নরম সিলিকন চামচ",
         productImage: "https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80",
@@ -98,9 +100,11 @@ function mapDbRowToOrder(row: any, items: any[] = []): Order {
   return {
     id: row.id,
     orderNumber: row.order_number,
+    userId: row.user_id || undefined,
     customer: {
       fullName: row.customer_name,
       phone: row.customer_phone,
+      email: row.customer_email || undefined,
       fullAddress: row.customer_address,
       deliveryArea: row.delivery_area as "inside_dhaka" | "outside_dhaka",
       specialNotes: row.special_notes || undefined,
@@ -140,6 +144,25 @@ export const orderService = {
     }
 
     return fallbackOrders;
+  },
+
+  /**
+   * Get Orders by User ID or Customer Phone
+   */
+  async getOrdersByUser(userId?: string, phone?: string): Promise<Order[]> {
+    const all = await this.getAllOrders();
+    if (!userId && !phone) return all;
+
+    const normPhone = phone ? phone.trim().replace(/[\s\-()]/g, "") : "";
+
+    return all.filter((o) => {
+      if (userId && o.userId === userId) return true;
+      if (normPhone) {
+        const oPhone = o.customer.phone.trim().replace(/[\s\-()]/g, "");
+        if (oPhone.includes(normPhone) || normPhone.includes(oPhone)) return true;
+      }
+      return false;
+    });
   },
 
   /**
@@ -200,16 +223,26 @@ export const orderService = {
         ? siteConfig.shipping.outsideDhakaFee
         : siteConfig.shipping.insideDhakaFee;
 
-    const orderItems: OrderItem[] = input.items.map((item, idx) => ({
-      id: `item-${id}-${idx}`,
-      productId: item.productId,
-      productName: "SimpleGrove Premium Product",
-      productNameBn: "সিম্পলগ্রোভ প্রিমিয়াম পণ্য",
-      productImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
-      price: 990,
-      quantity: item.quantity,
-      total: 990 * item.quantity,
-    }));
+    // Resolve real product details
+    const allProducts = await productService.getAllProducts();
+    const orderItems: OrderItem[] = input.items.map((item, idx) => {
+      const foundProduct = allProducts.find((p) => p.id === item.productId);
+      const price = foundProduct ? foundProduct.price : 990;
+      const productName = foundProduct ? foundProduct.name : "SimpleGrove Premium Product";
+      const productNameBn = foundProduct ? foundProduct.nameBn : "সিম্পলগ্রোভ প্রিমিয়াম পণ্য";
+      const productImage = foundProduct?.images[0]?.url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80";
+
+      return {
+        id: `item-${id}-${idx}`,
+        productId: item.productId,
+        productName,
+        productNameBn,
+        productImage,
+        price,
+        quantity: item.quantity,
+        total: price * item.quantity,
+      };
+    });
 
     const subtotal = orderItems.reduce((sum, item) => sum + item.total, 0);
     const totalAmount = subtotal + deliveryFee;
@@ -217,6 +250,7 @@ export const orderService = {
     const newOrder: Order = {
       id,
       orderNumber,
+      userId: input.userId,
       customer: input.customer,
       items: orderItems,
       subtotal,
@@ -236,8 +270,10 @@ export const orderService = {
         const orderRow = {
           id,
           order_number: orderNumber,
+          user_id: input.userId || null,
           customer_name: input.customer.fullName,
           customer_phone: input.customer.phone,
+          customer_email: input.customer.email || null,
           customer_address: input.customer.fullAddress,
           delivery_area: input.customer.deliveryArea,
           special_notes: input.customer.specialNotes || null,

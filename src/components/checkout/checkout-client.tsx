@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { useCart } from "@/context/cart-context";
+import { useAuth } from "@/context/auth-context";
 import { formatPrice } from "@/lib/utils";
 import { analytics } from "@/lib/analytics/events";
 import { CustomerShippingAddress, Order } from "@/types/order";
@@ -25,15 +26,27 @@ export function CheckoutClient() {
     setIsCartOpen,
   } = useCart();
   const { isEn, language } = useLanguage();
+  const { user, setUser } = useAuth();
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "bkash" | "nagad">("cash_on_delivery");
   const [senderNumber, setSenderNumber] = useState("");
   const [transactionId, setTransactionId] = useState("");
   const [copiedNumber, setCopiedNumber] = useState(false);
+
+  // Autofill if user is logged in
+  useEffect(() => {
+    if (user) {
+      if (user.name) setFullName(user.name);
+      if (user.phone) setPhone(user.phone);
+      if (user.email) setEmail(user.email);
+      if (user.defaultAddress) setAddress(user.defaultAddress);
+    }
+  }, [user]);
 
   const [couponInput, setCouponInput] = useState(appliedCoupon);
   const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(
@@ -118,6 +131,7 @@ export function CheckoutClient() {
       const shippingAddress: CustomerShippingAddress = {
         fullName: fullName.trim(),
         phone: phone.trim(),
+        email: email.trim() || undefined,
         fullAddress: address.trim(),
         deliveryArea,
         specialNotes: notes.trim() || undefined,
@@ -127,6 +141,7 @@ export function CheckoutClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          userId: user?.id,
           customer: shippingAddress,
           items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
           couponCode: appliedCoupon || undefined,
@@ -139,6 +154,9 @@ export function CheckoutClient() {
       const data = await res.json();
 
       if (data.order) {
+        if (data.user) {
+          setUser(data.user);
+        }
         analytics.purchase(data.order);
         setConfirmedOrder(data.order);
         clearCart();
@@ -454,6 +472,25 @@ export function CheckoutClient() {
                         ? "Provide an 11-digit active number for courier confirmation."
                         : "ডেলিভারি সংক্রান্ত কলের জন্য সচল ১১ ডিজিটের নম্বর দিন।"}
                     </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs sm:text-sm font-semibold text-primary mb-1">
+                      {isEn ? "Email Address (For Order Tracking & Account)" : "ইমেইল ঠিকানা (অর্ডার ট্র্যাকিং ও অ্যাকাউন্ট)"}{" "}
+                      <span className="text-muted-olive font-normal text-xs">{isEn ? "(Optional)" : "(ঐচ্ছিক)"}</span>
+                    </label>
+                    <div className="relative">
+                      <span className="material-symbols-outlined absolute left-3 top-3 text-muted-olive text-[20px]">
+                        mail
+                      </span>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="name@email.com"
+                        className="w-full bg-surface-cream text-on-surface pl-10 pr-4 py-2.5 rounded-xl text-sm border border-border-warm focus:bg-surface-card focus:border-primary outline-none transition-all"
+                      />
+                    </div>
                   </div>
 
                   <div>

@@ -20,6 +20,7 @@ export interface OrderItem {
 export interface CustomerShippingAddress {
   fullName: string;
   phone: string;
+  email?: string;
   alternatePhone?: string;
   fullAddress: string;
   city?: string;
@@ -31,6 +32,7 @@ export interface CustomerShippingAddress {
 export interface Order {
   id: string;
   orderNumber: string;
+  userId?: string;
   customer: CustomerShippingAddress;
   items: OrderItem[];
   subtotal: number;

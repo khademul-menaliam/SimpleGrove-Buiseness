@@ -111,6 +111,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
       icon: "shopping_bag",
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined,
     },
+    { href: "/secure-panel/users", label: "Customer Accounts", icon: "group" },
     { href: "/secure-panel/settings", label: "Site Settings", icon: "settings" },
     { href: "/secure-panel/media", label: "Media Library", icon: "photo_library" },
   ];
@@ -121,6 +122,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
     if (pathname.startsWith("/secure-panel/pages-cms")) return "Pages & Policies CMS";
     if (pathname.startsWith("/secure-panel/products")) return "Products Catalog & Inventory";
     if (pathname.startsWith("/secure-panel/orders")) return "Customer Orders Manager";
+    if (pathname.startsWith("/secure-panel/users")) return "Customer Accounts & Order History";
     if (pathname.startsWith("/secure-panel/settings")) return "Global Store Settings";
     if (pathname.startsWith("/secure-panel/media")) return "Cloudinary Media Asset Library";
     return "Admin Panel";

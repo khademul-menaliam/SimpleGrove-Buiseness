@@ -95,9 +95,41 @@ export async function POST() {
     );
     results.cms = true;
 
+    // 4. Seed Default Customers (if users table exists)
+    try {
+      const seedUsers = [
+        {
+          id: "u0000000-0000-0000-0000-000000000001",
+          name: "তানভীর হাসান",
+          email: "tanvir.hasan@gmail.com",
+          phone: "01712345678",
+          password_hash: "a1b2c3d4:e5f6g7h8",
+          role: "customer",
+          status: "active",
+          default_address: "হাউস #১২, রোড #৪, ধানমন্ডি, ঢাকা",
+        },
+        {
+          id: "u0000000-0000-0000-0000-000000000002",
+          name: "সাদিয়া ইসলাম",
+          email: "sadia.islam@yahoo.com",
+          phone: "01812345678",
+          password_hash: "a1b2c3d4:e5f6g7h8",
+          role: "customer",
+          status: "active",
+          default_address: "ফ্ল্যাট ৪বি, বনশ্রী ব্লক সি, রামপুরা, ঢাকা",
+        },
+      ];
+
+      for (const u of seedUsers) {
+        await supabaseServer.from("users").upsert(u, { onConflict: "id" });
+      }
+    } catch {
+      // ignore if users table not yet migrated
+    }
+
     return NextResponse.json({
       success: true,
-      message: "Database seeded successfully with real products, categories, images, and CMS configuration!",
+      message: "Database seeded successfully with real products, categories, images, users, and CMS configuration!",
       results,
     });
   } catch (error: unknown) {

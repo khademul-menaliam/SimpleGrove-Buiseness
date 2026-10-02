@@ -3,6 +3,7 @@ import { Inter, Playfair_Display, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import { defaultSEO } from "@/config/seo";
 import { LanguageProvider } from "@/context/language-context";
+import { AuthProvider } from "@/context/auth-context";
 import { CartProvider } from "@/context/cart-context";
 import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
 import { OrganizationJsonLd } from "@/components/seo/structured-data";
@@ -49,9 +50,11 @@ export default function RootLayout({
       </head>
       <body className="bg-surface text-on-surface antialiased min-h-screen flex flex-col selection:bg-bamboo-tan selection:text-primary">
         <LanguageProvider>
-          <CartProvider>
-            <StoreLayoutShell>{children}</StoreLayoutShell>
-          </CartProvider>
+          <AuthProvider>
+            <CartProvider>
+              <StoreLayoutShell>{children}</StoreLayoutShell>
+            </CartProvider>
+          </AuthProvider>
         </LanguageProvider>
       </body>
     </html>

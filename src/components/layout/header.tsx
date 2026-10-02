@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
 import { categories } from "@/data/categories";
 import { useLanguage } from "@/context/language-context";
+import { useAuth } from "@/context/auth-context";
 
 function HeaderContent() {
   const pathname = usePathname();
@@ -18,6 +19,7 @@ function HeaderContent() {
   const router = useRouter();
   const { itemCount, subtotal, setIsCartOpen, wishlist, recentlyViewed } = useCart();
   const { language, setLanguage, isEn, t } = useLanguage();
+  const { user, isAuthenticated } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
@@ -357,12 +359,31 @@ function HeaderContent() {
             {/* Customer Account / Dashboard Link */}
             <Link
               href="/account"
-              title={isEn ? "My Account & Orders" : "আমার অ্যাকাউন্ট ও অর্ডার ড্যাশবোর্ড"}
+              title={
+                isAuthenticated && user
+                  ? isEn
+                    ? `Account: ${user.name}`
+                    : `অ্যাকাউন্ট: ${user.name}`
+                  : isEn
+                  ? "Customer Login / Account"
+                  : "লগইন / আমার অ্যাকাউন্ট"
+              }
               aria-label={isEn ? "My Account" : "আমার অ্যাকাউন্ট"}
               onClick={closeAllMenus}
-              className="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className={`relative h-10 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
+                isAuthenticated
+                  ? "bg-primary/10 text-primary font-bold text-xs"
+                  : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+              }`}
             >
-              <span className="material-symbols-outlined text-[22px]">person</span>
+              <span className="material-symbols-outlined text-[20px]">
+                {isAuthenticated ? "account_circle" : "person"}
+              </span>
+              {isAuthenticated && user && (
+                <span className="hidden md:inline max-w-[90px] truncate text-xs">
+                  {user.name.split(" ")[0]}
+                </span>
+              )}
             </Link>
           </div>
         </div>
