@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService, normalizeEmail, normalizePhone } from "@/services/user-service";
 import { generateToken } from "@/lib/auth-crypto";
+import { otpService } from "@/services/otp-service";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, phone, password } = body;
+    const { name, email, phone, password, otpCode } = body;
 
     if (!name || !name.trim()) {
       return NextResponse.json({ success: false, message: "অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।" }, { status: 400 });
@@ -24,6 +25,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "পাসওয়ার্ড ন্যূনতম ৬ অক্ষরের হতে হবে।" }, { status: 400 });
     }
 
+    // OTP Code is STRICTLY MANDATORY for registration
+    if (!otpCode || !otpCode.trim()) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "অ্যাকাউন্ট নিবন্ধন করতে আপনার ইমেইলে পাঠানো ৬-ডিজিটের ওটিপি ভেরিফিকেশন কোডটি দিন।",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Verify OTP code
+    const otpVerify = await otpService.verifyOtp(email, otpCode);
+    if (!otpVerify.success) {
+      return NextResponse.json({ success: false, message: otpVerify.message }, { status: 400 });
+    }
+
     const result = await userService.createUser({
       name: name.trim(),
       email: normalizeEmail(email),
@@ -39,7 +57,7 @@ export async function POST(req: NextRequest) {
     const token = generateToken();
     const response = NextResponse.json({
       success: true,
-      message: "নিবন্ধন সফল হয়েছে!",
+      message: "ইমেইল ভেরিফিকেশন ও অ্যাকাউন্ট নিবন্ধন সফল হয়েছে!",
       user: result.user,
       token,
     });

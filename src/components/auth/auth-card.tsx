@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/auth-context";
 import { useLanguage } from "@/context/language-context";
 
@@ -10,7 +10,7 @@ interface AuthCardProps {
 }
 
 export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
-  const { login, register } = useAuth();
+  const { login, register, sendOtp } = useAuth();
   const { isEn } = useLanguage();
 
   const [mode, setMode] = useState<"login" | "register">(defaultMode);
@@ -21,16 +21,34 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
   const [loginPassword, setLoginPassword] = useState("");
 
   // Register form state
+  const [regStep, setRegStep] = useState<"details" | "otp">("details");
   const [regName, setRegName] = useState("");
   const [regPhone, setRegPhone] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regConfirmPassword, setRegConfirmPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+
+  // OTP Cooldown & Loading
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  // Countdown timer for OTP resend cooldown
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (otpCooldown > 0) {
+      timer = setInterval(() => {
+        setOtpCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [otpCooldown]);
+
+  // LOGIN HANDLER
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
@@ -57,7 +75,8 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     }
   };
 
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
+  // STEP 1: Validate Registration Details & Request Mandatory OTP
+  const handleRequestRegistrationOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
@@ -83,20 +102,71 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
       return;
     }
 
+    setIsSendingOtp(true);
+    const result = await sendOtp(regEmail.trim(), regPhone.trim(), "register");
+    setIsSendingOtp(false);
+
+    if (result.success) {
+      setRegStep("otp");
+      setOtpCooldown(60);
+      setSuccessMessage(
+        result.simulated
+          ? (isEn ? "Demo Mode: Verification OTP generated and logged." : "টেস্টিং মোড: ওটিপি কোড জেনারেট হয়েছে।")
+          : (isEn ? `6-digit verification code sent to ${regEmail}!` : `আপনার ${regEmail} ইমেইলে ৬-ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে!`)
+      );
+    } else {
+      if (result.cooldownRemaining) {
+        setOtpCooldown(result.cooldownRemaining);
+      }
+      setErrorMessage(result.message || (isEn ? "Failed to send OTP." : "ওটিপি পাঠাতে সমস্যা হয়েছে।"));
+    }
+  };
+
+  // STEP 2: Submit Registration with Mandatory OTP Code
+  const handleCompleteRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    if (!otpCode.trim() || otpCode.trim().length !== 6) {
+      setErrorMessage(isEn ? "Please enter the 6-digit OTP code sent to your email." : "অনুগ্রহ করে আপনার ইমেইলে পাঠানো ৬-ডিজিটের ওটিপি কোডটি লিখুন।");
+      return;
+    }
+
     setIsLoading(true);
     const result = await register({
       name: regName.trim(),
       phone: regPhone.trim(),
       email: regEmail.trim(),
       password: regPassword,
+      otpCode: otpCode.trim(),
     });
     setIsLoading(false);
 
     if (result.success) {
-      setSuccessMessage(isEn ? "Account registered successfully!" : "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!");
+      setSuccessMessage(isEn ? "Email verified & account registered successfully!" : "ইমেইল ভেরিফিকেশন সম্পন্ন ও অ্যাকাউন্ট তৈরি সফল হয়েছে!");
       if (onSuccess) onSuccess();
     } else {
       setErrorMessage(result.message || (isEn ? "Registration failed." : "নিবন্ধন ব্যর্থ হয়েছে।"));
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (otpCooldown > 0) return;
+    setErrorMessage("");
+    setSuccessMessage("");
+    setIsSendingOtp(true);
+    const result = await sendOtp(regEmail.trim(), regPhone.trim(), "register");
+    setIsSendingOtp(false);
+
+    if (result.success) {
+      setOtpCooldown(60);
+      setSuccessMessage(isEn ? "New OTP code sent to your email!" : "নতুন ওটিপি কোড আপনার ইমেইলে পাঠানো হয়েছে!");
+    } else {
+      if (result.cooldownRemaining) {
+        setOtpCooldown(result.cooldownRemaining);
+      }
+      setErrorMessage(result.message || (isEn ? "Failed to resend OTP." : "ওটিপি পাঠাতে সমস্যা হয়েছে।"));
     }
   };
 
@@ -113,7 +183,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
         <div className="relative z-10">
           <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center mx-auto mb-3 text-bamboo-tan shadow-inner">
             <span className="material-symbols-outlined text-[28px]">
-              {mode === "login" ? "login" : "person_add"}
+              {mode === "login" ? "login" : regStep === "otp" ? "mark_email_read" : "person_add"}
             </span>
           </div>
           <h2 className="text-xl font-bold text-white tracking-tight">
@@ -121,18 +191,26 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               ? isEn
                 ? "Customer Login"
                 : "গ্রাহক লগইন"
+              : regStep === "otp"
+              ? isEn
+                ? "Verify Email OTP"
+                : "ইমেইল ওটিপি ভেরিফিকেশন"
               : isEn
-              ? "Create Customer Account"
-              : "নতুন অ্যাকাউন্ট তৈরি করুন"}
+              ? "Create Verified Account"
+              : "নতুন ভেরিফাইড অ্যাকাউন্ট"}
           </h2>
           <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
             {mode === "login"
               ? isEn
                 ? "Access order tracking, address book, and exclusive offers using your Phone or Email."
-                : "আপনার মোবাইল নম্বর অথবা ইমেইল ও পাসওয়ার্ড ব্যবহার করে লগইন করুন।"
+                : "আপনার মোবাইল নম্বর অথবা ইমেইল ও পাসওয়ার্ড দিয়ে সরাসরি লগইন করুন।"
+              : regStep === "otp"
+              ? isEn
+                ? `Enter the 6-digit OTP code sent to ${regEmail}`
+                : `${regEmail} ঠিকানায় পাঠানো ৬-ডিজিটের কোডটি দিন।`
               : isEn
-              ? "One-to-one connected Phone & Email for 100% secure order management."
-                : "একবার নিবন্ধন করে সারা দেশে দ্রুত অর্ডার ও রিয়েল-টাইম ট্র্যাকিং করুন।"}
+              ? "Mandatory OTP email verification ensures 100% secure account ownership."
+              : "১-টু-১ সংযুক্ত মোবাইল ও ইমেইলে ওটিপি ভেরিফিকেশন সম্পন্ন করুন।"}
           </p>
         </div>
 
@@ -148,6 +226,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           onClick={() => {
             setMode("login");
             setErrorMessage("");
+            setSuccessMessage("");
           }}
           className={`flex-1 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             mode === "login"
@@ -164,6 +243,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           onClick={() => {
             setMode("register");
             setErrorMessage("");
+            setSuccessMessage("");
           }}
           className={`flex-1 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             mode === "register"
@@ -172,7 +252,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           }`}
         >
           <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
-          <span>{isEn ? "Register" : "নতুন নিবন্ধন"}</span>
+          <span>{isEn ? "Register with OTP" : "ওটিপি নিবন্ধন"}</span>
         </button>
       </div>
 
@@ -193,7 +273,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           </div>
         )}
 
-        {/* LOGIN FORM */}
+        {/* ================= LOGIN FORM ================= */}
         {mode === "login" ? (
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
@@ -265,7 +345,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               )}
             </button>
 
-            {/* Quick Demo Fill Helper */}
+            {/* Quick Demo Testing Accounts */}
             <div className="mt-4 pt-4 border-t border-border-warm/60">
               <p className="text-[11px] font-bold text-muted-olive text-center mb-2">
                 {isEn ? "Quick Demo Testing Accounts:" : "দ্রুত টেস্ট অ্যাকাউন্ট (এক ক্লিকে ট্রাই করুন):"}
@@ -291,9 +371,9 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               </div>
             </div>
           </form>
-        ) : (
-          /* REGISTER FORM */
-          <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+        ) : regStep === "details" ? (
+          /* ================= REGISTER STEP 1: FILL DETAILS ================= */
+          <form onSubmit={handleRequestRegistrationOtp} className="space-y-3.5">
             <div>
               <label className="block text-xs font-bold text-primary mb-1">
                 {isEn ? "Full Name" : "পূর্ণ নাম"}
@@ -407,18 +487,98 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isSendingOtp}
               className="w-full py-3 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-3"
+            >
+              {isSendingOtp ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>{isEn ? "Sending Verification OTP..." : "ওটিপি কোড পাঠানো হচ্ছে..."}</span>
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-[18px]">forward_to_inbox</span>
+                  <span>{isEn ? "Send OTP Code & Continue" : "ইমেইল ওটিপি কোড পাঠান ও এগিয়ে যান"}</span>
+                </>
+              )}
+            </button>
+          </form>
+        ) : (
+          /* ================= REGISTER STEP 2: MANDATORY OTP VERIFICATION ================= */
+          <form onSubmit={handleCompleteRegistration} className="space-y-4 animate-fade-in">
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-border-warm text-center space-y-1">
+              <span className="material-symbols-outlined text-[28px] text-wood-brown">
+                mark_email_read
+              </span>
+              <p className="text-xs font-semibold text-neutral-800">
+                {isEn ? "We sent a 6-digit verification code to:" : "আমরা ৬-ডিজিটের ওটিপি কোডটি পাঠিয়েছি:"}
+              </p>
+              <p className="text-xs font-bold text-primary font-mono">{regEmail}</p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary text-center mb-1.5">
+                {isEn ? "Enter 6-Digit Verification OTP" : "৬-ডিজিটের ভেরিফিকেশন ওটিপি দিন"}
+                <span className="text-rose-500 ml-0.5">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={6}
+                autoFocus
+                placeholder="000000"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                className="w-full py-3 px-4 text-center font-mono font-extrabold text-2xl tracking-[0.5em] bg-surface-subtle rounded-2xl border-2 border-primary/40 focus:border-primary text-primary focus:outline-none focus:ring-4 focus:ring-primary/15 transition-all"
+              />
+            </div>
+
+            {/* Resend OTP button with cooldown timer */}
+            <div className="flex items-center justify-between text-xs pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setRegStep("details");
+                  setErrorMessage("");
+                }}
+                className="text-muted-olive hover:text-primary font-semibold flex items-center gap-1 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">edit</span>
+                <span>{isEn ? "Edit Information" : "তথ্য পরিবর্তন"}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={otpCooldown > 0 || isSendingOtp}
+                onClick={handleResendOtp}
+                className={`font-bold transition-colors cursor-pointer ${
+                  otpCooldown > 0 ? "text-neutral-400 cursor-not-allowed" : "text-primary hover:underline"
+                }`}
+              >
+                {otpCooldown > 0
+                  ? isEn
+                    ? `Resend Code (${otpCooldown}s)`
+                    : `পুনরায় পাঠান (${otpCooldown}s)`
+                  : isEn
+                  ? "Resend OTP Code"
+                  : "কোড আবার পাঠান"}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading || otpCode.length !== 6}
+              className="w-full py-3 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-3"
             >
               {isLoading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isEn ? "Creating Account..." : "অ্যাকাউন্ট তৈরি হচ্ছে..."}</span>
+                  <span>{isEn ? "Verifying OTP..." : "যাচাই ও অ্যাকাউন্ট তৈরি হচ্ছে..."}</span>
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
-                  <span>{isEn ? "Complete Registration" : "নিবন্ধন সম্পন্ন করুন"}</span>
+                  <span className="material-symbols-outlined text-[18px]">verified_user</span>
+                  <span>{isEn ? "Verify OTP & Complete Registration" : "ওটিপি যাচাই ও নিবন্ধন সম্পন্ন করুন"}</span>
                 </>
               )}
             </button>

@@ -7,8 +7,14 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isAuthModalOpen: boolean;
+  authModalMode: "login" | "register";
+  openAuthModal: (mode?: "login" | "register") => void;
+  closeAuthModal: () => void;
   login: (identifier: string, password: string) => Promise<{ success: boolean; message?: string }>;
-  register: (data: { name: string; email: string; phone: string; password: string }) => Promise<{ success: boolean; message?: string }>;
+  register: (data: { name: string; email: string; phone: string; password: string; otpCode?: string }) => Promise<{ success: boolean; message?: string }>;
+  sendOtp: (email: string, phone?: string, purpose?: "register" | "login" | "reset_password") => Promise<{ success: boolean; message?: string; simulated?: boolean; cooldownRemaining?: number }>;
+  verifyOtp: (email: string, code: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => Promise<void>;
   updateProfile: (data: Partial<{ name: string; phone: string; email: string; defaultAddress: string; newPassword?: string }>) => Promise<{ success: boolean; message?: string }>;
   refreshUser: () => Promise<void>;
@@ -22,6 +28,17 @@ const USER_STORAGE_KEY = "sg_customer_user";
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<"login" | "register">("login");
+
+  const openAuthModal = useCallback((mode: "login" | "register" = "login") => {
+    setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setIsAuthModalOpen(false);
+  }, []);
 
   const setUser = useCallback((newUser: User | null) => {
     setUserState(newUser);
@@ -85,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (data.success && data.user) {
         setUser(data.user);
+        closeAuthModal();
         return { success: true, message: data.message };
       }
       return { success: false, message: data.message || "লগইন ব্যর্থ হয়েছে।" };
@@ -93,7 +111,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const register = async (data: { name: string; email: string; phone: string; password: string }) => {
+  const sendOtp = async (email: string, phone?: string, purpose: "register" | "login" | "reset_password" = "register") => {
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, phone, purpose }),
+      });
+      const data = await res.json();
+      return data;
+    } catch {
+      return { success: false, message: "ওটিপি পাঠাতে সমস্যা হচ্ছে। কিছুক্ষণ পর চেষ্টা করুন।" };
+    }
+  };
+
+  const verifyOtp = async (email: string, code: string) => {
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+      });
+      const data = await res.json();
+      return data;
+    } catch {
+      return { success: false, message: "ওটিপি যাচাই করতে সমস্যা হচ্ছে।" };
+    }
+  };
+
+  const register = async (data: { name: string; email: string; phone: string; password: string; otpCode?: string }) => {
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -104,6 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (resData.success && resData.user) {
         setUser(resData.user);
+        closeAuthModal();
         return { success: true, message: resData.message };
       }
       return { success: false, message: resData.message || "নিবন্ধন ব্যর্থ হয়েছে।" };
@@ -151,8 +198,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isAuthenticated: !!user,
         isLoading,
+        isAuthModalOpen,
+        authModalMode,
+        openAuthModal,
+        closeAuthModal,
         login,
         register,
+        sendOtp,
+        verifyOtp,
         logout,
         updateProfile,
         refreshUser,

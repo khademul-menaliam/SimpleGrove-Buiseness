@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
+import { AuthModal } from "@/components/auth/auth-modal";
 
 interface StoreLayoutShellProps {
   children: React.ReactNode;
@@ -24,6 +25,7 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
       <Header />
       <main className="flex-1 pt-28">{children}</main>
       <CartDrawer />
+      <AuthModal />
       <WhatsAppBubble />
       <Footer />
     </>

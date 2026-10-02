@@ -19,7 +19,7 @@ function HeaderContent() {
   const router = useRouter();
   const { itemCount, subtotal, setIsCartOpen, wishlist, recentlyViewed } = useCart();
   const { language, setLanguage, isEn, t } = useLanguage();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
@@ -356,35 +356,38 @@ function HeaderContent() {
               </span>
             </button>
 
-            {/* Customer Account / Dashboard Link */}
-            <Link
-              href="/account"
-              title={
-                isAuthenticated && user
-                  ? isEn
-                    ? `Account: ${user.name}`
-                    : `অ্যাকাউন্ট: ${user.name}`
-                  : isEn
-                  ? "Customer Login / Account"
-                  : "লগইন / আমার অ্যাকাউন্ট"
-              }
-              aria-label={isEn ? "My Account" : "আমার অ্যাকাউন্ট"}
-              onClick={closeAllMenus}
-              className={`relative h-10 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
-                isAuthenticated
-                  ? "bg-primary/10 text-primary font-bold text-xs"
-                  : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {isAuthenticated ? "account_circle" : "person"}
-              </span>
-              {isAuthenticated && user && (
-                <span className="hidden md:inline max-w-[90px] truncate text-xs">
+            {/* Customer Account / Auth Modal Trigger */}
+            {isAuthenticated && user ? (
+              <Link
+                href="/account"
+                title={isEn ? `Account: ${user.name}` : `অ্যাকাউন্ট: ${user.name}`}
+                aria-label={isEn ? "My Account" : "আমার অ্যাকাউন্ট"}
+                onClick={closeAllMenus}
+                className="relative h-10 px-3 rounded-xl flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <span className="material-symbols-outlined text-[20px] text-primary">
+                  account_circle
+                </span>
+                <span className="hidden sm:inline max-w-[100px] truncate">
                   {user.name.split(" ")[0]}
                 </span>
-              )}
-            </Link>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal("login")}
+                title={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
+                aria-label={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
+                className="relative h-10 px-3 rounded-xl flex items-center justify-center gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px] text-primary">
+                  person
+                </span>
+                <span className="hidden sm:inline whitespace-nowrap">
+                  {isEn ? "Log In" : "লগইন"}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -646,31 +649,55 @@ function HeaderContent() {
                   </Link>
                 </div>
 
-                {/* Account & Order Tracking Card */}
-                <Link
-                  href="/account"
-                  onClick={closeAllMenus}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-surface-subtle hover:bg-surface-warm border border-border-warm transition-all group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform">
-                      <span className="material-symbols-outlined text-[20px]">
-                        person
-                      </span>
+                {/* Account & Order Tracking Card / Login Trigger */}
+                {isAuthenticated && user ? (
+                  <Link
+                    href="/account"
+                    onClick={closeAllMenus}
+                    className="flex items-center justify-between p-3.5 rounded-2xl bg-primary/10 hover:bg-primary/15 border border-primary/25 transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                        {user.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-primary truncate">{user.name}</p>
+                        <p className="text-[10px] text-muted-olive truncate">{user.phone} • {isEn ? "View Account" : "প্রোফাইল দেখুন"}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-neutral-900">
-                        {isEn ? "My Account & Orders" : "আমার অ্যাকাউন্ট ও অর্ডার ট্র্যাক"}
-                      </p>
-                      <p className="text-[10px] text-neutral-500">
-                        {isEn ? "Order status, tracking & profile" : "অর্ডার স্ট্যাটাস, ট্র্যাকিং ও প্রোফাইল"}
-                      </p>
+                    <span className="material-symbols-outlined text-[18px] text-primary group-hover:translate-x-0.5 transition-transform">
+                      chevron_right
+                    </span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeAllMenus();
+                      openAuthModal("login");
+                    }}
+                    className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-surface-subtle hover:bg-surface-warm border border-border-warm transition-all group cursor-pointer text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+                        <span className="material-symbols-outlined text-[20px]">
+                          login
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-primary">
+                          {isEn ? "Login / Create Account" : "লগইন / নতুন অ্যাকাউন্ট তৈরি করুন"}
+                        </p>
+                        <p className="text-[10px] text-muted-olive">
+                          {isEn ? "Instant order tracking & profile" : "দ্রুত অর্ডার ট্র্যাকিং ও প্রোফাইল সুবিধা"}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <span className="material-symbols-outlined text-[18px] text-neutral-400 group-hover:translate-x-0.5 transition-transform">
-                    chevron_right
-                  </span>
-                </Link>
+                    <span className="material-symbols-outlined text-[18px] text-muted-olive group-hover:translate-x-0.5 transition-transform">
+                      chevron_right
+                    </span>
+                  </button>
+                )}
               </div>
 
               {/* Mobile Contact CTAs */}
