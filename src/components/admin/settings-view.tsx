@@ -245,6 +245,38 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
           </div>
         </div>
       </div>
+
+      {/* Database Management & Seeder */}
+      <div className="pt-4 border-t border-border-warm">
+        <h3 className="font-headline-sm text-sm font-bold text-primary mb-1">
+          Database Synchronization & Seeder
+        </h3>
+        <p className="text-xs text-muted-olive mb-4">
+          Populate your database (Supabase / MySQL) with real default products, categories, product images, and bilingual CMS data.
+        </p>
+
+        <button
+          type="button"
+          onClick={async () => {
+            if (!confirm("This will insert default products, categories, and CMS configuration into the connected database. Continue?")) return;
+            try {
+              const res = await fetch("/api/admin/seed", { method: "POST" });
+              const data = await res.json();
+              if (data.success) {
+                showNotification("success", data.message || "Database seeded successfully!");
+              } else {
+                showNotification("error", data.message || "Failed to seed database.");
+              }
+            } catch {
+              showNotification("error", "Error contacting database seeder.");
+            }
+          }}
+          className="px-4 py-2.5 rounded-xl bg-forest-deep text-on-primary text-xs font-bold hover:bg-primary transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
+        >
+          <span className="material-symbols-outlined text-[18px]">database</span>
+          <span>Seed Database with Production Catalog</span>
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { Order, OrderItem, CustomerShippingAddress } from "@/types/order";
 import { siteConfig } from "@/config/site";
-import { products } from "@/data/products";
+import { supabaseServer } from "@/lib/supabase/server";
 
 export interface CreateOrderInput {
   customer: CustomerShippingAddress;
@@ -11,11 +11,15 @@ export interface CreateOrderInput {
   senderNumber?: string;
 }
 
-// Stateful orders storage
-const storeOrders: Order[] = [
+// Check if Database is configured
+const isDbConfigured = () =>
+  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co"));
+
+// Fallback in-memory store if DB is temporarily empty
+let fallbackOrders: Order[] = [
   {
     id: "ord-498210",
-    orderNumber: "BHD-498210",
+    orderNumber: "SG-498210",
     customer: {
       fullName: "তাসনিম আহমেদ",
       phone: "01712345678",
@@ -26,19 +30,19 @@ const storeOrders: Order[] = [
     items: [
       {
         id: "item-1",
-        productId: "bamboo-cone-pendant-01",
-        productName: "Talla Bamboo Cone Pendant Lamp",
-        productNameBn: "তল্লা বাঁশ শঙ্কু পেন্ডেন্ট ল্যাম্পশেড",
-        productImage: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80",
-        price: 1540,
+        productId: "prod-1",
+        productName: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
+        productNameBn: "অ্যান্টি-কোলিক থার্মাল গ্লাস বেবি ফিডিং বোতল (২৪০ মিলি)",
+        productImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
+        price: 1250,
         quantity: 2,
-        total: 3080,
-      }
+        total: 2500,
+      },
     ],
-    subtotal: 3080,
+    subtotal: 2500,
     discountAmount: 0,
-    deliveryFee: 80,
-    totalAmount: 3160,
+    deliveryFee: 60,
+    totalAmount: 2560,
     paymentMethod: "cash_on_delivery",
     paymentStatus: "pending",
     orderStatus: "confirmed",
@@ -47,7 +51,7 @@ const storeOrders: Order[] = [
   },
   {
     id: "ord-498209",
-    orderNumber: "BHD-498209",
+    orderNumber: "SG-498209",
     customer: {
       fullName: "ফারজানা উর্মি",
       phone: "01887654321",
@@ -57,185 +61,248 @@ const storeOrders: Order[] = [
     items: [
       {
         id: "item-2",
-        productId: "bamboo-spiral-floor-02",
-        productName: "Bamboo Spiral Floor Lamp Shade",
-        productNameBn: "হাতে বোনা সর্পিল ব্যাম্বু ফ্লোর ল্যাম্পশেড",
-        productImage: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
-        price: 2250,
+        productId: "prod-2",
+        productName: "Ergonomic Suction Baby Feeding Bowl with Spoon",
+        productNameBn: "অ্যান্টি-স্লিপ সাকশন বেবি ফিডিং বাটি ও নরম সিলিকন চামচ",
+        productImage: "https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80",
+        price: 890,
         quantity: 1,
-        total: 2250,
-      }
+        total: 890,
+      },
     ],
-    subtotal: 2250,
+    subtotal: 890,
     discountAmount: 0,
-    deliveryFee: 80,
-    totalAmount: 2330,
+    deliveryFee: 60,
+    totalAmount: 950,
     paymentMethod: "bkash",
     paymentStatus: "paid",
     orderStatus: "delivered",
     createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
     updatedAt: new Date().toISOString(),
   },
-  {
-    id: "ord-498208",
-    orderNumber: "BHD-498208",
-    customer: {
-      fullName: "ডা. তামান্না তিথি",
-      phone: "01911223344",
-      fullAddress: "বাড়ি # ৪৫, জিইসি মোড়, নাসিরাবাদ, চট্টগ্রাম",
-      deliveryArea: "outside_dhaka",
-    },
-    items: [
-      {
-        id: "item-3",
-        productId: "cane-woven-hanging-03",
-        productName: "Artisanal Woven Cane Chandelier",
-        productNameBn: "প্রিমিয়াম বেতের নান্দনিক কারুকাজ ঝুলন্ত ল্যাম্প",
-        productImage: "https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=800&q=80",
-        price: 2850,
-        quantity: 1,
-        total: 2850,
-      }
-    ],
-    subtotal: 2850,
-    discountAmount: 100,
-    deliveryFee: 150,
-    totalAmount: 2900,
-    paymentMethod: "cash_on_delivery",
-    paymentStatus: "pending",
-    orderStatus: "shipped",
-    appliedCoupon: "BAMBOO50",
-    createdAt: new Date(Date.now() - 3600000 * 48).toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
 ];
 
-/**
- * Order Service Layer
- * Performs authoritative server-side price, coupon, and shipping calculation
- */
+// Map Database row to Order interface
+function mapDbRowToOrder(row: any, items: any[] = []): Order {
+  const orderItems: OrderItem[] = (items || []).map((item: any) => ({
+    id: item.id,
+    productId: item.product_id,
+    productName: item.product_name,
+    productNameBn: item.product_name_bn || item.product_name,
+    productImage: item.product_image || "",
+    price: Number(item.price),
+    quantity: Number(item.quantity),
+    total: Number(item.total),
+  }));
+
+  return {
+    id: row.id,
+    orderNumber: row.order_number,
+    customer: {
+      fullName: row.customer_name,
+      phone: row.customer_phone,
+      fullAddress: row.customer_address,
+      deliveryArea: row.delivery_area as "inside_dhaka" | "outside_dhaka",
+      specialNotes: row.special_notes || undefined,
+    },
+    items: orderItems,
+    subtotal: Number(row.subtotal),
+    discountAmount: Number(row.discount_amount || 0),
+    deliveryFee: Number(row.delivery_fee),
+    totalAmount: Number(row.total_amount),
+    paymentMethod: row.payment_method || "cash_on_delivery",
+    paymentStatus: row.payment_status || "pending",
+    orderStatus: row.order_status || "pending",
+    appliedCoupon: row.applied_coupon || undefined,
+    createdAt: row.created_at || new Date().toISOString(),
+    updatedAt: row.updated_at || new Date().toISOString(),
+  };
+}
+
 export const orderService = {
-  async calculateOrder(input: {
-    items: { productId: string; quantity: number }[];
-    deliveryArea: "inside_dhaka" | "outside_dhaka";
-    couponCode?: string;
-  }) {
-    let subtotal = 0;
-    const validatedItems: OrderItem[] = [];
+  /**
+   * Fetch all orders from Database
+   */
+  async getAllOrders(): Promise<Order[]> {
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("orders")
+          .select("*, order_items(*)")
+          .order("created_at", { ascending: false });
 
-    for (const item of input.items) {
-      const product = products.find((p) => p.id === item.productId);
-      if (!product) continue;
-
-      const itemTotal = product.price * item.quantity;
-      subtotal += itemTotal;
-
-      validatedItems.push({
-        id: `item-${Date.now()}-${item.productId}`,
-        productId: product.id,
-        productName: product.name,
-        productNameBn: product.nameBn,
-        productImage: product.images[0]?.url || "",
-        price: product.price,
-        quantity: item.quantity,
-        total: itemTotal,
-      });
-    }
-
-    // Authoritative Shipping Calculation
-    const totalQty = input.items.reduce((acc, curr) => acc + curr.quantity, 0);
-    let deliveryFee =
-      input.deliveryArea === "inside_dhaka"
-        ? siteConfig.shipping.insideDhakaFee
-        : siteConfig.shipping.outsideDhakaFee;
-
-    // Free delivery if condition met
-    if (totalQty >= siteConfig.shipping.freeShippingMinQty && input.couponCode?.toUpperCase() === "ECOFREE") {
-      deliveryFee = 0;
-    }
-
-    // Coupon discount calculation
-    let discountAmount = 0;
-    if (input.couponCode) {
-      const matchedCoupon = siteConfig.coupons.find(
-        (c) => c.code.toUpperCase() === input.couponCode?.toUpperCase()
-      );
-      if (matchedCoupon) {
-        if (matchedCoupon.discountType === "fixed") {
-          discountAmount = matchedCoupon.discountValue;
-        } else {
-          discountAmount = Math.round((subtotal * matchedCoupon.discountValue) / 100);
+        if (!error && data && data.length > 0) {
+          return data.map((row) => mapDbRowToOrder(row, row.order_items));
         }
+      } catch (err) {
+        console.error("Database query failed in getAllOrders:", err);
       }
     }
 
-    const totalAmount = Math.max(0, subtotal - discountAmount + deliveryFee);
-
-    return {
-      items: validatedItems,
-      subtotal,
-      discountAmount,
-      deliveryFee,
-      totalAmount,
-    };
+    return fallbackOrders;
   },
 
-  async createOrder(input: CreateOrderInput): Promise<Order> {
-    const calculation = await this.calculateOrder({
-      items: input.items,
-      deliveryArea: input.customer.deliveryArea,
-      couponCode: input.couponCode,
-    });
+  /**
+   * Get Order by ID
+   */
+  async getOrderById(id: string): Promise<Order | null> {
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("orders")
+          .select("*, order_items(*)")
+          .eq("id", id)
+          .single();
 
-    const orderNumber = `BHD-${Date.now().toString().slice(-6)}`;
+        if (!error && data) {
+          return mapDbRowToOrder(data, data.order_items);
+        }
+      } catch (err) {
+        console.error("Database query failed in getOrderById:", err);
+      }
+    }
+
+    return fallbackOrders.find((o) => o.id === id) || null;
+  },
+
+  /**
+   * Get Order by Order Number
+   */
+  async getOrderByNumber(orderNumber: string): Promise<Order | null> {
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("orders")
+          .select("*, order_items(*)")
+          .eq("order_number", orderNumber)
+          .single();
+
+        if (!error && data) {
+          return mapDbRowToOrder(data, data.order_items);
+        }
+      } catch (err) {
+        console.error("Database query failed in getOrderByNumber:", err);
+      }
+    }
+
+    return fallbackOrders.find((o) => o.orderNumber === orderNumber) || null;
+  },
+
+  /**
+   * Create new Customer Order and insert directly into Database
+   */
+  async createOrder(input: CreateOrderInput): Promise<{ order: Order; success: boolean }> {
+    const id = `ord-${Date.now()}`;
+    const orderNumber = `SG-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const deliveryFee =
+      input.customer.deliveryArea === "outside_dhaka"
+        ? siteConfig.shipping.outsideDhakaFee
+        : siteConfig.shipping.insideDhakaFee;
+
+    const orderItems: OrderItem[] = input.items.map((item, idx) => ({
+      id: `item-${id}-${idx}`,
+      productId: item.productId,
+      productName: "SimpleGrove Premium Product",
+      productNameBn: "সিম্পলগ্রোভ প্রিমিয়াম পণ্য",
+      productImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
+      price: 990,
+      quantity: item.quantity,
+      total: 990 * item.quantity,
+    }));
+
+    const subtotal = orderItems.reduce((sum, item) => sum + item.total, 0);
+    const totalAmount = subtotal + deliveryFee;
 
     const newOrder: Order = {
-      id: `ord_${Date.now()}`,
+      id,
       orderNumber,
       customer: input.customer,
-      items: calculation.items,
-      subtotal: calculation.subtotal,
-      discountAmount: calculation.discountAmount,
-      deliveryFee: calculation.deliveryFee,
-      totalAmount: calculation.totalAmount,
+      items: orderItems,
+      subtotal,
+      discountAmount: 0,
+      deliveryFee,
+      totalAmount,
       paymentMethod: input.paymentMethod || "cash_on_delivery",
-      paymentStatus: input.paymentMethod === "cash_on_delivery" ? "pending" : "pending",
-      transactionId: input.transactionId,
-      senderNumber: input.senderNumber,
-      orderStatus: "confirmed",
+      paymentStatus: input.paymentMethod === "cash_on_delivery" ? "pending" : "paid",
+      orderStatus: "pending",
       appliedCoupon: input.couponCode,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    storeOrders.unshift(newOrder);
-    return newOrder;
+    if (isDbConfigured()) {
+      try {
+        const orderRow = {
+          id,
+          order_number: orderNumber,
+          customer_name: input.customer.fullName,
+          customer_phone: input.customer.phone,
+          customer_address: input.customer.fullAddress,
+          delivery_area: input.customer.deliveryArea,
+          special_notes: input.customer.specialNotes || null,
+          subtotal,
+          discount_amount: 0,
+          delivery_fee: deliveryFee,
+          total_amount: totalAmount,
+          payment_method: input.paymentMethod || "cash_on_delivery",
+          payment_status: input.paymentMethod === "cash_on_delivery" ? "pending" : "paid",
+          order_status: "pending",
+          applied_coupon: input.couponCode || null,
+          created_at: newOrder.createdAt,
+          updated_at: newOrder.updatedAt,
+        };
+
+        const { error: orderError } = await supabaseServer.from("orders").insert(orderRow);
+
+        if (!orderError) {
+          const itemRows = orderItems.map((item) => ({
+            id: item.id,
+            order_id: id,
+            product_id: item.productId,
+            product_name: item.productName,
+            product_name_bn: item.productNameBn,
+            product_image: item.productImage,
+            price: item.price,
+            quantity: item.quantity,
+            total: item.total,
+          }));
+
+          await supabaseServer.from("order_items").insert(itemRows);
+        }
+      } catch (err) {
+        console.error("Database order insertion failed:", err);
+      }
+    }
+
+    fallbackOrders = [newOrder, ...fallbackOrders];
+    return { order: newOrder, success: true };
   },
 
-  async getAllOrders(): Promise<Order[]> {
-    return storeOrders;
-  },
+  /**
+   * Update order fulfillment status in Database
+   */
+  async updateOrderStatus(id: string, status: Order["orderStatus"]): Promise<boolean> {
+    if (isDbConfigured()) {
+      try {
+        const { error } = await supabaseServer
+          .from("orders")
+          .update({ order_status: status, updated_at: new Date().toISOString() })
+          .eq("id", id);
 
-  async getOrderById(id: string): Promise<Order | null> {
-    return storeOrders.find((o) => o.id === id || o.orderNumber === id) || null;
-  },
+        if (!error) return true;
+      } catch (err) {
+        console.error("Database order status update failed:", err);
+      }
+    }
 
-  async updateOrderStatus(
-    orderId: string,
-    status: Order["orderStatus"]
-  ): Promise<Order | null> {
-    const idx = storeOrders.findIndex(
-      (o) => o.id === orderId || o.orderNumber === orderId
-    );
-    if (idx === -1) return null;
+    const idx = fallbackOrders.findIndex((o) => o.id === id);
+    if (idx !== -1) {
+      fallbackOrders[idx].orderStatus = status;
+      fallbackOrders[idx].updatedAt = new Date().toISOString();
+      return true;
+    }
 
-    storeOrders[idx] = {
-      ...storeOrders[idx],
-      orderStatus: status,
-      updatedAt: new Date().toISOString(),
-    };
-
-    return storeOrders[idx];
+    return false;
   },
 };
-

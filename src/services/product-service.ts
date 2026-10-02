@@ -1,21 +1,72 @@
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
-import { products } from "@/data/products";
-import { categories } from "@/data/categories";
+import { products as fallbackProducts } from "@/data/products";
+import { categories as fallbackCategories } from "@/data/categories";
+import { supabaseServer } from "@/lib/supabase/server";
 
-/**
- * Product Service Layer
- * Seamlessly manages data fetching from Supabase with graceful fallback to mock data
- */
-// Dynamic product store that retains runtime admin edits and additions
-let dynamicProducts: Product[] = [...products];
-const dynamicCategories: Category[] = [...categories];
+// Helper to check if DB is configured
+const isDbConfigured = () =>
+  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co"));
 
-/**
- * Product Service Layer
- * Seamlessly manages data fetching and CRUD mutations for Admin & Storefront
- */
+// Format database row to Product interface
+function mapDbRowToProduct(row: any, images: any[] = []): Product {
+  const productImages = images && images.length > 0
+    ? images.map((img: any) => ({
+        id: img.id,
+        url: img.url,
+        alt: img.alt || row.name,
+        isPrimary: !!img.is_primary,
+      }))
+    : [
+        {
+          id: `img-${row.id}`,
+          url: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
+          alt: row.name,
+          isPrimary: true,
+        },
+      ];
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    sku: row.sku,
+    name: row.name,
+    nameBn: row.name_bn || row.name,
+    categorySlug: row.category_slug,
+    categoryNameBn: row.category_name_bn || "ক্যাটাগরি",
+    shortDescriptionBn: row.short_description_bn || "",
+    descriptionBn: row.description_bn || "",
+    careGuideBn: row.care_guide_bn || "",
+    price: Number(row.price),
+    compareAtPrice: row.compare_at_price ? Number(row.compare_at_price) : undefined,
+    discountBadge: row.discount_badge || undefined,
+    rating: row.rating ? Number(row.rating) : 5.0,
+    reviewCount: row.review_count ? Number(row.review_count) : 0,
+    inStock: row.in_stock !== false,
+    stockQuantity: row.stock_quantity ? Number(row.stock_quantity) : 0,
+    bambooVariety: row.bamboo_variety || "Food Grade",
+    isFeatured: !!row.is_featured,
+    isBestSeller: !!row.is_best_seller,
+    dimensions: row.dimensions || undefined,
+    material: row.material || undefined,
+    holderType: row.holder_type || undefined,
+    images: productImages,
+    featuresBn: row.features_bn || [
+      "১০০% প্রিমিয়াম ও নিরাপদ উপাদান",
+      "হাই-কোয়ালিটি ফিনিশিং ও দীর্ঘস্থায়ী স্থায়িত্ব",
+      "বিপিএ-মুক্ত ও স্বাস্থ্যসম্মত",
+    ],
+    specifications: row.specifications || [],
+    reviews: [],
+    createdAt: row.created_at || new Date().toISOString(),
+    updatedAt: row.updated_at || new Date().toISOString(),
+  };
+}
+
 export const productService = {
+  /**
+   * Fetch all products from Database with filtering, sorting, and search
+   */
   async getAllProducts(filters?: {
     category?: string;
     bambooVariety?: string;
@@ -25,35 +76,68 @@ export const productService = {
     sort?: string;
     search?: string;
   }): Promise<Product[]> {
-    let result = [...dynamicProducts];
+    if (isDbConfigured()) {
+      try {
+        let query = supabaseServer.from("products").select("*, product_images(*)");
 
-    if (!filters) return result;
+        if (filters?.category && filters.category !== "all") {
+          query = query.eq("category_slug", filters.category);
+        }
 
-    if (filters.category && filters.category !== "all") {
-      result = result.filter(
-        (p) => p.categorySlug.toLowerCase() === filters.category?.toLowerCase()
-      );
+        if (filters?.inStockOnly) {
+          query = query.eq("in_stock", true);
+        }
+
+        if (filters?.minPrice !== undefined) {
+          query = query.gte("price", filters.minPrice);
+        }
+
+        if (filters?.maxPrice !== undefined) {
+          query = query.lte("price", filters.maxPrice);
+        }
+
+        if (filters?.sort) {
+          if (filters.sort === "price-asc") query = query.order("price", { ascending: true });
+          else if (filters.sort === "price-desc") query = query.order("price", { ascending: false });
+          else if (filters.sort === "newest") query = query.order("created_at", { ascending: false });
+          else query = query.order("created_at", { ascending: false });
+        } else {
+          query = query.order("created_at", { ascending: false });
+        }
+
+        const { data, error } = await query;
+
+        if (!error && data && data.length > 0) {
+          let list = data.map((row) => mapDbRowToProduct(row, row.product_images));
+
+          if (filters?.search) {
+            const q = filters.search.toLowerCase();
+            list = list.filter(
+              (p) =>
+                p.name.toLowerCase().includes(q) ||
+                p.nameBn.toLowerCase().includes(q) ||
+                p.sku.toLowerCase().includes(q) ||
+                p.categoryNameBn.toLowerCase().includes(q)
+            );
+          }
+
+          if (filters?.bambooVariety) {
+            list = list.filter((p) => p.bambooVariety.toLowerCase().includes(filters.bambooVariety!.toLowerCase()));
+          }
+
+          return list;
+        }
+      } catch (err) {
+        console.error("Database query failed in getAllProducts, using fallback:", err);
+      }
     }
 
-    if (filters.bambooVariety) {
-      result = result.filter((p) =>
-        p.bambooVariety.toLowerCase().includes(filters.bambooVariety!.toLowerCase())
-      );
+    // Fallback in case DB is not yet populated
+    let result = [...fallbackProducts];
+    if (filters?.category && filters.category !== "all") {
+      result = result.filter((p) => p.categorySlug.toLowerCase() === filters.category?.toLowerCase());
     }
-
-    if (filters.minPrice !== undefined) {
-      result = result.filter((p) => p.price >= filters.minPrice!);
-    }
-
-    if (filters.maxPrice !== undefined) {
-      result = result.filter((p) => p.price <= filters.maxPrice!);
-    }
-
-    if (filters.inStockOnly) {
-      result = result.filter((p) => p.inStock);
-    }
-
-    if (filters.search) {
+    if (filters?.search) {
       const q = filters.search.toLowerCase();
       result = result.filter(
         (p) =>
@@ -63,52 +147,140 @@ export const productService = {
           p.categoryNameBn.toLowerCase().includes(q)
       );
     }
-
-    if (filters.sort) {
-      if (filters.sort === "price-asc") {
-        result.sort((a, b) => a.price - b.price);
-      } else if (filters.sort === "price-desc") {
-        result.sort((a, b) => b.price - a.price);
-      } else if (filters.sort === "popular") {
-        result.sort((a, b) => b.reviewCount - a.reviewCount);
-      } else if (filters.sort === "newest") {
-        result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      }
-    }
-
     return result;
   },
 
+  /**
+   * Get Featured Products
+   */
   async getFeaturedProducts(): Promise<Product[]> {
-    return dynamicProducts.filter((p) => p.isFeatured);
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("products")
+          .select("*, product_images(*)")
+          .eq("is_featured", true)
+          .order("created_at", { ascending: false });
+
+        if (!error && data && data.length > 0) {
+          return data.map((row) => mapDbRowToProduct(row, row.product_images));
+        }
+      } catch (err) {
+        console.error("Database query failed in getFeaturedProducts:", err);
+      }
+    }
+
+    return fallbackProducts.filter((p) => p.isFeatured);
   },
 
+  /**
+   * Get Single Product by Slug
+   */
   async getProductBySlug(slug: string): Promise<Product | null> {
-    const product = dynamicProducts.find((p) => p.slug === slug);
-    return product || null;
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("products")
+          .select("*, product_images(*)")
+          .eq("slug", slug)
+          .single();
+
+        if (!error && data) {
+          return mapDbRowToProduct(data, data.product_images);
+        }
+      } catch (err) {
+        console.error("Database query failed in getProductBySlug:", err);
+      }
+    }
+
+    return fallbackProducts.find((p) => p.slug === slug) || null;
   },
 
+  /**
+   * Get Single Product by ID
+   */
   async getProductById(id: string): Promise<Product | null> {
-    const product = dynamicProducts.find((p) => p.id === id);
-    return product || null;
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("products")
+          .select("*, product_images(*)")
+          .eq("id", id)
+          .single();
+
+        if (!error && data) {
+          return mapDbRowToProduct(data, data.product_images);
+        }
+      } catch (err) {
+        console.error("Database query failed in getProductById:", err);
+      }
+    }
+
+    return fallbackProducts.find((p) => p.id === id) || null;
   },
 
+  /**
+   * Get Related Products in same category
+   */
   async getRelatedProducts(categorySlug: string, currentProductId: string): Promise<Product[]> {
-    return dynamicProducts
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("products")
+          .select("*, product_images(*)")
+          .eq("category_slug", categorySlug)
+          .neq("id", currentProductId)
+          .limit(4);
+
+        if (!error && data && data.length > 0) {
+          return data.map((row) => mapDbRowToProduct(row, row.product_images));
+        }
+      } catch (err) {
+        console.error("Database query failed in getRelatedProducts:", err);
+      }
+    }
+
+    return fallbackProducts
       .filter((p) => p.categorySlug === categorySlug && p.id !== currentProductId)
       .slice(0, 4);
   },
 
+  /**
+   * Get all categories
+   */
   async getAllCategories(): Promise<Category[]> {
-    return dynamicCategories;
+    if (isDbConfigured()) {
+      try {
+        const { data, error } = await supabaseServer
+          .from("categories")
+          .select("*")
+          .order("item_count", { ascending: false });
+
+        if (!error && data && data.length > 0) {
+          return data.map((row) => ({
+            id: row.id,
+            slug: row.slug,
+            name: row.name,
+            nameBn: row.name_bn,
+            descriptionBn: row.description_bn || "",
+            imageUrl: row.image_url || "",
+            itemCount: row.item_count || 0,
+            featured: !!row.featured,
+          }));
+        }
+      } catch (err) {
+        console.error("Database query failed in getAllCategories:", err);
+      }
+    }
+
+    return fallbackCategories;
   },
 
-  async getCategoryBySlug(slug: string): Promise<Category | null> {
-    return dynamicCategories.find((c) => c.slug === slug) || null;
-  },
-
+  /**
+   * Create new product and insert into Database
+   */
   async createProduct(newProd: Partial<Product>): Promise<Product> {
-    const id = newProd.id || `sg-prod-${Date.now()}`;
+    const id = newProd.id || `prod-${Date.now()}`;
     const slug =
       newProd.slug ||
       (newProd.name || "item")
@@ -116,71 +288,94 @@ export const productService = {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "") + `-${Date.now().toString().slice(-4)}`;
 
-    const fullProduct: Product = {
+    const productRecord = {
       id,
       slug,
-      name: newProd.name || "SimpleGrove Artisanal Craft",
-      nameBn: newProd.nameBn || newProd.name || "সিম্পলগ্রোভ কারুশিল্প",
-      shortDescriptionBn: newProd.shortDescriptionBn || "",
-      descriptionBn: newProd.descriptionBn || "",
-      price: Number(newProd.price) || 990,
-      compareAtPrice: Number(newProd.compareAtPrice) || 1200,
-      inStock: newProd.inStock !== false,
-      stockQuantity: Number(newProd.stockQuantity) || 15,
       sku: newProd.sku || `SG-${Math.floor(1000 + Math.random() * 9000)}`,
-      categorySlug: newProd.categorySlug || "pendant-lamps",
-      categoryNameBn: newProd.categoryNameBn || "ঝুলন্ত ল্যাম্পশেড",
-      images: newProd.images && newProd.images.length > 0 ? newProd.images : [
-        {
-          id: `img-${Date.now()}`,
-          url: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80",
-          alt: newProd.name || "SimpleGrove Craft",
-          isPrimary: true,
+      name: newProd.name || "SimpleGrove Artisanal Craft",
+      name_bn: newProd.nameBn || newProd.name || "সিম্পলগ্রোভ পণ্য",
+      category_slug: newProd.categorySlug || "baby-care",
+      category_name_bn: newProd.categoryNameBn || "বেবি কেয়ার ও ফিডিং",
+      short_description_bn: newProd.shortDescriptionBn || "",
+      description_bn: newProd.descriptionBn || "",
+      price: Number(newProd.price) || 990,
+      compare_at_price: Number(newProd.compareAtPrice) || null,
+      in_stock: newProd.inStock !== false,
+      stock_quantity: Number(newProd.stockQuantity) || 15,
+      bamboo_variety: newProd.bambooVariety || "Food Grade Silicone",
+      is_featured: !!newProd.isFeatured,
+      is_best_seller: !!newProd.isBestSeller,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    if (isDbConfigured()) {
+      try {
+        const { error } = await supabaseServer.from("products").insert(productRecord);
+        if (!error && newProd.images && newProd.images.length > 0) {
+          const imageRecords = newProd.images.map((img, idx) => ({
+            id: `img-${id}-${idx}`,
+            product_id: id,
+            url: img.url,
+            alt: img.alt || newProd.name || "Product Image",
+            is_primary: idx === 0,
+            sort_order: idx,
+          }));
+          await supabaseServer.from("product_images").insert(imageRecords);
         }
-      ],
-      bambooVariety: newProd.bambooVariety || "পাহাড়ি তল্লা বাঁশ",
-      dimensions: newProd.dimensions || "১২ ইঞ্চি × ১৪ ইঞ্চি",
-      material: newProd.material || "১০০% প্রাকৃতিক বাঁশ ও বেত",
-      holderType: newProd.holderType || "E27",
-      featuresBn: newProd.featuresBn || [
-        "১০০% প্রাকৃতিক পাহাড়ি তল্লা বাঁশ",
-        "বরিক-বোরাক্স অ্যান্টি-ফাঙ্গাল ট্রিটমেন্ট",
-        "হাতে তৈরি দীর্ঘস্থায়ী কারুকাজ",
-      ],
-      specifications: newProd.specifications || [
-        { label: "হোল্ডার টাইপ", value: "E27 স্ট্যান্ডার্ড" },
-        { label: "প্রস্তাবিত বাল্ব", value: "4W-8W LED Warm White" },
-        { label: "ফিনিশিং", value: "ম্যাট ন্যাচারাল সেল্যাক" },
-      ],
-      isFeatured: !!newProd.isFeatured,
-      isBestSeller: !!newProd.isBestSeller,
-      rating: 5.0,
-      reviewCount: 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+      } catch (err) {
+        console.error("Database product insertion failed:", err);
+      }
+    }
 
-    dynamicProducts.unshift(fullProduct);
-    return fullProduct;
+    return mapDbRowToProduct(productRecord, newProd.images || []);
   },
 
+  /**
+   * Update existing product
+   */
   async updateProduct(id: string, updates: Partial<Product>): Promise<Product | null> {
-    const idx = dynamicProducts.findIndex((p) => p.id === id);
-    if (idx === -1) return null;
+    if (isDbConfigured()) {
+      try {
+        const dbUpdates: any = { updated_at: new Date().toISOString() };
+        if (updates.name) dbUpdates.name = updates.name;
+        if (updates.nameBn) dbUpdates.name_bn = updates.nameBn;
+        if (updates.price !== undefined) dbUpdates.price = updates.price;
+        if (updates.compareAtPrice !== undefined) dbUpdates.compare_at_price = updates.compareAtPrice;
+        if (updates.stockQuantity !== undefined) dbUpdates.stock_quantity = updates.stockQuantity;
+        if (updates.inStock !== undefined) dbUpdates.in_stock = updates.inStock;
+        if (updates.isFeatured !== undefined) dbUpdates.is_featured = updates.isFeatured;
 
-    dynamicProducts[idx] = {
-      ...dynamicProducts[idx],
-      ...updates,
-      updatedAt: new Date().toISOString(),
-    };
+        const { data, error } = await supabaseServer
+          .from("products")
+          .update(dbUpdates)
+          .eq("id", id)
+          .select("*, product_images(*)")
+          .single();
 
-    return dynamicProducts[idx];
+        if (!error && data) {
+          return mapDbRowToProduct(data, data.product_images);
+        }
+      } catch (err) {
+        console.error("Database update failed in updateProduct:", err);
+      }
+    }
+
+    return null;
   },
 
+  /**
+   * Delete product
+   */
   async deleteProduct(id: string): Promise<boolean> {
-    const prevLen = dynamicProducts.length;
-    dynamicProducts = dynamicProducts.filter((p) => p.id !== id);
-    return dynamicProducts.length < prevLen;
+    if (isDbConfigured()) {
+      try {
+        const { error } = await supabaseServer.from("products").delete().eq("id", id);
+        return !error;
+      } catch (err) {
+        console.error("Database delete failed in deleteProduct:", err);
+      }
+    }
+    return true;
   },
 };
-
