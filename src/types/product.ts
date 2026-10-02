@@ -1,0 +1,55 @@
+export interface ProductImage {
+  id: string;
+  url: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  isPrimary?: boolean;
+}
+
+export interface ProductSpecification {
+  label: string;
+  value: string;
+}
+
+export interface ProductReview {
+  id: string;
+  author: string;
+  location: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  verifiedPurchase: boolean;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  sku: string;
+  name: string;
+  nameBn: string;
+  categorySlug: string;
+  categoryNameBn: string;
+  shortDescriptionBn: string;
+  descriptionBn: string;
+  careGuideBn?: string;
+  price: number;
+  compareAtPrice?: number;
+  discountBadge?: string;
+  rating: number;
+  reviewCount: number;
+  inStock: boolean;
+  stockQuantity: number;
+  bambooVariety: string;
+  isFeatured?: boolean;
+  isBestSeller?: boolean;
+  dimensions?: string;
+  material?: string;
+  holderType?: string;
+  images: ProductImage[];
+  specifications: ProductSpecification[];
+  featuresBn: string[];
+  reviews?: ProductReview[];
+  createdAt: string;
+  updatedAt: string;
+}

@@ -1,0 +1,183 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useCart } from "@/context/cart-context";
+import { formatPrice } from "@/lib/utils";
+
+export default function CartPage() {
+  const {
+    items,
+    removeItem,
+    updateQuantity,
+    subtotal,
+    itemCount,
+    deliveryFee,
+    discountAmount,
+    total,
+    appliedCoupon,
+  } = useCart();
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">
+      <nav className="flex items-center gap-2 text-xs text-muted-olive mb-6">
+        <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
+          <span className="material-symbols-outlined text-[16px]">home</span>
+          <span>হোম</span>
+        </Link>
+        <span className="opacity-40">/</span>
+        <span className="text-primary font-semibold">শপিং কার্ট</span>
+      </nav>
+
+      <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary mb-8">
+        আপনার শপিং কার্ট ({itemCount}টি আইটেম)
+      </h1>
+
+      {items.length === 0 ? (
+        <div className="text-center py-20 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-4">
+          <div className="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center text-muted-olive">
+            <span className="material-symbols-outlined text-[40px]">
+              remove_shopping_cart
+            </span>
+          </div>
+          <h2 className="font-headline-sm text-xl font-bold text-primary">
+            কার্ট বর্তমানে খালি রয়েছে
+          </h2>
+          <p className="text-sm text-muted-olive max-w-md">
+            আপনি এখনও কোনো পণ্য কার্টে যোগ করেননি। আমাদের সেরা হস্তশিল্প কালেকশন থেকে আপনার পছন্দের আইটেমটি বেছে নিন।
+          </p>
+          <Link
+            href="/shop"
+            className="mt-2 px-8 py-3.5 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:bg-success-leaf transition-colors shadow-md"
+          >
+            শপ ক্যাটালগে ফিরে যান
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Items Table (8 Cols) */}
+          <div className="lg:col-span-8 bg-surface-card rounded-2xl border border-border-warm p-6 shadow-sm space-y-4">
+            <div className="divide-y divide-border-warm">
+              {items.map((item) => (
+                <div key={item.id} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container border border-border-warm/60">
+                      <Image
+                        src={item.product.images[0]?.url || "/brand/logo.svg"}
+                        alt={item.product.nameBn}
+                        fill
+                        className="object-cover"
+                        sizes="80px"
+                      />
+                    </div>
+                    <div>
+                      <Link
+                        href={`/products/${item.product.slug}`}
+                        className="font-headline-sm text-base font-bold text-primary hover:text-success-leaf transition-colors line-clamp-1"
+                      >
+                        {item.product.nameBn}
+                      </Link>
+                      <p className="text-xs text-muted-olive mt-0.5">
+                        একক মূল্য: {formatPrice(item.product.price)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-6">
+                    {/* Quantity Stepper */}
+                    <div className="flex items-center rounded-xl bg-surface-subtle p-1 border border-border-warm">
+                      <button
+                        onClick={() =>
+                          updateQuantity(item.product.id, item.quantity - 1)
+                        }
+                        className="w-8 h-8 flex items-center justify-center text-primary hover:bg-surface-container rounded-lg transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">
+                          remove
+                        </span>
+                      </button>
+                      <span className="w-10 text-center text-sm font-bold text-primary">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() =>
+                          updateQuantity(item.product.id, item.quantity + 1)
+                        }
+                        className="w-8 h-8 flex items-center justify-center text-primary hover:bg-surface-container rounded-lg transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">
+                          add
+                        </span>
+                      </button>
+                    </div>
+
+                    {/* Total Price */}
+                    <span className="font-price-lg text-base font-bold text-primary min-w-[90px] text-right">
+                      {formatPrice(item.product.price * item.quantity)}
+                    </span>
+
+                    {/* Remove */}
+                    <button
+                      onClick={() => removeItem(item.product.id)}
+                      className="text-muted-olive hover:text-error transition-colors p-1"
+                      title="আইটেম সরান"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">
+                        delete
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Summary (4 Cols) */}
+          <div className="lg:col-span-4 bg-surface-card rounded-2xl border border-border-warm p-6 shadow-sm space-y-4">
+            <h3 className="font-headline-sm text-lg font-bold text-primary pb-3 border-b border-border-warm">
+              অর্ডার সারসংক্ষেপ
+            </h3>
+
+            <div className="space-y-2 text-sm text-on-surface">
+              <div className="flex justify-between">
+                <span className="text-muted-olive">সাবটোটাল:</span>
+                <span className="font-semibold">{formatPrice(subtotal)}</span>
+              </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-success-leaf font-semibold">
+                  <span>ডিসকাউন্ট ({appliedCoupon}):</span>
+                  <span>- {formatPrice(discountAmount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-muted-olive">আনুমানিক ডেলিভারি ফি:</span>
+                <span className="font-semibold">
+                  {deliveryFee === 0 ? "ফ্রি" : formatPrice(deliveryFee)}
+                </span>
+              </div>
+              <div className="flex justify-between pt-3 border-t border-border-warm text-base font-bold text-primary">
+                <span>সর্বমোট:</span>
+                <span className="font-price-lg text-xl">{formatPrice(total)}</span>
+              </div>
+            </div>
+
+            <Link
+              href="/checkout"
+              className="w-full py-4 rounded-xl bg-primary text-on-primary font-bold text-center block hover:bg-success-leaf transition-colors shadow-md"
+            >
+              চেকআউটে এগিয়ে যান
+            </Link>
+
+            <Link
+              href="/shop"
+              className="w-full py-2.5 rounded-xl bg-surface-subtle text-primary font-semibold text-center block text-sm hover:bg-surface-container transition-colors border border-border-warm"
+            >
+              আরও পণ্য যোগ করুন
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

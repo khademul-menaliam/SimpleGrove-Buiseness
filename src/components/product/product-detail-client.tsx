@@ -1,0 +1,293 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Product } from "@/types/product";
+import { siteConfig } from "@/config/site";
+import { useCart } from "@/context/cart-context";
+import { formatPrice } from "@/lib/utils";
+import { analytics } from "@/lib/analytics/events";
+import { ProductGallery } from "./product-gallery";
+import { ProductTabs } from "./product-tabs";
+
+export function ProductDetailClient({ product }: { product: Product }) {
+  const router = useRouter();
+  const { addItem } = useCart();
+  const [qty, setQty] = useState(1);
+
+  useEffect(() => {
+    analytics.viewContent(product);
+  }, [product]);
+
+  const handleDirectOrder = () => {
+    addItem(product, qty);
+    router.push("/checkout");
+  };
+
+  const handleAddToCart = () => {
+    addItem(product, qty);
+  };
+
+  const savingsAmount =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? product.compareAtPrice - product.price
+      : 0;
+
+  return (
+    <div className="w-full">
+      {/* Top Product Showcase Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Gallery Column (7 cols on desktop) */}
+        <div className="lg:col-span-7">
+          <ProductGallery images={product.images} />
+        </div>
+
+        {/* Purchasing & Config Column (5 cols on desktop) */}
+        <div className="lg:col-span-5 flex flex-col gap-5 bg-surface-card p-6 sm:p-8 rounded-2xl border border-border-warm shadow-sm">
+          {/* Category & Stock Status */}
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <span className="px-3.5 py-1 rounded-full bg-surface-subtle text-primary font-label-md text-xs sm:text-sm font-semibold tracking-wide border border-border-warm/70">
+              {product.categoryNameBn}
+            </span>
+            <div className="flex items-center gap-1.5 text-success-leaf font-label-md text-xs sm:text-sm font-bold">
+              <span className="material-symbols-outlined text-[18px]">
+                check_circle
+              </span>
+              <span>স্টকে পর্যাপ্ত আছে (ইন-স্টক)</span>
+            </div>
+          </div>
+
+          {/* Product Title */}
+          <div className="space-y-1">
+            <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight leading-tight">
+              {product.nameBn}
+            </h1>
+            <p className="font-body-sm text-xs sm:text-sm text-muted-olive">
+              {product.name} (Model: {product.sku})
+            </p>
+          </div>
+
+          {/* Rating & Social Proof */}
+          <div className="flex items-center gap-3 pb-2 bg-surface-container-low p-2.5 rounded-xl border border-border-warm/50">
+            <div className="flex items-center text-bamboo-tan">
+              {[...Array(5)].map((_, i) => (
+                <span
+                  key={i}
+                  className="material-symbols-outlined text-[18px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  star
+                </span>
+              ))}
+            </div>
+            <span className="font-label-lg text-sm font-bold text-on-surface">
+              {product.rating.toFixed(1)}
+            </span>
+            <span className="text-muted-olive font-body-sm text-xs">
+              ({product.reviewCount}টি ভেরিফায়েড কাস্টমার রিভিউ)
+            </span>
+          </div>
+
+          {/* Price Anchor Box */}
+          <div className="bg-surface-cream p-4 sm:p-5 rounded-2xl border border-border-warm space-y-2">
+            <div className="flex items-baseline gap-3 flex-wrap">
+              <span className="font-price-lg text-2xl sm:text-3xl text-primary font-bold">
+                {formatPrice(product.price)}
+              </span>
+              {product.compareAtPrice && product.compareAtPrice > product.price && (
+                <span className="font-body-md text-base text-muted-olive line-through">
+                  {formatPrice(product.compareAtPrice)}
+                </span>
+              )}
+              {product.discountBadge && (
+                <span className="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-xs font-bold tracking-wider uppercase">
+                  {product.discountBadge}
+                </span>
+              )}
+            </div>
+            {savingsAmount > 0 && (
+              <p className="font-label-sm text-xs text-wood-brown font-semibold flex items-center gap-1">
+                <span className="material-symbols-outlined text-[16px]">
+                  savings
+                </span>
+                <span>আপনি নগদ সাশ্রয় করছেন {formatPrice(savingsAmount)} টাকা!</span>
+              </p>
+            )}
+          </div>
+
+          {/* Essential Feature Highlights */}
+          <div className="space-y-2.5 text-on-surface-variant font-body-sm text-xs sm:text-sm">
+            {product.dimensions && (
+              <div className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">
+                  straighten
+                </span>
+                <span>
+                  <strong>সাইজ:</strong> {product.dimensions}
+                </span>
+              </div>
+            )}
+            {product.material && (
+              <div className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">
+                  verified_user
+                </span>
+                <span>
+                  <strong>উপাদান:</strong> {product.material}
+                </span>
+              </div>
+            )}
+            {product.holderType && (
+              <div className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">
+                  lightbulb
+                </span>
+                <span>
+                  <strong>হোল্ডার ও সংযোগ:</strong> {product.holderType}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Order & Quantity Module */}
+          <div className="space-y-3 pt-2">
+            {/* Quantity Row */}
+            <div className="flex items-center justify-between">
+              <span className="font-label-lg text-sm font-semibold text-on-surface">
+                পরিমাণ (Quantity):
+              </span>
+              <div className="flex items-center rounded-xl bg-surface-subtle p-1 border border-border-warm shadow-sm">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => setQty(Math.max(1, qty - 1))}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    remove
+                  </span>
+                </button>
+                <span className="w-12 text-center font-headline-sm text-base font-bold text-primary">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => setQty(qty + 1)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    add
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleDirectOrder}
+                className="flex-1 py-3.5 px-4 rounded-xl bg-primary-container text-on-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-success-leaf transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  bolt
+                </span>
+                <span>সরাসরি অর্ডার করুন</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="flex-1 py-3.5 px-4 rounded-xl bg-surface-subtle text-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-surface-container-high transition-all border border-border-warm shadow-sm active:scale-95"
+              >
+                <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
+                  shopping_basket
+                </span>
+                <span>কার্টে যোগ করুন</span>
+              </button>
+            </div>
+
+            {/* Instant Phone Call Banner */}
+            <a
+              href={`tel:${siteConfig.hotline}`}
+              className="flex items-center justify-center gap-2 p-3 rounded-xl bg-primary text-on-primary hover:bg-wood-brown transition-colors shadow-sm text-xs sm:text-sm"
+            >
+              <span className="material-symbols-outlined text-[20px] text-bamboo-tan animate-pulse">
+                call
+              </span>
+              <span>
+                সরাসরি ফোনে অর্ডার করতে কল করুন:{" "}
+                <strong className="text-bamboo-tan tracking-wider">
+                  {siteConfig.hotlineDisplay}
+                </strong>
+              </span>
+            </a>
+          </div>
+
+          {/* Trust & Guarantee Grid (4 Mini-cards) */}
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="bg-surface-subtle p-3 rounded-xl border border-border-warm/70 flex items-start gap-2 shadow-sm">
+              <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
+                local_shipping
+              </span>
+              <div>
+                <p className="font-semibold text-xs text-primary">
+                  ক্যাশ অন ডেলিভারি
+                </p>
+                <p className="text-[11px] leading-tight text-muted-olive">
+                  পণ্য হাতে পেয়ে দেখে মূল্য পরিশোধ করুন
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-surface-subtle p-3 rounded-xl border border-border-warm/70 flex items-start gap-2 shadow-sm">
+              <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
+                schedule
+              </span>
+              <div>
+                <p className="font-semibold text-xs text-primary">
+                  ২-৫ দিনে ডেলিভারি
+                </p>
+                <p className="text-[11px] leading-tight text-muted-olive">
+                  সারা বাংলাদেশে দ্রুততম হোম ডেলিভারি
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-surface-subtle p-3 rounded-xl border border-border-warm/70 flex items-start gap-2 shadow-sm">
+              <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
+                sync
+              </span>
+              <div>
+                <p className="font-semibold text-xs text-primary">
+                  ৭ দিনের রিপ্লেসমেন্ট
+                </p>
+                <p className="text-[11px] leading-tight text-muted-olive">
+                  ভাঙা বা কোনো ত্রুটি পেলে বদল
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-surface-subtle p-3 rounded-xl border border-border-warm/70 flex items-start gap-2 shadow-sm">
+              <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
+                compost
+              </span>
+              <div>
+                <p className="font-semibold text-xs text-primary">
+                  ১০০% হাতে তৈরি
+                </p>
+                <p className="text-[11px] leading-tight text-muted-olive">
+                  সম্পূর্ণ প্রাকৃতিক ও ইকো-ফ্রেন্ডলি
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Detailed Tabs Section */}
+      <ProductTabs product={product} />
+    </div>
+  );
+}

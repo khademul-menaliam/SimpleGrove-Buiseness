@@ -1,0 +1,48 @@
+import React from "react";
+import { Metadata } from "next";
+import Link from "next/link";
+import { siteConfig } from "@/config/site";
+
+export const metadata: Metadata = {
+  title: "গোপনীয়তা নীতি (Privacy Policy)",
+  description: `${siteConfig.name} এর গ্রাহক তথ্য সুরক্ষা ও গোপনীয়তা সংক্রান্ত নীতিমালা।`,
+};
+
+export default function PrivacyPolicyPage() {
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 w-full">
+      <nav className="flex items-center gap-2 text-xs text-muted-olive mb-6">
+        <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
+          <span className="material-symbols-outlined text-[16px]">home</span>
+          <span>হোম</span>
+        </Link>
+        <span className="opacity-40">/</span>
+        <span className="text-primary font-semibold">গোপনীয়তা নীতি</span>
+      </nav>
+
+      <div className="bg-surface-card rounded-2xl p-6 sm:p-10 border border-border-warm shadow-sm space-y-6 text-on-surface-variant text-sm sm:text-base leading-relaxed">
+        <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary">
+          গোপনীয়তা নীতি (Privacy Policy)
+        </h1>
+
+        <p>
+          <strong>{siteConfig.name}</strong> এ গ্রাহকের ব্যক্তিগত তথ্যের সুরক্ষা এবং সর্বোচ্চ গোপনীয়তা রক্ষা করা আমাদের অন্যতম প্রধান প্রতিশ্রুতি। এই নীতিমালায় বর্ণিত হয়েছে আমরা কীভাবে আপনার তথ্য সংগ্রহ, সংরক্ষণ ও ব্যবহার করি।
+        </p>
+
+        <h2 className="font-headline-sm text-lg font-bold text-primary pt-2">
+          ১. কি ধরণের তথ্য সংগ্রহ করা হয়
+        </h2>
+        <p>
+          অর্ডার প্রক্রিয়াকরণ ও হোম ডেলিভারি নিশ্চিত করার জন্য আমরা গ্রাহকের নাম, মোবাইল নম্বর এবং সম্পূর্ণ ডেলিভারি ঠিকানা সংগ্রহ করি। কোনো অপ্রয়োজনীয় বা গোপনীয় ব্যাংকিং তথ্য সংরক্ষণ করা হয় না।
+        </p>
+
+        <h2 className="font-headline-sm text-lg font-bold text-primary pt-2">
+          ২. তথ্যের নিরাপত্তা ও ব্যবহার
+        </h2>
+        <p>
+          আপনার প্রদত্ত তথ্য শুধুমাত্র পার্সেল ডেলিভারি এবং কাস্টমার সাপোর্টের প্রয়োজনে ব্যবহৃত হয়। আমরা কখনোই কোনো তৃতীয় পক্ষের কাছে আপনার ব্যক্তিগত তথ্য শেয়ার বা বিক্রি করি না।
+        </p>
+      </div>
+    </div>
+  );
+}

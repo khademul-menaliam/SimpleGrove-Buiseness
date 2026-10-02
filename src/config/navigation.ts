@@ -1,0 +1,62 @@
+export interface NavItem {
+  title: string;
+  titleBn: string;
+  href: string;
+  badge?: string;
+}
+
+export const mainNavigation: NavItem[] = [
+  {
+    title: "Home",
+    titleBn: "হোম",
+    href: "/",
+  },
+  {
+    title: "Shop All",
+    titleBn: "শপ",
+    href: "/shop",
+  },
+  {
+    title: "Bamboo Lampshades",
+    titleBn: "বাঁশের ল্যাম্পশেড",
+    href: "/shop?category=lampshade",
+  },
+  {
+    title: "Combo Offers",
+    titleBn: "কম্বো অফার",
+    href: "/shop?category=combo",
+    badge: "হট ডিল",
+  },
+  {
+    title: "Bamboo Vases",
+    titleBn: "ব্যাম্বু ফুলদানি",
+    href: "/shop?category=vase",
+  },
+  {
+    title: "Racks & Baskets",
+    titleBn: "র‍্যাক ও বাস্কেট",
+    href: "/shop?category=basket",
+  },
+  {
+    title: "Contact & Custom",
+    titleBn: "যোগাযোগ ও কাস্টম",
+    href: "/contact",
+  },
+];
+
+export const footerNavigation = {
+  categories: [
+    { titleBn: "বাঁশের সিলিং ল্যাম্প", href: "/shop?category=lampshade" },
+    { titleBn: "টেবিল ল্যাম্পশেড", href: "/shop?category=lampshade" },
+    { titleBn: "ওয়াল হ্যাঙ্গিং ল্যাম্প", href: "/shop?category=lampshade" },
+    { titleBn: "কম্বো প্যাক অফার", href: "/shop?category=combo" },
+    { titleBn: "বাঁশের ট্রে ও ফলঝুড়ি", href: "/shop?category=basket" },
+  ],
+  customerService: [
+    { titleBn: "রিটার্ন ও রিফান্ড পলিসি", href: "/return-and-refund" },
+    { titleBn: "ডেলিভারি ও পেমেন্ট তথ্য", href: "/delivery-and-payment" },
+    { titleBn: "গোপনীয়তা নীতি (Privacy Policy)", href: "/privacy-policy" },
+    { titleBn: "ব্যবহারের নিয়মাবলী (Terms)", href: "/terms-and-conditions" },
+    { titleBn: "আমাদের কারিগরদের গল্প", href: "/#artisan-story" },
+  ],
+};

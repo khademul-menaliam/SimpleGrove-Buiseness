@@ -1,26 +1,127 @@
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --primary: #012d1d;
+    --primary-container: #1b4332;
+    --on-primary: #ffffff;
+    --on-primary-container: #86af99;
+    --secondary: #924c00;
+    --secondary-container: #fda055;
+    --on-secondary: #ffffff;
+    --on-secondary-container: #703800;
+    --secondary-fixed: #ffdcc4;
+    --on-secondary-fixed: #2f1400;
+    --bamboo-tan: #DDA15E;
+    --wood-brown: #8C5E32;
+    --muted-olive: #6B705C;
+    --success-leaf: #2D5A27;
+    --charcoal-deep: #0B1207;
+    --surface: #f6fbf5;
+    --surface-cream: #FDFCF7;
+    --surface-subtle: #F7F5EE;
+    --surface-card: #FFFFFF;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #f0f5f0;
+    --surface-container: #ebefea;
+    --surface-container-high: #e5e9e4;
+    --surface-container-highest: #dfe4df;
+    --on-surface: #181d1a;
+    --on-surface-variant: #414844;
+    --border-warm: #E2E0D8;
+    --outline: #717973;
+    --outline-variant: #c1c8c2;
+    --error: #ba1a1a;
+    --error-container: #ffdad6;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-inter), 'Hind Siliguri', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f0f5f0;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c1c8c2;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8C5E32;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Stitch Theme Helpers */
+.bg-primary { background-color: #012d1d !important; }
+.bg-primary-container { background-color: #1b4332 !important; }
+.bg-secondary { background-color: #924c00 !important; }
+.bg-secondary-container { background-color: #fda055 !important; }
+.bg-secondary-fixed { background-color: #ffdcc4 !important; }
+.bg-bamboo-tan { background-color: #DDA15E !important; }
+.bg-wood-brown { background-color: #8C5E32 !important; }
+.bg-muted-olive { background-color: #6B705C !important; }
+.bg-success-leaf { background-color: #2D5A27 !important; }
+.bg-surface { background-color: #f6fbf5 !important; }
+.bg-surface-cream { background-color: #FDFCF7 !important; }
+.bg-surface-subtle { background-color: #F7F5EE !important; }
+.bg-surface-card { background-color: #FFFFFF !important; }
+.bg-surface-container { background-color: #ebefea !important; }
+.bg-surface-container-low { background-color: #f0f5f0 !important; }
+.bg-surface-container-high { background-color: #e5e9e4 !important; }
+.bg-surface-container-highest { background-color: #dfe4df !important; }
+
+.text-primary { color: #012d1d !important; }
+.text-primary-container { color: #1b4332 !important; }
+.text-on-primary { color: #ffffff !important; }
+.text-on-primary-container { color: #86af99 !important; }
+.text-secondary { color: #924c00 !important; }
+.text-secondary-container { color: #fda055 !important; }
+.text-on-secondary { color: #ffffff !important; }
+.text-on-secondary-container { color: #703800 !important; }
+.text-on-secondary-fixed { color: #2f1400 !important; }
+.text-bamboo-tan { color: #DDA15E !important; }
+.text-wood-brown { color: #8C5E32 !important; }
+.text-muted-olive { color: #6B705C !important; }
+.text-success-leaf { color: #2D5A27 !important; }
+.text-on-surface { color: #181d1a !important; }
+.text-on-surface-variant { color: #414844 !important; }
+.text-charcoal-deep { color: #0B1207 !important; }
+.text-error { color: #ba1a1a !important; }
+
+.border-warm { border-color: #E2E0D8 !important; }
+.border-outline-variant { border-color: #c1c8c2 !important; }
+
+.font-headline-lg, .font-headline-md, .font-display-lg {
+  font-family: 'Playfair Display', serif;
+}
+.font-body-lg, .font-body-md, .font-body-sm, .font-label-lg, .font-label-md, .font-label-sm, .font-price-lg, .font-price-md {
+  font-family: 'Inter', 'Hind Siliguri', sans-serif;
 }
