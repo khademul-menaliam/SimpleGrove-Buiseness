@@ -24,8 +24,6 @@ export function ShopCatalogClient({
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
   const [inStockOnly, setInStockOnly] = useState<boolean>(true);
   const [sortBy, setSortBy] = useState<string>("default");
-  const [maxPrice, setMaxPrice] = useState<number>(5000);
-  const [selectedVariety, setSelectedVariety] = useState<string>("all");
 
   const filterChips = [
     { label: isEn ? "All Products" : "সকল পণ্য", value: "all", icon: "apps" },
@@ -59,9 +57,6 @@ export function ShopCatalogClient({
       result = result.filter((p) => p.inStock);
     }
 
-    // Price range filter
-    result = result.filter((p) => p.price <= maxPrice);
-
     // Sorting
     if (sortBy === "price-asc") {
       result.sort((a, b) => a.price - b.price);
@@ -79,7 +74,6 @@ export function ShopCatalogClient({
     initialSearch,
     activeCategory,
     inStockOnly,
-    maxPrice,
     sortBy,
   ]);
 
@@ -220,122 +214,38 @@ export function ShopCatalogClient({
         </div>
       </section>
 
-      {/* Main Shop Layout: Sidebar Filters + Catalog Grid */}
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Sidebar Filters (lg:col-span-3) */}
-          <aside className="w-full lg:col-span-3 space-y-6">
-            {/* Filter 1: Categories */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-sm">
-              <div className="flex items-center justify-between pb-3 mb-3 bg-surface-subtle p-2.5 rounded-xl">
-                <h3 className="font-headline-sm text-sm font-bold text-primary flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px] text-bamboo-tan">
-                    category
-                  </span>
-                  <span>{isEn ? "Categories" : "ক্যাটাগরি ফিল্টার"}</span>
-                </h3>
-                <span className="text-xs text-muted-olive">
-                  {isEn ? `All (${categories.length})` : `সকল (${categories.length})`}
-                </span>
-              </div>
-              <ul className="space-y-1.5">
-                <li>
-                  <button
-                    onClick={() => setActiveCategory("all")}
-                    className={`w-full flex items-center justify-between text-left py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                      activeCategory === "all"
-                        ? "bg-primary text-on-primary font-bold shadow-sm"
-                        : "text-on-surface hover:bg-surface-container"
-                    }`}
-                  >
-                    <span>{isEn ? "All Products" : "সকল পণ্য"}</span>
-                    <span className="text-xs opacity-75">{initialProducts.length}</span>
-                  </button>
-                </li>
-                {categories.map((cat) => (
-                  <li key={cat.id}>
-                    <button
-                      onClick={() => setActiveCategory(cat.slug)}
-                      className={`w-full flex items-center justify-between text-left py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                        activeCategory === cat.slug
-                          ? "bg-primary text-on-primary font-bold shadow-sm"
-                          : "text-on-surface hover:bg-surface-container"
-                      }`}
-                    >
-                      <span>{isEn ? cat.name : cat.nameBn}</span>
-                      <span className="text-xs opacity-75">{cat.itemCount}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Filter 2: Price Range Slider */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-sm">
-              <h3 className="font-headline-sm text-sm font-bold text-primary mb-3 flex items-center justify-between">
-                <span>{isEn ? "Max Budget Filter" : "সর্বোচ্চ বাজেট ফিল্টার"}</span>
-                <span className="text-xs text-secondary font-bold">BDT (৳)</span>
-              </h3>
-              <div className="space-y-3">
-                <input
-                  type="range"
-                  id="priceRange"
-                  min="300"
-                  max="5000"
-                  step="100"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="w-full h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary-container"
-                />
-                <div className="flex items-center justify-between text-xs">
-                  <span className="px-2.5 py-1 rounded bg-surface-subtle font-semibold text-primary">
-                    {formatPrice(300, { locale: language })}
-                  </span>
-                  <span className="text-muted-olive">{isEn ? "to" : "থেকে"}</span>
-                  <span className="px-2.5 py-1 rounded bg-surface-subtle font-semibold text-primary">
-                    {formatPrice(maxPrice, { locale: language })}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          {/* Right Product Grid (lg:col-span-9) */}
-          <main className="w-full lg:col-span-9">
-            {filteredProducts.length === 0 ? (
-              <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
-                <span className="material-symbols-outlined text-[48px] text-muted-olive">
-                  search_off
-                </span>
-                <h3 className="font-headline-sm text-lg font-bold text-primary">
-                  {isEn ? "No products found" : "কোনো পণ্য পাওয়া যায়নি"}
-                </h3>
-                <p className="text-sm text-muted-olive max-w-md">
-                  {isEn
-                    ? "No products match your selected filters. Please adjust or reset filters."
-                    : "আপনার নির্বাচিত ফিল্টারে কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে ফিল্টার পরিবর্তন বা রিসেট করুন।"}
-                </p>
-                <button
-                  onClick={() => {
-                    setActiveCategory("all");
-                    setMaxPrice(5000);
-                    setSelectedVariety("all");
-                    setInStockOnly(false);
-                  }}
-                  className="mt-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors"
-                >
-                  {isEn ? "Reset All Filters" : "সকল ফিল্টার রিসেট করুন"}
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            )}
-          </main>
-        </div>
+      {/* Main Shop Layout: Full-width Catalog Grid */}
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        {filteredProducts.length === 0 ? (
+          <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
+            <span className="material-symbols-outlined text-[48px] text-muted-olive">
+              search_off
+            </span>
+            <h3 className="font-headline-sm text-lg font-bold text-primary">
+              {isEn ? "No products found" : "কোনো পণ্য পাওয়া যায়নি"}
+            </h3>
+            <p className="text-sm text-muted-olive max-w-md">
+              {isEn
+                ? "No products match your selected category or filters. Please adjust or reset."
+                : "আপনার নির্বাচিত ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে ফিল্টার পরিবর্তন বা রিসেট করুন।"}
+            </p>
+            <button
+              onClick={() => {
+                setActiveCategory("all");
+                setInStockOnly(false);
+              }}
+              className="mt-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors"
+            >
+              {isEn ? "Reset All Filters" : "সকল ফিল্টার রিসেট করুন"}
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
