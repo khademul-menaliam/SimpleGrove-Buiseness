@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "simplegrove2026";
+const ADMIN_PASSWORD = (process.env.ADMIN_SECRET_PASSWORD || process.env.ADMIN_PASSWORD || "simplegrove_admin_2026").trim();
 
 export async function POST(req: NextRequest) {
   try {
     const { password } = await req.json();
 
-    if (password === ADMIN_PASSWORD) {
+    if (password && password.trim() === ADMIN_PASSWORD) {
       const response = NextResponse.json({ success: true, message: "Authenticated successfully" });
       response.cookies.set({
         name: "sg_admin_session",
