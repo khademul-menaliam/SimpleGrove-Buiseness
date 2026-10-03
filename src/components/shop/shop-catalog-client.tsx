@@ -30,6 +30,8 @@ export function ShopCatalogClient({
   const [priceRange, setPriceRange] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
+  const [visibleCount, setVisibleCount] = useState<number>(12);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
 
   // Sync URL helper
   const updateUrl = useCallback(
@@ -58,16 +60,19 @@ export function ShopCatalogClient({
 
   const handleSearchSubmit = (val: string) => {
     setSearchQuery(val);
+    setVisibleCount(12);
     updateUrl(val, activeCategory);
   };
 
   const handleSelectCategory = (catSlug: string) => {
     setActiveCategory(catSlug);
+    setVisibleCount(12);
     updateUrl(searchQuery, catSlug);
   };
 
   const handleClearSearch = () => {
     setSearchQuery("");
+    setVisibleCount(12);
     updateUrl("", activeCategory);
   };
 
@@ -77,7 +82,16 @@ export function ShopCatalogClient({
     setInStockOnly(false);
     setPriceRange("all");
     setSortBy("default");
+    setVisibleCount(12);
     router.replace("/shop", { scroll: false });
+  };
+
+  const handleLoadMore = () => {
+    setIsLoadingMore(true);
+    setTimeout(() => {
+      setVisibleCount((prev) => prev + 12);
+      setIsLoadingMore(false);
+    }, 150);
   };
 
   // Filter and sort products
@@ -439,11 +453,42 @@ export function ShopCatalogClient({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+                  {filteredProducts.slice(0, visibleCount).map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+
+                {/* Load More Button for large catalog sets */}
+                {visibleCount < filteredProducts.length && (
+                  <div className="mt-10 flex flex-col items-center justify-center gap-2">
+                    <p className="text-xs text-muted-olive font-medium">
+                      {isEn
+                        ? `Showing ${Math.min(visibleCount, filteredProducts.length)} of ${filteredProducts.length} products`
+                        : `মোট ${filteredProducts.length}টির মধ্যে ${Math.min(visibleCount, filteredProducts.length)}টি পণ্য দেখাচ্ছে`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      disabled={isLoadingMore}
+                      className="px-8 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                    >
+                      {isLoadingMore ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <span>{isEn ? "Loading Products..." : "পণ্য লোড হচ্ছে..."}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="material-symbols-outlined text-[18px]">expand_circle_down</span>
+                          <span>{isEn ? "Load More Products" : "আরো পণ্য দেখুন"}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
