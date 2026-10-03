@@ -112,9 +112,9 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Product Info & Actions */}
-      <div className="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2">
+      <div className="p-2 sm:p-2.5 flex flex-col flex-1 justify-between gap-1.5">
         <div>
-          <span className="font-label-sm text-[10px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
+          <span className="font-label-sm text-[9px] sm:text-[10px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
             {categoryName}
           </span>
           <Link
@@ -122,7 +122,7 @@ export function ProductCard({ product }: { product: Product }) {
             onClick={handleProductClick}
             className="block focus:outline-none focus:underline mt-0.5"
           >
-            <h3 className="font-headline-sm text-xs sm:text-[13px] text-primary font-semibold line-clamp-2 leading-snug hover:text-success-leaf transition-colors min-h-[2rem] sm:min-h-[2.1rem]">
+            <h3 className="font-headline-sm text-[11px] sm:text-xs text-primary font-semibold line-clamp-2 leading-tight hover:text-success-leaf transition-colors min-h-[1.75rem] sm:min-h-[1.85rem]">
               {productName}
             </h3>
           </Link>
@@ -133,7 +133,7 @@ export function ProductCard({ product }: { product: Product }) {
               {[...Array(5)].map((_, i) => (
                 <span
                   key={i}
-                  className="material-symbols-outlined text-[13px] sm:text-[14px]"
+                  className="material-symbols-outlined text-[12px] sm:text-[13px]"
                   style={{
                     fontVariationSettings:
                       i < Math.floor(product.rating)
@@ -149,7 +149,7 @@ export function ProductCard({ product }: { product: Product }) {
                 </span>
               ))}
             </div>
-            <span className="font-body-sm text-[10px] sm:text-[11px] text-muted-olive">
+            <span className="font-body-sm text-[9px] sm:text-[10px] text-muted-olive">
               ({product.reviewCount})
             </span>
           </div>
@@ -157,12 +157,12 @@ export function ProductCard({ product }: { product: Product }) {
 
         <div>
           {/* Price */}
-          <div className="flex items-baseline gap-1.5 mb-1.5">
-            <span className="font-price-lg text-sm sm:text-base text-primary font-bold">
+          <div className="flex items-baseline gap-1 mb-1">
+            <span className="font-price-lg text-xs sm:text-[14px] text-primary font-bold">
               {formatPrice(product.price, { locale: "en" })}
             </span>
             {product.compareAtPrice && product.compareAtPrice > product.price && (
-              <span className="font-body-sm text-[11px] sm:text-xs text-muted-olive line-through">
+              <span className="font-body-sm text-[10px] sm:text-[11px] text-muted-olive line-through">
                 {formatPrice(product.compareAtPrice, { locale: "en" })}
               </span>
             )}
@@ -170,11 +170,11 @@ export function ProductCard({ product }: { product: Product }) {
 
           {/* CTAs */}
           {product.inStock ? (
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-5 gap-1">
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="col-span-3 py-1.5 sm:py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center shadow-2xs active:scale-98 cursor-pointer"
+                className="col-span-3 py-1 sm:py-1.5 px-1 rounded-md bg-primary-container text-on-primary font-label-md text-[10px] sm:text-[11px] font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center shadow-2xs active:scale-98 cursor-pointer"
               >
                 <span>Buy Now</span>
               </button>
@@ -182,14 +182,14 @@ export function ProductCard({ product }: { product: Product }) {
                 type="button"
                 aria-label="Add to cart"
                 onClick={handleQuickAdd}
-                className={`col-span-2 py-1.5 sm:py-2 rounded-lg transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
+                className={`col-span-2 py-1 sm:py-1.5 rounded-md transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
                   isAdded
                     ? "bg-success-leaf text-white border-success-leaf shadow-xs scale-102"
                     : "bg-surface-container text-primary hover:bg-surface-container-high border-border-warm/60"
                 }`}
                 title={isAdded ? "Added!" : "Add to cart"}
               >
-                <span className="material-symbols-outlined text-[17px] sm:text-[18px] transition-transform">
+                <span className="material-symbols-outlined text-[15px] sm:text-[16px] transition-transform">
                   {isAdded ? "check" : "add_shopping_cart"}
                 </span>
               </button>
@@ -199,9 +199,9 @@ export function ProductCard({ product }: { product: Product }) {
               <button
                 type="button"
                 disabled
-                className="w-full py-1.5 sm:py-2 px-2 rounded-lg bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 font-label-md text-[11px] sm:text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-1"
+                className="w-full py-1 sm:py-1.5 px-1 rounded-md bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 font-label-md text-[10px] sm:text-[11px] font-semibold cursor-not-allowed flex items-center justify-center gap-1"
               >
-                <span className="material-symbols-outlined text-[14px]">
+                <span className="material-symbols-outlined text-[13px]">
                   block
                 </span>
                 <span>Stock Out</span>

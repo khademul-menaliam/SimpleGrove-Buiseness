@@ -141,18 +141,18 @@ function HeaderContent() {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="h-16 sm:h-20 bg-surface/95 backdrop-blur-xl border-b border-border-warm/50">
-        <div className="h-full max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 flex items-center justify-between gap-1.5 sm:gap-4">
+      <div className="h-14 sm:h-16 bg-surface/95 backdrop-blur-xl border-b border-border-warm/50">
+        <div className="h-full max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
           {/* Left: Mobile Hamburger & Logo */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              className="xl:hidden p-1.5 sm:p-2 rounded-lg text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="xl:hidden p-1.5 rounded-lg text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
-              <span className="material-symbols-outlined text-[22px] sm:text-[24px]">
+              <span className="material-symbols-outlined text-[20px] sm:text-[22px]">
                 {mobileMenuOpen ? "close" : "menu"}
               </span>
             </button>
@@ -163,21 +163,21 @@ function HeaderContent() {
               className="flex items-center gap-2 group focus:outline-none focus:ring-2 focus:ring-primary rounded-lg"
               aria-label={`${siteConfig.name} Home`}
             >
-              <div className="relative h-8 w-24 sm:h-9 sm:w-32 md:h-10 md:w-36 flex items-center">
+              <div className="relative h-7.5 w-24 sm:h-8 sm:w-28 md:h-8.5 md:w-32 flex items-center">
                 <Image
                   src={siteConfig.logo.src}
                   alt={siteConfig.logo.alt}
                   fill
                   priority
                   className="object-contain object-left group-hover:scale-105 transition-transform"
-                  sizes="(max-width: 640px) 96px, 144px"
+                  sizes="(max-width: 640px) 96px, 128px"
                 />
               </div>
             </Link>
           </div>
 
           {/* Center: Desktop Navigation Links */}
-          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-0.5 2xl:gap-1">
+          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-0.5">
             {mainNavigation.map((item) => {
               const active = isNavActive(item.href);
               const isCategory = item.title === "Categories" || item.href.includes("categories");
@@ -260,15 +260,15 @@ function HeaderContent() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-2 2xl:px-3 py-1.5 2xl:py-2 rounded-lg font-label-lg text-xs 2xl:text-sm transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary ${
+                  className={`px-2 py-1 rounded-md font-label-lg text-xs transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary ${
                     active
-                      ? "bg-primary-container text-on-primary font-semibold shadow-sm"
+                      ? "bg-primary-container text-on-primary font-semibold shadow-2xs"
                       : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
                   }`}
                 >
                   {item.title}
                   {item.badge && (
-                    <span className="ml-1 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[9px] 2xl:text-[10px] font-bold">
+                    <span className="ml-1 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[9px] font-bold">
                       {item.badge}
                     </span>
                   )}
@@ -278,20 +278,20 @@ function HeaderContent() {
           </nav>
 
           {/* Right Action Icons */}
-          <div className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Search Trigger */}
             <button
               type="button"
               aria-label="Search products"
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen(!searchOpen)}
-              className={`w-8.5 h-8.5 sm:w-9 sm:h-9 2xl:w-10 2xl:h-10 rounded-lg flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
+              className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
                 searchOpen
                   ? "bg-primary-container text-on-primary"
                   : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
               }`}
             >
-              <span className="material-symbols-outlined text-[20px] sm:text-[22px]">
+              <span className="material-symbols-outlined text-[19px] sm:text-[20px]">
                 {searchOpen ? "close" : "search"}
               </span>
             </button>
@@ -301,12 +301,12 @@ function HeaderContent() {
               aria-label="Wishlist"
               href="/wishlist"
               onClick={closeAllMenus}
-              className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 2xl:w-10 2xl:h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="relative w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               title="Wishlist"
             >
-              <span className="material-symbols-outlined text-[20px] sm:text-[22px]">favorite</span>
+              <span className="material-symbols-outlined text-[19px] sm:text-[20px]">favorite</span>
               {wishlist.length > 0 && (
-                <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] sm:text-[10px] flex items-center justify-center font-bold">
+                <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] flex items-center justify-center font-bold">
                   {wishlist.length}
                 </span>
               )}
@@ -317,20 +317,17 @@ function HeaderContent() {
               type="button"
               aria-label="Open shopping cart"
               onClick={() => setIsCartOpen(true)}
-              className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 md:w-auto md:px-2.5 2xl:px-3 md:h-9 2xl:h-10 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+              className="relative w-8 h-8 sm:w-8.5 sm:h-8.5 md:w-auto md:px-2.5 md:h-8.5 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[20px] sm:text-[22px] md:text-[20px] text-primary">
+              <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary">
                 shopping_bag
               </span>
               {itemCount > 0 && (
-                <span className="md:hidden absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] sm:text-[10px] flex items-center justify-center font-bold shadow-xs">
+                <span className="md:hidden absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] flex items-center justify-center font-bold shadow-xs">
                   {itemCount}
                 </span>
               )}
-              <span className="hidden md:inline 2xl:hidden font-label-lg text-xs font-semibold whitespace-nowrap">
-                Cart ({itemCount})
-              </span>
-              <span className="hidden 2xl:inline font-label-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
+              <span className="hidden md:inline font-label-lg text-xs font-semibold whitespace-nowrap">
                 Cart ({itemCount}) / {formatPrice(subtotal)}
               </span>
             </button>

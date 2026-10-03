@@ -350,11 +350,11 @@ export function ShopCatalogClient({
       </section>
 
       {/* Main Catalog Section: Left Sidebar (Laptop/Desktop) + 4-Column Product Grid */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-7 items-start">
+      <section className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5">
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-start">
           {/* Desktop Left Sidebar: Always open on laptop and large screens (lg+) */}
-          <aside className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-24">
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs">
+          <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-20">
+            <div className="bg-surface-card p-3.5 sm:p-4 rounded-xl border border-border-warm shadow-2xs">
               <ShopFilterSidebar
                 categories={categoriesWithCounts}
                 selectedCategories={selectedCategories}
@@ -512,7 +512,7 @@ export function ShopCatalogClient({
             ) : (
               <>
                 {/* 4-Column Grid on Laptop/Desktop (lg+) / 3 on Tablet / 2 on Mobile */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 gap-3 sm:gap-4 md:gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 gap-2.5 sm:gap-3.5">
                   {filteredProducts.slice(0, visibleCount).map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}
