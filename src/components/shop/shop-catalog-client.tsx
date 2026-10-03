@@ -279,168 +279,157 @@ export function ShopCatalogClient({
         </div>
       </section>
 
-      {/* Main Catalog Section: Quick Chips + Toolbar + Full-Width 5-Column Product Grid */}
+      {/* Main Catalog Section: Left Sidebar (Laptop/Desktop) + 4-Column Product Grid */}
       <section className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <div className="w-full space-y-4">
-          {/* Quick Category Jump Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-            <button
-              type="button"
-              onClick={() => handleSelectCategory("all", "all")}
-              className={`px-3.5 py-1.5 rounded-full font-label-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                activeCategory === "all"
-                  ? "bg-primary text-on-primary shadow-xs font-bold"
-                  : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
-              }`}
-            >
-              All Items ({initialProducts.length})
-            </button>
-
-            {categories.map((cat) => {
-              const isSelected = activeCategory === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleSelectCategory(cat.slug, "all")}
-                  className={`px-3.5 py-1.5 rounded-full font-label-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-primary text-on-primary shadow-xs font-bold"
-                      : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Catalog Toolbar: Filters Button + Search Autocomplete + Sort by */}
-          <div className="flex items-center gap-2 sm:gap-3.5 w-full">
-            {/* Left: Filter Trigger Button (available across all screens) */}
-            <button
-              type="button"
-              onClick={() => setIsMobileFilterOpen(true)}
-              className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
-              aria-label="Open filters modal"
-            >
-              <span className="material-symbols-outlined text-[18px]">tune</span>
-              <span>Filters</span>
-              {totalActiveFilters > 0 && (
-                <span className="w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
-                  {totalActiveFilters}
-                </span>
-              )}
-            </button>
-
-            {/* Center: Search Bar filling all available space */}
-            <div className="flex-1 min-w-0">
-              <ShopSearchAutocomplete
-                products={initialProducts}
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-7 items-start">
+          {/* Desktop Left Sidebar: Always open on laptop and large screens (lg+) */}
+          <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-24">
+            <div className="bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
+              <ShopFilterSidebar
                 categories={categories}
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                onSearchSubmit={handleSearchSubmit}
+                activeCategory={activeCategory}
+                activeSubCategory={activeSubCategory}
+                onSelectCategory={handleSelectCategory}
+                inStockOnly={inStockOnly}
+                onToggleInStock={() => setInStockOnly((prev) => !prev)}
+                priceRange={priceRange}
+                onSelectPriceRange={setPriceRange}
+                totalActiveFilters={totalActiveFilters}
+                onResetFilters={handleResetAllFilters}
+                totalItemsCount={initialProducts.length}
               />
             </div>
+          </aside>
 
-            {/* Right: Sorting Select (Visible on sm+ devices; on mobile it is inside the Filters drawer) */}
-            <div className="hidden sm:flex items-center gap-2 shrink-0">
-              <span className="hidden md:inline text-xs font-semibold text-muted-olive shrink-0">
-                Sort by:
-              </span>
-              <div className="relative min-w-[130px] sm:min-w-[150px]">
-                <select
-                  id="sortProducts"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full appearance-none bg-surface-card hover:bg-surface-container px-2.5 sm:px-3 py-1.5 sm:py-2 pr-7 sm:pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
-                >
-                  <option value="default">Default Sorting</option>
-                  <option value="popular">Popularity</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="newest">New Arrivals</option>
-                </select>
-                <span className="material-symbols-outlined absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
-                  expand_more
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Products Grid or Empty State */}
-          {filteredProducts.length === 0 ? (
-            <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
-              <span className="material-symbols-outlined text-[48px] text-muted-olive">
-                {isUpcomingCategory ? "schedule" : "search_off"}
-              </span>
-              <h3 className="font-headline-sm text-lg font-bold text-primary">
-                {isUpcomingCategory
-                  ? "Upcoming Collection - Launching Soon!"
-                  : "No products found"}
-              </h3>
-              <p className="text-sm text-muted-olive max-w-md">
-                {isUpcomingCategory
-                  ? `We are carefully curating products for ${activeCategoryObj?.name}. Stay tuned for the upcoming launch.`
-                  : searchQuery
-                  ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
-                  : "No products match your selected category or filters. Please adjust or reset."}
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
-                {searchQuery && (
-                  <button
-                    onClick={handleClearSearch}
-                    className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors shadow-sm cursor-pointer"
-                  >
-                    Clear Search Query
-                  </button>
+          {/* Right Area: Toolbar + 4-Column Products Grid */}
+          <div className="flex-1 min-w-0 w-full space-y-4">
+            {/* Catalog Toolbar: Filters Button (< lg) + Search Autocomplete + Sort by */}
+            <div className="flex items-center gap-2 sm:gap-3.5 w-full">
+              {/* Filter Trigger Button (Visible on mobile & tablet < lg) */}
+              <button
+                type="button"
+                onClick={() => setIsMobileFilterOpen(true)}
+                className="lg:hidden flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
+                aria-label="Open filters modal"
+              >
+                <span className="material-symbols-outlined text-[18px]">tune</span>
+                <span>Filters</span>
+                {totalActiveFilters > 0 && (
+                  <span className="w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                    {totalActiveFilters}
+                  </span>
                 )}
-                <button
-                  onClick={handleResetAllFilters}
-                  className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm cursor-pointer"
-                >
-                  Explore All Products
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* 5-Column Grid on Desktop / 3 on Tablet / 2 on Mobile */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-4">
-                {filteredProducts.slice(0, visibleCount).map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+              </button>
+
+              {/* Center: Search Bar filling all available space */}
+              <div className="flex-1 min-w-0">
+                <ShopSearchAutocomplete
+                  products={initialProducts}
+                  categories={categories}
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  onSearchSubmit={handleSearchSubmit}
+                />
               </div>
 
-              {/* Load More Button for large catalog sets */}
-              {visibleCount < filteredProducts.length && (
-                <div className="mt-10 flex flex-col items-center justify-center gap-2">
-                  <p className="text-xs text-muted-olive font-medium">
-                    {`Showing ${Math.min(visibleCount, filteredProducts.length)} of ${filteredProducts.length} products`}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleLoadMore}
-                    disabled={isLoadingMore}
-                    className="px-8 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+              {/* Right: Sorting Select (Visible on sm+ devices; on mobile it is inside the Filters drawer) */}
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
+                <span className="hidden md:inline text-xs font-semibold text-muted-olive shrink-0">
+                  Sort by:
+                </span>
+                <div className="relative min-w-[130px] sm:min-w-[150px]">
+                  <select
+                    id="sortProducts"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="w-full appearance-none bg-surface-card hover:bg-surface-container px-2.5 sm:px-3 py-1.5 sm:py-2 pr-7 sm:pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
                   >
-                    {isLoadingMore ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Loading Products...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="material-symbols-outlined text-[18px]">expand_circle_down</span>
-                        <span>Load More Products</span>
-                      </>
-                    )}
+                    <option value="default">Default Sorting</option>
+                    <option value="popular">Popularity</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="newest">New Arrivals</option>
+                  </select>
+                  <span className="material-symbols-outlined absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
+                    expand_more
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Products Grid or Empty State */}
+            {filteredProducts.length === 0 ? (
+              <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
+                <span className="material-symbols-outlined text-[48px] text-muted-olive">
+                  {isUpcomingCategory ? "schedule" : "search_off"}
+                </span>
+                <h3 className="font-headline-sm text-lg font-bold text-primary">
+                  {isUpcomingCategory
+                    ? "Upcoming Collection - Launching Soon!"
+                    : "No products found"}
+                </h3>
+                <p className="text-sm text-muted-olive max-w-md">
+                  {isUpcomingCategory
+                    ? `We are carefully curating products for ${activeCategoryObj?.name}. Stay tuned for the upcoming launch.`
+                    : searchQuery
+                    ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
+                    : "No products match your selected category or filters. Please adjust or reset."}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+                  {searchQuery && (
+                    <button
+                      onClick={handleClearSearch}
+                      className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors shadow-sm cursor-pointer"
+                    >
+                      Clear Search Query
+                    </button>
+                  )}
+                  <button
+                    onClick={handleResetAllFilters}
+                    className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm cursor-pointer"
+                  >
+                    Explore All Products
                   </button>
                 </div>
-              )}
-            </>
-          )}
+              </div>
+            ) : (
+              <>
+                {/* 4-Column Grid on Laptop/Desktop (lg+) / 3 on Tablet / 2 on Mobile */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 gap-3 sm:gap-4 md:gap-4">
+                  {filteredProducts.slice(0, visibleCount).map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+
+                {/* Load More Button for large catalog sets */}
+                {visibleCount < filteredProducts.length && (
+                  <div className="mt-10 flex flex-col items-center justify-center gap-2">
+                    <p className="text-xs text-muted-olive font-medium">
+                      {`Showing ${Math.min(visibleCount, filteredProducts.length)} of ${filteredProducts.length} products`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      disabled={isLoadingMore}
+                      className="px-8 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                    >
+                      {isLoadingMore ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <span>Loading Products...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="material-symbols-outlined text-[18px]">expand_circle_down</span>
+                          <span>Load More Products</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </section>
 
