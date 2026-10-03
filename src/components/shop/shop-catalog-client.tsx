@@ -43,6 +43,32 @@ export function ShopCatalogClient({
   const [visibleCount, setVisibleCount] = useState<number>(12);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
 
+  // Compute 100% accurate product counts dynamically for every category and subcategory
+  const categoriesWithCounts = useMemo(() => {
+    return categories.map((cat) => {
+      const catProducts = initialProducts.filter(
+        (p) =>
+          p.categorySlug === cat.slug ||
+          (cat.slug === "smart-living" && p.categorySlug === "trending") ||
+          (cat.slug === "trending" && p.categorySlug === "smart-living")
+      );
+
+      const subcategoriesWithCounts = cat.subcategories?.map((sub) => {
+        const subCount = catProducts.filter((p) => p.subCategorySlug === sub.slug).length;
+        return {
+          ...sub,
+          itemCount: subCount,
+        };
+      });
+
+      return {
+        ...cat,
+        itemCount: catProducts.length,
+        subcategories: subcategoriesWithCounts,
+      };
+    });
+  }, [categories, initialProducts]);
+
   // Sync URL helper
   const updateUrl = useCallback(
     (newSearch: string, newCategories: string[], newSubCategories: string[] = []) => {
@@ -84,63 +110,54 @@ export function ShopCatalogClient({
     const cat = categories.find((c) => c.slug === catSlug);
     const subSlugs = cat?.subcategories?.map((s) => s.slug) || [];
 
-    setSelectedCategories((prevCats) => {
-      const isCurrentlySelected = prevCats.includes(catSlug) || (
-        subSlugs.length > 0 && subSlugs.every((s) => selectedSubCategories.includes(s))
-      );
-      
-      const nextCats = isCurrentlySelected
-        ? prevCats.filter((c) => c !== catSlug)
-        : [...prevCats.filter((c) => c !== catSlug), catSlug];
+    const isCurrentlySelected =
+      selectedCategories.includes(catSlug) ||
+      (subSlugs.length > 0 && subSlugs.every((s) => selectedSubCategories.includes(s)));
 
-      setSelectedSubCategories((prevSubs) => {
-        let nextSubs: string[];
-        if (isCurrentlySelected) {
-          // Deselect all subcategories belonging to this category
-          nextSubs = prevSubs.filter((s) => !subSlugs.includes(s));
-        } else {
-          // Select all subcategories belonging to this category
-          const toAdd = subSlugs.filter((s) => !prevSubs.includes(s));
-          nextSubs = [...prevSubs, ...toAdd];
-        }
-        updateUrl(searchQuery, nextCats, nextSubs);
-        return nextSubs;
-      });
+    const nextCats = isCurrentlySelected
+      ? selectedCategories.filter((c) => c !== catSlug)
+      : [...selectedCategories.filter((c) => c !== catSlug), catSlug];
 
-      setVisibleCount(12);
-      return nextCats;
-    });
+    let nextSubs: string[];
+    if (isCurrentlySelected) {
+      nextSubs = selectedSubCategories.filter((s) => !subSlugs.includes(s));
+    } else {
+      const toAdd = subSlugs.filter((s) => !selectedSubCategories.includes(s));
+      nextSubs = [...selectedSubCategories, ...toAdd];
+    }
+
+    setSelectedCategories(nextCats);
+    setSelectedSubCategories(nextSubs);
+    setVisibleCount(12);
+    updateUrl(searchQuery, nextCats, nextSubs);
   };
 
   const handleToggleSubCategory = (subCatSlug: string, parentCatSlug?: string) => {
-    setSelectedSubCategories((prevSubs) => {
-      const isChecked = prevSubs.includes(subCatSlug);
-      const nextSubs = isChecked
-        ? prevSubs.filter((s) => s !== subCatSlug)
-        : [...prevSubs, subCatSlug];
+    const isChecked = selectedSubCategories.includes(subCatSlug);
+    const nextSubs = isChecked
+      ? selectedSubCategories.filter((s) => s !== subCatSlug)
+      : [...selectedSubCategories, subCatSlug];
 
-      if (parentCatSlug) {
-        const parentCat = categories.find((c) => c.slug === parentCatSlug);
-        const allParentSubs = parentCat?.subcategories?.map((s) => s.slug) || [];
-        const allChecked = allParentSubs.length > 0 && allParentSubs.every((s) => nextSubs.includes(s));
+    let nextCats = [...selectedCategories];
+    if (parentCatSlug) {
+      const parentCat = categories.find((c) => c.slug === parentCatSlug);
+      const allParentSubs = parentCat?.subcategories?.map((s) => s.slug) || [];
+      const allChecked =
+        allParentSubs.length > 0 && allParentSubs.every((s) => nextSubs.includes(s));
 
-        setSelectedCategories((prevCats) => {
-          let nextCats: string[];
-          if (allChecked) {
-            nextCats = prevCats.includes(parentCatSlug) ? prevCats : [...prevCats, parentCatSlug];
-          } else {
-            nextCats = prevCats.filter((c) => c !== parentCatSlug);
-          }
-          updateUrl(searchQuery, nextCats, nextSubs);
-          return nextCats;
-        });
+      if (allChecked) {
+        if (!nextCats.includes(parentCatSlug)) {
+          nextCats.push(parentCatSlug);
+        }
       } else {
-        updateUrl(searchQuery, selectedCategories, nextSubs);
+        nextCats = nextCats.filter((c) => c !== parentCatSlug);
       }
+    }
 
-      setVisibleCount(12);
-      return nextSubs;
-    });
+    setSelectedCategories(nextCats);
+    setSelectedSubCategories(nextSubs);
+    setVisibleCount(12);
+    updateUrl(searchQuery, nextCats, nextSubs);
   };
 
   const handleSelectAllCategories = () => {
@@ -336,10 +353,10 @@ export function ShopCatalogClient({
       <section className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-7 items-start">
           {/* Desktop Left Sidebar: Always open on laptop and large screens (lg+) */}
-          <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-24">
-            <div className="bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
+          <aside className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-24">
+            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs">
               <ShopFilterSidebar
-                categories={categories}
+                categories={categoriesWithCounts}
                 selectedCategories={selectedCategories}
                 selectedSubCategories={selectedSubCategories}
                 onToggleCategory={handleToggleCategory}
@@ -380,7 +397,7 @@ export function ShopCatalogClient({
               <div className="flex-1 min-w-0">
                 <ShopSearchAutocomplete
                   products={initialProducts}
-                  categories={categories}
+                  categories={categoriesWithCounts}
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
                   onSearchSubmit={handleSearchSubmit}
@@ -537,7 +554,7 @@ export function ShopCatalogClient({
       <ShopMobileFilterDrawer
         isOpen={isMobileFilterOpen}
         onClose={() => setIsMobileFilterOpen(false)}
-        categories={categories}
+        categories={categoriesWithCounts}
         selectedCategories={selectedCategories}
         selectedSubCategories={selectedSubCategories}
         onToggleCategory={handleToggleCategory}

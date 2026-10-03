@@ -105,8 +105,8 @@ export function ShopMobileFilterDrawer({
         aria-hidden="true"
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-sm bg-surface-card shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
+        <div className="w-screen max-w-md bg-surface-card shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
           {/* Drawer Header */}
           <div className="p-4 bg-surface-subtle border-b border-border-warm flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
@@ -135,11 +135,11 @@ export function ShopMobileFilterDrawer({
           {/* Drawer Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-5">
             {/* Sort Options */}
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
                 Sort Order
               </span>
-              <div className="grid grid-cols-1 gap-1.5">
+              <div className="grid grid-cols-1 gap-1">
                 {sortOptions.map((opt) => (
                   <button
                     key={opt.value}
@@ -148,7 +148,7 @@ export function ShopMobileFilterDrawer({
                     className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer ${
                       sortBy === opt.value
                         ? "bg-primary text-on-primary shadow-xs font-bold"
-                        : "bg-surface-subtle hover:bg-surface-container text-on-surface"
+                        : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
                     }`}
                   >
                     <span>{opt.label}</span>
@@ -160,8 +160,8 @@ export function ShopMobileFilterDrawer({
               </div>
             </div>
 
-            {/* Categories */}
-            <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
+            {/* Categories (Full Names, Checkboxes, Open/Off Controls) */}
+            <div className="space-y-2 pt-2 border-t border-border-warm/60">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
                   Categories
@@ -173,7 +173,7 @@ export function ShopMobileFilterDrawer({
                 )}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {/* All Products Option */}
                 <button
                   type="button"
@@ -181,7 +181,7 @@ export function ShopMobileFilterDrawer({
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isAllSelected
                       ? "bg-primary text-on-primary shadow-xs font-bold"
-                      : "bg-surface-subtle hover:bg-surface-container text-on-surface"
+                      : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
                   }`}
                 >
                   <span>All Products</span>
@@ -192,30 +192,31 @@ export function ShopMobileFilterDrawer({
                 {categories.map((cat) => {
                   const hasSub = cat.subcategories && cat.subcategories.length > 0;
                   const allSubSlugs = cat.subcategories?.map((s) => s.slug) || [];
-                  const isCatChecked = selectedCategories.includes(cat.slug) || (
-                    allSubSlugs.length > 0 && allSubSlugs.every((s) => selectedSubCategories.includes(s))
-                  );
-                  const hasPartialSubSelected = !isCatChecked && allSubSlugs.some((s) => selectedSubCategories.includes(s));
+                  const isCatChecked =
+                    selectedCategories.includes(cat.slug) ||
+                    (allSubSlugs.length > 0 && allSubSlugs.every((s) => selectedSubCategories.includes(s)));
+                  const hasPartialSubSelected =
+                    !isCatChecked && allSubSlugs.some((s) => selectedSubCategories.includes(s));
                   const isExpanded = !!expandedCategories[cat.id];
                   const isUpcoming = cat.status === "upcoming";
 
                   return (
                     <div
                       key={cat.id}
-                      className="flex flex-col bg-surface-subtle/60 rounded-xl overflow-hidden border border-border-warm/50"
+                      className="flex flex-col rounded-xl overflow-hidden transition-colors"
                     >
                       {/* Category Header Row */}
                       <div
-                        className={`flex items-center justify-between px-3 py-2 transition-colors ${
+                        className={`flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
                           isCatChecked
-                            ? "bg-primary/10"
+                            ? "bg-primary/10 text-primary font-bold"
                             : hasPartialSubSelected
-                            ? "bg-primary/5"
-                            : "hover:bg-surface-container"
+                            ? "bg-primary/5 text-primary font-semibold"
+                            : "hover:bg-surface-subtle text-neutral-800"
                         }`}
                       >
-                        {/* Checkbox + Category Name (Clickable to Filter) */}
-                        <label className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer select-none py-0.5">
+                        {/* Checkbox + Category Name (Clicking anywhere on label selects category & all under it) */}
+                        <label className="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer select-none py-0.5">
                           <input
                             type="checkbox"
                             checked={isCatChecked}
@@ -223,27 +224,23 @@ export function ShopMobileFilterDrawer({
                               if (el) el.indeterminate = hasPartialSubSelected;
                             }}
                             onChange={() => onToggleCategory(cat.slug)}
-                            className="w-4 h-4 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                            className="w-4 h-4 mt-0.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
                           />
-                          <span
-                            className={`text-xs truncate ${
-                              isCatChecked || hasPartialSubSelected
-                                ? "font-bold text-primary"
-                                : "font-medium text-neutral-800"
-                            }`}
-                          >
-                            {cat.name}
-                          </span>
-                          {isUpcoming && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded font-bold uppercase bg-amber-100 text-amber-800 shrink-0">
-                              Soon
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-xs leading-tight">
+                              {cat.name}
                             </span>
-                          )}
+                            {isUpcoming && (
+                              <span className="text-[9px] px-1.5 py-0.2 rounded font-bold uppercase bg-amber-100 text-amber-800 shrink-0">
+                                Soon
+                              </span>
+                            )}
+                          </div>
                         </label>
 
                         {/* Right: Count + Dedicated Open/Off Accordion Toggle */}
-                        <div className="flex items-center gap-1 shrink-0 ml-1.5">
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container text-muted-olive font-medium">
+                        <div className="flex items-center gap-1 shrink-0 ml-2">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container/80 text-muted-olive font-medium">
                             {cat.itemCount}
                           </span>
 
@@ -253,7 +250,7 @@ export function ShopMobileFilterDrawer({
                               onClick={(e) => toggleExpand(cat.id, e)}
                               title={isExpanded ? "Collapse subcategories" : "Expand subcategories"}
                               aria-label={isExpanded ? `Collapse ${cat.name}` : `Expand ${cat.name}`}
-                              className={`w-6 h-6 rounded-lg flex items-center justify-center text-muted-olive hover:text-primary hover:bg-surface-container-high transition-colors cursor-pointer ${
+                              className={`w-6 h-6 rounded-md flex items-center justify-center text-muted-olive hover:text-primary hover:bg-surface-container transition-colors cursor-pointer ${
                                 isExpanded ? "bg-surface-container text-primary font-bold" : ""
                               }`}
                             >
@@ -269,32 +266,32 @@ export function ShopMobileFilterDrawer({
                         </div>
                       </div>
 
-                      {/* Subcategories (Multi-Select Checkboxes) */}
+                      {/* Subcategories */}
                       {hasSub && isExpanded && (
-                        <div className="px-3 py-2 bg-surface-card border-t border-border-warm/50 space-y-1.5">
+                        <div className="pl-6 pr-2 py-1.5 space-y-1">
                           {cat.subcategories?.map((sub) => {
                             const isSubChecked = selectedSubCategories.includes(sub.slug);
 
                             return (
                               <label
                                 key={sub.id}
-                                className={`flex items-center justify-between py-1 px-2 rounded-lg text-[11px] transition-colors cursor-pointer select-none ${
+                                className={`flex items-start justify-between py-1.5 px-2 rounded-lg text-[11px] transition-colors cursor-pointer select-none ${
                                   isSubChecked
                                     ? "bg-primary/10 text-primary font-bold"
                                     : "text-neutral-700 hover:bg-surface-subtle"
                                 }`}
                               >
-                                <div className="flex items-center gap-2 truncate pr-1">
+                                <div className="flex items-start gap-2 pr-1">
                                   <input
                                     type="checkbox"
                                     checked={isSubChecked}
                                     onChange={() => onToggleSubCategory(sub.slug, cat.slug)}
-                                    className="w-3.5 h-3.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                                    className="w-3.5 h-3.5 mt-0.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
                                   />
-                                  <span className="truncate">{sub.name}</span>
+                                  <span className="leading-tight">{sub.name}</span>
                                 </div>
                                 {sub.itemCount !== undefined && (
-                                  <span className="text-[10px] text-muted-olive shrink-0">
+                                  <span className="text-[10px] text-muted-olive shrink-0 ml-1">
                                     ({sub.itemCount})
                                   </span>
                                 )}
@@ -310,14 +307,17 @@ export function ShopMobileFilterDrawer({
             </div>
 
             {/* Availability */}
-            <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
+            <div className="space-y-2 pt-2 border-t border-border-warm/60">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
                 Availability
               </span>
-              <label className="flex items-center justify-between p-3 rounded-xl bg-surface-subtle hover:bg-surface-container border border-border-warm/70 transition-colors cursor-pointer select-none">
-                <span className="text-xs font-semibold text-on-surface">
-                  In Stock Only
-                </span>
+              <label className="flex items-center justify-between p-2.5 rounded-xl bg-surface-subtle/70 hover:bg-surface-container border border-border-warm/50 transition-colors cursor-pointer select-none">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
+                  <span className="text-xs font-semibold text-on-surface">
+                    In Stock Only
+                  </span>
+                </div>
                 <input
                   type="checkbox"
                   checked={inStockOnly}
@@ -328,11 +328,11 @@ export function ShopMobileFilterDrawer({
             </div>
 
             {/* Price Range */}
-            <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
+            <div className="space-y-2 pt-2 border-t border-border-warm/60">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
                 Price Range
               </span>
-              <div className="grid grid-cols-1 gap-1.5">
+              <div className="grid grid-cols-1 gap-1">
                 {priceOptions.map((opt) => {
                   const isSelected = priceRange === opt.value;
                   return (
@@ -341,7 +341,7 @@ export function ShopMobileFilterDrawer({
                       className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all select-none ${
                         isSelected
                           ? "bg-primary text-on-primary shadow-xs font-bold"
-                          : "bg-surface-subtle hover:bg-surface-container text-on-surface"
+                          : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
                       }`}
                     >
                       <span>{opt.label}</span>
