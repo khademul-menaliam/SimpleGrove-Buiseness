@@ -45,9 +45,9 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
         <div>
-          <h2 className="font-headline-sm text-lg font-bold text-primary">Pages & Policies Bilingual CMS</h2>
+          <h2 className="font-headline-sm text-lg font-bold text-primary">Pages & Policies CMS</h2>
           <p className="text-xs text-muted-olive mt-0.5">
-            Manage static informational pages, contact card wordings, FAQs, and store policies in English and বাংলা.
+            Manage static informational pages, contact card wordings, FAQs, and store policies.
           </p>
         </div>
 
@@ -96,9 +96,9 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
           </h3>
 
           {/* Main Header texts */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Page Title (English)</label>
+              <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
               <input
                 type="text"
                 value={cmsData.contactPage.title.en}
@@ -107,35 +107,16 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     ...cmsData,
                     contactPage: {
                       ...cmsData.contactPage,
-                      title: { ...cmsData.contactPage.title, en: e.target.value },
+                      title: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
             </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Page Title (বাংলা - Bengali)</label>
-              <input
-                type="text"
-                value={cmsData.contactPage.title.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    contactPage: {
-                      ...cmsData.contactPage,
-                      title: { ...cmsData.contactPage.title, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold font-bangla"
-              />
-            </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Subtitle (English)</label>
+              <label className="block text-xs font-bold text-primary mb-1">Subtitle / Overview Description</label>
               <textarea
                 rows={2}
                 value={cmsData.contactPage.subtitle.en}
@@ -144,45 +125,29 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     ...cmsData,
                     contactPage: {
                       ...cmsData.contactPage,
-                      subtitle: { ...cmsData.contactPage.subtitle, en: e.target.value },
+                      subtitle: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Subtitle (বাংলা - Bengali)</label>
-              <textarea
-                rows={2}
-                value={cmsData.contactPage.subtitle.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    contactPage: {
-                      ...cmsData.contactPage,
-                      subtitle: { ...cmsData.contactPage.subtitle, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
             </div>
           </div>
 
-          {/* 4 Contact Cards Wordings Customizer */}
+          {/* Contact Cards Wordings Customizer */}
           <div className="pt-4 border-t border-border-warm space-y-4">
-            <h4 className="text-xs font-bold text-primary uppercase">4 Contact Cards Dynamic Wordings</h4>
+            <h4 className="text-xs font-bold text-primary uppercase">Contact Cards Dynamic Wordings</h4>
 
-            {/* Card 1: Hotline */}
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px]">phone_in_talk</span>
-                <span>Card 1: Direct Hotline Card Wordings</span>
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Card 1: Hotline */}
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
+                <p className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px]">phone_in_talk</span>
+                  <span>Direct Hotline Card</span>
+                </p>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Badge Tag (EN)</label>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Badge Tag</label>
                   <input
                     type="text"
                     value={cmsData.contactPage.hotlineBadge?.en || "Hotline Support"}
@@ -191,34 +156,16 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                         ...cmsData,
                         contactPage: {
                           ...cmsData.contactPage,
-                          hotlineBadge: { ...(cmsData.contactPage.hotlineBadge || { en: "", bn: "" }), en: e.target.value },
+                          hotlineBadge: { en: e.target.value, bn: e.target.value },
                         },
                       })
                     }
                     className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Badge Tag (BN)</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineBadge?.bn || "হটলাইন সাপোর্ট"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineBadge: { ...(cmsData.contactPage.hotlineBadge || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Card Heading (EN)</label>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Card Heading</label>
                   <input
                     type="text"
                     value={cmsData.contactPage.hotlineTitle?.en || "Call Directly"}
@@ -227,34 +174,16 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                         ...cmsData,
                         contactPage: {
                           ...cmsData.contactPage,
-                          hotlineTitle: { ...(cmsData.contactPage.hotlineTitle || { en: "", bn: "" }), en: e.target.value },
+                          hotlineTitle: { en: e.target.value, bn: e.target.value },
                         },
                       })
                     }
                     className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Card Heading (BN)</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineTitle?.bn || "সরাসরি কল করুন"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineTitle: { ...(cmsData.contactPage.hotlineTitle || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Description (EN)</label>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Description</label>
                   <input
                     type="text"
                     value={cmsData.contactPage.hotlineSubtitle?.en || ""}
@@ -263,34 +192,16 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                         ...cmsData,
                         contactPage: {
                           ...cmsData.contactPage,
-                          hotlineSubtitle: { ...(cmsData.contactPage.hotlineSubtitle || { en: "", bn: "" }), en: e.target.value },
+                          hotlineSubtitle: { en: e.target.value, bn: e.target.value },
                         },
                       })
                     }
                     className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Description (BN)</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineSubtitle?.bn || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineSubtitle: { ...(cmsData.contactPage.hotlineSubtitle || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Operating Hours Tag (EN)</label>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Operating Hours Tag</label>
                   <input
                     type="text"
                     value={cmsData.contactPage.hotlineHours?.en || "9:00 AM - 10:00 PM (Daily)"}
@@ -299,42 +210,24 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                         ...cmsData,
                         contactPage: {
                           ...cmsData.contactPage,
-                          hotlineHours: { ...(cmsData.contactPage.hotlineHours || { en: "", bn: "" }), en: e.target.value },
+                          hotlineHours: { en: e.target.value, bn: e.target.value },
                         },
                       })
                     }
                     className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Operating Hours Tag (BN)</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineHours?.bn || "সকাল ৯টা - রাত ১০টা (প্রতিদিন)"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineHours: { ...(cmsData.contactPage.hotlineHours || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                  />
-                </div>
               </div>
-            </div>
 
-            {/* Card 2: WhatsApp */}
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-success-leaf">chat</span>
-                <span>Card 2: WhatsApp Chat Card Wordings</span>
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* Card 2: WhatsApp */}
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
+                <p className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-success-leaf">chat</span>
+                  <span>WhatsApp Chat Card</span>
+                </p>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Heading (EN)</label>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Heading</label>
                   <input
                     type="text"
                     value={cmsData.contactPage.whatsappTitle?.en || "WhatsApp Chat"}
@@ -343,34 +236,16 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                         ...cmsData,
                         contactPage: {
                           ...cmsData.contactPage,
-                          whatsappTitle: { ...(cmsData.contactPage.whatsappTitle || { en: "", bn: "" }), en: e.target.value },
+                          whatsappTitle: { en: e.target.value, bn: e.target.value },
                         },
                       })
                     }
                     className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Heading (BN)</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.whatsappTitle?.bn || "হোয়াটসঅ্যাপ চ্যাট"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          whatsappTitle: { ...(cmsData.contactPage.whatsappTitle || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Button Text (EN)</label>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Button Text</label>
                   <input
                     type="text"
                     value={cmsData.contactPage.whatsappButtonText?.en || "Chat on WhatsApp"}
@@ -379,28 +254,11 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                         ...cmsData,
                         contactPage: {
                           ...cmsData.contactPage,
-                          whatsappButtonText: { ...(cmsData.contactPage.whatsappButtonText || { en: "", bn: "" }), en: e.target.value },
+                          whatsappButtonText: { en: e.target.value, bn: e.target.value },
                         },
                       })
                     }
                     className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Button Text (BN)</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.whatsappButtonText?.bn || "হোয়াটসঅ্যাপে চ্যাট করুন"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          whatsappButtonText: { ...(cmsData.contactPage.whatsappButtonText || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
                   />
                 </div>
               </div>
@@ -410,14 +268,17 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
           {/* FAQ Items */}
           <div className="pt-4 border-t border-border-warm space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-primary uppercase">Frequently Asked Questions (FAQs)</h4>
+              <div>
+                <h4 className="text-xs font-bold text-primary uppercase">Frequently Asked Questions (FAQs)</h4>
+                <p className="text-[11px] text-muted-olive">Common questions & answers displayed on the contact page.</p>
+              </div>
               <button
                 type="button"
                 onClick={() => {
                   const newFaq = {
                     id: `faq-${Date.now()}`,
-                    question: { en: "New Question?", bn: "নতুন প্রশ্ন?" },
-                    answer: { en: "Answer details here.", bn: "উত্তর এখানে লিখুন।" },
+                    question: { en: "New Question?", bn: "New Question?" },
+                    answer: { en: "Answer details here.", bn: "Answer details here." },
                   };
                   setCmsData({
                     ...cmsData,
@@ -427,94 +288,71 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     },
                   });
                 }}
-                className="px-3 py-1 rounded-lg bg-primary text-on-primary text-[11px] font-bold cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1 cursor-pointer"
               >
-                + Add FAQ
+                <span className="material-symbols-outlined text-[15px]">add</span>
+                <span>Add FAQ</span>
               </button>
             </div>
 
-            {cmsData.contactPage.faqs.map((faq, fIdx) => (
-              <div key={faq.id || fIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary">FAQ #{fIdx + 1}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const updated = cmsData.contactPage.faqs.filter((_, i) => i !== fIdx);
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: { ...cmsData.contactPage, faqs: updated },
-                      });
-                    }}
-                    className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
-                  >
-                    Remove
-                  </button>
-                </div>
+            <div className="space-y-3">
+              {cmsData.contactPage.faqs.map((faq, fIdx) => (
+                <div key={faq.id || fIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-primary">FAQ #{fIdx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = cmsData.contactPage.faqs.filter((_, i) => i !== fIdx);
+                        setCmsData({
+                          ...cmsData,
+                          contactPage: { ...cmsData.contactPage, faqs: updated },
+                        });
+                      }}
+                      className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Question (EN)"
-                    value={faq.question.en}
-                    onChange={(e) => {
-                      const updated = [...cmsData.contactPage.faqs];
-                      updated[fIdx].question.en = e.target.value;
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: { ...cmsData.contactPage, faqs: updated },
-                      });
-                    }}
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                  />
-                  <input
-                    type="text"
-                    placeholder="প্রশ্ন (BN)"
-                    value={faq.question.bn}
-                    onChange={(e) => {
-                      const updated = [...cmsData.contactPage.faqs];
-                      updated[fIdx].question.bn = e.target.value;
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: { ...cmsData.contactPage, faqs: updated },
-                      });
-                    }}
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                  />
-                </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-primary mb-1">Question</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. How long does standard delivery take?"
+                      value={faq.question.en}
+                      onChange={(e) => {
+                        const updated = [...cmsData.contactPage.faqs];
+                        updated[fIdx].question = { en: e.target.value, bn: e.target.value };
+                        setCmsData({
+                          ...cmsData,
+                          contactPage: { ...cmsData.contactPage, faqs: updated },
+                        });
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                    />
+                  </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <textarea
-                    rows={2}
-                    placeholder="Answer (EN)"
-                    value={faq.answer.en}
-                    onChange={(e) => {
-                      const updated = [...cmsData.contactPage.faqs];
-                      updated[fIdx].answer.en = e.target.value;
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: { ...cmsData.contactPage, faqs: updated },
-                      });
-                    }}
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                  <textarea
-                    rows={2}
-                    placeholder="উত্তর (BN)"
-                    value={faq.answer.bn}
-                    onChange={(e) => {
-                      const updated = [...cmsData.contactPage.faqs];
-                      updated[fIdx].answer.bn = e.target.value;
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: { ...cmsData.contactPage, faqs: updated },
-                      });
-                    }}
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                  />
+                  <div>
+                    <label className="block text-[11px] font-semibold text-primary mb-1">Answer</label>
+                    <textarea
+                      rows={2}
+                      placeholder="e.g. Standard delivery takes 24-48 hours inside Dhaka and 2-4 working days outside Dhaka."
+                      value={faq.answer.en}
+                      onChange={(e) => {
+                        const updated = [...cmsData.contactPage.faqs];
+                        updated[fIdx].answer = { en: e.target.value, bn: e.target.value };
+                        setCmsData({
+                          ...cmsData,
+                          contactPage: { ...cmsData.contactPage, faqs: updated },
+                        });
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -526,156 +364,92 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
             Delivery & Payment Policy Setup
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Page Title (English)</label>
-              <input
-                type="text"
-                value={cmsData.deliveryPaymentPage.title.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    deliveryPaymentPage: {
-                      ...cmsData.deliveryPaymentPage,
-                      title: { ...cmsData.deliveryPaymentPage.title, en: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Page Title (বাংলা - Bengali)</label>
-              <input
-                type="text"
-                value={cmsData.deliveryPaymentPage.title.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    deliveryPaymentPage: {
-                      ...cmsData.deliveryPaymentPage,
-                      title: { ...cmsData.deliveryPaymentPage.title, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
+            <input
+              type="text"
+              value={cmsData.deliveryPaymentPage.title.en}
+              onChange={(e) =>
+                setCmsData({
+                  ...cmsData,
+                  deliveryPaymentPage: {
+                    ...cmsData.deliveryPaymentPage,
+                    title: { en: e.target.value, bn: e.target.value },
+                  },
+                })
+              }
+              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+            />
           </div>
 
           {/* Promotion Offer Notice */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-secondary/10 to-bamboo-tan/10 border border-secondary/20 space-y-3">
+          <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-secondary/10 to-bamboo-tan/10 border border-secondary/20 space-y-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-secondary text-[20px]">local_fire_department</span>
               <p className="text-xs font-bold text-primary">Special Delivery / Promotion Offer Notice</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-primary mb-1">Promo Wording (EN)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Free nationwide delivery on orders with 3+ items or pre-payment!"
-                  value={cmsData.deliveryPaymentPage.promoNotice?.en || ""}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      deliveryPaymentPage: {
-                        ...cmsData.deliveryPaymentPage,
-                        promoNotice: { ...(cmsData.deliveryPaymentPage.promoNotice || { en: "", bn: "" }), en: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-primary mb-1">প্রমোশন টেক্সট (BN)</label>
-                <input
-                  type="text"
-                  placeholder="যেমন: ৩টি বা তার বেশি পণ্য অর্ডারে অথবা প্রি-পেমেন্টে ফ্রি ডেলিভারি!"
-                  value={cmsData.deliveryPaymentPage.promoNotice?.bn || ""}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      deliveryPaymentPage: {
-                        ...cmsData.deliveryPaymentPage,
-                        promoNotice: { ...(cmsData.deliveryPaymentPage.promoNotice || { en: "", bn: "" }), bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                />
-              </div>
+            <div>
+              <input
+                type="text"
+                placeholder="e.g. Free nationwide delivery on orders with 3+ items or pre-payment!"
+                value={cmsData.deliveryPaymentPage.promoNotice?.en || ""}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    deliveryPaymentPage: {
+                      ...cmsData.deliveryPaymentPage,
+                      promoNotice: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
+              />
             </div>
           </div>
 
           {/* Inside & Outside Dhaka Settings */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-surface-subtle space-y-2">
-              <p className="text-xs font-bold text-primary">Inside Dhaka Delivery Timeline</p>
+            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-primary">location_city</span>
+                <span>Inside Dhaka Delivery Timeline</span>
+              </p>
               <input
                 type="text"
-                placeholder="Timeline (EN - e.g. 24 - 48 Hours)"
+                placeholder="e.g. 24 - 48 Hours"
                 value={cmsData.deliveryPaymentPage.insideDhakaTimeline.en}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
                     deliveryPaymentPage: {
                       ...cmsData.deliveryPaymentPage,
-                      insideDhakaTimeline: { ...cmsData.deliveryPaymentPage.insideDhakaTimeline, en: e.target.value },
+                      insideDhakaTimeline: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
-                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-              />
-              <input
-                type="text"
-                placeholder="সময় (BN - যেমন: ২৪ - ৪৮ ঘণ্টা)"
-                value={cmsData.deliveryPaymentPage.insideDhakaTimeline.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    deliveryPaymentPage: {
-                      ...cmsData.deliveryPaymentPage,
-                      insideDhakaTimeline: { ...cmsData.deliveryPaymentPage.insideDhakaTimeline, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs font-medium"
               />
             </div>
 
-            <div className="p-4 rounded-xl bg-surface-subtle space-y-2">
-              <p className="text-xs font-bold text-primary">Outside Dhaka Delivery Timeline</p>
+            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-primary">local_shipping</span>
+                <span>Outside Dhaka Delivery Timeline</span>
+              </p>
               <input
                 type="text"
-                placeholder="Timeline (EN - e.g. 2 - 4 Working Days)"
+                placeholder="e.g. 2 - 4 Working Days"
                 value={cmsData.deliveryPaymentPage.outsideDhakaTimeline.en}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
                     deliveryPaymentPage: {
                       ...cmsData.deliveryPaymentPage,
-                      outsideDhakaTimeline: { ...cmsData.deliveryPaymentPage.outsideDhakaTimeline, en: e.target.value },
+                      outsideDhakaTimeline: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
-                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-              />
-              <input
-                type="text"
-                placeholder="সময় (BN - যেমন: ২ - ৪ কর্মদিবস)"
-                value={cmsData.deliveryPaymentPage.outsideDhakaTimeline.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    deliveryPaymentPage: {
-                      ...cmsData.deliveryPaymentPage,
-                      outsideDhakaTimeline: { ...cmsData.deliveryPaymentPage.outsideDhakaTimeline, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs font-medium"
               />
             </div>
           </div>
@@ -688,7 +462,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                   Available Payment Methods ({cmsData.deliveryPaymentPage.paymentMethods?.length || 0})
                 </h4>
                 <p className="text-[11px] text-muted-olive">
-                  Add, configure, and customize payment options shown on the delivery and payment page.
+                  Add and customize payment options shown on the delivery and payment policy page.
                 </p>
               </div>
 
@@ -698,13 +472,13 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                   const newPm = {
                     id: `pm-${Date.now()}`,
                     icon: "payments",
-                    badge: { en: "Fast & Safe", bn: "নিরাপদ ও দ্রুত" },
-                    title: { en: "New Payment Method", bn: "নতুন পেমেন্ট মাধ্যম" },
+                    badge: { en: "Fast & Safe", bn: "Fast & Safe" },
+                    title: { en: "New Payment Method", bn: "New Payment Method" },
                     content: {
                       en: "Payment description and instructions for customer checkout.",
-                      bn: "পেমেন্টের নিয়মাবলী ও নির্দেশনাসমূহ।",
+                      bn: "Payment description and instructions for customer checkout.",
                     },
-                    instruction: { en: "Follow payment gateway instructions.", bn: "পেমেন্ট গেটওয়ের নিয়ম মেনে চলুন।" },
+                    instruction: { en: "Follow payment gateway instructions.", bn: "Follow payment gateway instructions." },
                   };
                   setCmsData({
                     ...cmsData,
@@ -722,47 +496,25 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
             </div>
 
             {/* Payment Section Titles */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 rounded-xl bg-surface-subtle border border-border-warm">
-              <div>
-                <label className="block text-[11px] font-semibold text-primary mb-1">Section Title (EN)</label>
-                <input
-                  type="text"
-                  value={cmsData.deliveryPaymentPage.paymentMethodsTitle?.en || "Available Payment Methods"}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      deliveryPaymentPage: {
-                        ...cmsData.deliveryPaymentPage,
-                        paymentMethodsTitle: {
-                          ...(cmsData.deliveryPaymentPage.paymentMethodsTitle || { en: "", bn: "" }),
-                          en: e.target.value,
-                        },
+            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm">
+              <label className="block text-[11px] font-semibold text-primary mb-1">Section Title</label>
+              <input
+                type="text"
+                value={cmsData.deliveryPaymentPage.paymentMethodsTitle?.en || "Available Payment Methods"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    deliveryPaymentPage: {
+                      ...cmsData.deliveryPaymentPage,
+                      paymentMethodsTitle: {
+                        en: e.target.value,
+                        bn: e.target.value,
                       },
-                    })
-                  }
-                  className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-primary mb-1">সেকশন শিরোনাম (BN)</label>
-                <input
-                  type="text"
-                  value={cmsData.deliveryPaymentPage.paymentMethodsTitle?.bn || "পেমেন্ট মাধ্যমসমূহ"}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      deliveryPaymentPage: {
-                        ...cmsData.deliveryPaymentPage,
-                        paymentMethodsTitle: {
-                          ...(cmsData.deliveryPaymentPage.paymentMethodsTitle || { en: "", bn: "" }),
-                          bn: e.target.value,
-                        },
-                      },
-                    })
-                  }
-                  className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                />
-              </div>
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+              />
             </div>
 
             {/* Payment Methods List */}
@@ -798,7 +550,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Icon Symbol</label>
+                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Icon Symbol (Material Icon)</label>
                       <input
                         type="text"
                         placeholder="e.g. payments, account_balance_wallet, credit_card"
@@ -819,7 +571,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Badge Text (EN)</label>
+                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Badge Text</label>
                       <input
                         type="text"
                         placeholder="e.g. Most Popular"
@@ -828,7 +580,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                           const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
                           updated[pmIdx] = {
                             ...updated[pmIdx],
-                            badge: { ...(updated[pmIdx].badge || { en: "", bn: "" }), en: e.target.value },
+                            badge: { en: e.target.value, bn: e.target.value },
                           };
                           setCmsData({
                             ...cmsData,
@@ -843,39 +595,16 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">ব্যাজ টেক্সট (BN)</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. সবচেয়ে জনপ্রিয়"
-                        value={pm.badge?.bn || ""}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = {
-                            ...updated[pmIdx],
-                            badge: { ...(updated[pmIdx].badge || { en: "", bn: "" }), bn: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Method Title (EN)</label>
+                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Method Title</label>
                       <input
                         type="text"
                         value={pm.title.en}
                         onChange={(e) => {
                           const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = { ...updated[pmIdx], title: { ...updated[pmIdx].title, en: e.target.value } };
+                          updated[pmIdx] = {
+                            ...updated[pmIdx],
+                            title: { en: e.target.value, bn: e.target.value },
+                          };
                           setCmsData({
                             ...cmsData,
                             deliveryPaymentPage: {
@@ -887,115 +616,53 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                         className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
                       />
                     </div>
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">পদ্ধতির নাম (BN)</label>
-                      <input
-                        type="text"
-                        value={pm.title.bn}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = { ...updated[pmIdx], title: { ...updated[pmIdx].title, bn: e.target.value } };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                      />
-                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Description (EN)</label>
-                      <textarea
-                        rows={2}
-                        value={pm.content.en}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = { ...updated[pmIdx], content: { ...updated[pmIdx].content, en: e.target.value } };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">বিবরণ (BN)</label>
-                      <textarea
-                        rows={2}
-                        value={pm.content.bn}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = { ...updated[pmIdx], content: { ...updated[pmIdx].content, bn: e.target.value } };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-primary mb-0.5">Description</label>
+                    <textarea
+                      rows={2}
+                      value={pm.content.en}
+                      onChange={(e) => {
+                        const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                        updated[pmIdx] = {
+                          ...updated[pmIdx],
+                          content: { en: e.target.value, bn: e.target.value },
+                        };
+                        setCmsData({
+                          ...cmsData,
+                          deliveryPaymentPage: {
+                            ...cmsData.deliveryPaymentPage,
+                            paymentMethods: updated,
+                          },
+                        });
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                    />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Instruction / Tip (EN)</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Have exact cash ready at delivery"
-                        value={pm.instruction?.en || ""}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = {
-                            ...updated[pmIdx],
-                            instruction: { ...(updated[pmIdx].instruction || { en: "", bn: "" }), en: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">নির্দেশনা / টিপ (BN)</label>
-                      <input
-                        type="text"
-                        placeholder="যেমন: ডেলিভারির সময় নির্ধারিত টাকা সাথে রাখুন"
-                        value={pm.instruction?.bn || ""}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = {
-                            ...updated[pmIdx],
-                            instruction: { ...(updated[pmIdx].instruction || { en: "", bn: "" }), bn: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-primary mb-0.5">Instruction / Tip</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Have exact cash ready at delivery"
+                      value={pm.instruction?.en || ""}
+                      onChange={(e) => {
+                        const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
+                        updated[pmIdx] = {
+                          ...updated[pmIdx],
+                          instruction: { en: e.target.value, bn: e.target.value },
+                        };
+                        setCmsData({
+                          ...cmsData,
+                          deliveryPaymentPage: {
+                            ...cmsData.deliveryPaymentPage,
+                            paymentMethods: updated,
+                          },
+                        });
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                    />
                   </div>
                 </div>
               ))}
@@ -1026,142 +693,106 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     : "Privacy Policy Content"}
                 </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-primary mb-1">Page Title (English)</label>
-                    <input
-                      type="text"
-                      value={policy.title.en}
-                      onChange={(e) =>
-                        setCmsData({
-                          ...cmsData,
-                          [policyKey]: { ...policy, title: { ...policy.title, en: e.target.value } },
-                        })
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-primary mb-1">Page Title (বাংলা - Bengali)</label>
-                    <input
-                      type="text"
-                      value={policy.title.bn}
-                      onChange={(e) =>
-                        setCmsData({
-                          ...cmsData,
-                          [policyKey]: { ...policy, title: { ...policy.title, bn: e.target.value } },
-                        })
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold font-bangla"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
+                  <input
+                    type="text"
+                    value={policy.title.en}
+                    onChange={(e) =>
+                      setCmsData({
+                        ...cmsData,
+                        [policyKey]: { ...policy, title: { en: e.target.value, bn: e.target.value } },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+                  />
                 </div>
 
                 {/* Policy Sections */}
                 <div className="space-y-4 pt-2 border-t border-border-warm">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-primary uppercase">Policy Paragraphs</h4>
+                    <div>
+                      <h4 className="text-xs font-bold text-primary uppercase">Policy Paragraphs</h4>
+                      <p className="text-[11px] text-muted-olive">Configure the individual clauses and paragraphs.</p>
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
                         const newSec = {
                           id: `sec-${Date.now()}`,
-                          title: { en: "Section Heading", bn: "অনুচ্ছেদের শিরোনাম" },
-                          content: { en: "Policy clause text...", bn: "নীতিমালার বিবরণ..." },
+                          title: { en: "Section Heading", bn: "Section Heading" },
+                          content: { en: "Policy clause text...", bn: "Policy clause text..." },
                         };
                         setCmsData({
                           ...cmsData,
                           [policyKey]: { ...policy, sections: [...policy.sections, newSec] },
                         });
                       }}
-                      className="px-3 py-1 rounded-lg bg-primary text-on-primary text-[11px] font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1 cursor-pointer"
                     >
-                      + Add Paragraph
+                      <span className="material-symbols-outlined text-[15px]">add</span>
+                      <span>Add Paragraph</span>
                     </button>
                   </div>
 
-                  {policy.sections.map((sec, sIdx) => (
-                    <div key={sec.id || sIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-primary">Paragraph #{sIdx + 1}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const updated = policy.sections.filter((_, i) => i !== sIdx);
-                            setCmsData({
-                              ...cmsData,
-                              [policyKey]: { ...policy, sections: updated },
-                            });
-                          }}
-                          className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
-                        >
-                          Remove
-                        </button>
-                      </div>
+                  <div className="space-y-4">
+                    {policy.sections.map((sec, sIdx) => (
+                      <div key={sec.id || sIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-primary">Paragraph #{sIdx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = policy.sections.filter((_, i) => i !== sIdx);
+                              setCmsData({
+                                ...cmsData,
+                                [policyKey]: { ...policy, sections: updated },
+                              });
+                            }}
+                            className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <input
-                          type="text"
-                          placeholder="Heading (EN)"
-                          value={sec.title.en}
-                          onChange={(e) => {
-                            const updated = [...policy.sections];
-                            updated[sIdx].title.en = e.target.value;
-                            setCmsData({
-                              ...cmsData,
-                              [policyKey]: { ...policy, sections: updated },
-                            });
-                          }}
-                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                        />
-                        <input
-                          type="text"
-                          placeholder="শিরোনাম (BN)"
-                          value={sec.title.bn}
-                          onChange={(e) => {
-                            const updated = [...policy.sections];
-                            updated[sIdx].title.bn = e.target.value;
-                            setCmsData({
-                              ...cmsData,
-                              [policyKey]: { ...policy, sections: updated },
-                            });
-                          }}
-                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                        />
-                      </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-primary mb-1">Heading</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. 7-Day Return Window"
+                            value={sec.title.en}
+                            onChange={(e) => {
+                              const updated = [...policy.sections];
+                              updated[sIdx].title = { en: e.target.value, bn: e.target.value };
+                              setCmsData({
+                                ...cmsData,
+                                [policyKey]: { ...policy, sections: updated },
+                              });
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                          />
+                        </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <textarea
-                          rows={3}
-                          placeholder="Content (EN)"
-                          value={sec.content.en}
-                          onChange={(e) => {
-                            const updated = [...policy.sections];
-                            updated[sIdx].content.en = e.target.value;
-                            setCmsData({
-                              ...cmsData,
-                              [policyKey]: { ...policy, sections: updated },
-                            });
-                          }}
-                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                        />
-                        <textarea
-                          rows={3}
-                          placeholder="বিবরণ (BN)"
-                          value={sec.content.bn}
-                          onChange={(e) => {
-                            const updated = [...policy.sections];
-                            updated[sIdx].content.bn = e.target.value;
-                            setCmsData({
-                              ...cmsData,
-                              [policyKey]: { ...policy, sections: updated },
-                            });
-                          }}
-                          className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                        />
+                        <div>
+                          <label className="block text-[11px] font-semibold text-primary mb-1">Content</label>
+                          <textarea
+                            rows={3}
+                            placeholder="Detailed policy text..."
+                            value={sec.content.en}
+                            onChange={(e) => {
+                              const updated = [...policy.sections];
+                              updated[sIdx].content = { en: e.target.value, bn: e.target.value };
+                              setCmsData({
+                                ...cmsData,
+                                [policyKey]: { ...policy, sections: updated },
+                              });
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </>
             );

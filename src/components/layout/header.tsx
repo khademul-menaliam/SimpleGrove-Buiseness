@@ -130,40 +130,13 @@ function HeaderContent() {
               href={siteConfig.whatsappUrl}
               rel="noopener noreferrer"
               target="_blank"
-              aria-label="WhatsApp Chat"
+              aria-label="WhatsApp Support"
             >
               <span className="material-symbols-outlined text-[15px]">chat</span>
               <span className="hidden md:inline text-xs">
-                {isEn ? "WhatsApp Chat" : "WhatsApp চ্যাট"}
+                WhatsApp Support
               </span>
             </a>
-            <span className="opacity-40">|</span>
-            <div className="flex items-center bg-black/25 rounded-full p-0.5 text-xs">
-              <button
-                type="button"
-                onClick={() => setLanguage("bn")}
-                className={`px-2 py-0.5 rounded-full font-medium transition-all ${
-                  language === "bn"
-                    ? "bg-bamboo-tan text-primary font-bold shadow-xs"
-                    : "text-on-primary/80 hover:text-on-primary"
-                }`}
-                aria-label="Switch language to Bangla"
-              >
-                বাংলা
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage("en")}
-                className={`px-2 py-0.5 rounded-full font-medium transition-all ${
-                  language === "en"
-                    ? "bg-bamboo-tan text-primary font-bold shadow-xs"
-                    : "text-on-primary/80 hover:text-on-primary"
-                }`}
-                aria-label="Switch language to English"
-              >
-                ENG
-              </button>
-            </div>
           </div>
         </div>
       </div>

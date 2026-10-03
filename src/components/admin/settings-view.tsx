@@ -58,41 +58,22 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-bold text-primary mb-1">Store Name (English)</label>
-          <input
-            type="text"
-            value={cmsData.siteSettings.siteName.en}
-            onChange={(e) =>
-              setCmsData({
-                ...cmsData,
-                siteSettings: {
-                  ...cmsData.siteSettings,
-                  siteName: { ...cmsData.siteSettings.siteName, en: e.target.value },
-                },
-              })
-            }
-            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-primary mb-1">Store Name (বাংলা - Bengali)</label>
-          <input
-            type="text"
-            value={cmsData.siteSettings.siteName.bn}
-            onChange={(e) =>
-              setCmsData({
-                ...cmsData,
-                siteSettings: {
-                  ...cmsData.siteSettings,
-                  siteName: { ...cmsData.siteSettings.siteName, bn: e.target.value },
-                },
-              })
-            }
-            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-          />
-        </div>
+      <div>
+        <label className="block text-xs font-bold text-primary mb-1">Store Name</label>
+        <input
+          type="text"
+          value={cmsData.siteSettings.siteName.en}
+          onChange={(e) =>
+            setCmsData({
+              ...cmsData,
+              siteSettings: {
+                ...cmsData.siteSettings,
+                siteName: { en: e.target.value, bn: e.target.value },
+              },
+            })
+          }
+          className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -158,41 +139,22 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-bold text-primary mb-1">Physical Office Address (EN)</label>
-          <input
-            type="text"
-            value={cmsData.siteSettings.address.en}
-            onChange={(e) =>
-              setCmsData({
-                ...cmsData,
-                siteSettings: {
-                  ...cmsData.siteSettings,
-                  address: { ...cmsData.siteSettings.address, en: e.target.value },
-                },
-              })
-            }
-            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-primary mb-1">Physical Office Address (BN)</label>
-          <input
-            type="text"
-            value={cmsData.siteSettings.address.bn}
-            onChange={(e) =>
-              setCmsData({
-                ...cmsData,
-                siteSettings: {
-                  ...cmsData.siteSettings,
-                  address: { ...cmsData.siteSettings.address, bn: e.target.value },
-                },
-              })
-            }
-            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-          />
-        </div>
+      <div>
+        <label className="block text-xs font-bold text-primary mb-1">Physical Office Address</label>
+        <input
+          type="text"
+          value={cmsData.siteSettings.address.en}
+          onChange={(e) =>
+            setCmsData({
+              ...cmsData,
+              siteSettings: {
+                ...cmsData.siteSettings,
+                address: { en: e.target.value, bn: e.target.value },
+              },
+            })
+          }
+          className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+        />
       </div>
 
       {/* Shipping & Delivery Charges */}

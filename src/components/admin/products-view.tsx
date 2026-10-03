@@ -19,15 +19,12 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
   const [newProductForm, setNewProductForm] = useState({
     name: "",
-    nameBn: "",
     sku: "",
     categorySlug: "baby-care",
-    categoryNameBn: "বেবি কেয়ার ও ফিডিং",
     price: 990,
     compareAtPrice: 1250,
     stockQuantity: 20,
     bambooVariety: "Medical Grade Silicone",
-    shortDescriptionBn: "",
     isFeatured: true,
   });
 
@@ -47,6 +44,8 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
     try {
       const payload = {
         ...newProductForm,
+        nameBn: newProductForm.name,
+        categoryNameBn: newProductForm.categorySlug,
         images: uploadedImageUrl
           ? [{ id: `img-${Date.now()}`, url: uploadedImageUrl, alt: newProductForm.name, isPrimary: true }]
           : [
@@ -100,7 +99,6 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
     const query = productSearch.toLowerCase();
     return (
       p.name.toLowerCase().includes(query) ||
-      (p.nameBn && p.nameBn.includes(query)) ||
       p.sku.toLowerCase().includes(query) ||
       p.categorySlug.toLowerCase().includes(query)
     );
@@ -112,7 +110,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
         <div>
           <h2 className="font-headline-sm text-lg font-bold text-primary">Products Catalog Manager</h2>
           <p className="text-xs text-muted-olive mt-0.5">
-            Manage inventory, pricing, feature flags, and add new bilingual product items.
+            Manage inventory, pricing, feature flags, and add new product items.
           </p>
         </div>
 
@@ -133,7 +131,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
           </span>
           <input
             type="text"
-            placeholder="Search products by title, Bangla name, SKU..."
+            placeholder="Search products by title, SKU, or category..."
             value={productSearch}
             onChange={(e) => setProductSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
@@ -170,16 +168,13 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                           />
                         )}
                       </div>
-                      <div>
-                        <p className="font-bold text-primary">{p.name}</p>
-                        <p className="text-[11px] text-muted-olive font-bangla">{p.nameBn}</p>
-                      </div>
+                      <p className="font-bold text-primary">{p.name}</p>
                     </div>
                   </td>
                   <td className="py-3 px-4 font-mono text-[11px]">{p.sku}</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-surface-subtle border border-border-warm font-medium">
-                      {p.categorySlug}
+                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-surface-subtle border border-border-warm font-medium capitalize">
+                      {p.categorySlug.replace(/-/g, " ")}
                     </span>
                   </td>
                   <td className="py-3 px-4 font-bold text-primary">{formatPrice(p.price)}</td>
@@ -224,10 +219,10 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
         </div>
       </div>
 
-      {/* ADD NEW PRODUCT MODAL (BILINGUAL DUAL-FIELD) */}
+      {/* ADD NEW PRODUCT MODAL */}
       {isAddProductOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-surface-card rounded-2xl border border-border-warm max-w-2xl w-full p-6 shadow-2xl space-y-5 my-8">
+          <div className="bg-surface-card rounded-2xl border border-border-warm max-w-xl w-full p-6 shadow-2xl space-y-5 my-8">
             <div className="flex items-center justify-between border-b border-border-warm pb-3">
               <h3 className="font-headline-sm text-lg font-bold text-primary">Add New Product to Store</h3>
               <button
@@ -239,29 +234,16 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             </div>
 
             <form onSubmit={handleCreateProduct} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-primary mb-1">Product Title (English)</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Silicone Baby Feeding Bowl"
-                    value={newProductForm.name}
-                    onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-primary mb-1">পণ্যের নাম (বাংলা - Bengali)</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="যেমন: ফুড-গ্রেড সিলিকন বেবি ফিডিং বোল"
-                    value={newProductForm.nameBn}
-                    onChange={(e) => setNewProductForm({ ...newProductForm, nameBn: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-                  />
-                </div>
+              <div>
+                <label className="block font-bold text-primary mb-1">Product Title</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Silicone Baby Feeding Bowl"
+                  value={newProductForm.name}
+                  onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })}
+                  className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -269,20 +251,8 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                   <label className="block font-bold text-primary mb-1">Category</label>
                   <select
                     value={newProductForm.categorySlug}
-                    onChange={(e) => {
-                      const slug = e.target.value;
-                      const bnNames: Record<string, string> = {
-                        "baby-care": "বেবি কেয়ার ও ফিডিং",
-                        "drinkware": "প্রিমিয়াম ওয়াটার বোতল",
-                        "trending": "স্মার্ট লাইফস্টাইল গ্যাজেট",
-                      };
-                      setNewProductForm({
-                        ...newProductForm,
-                        categorySlug: slug,
-                        categoryNameBn: bnNames[slug] || "লাইফস্টাইল",
-                      });
-                    }}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                    onChange={(e) => setNewProductForm({ ...newProductForm, categorySlug: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
                   >
                     <option value="baby-care">Baby Care & Feeding</option>
                     <option value="drinkware">Hydration & Drinkware</option>
@@ -296,7 +266,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     required
                     value={newProductForm.price}
                     onChange={(e) => setNewProductForm({ ...newProductForm, price: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold"
                   />
                 </div>
                 <div>
@@ -305,7 +275,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     type="number"
                     value={newProductForm.compareAtPrice}
                     onChange={(e) => setNewProductForm({ ...newProductForm, compareAtPrice: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
                   />
                 </div>
               </div>
@@ -318,7 +288,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     required
                     value={newProductForm.stockQuantity}
                     onChange={(e) => setNewProductForm({ ...newProductForm, stockQuantity: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
                   />
                 </div>
                 <div>
@@ -328,7 +298,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     placeholder="e.g. Food Grade Silicone / BPA-Free"
                     value={newProductForm.bambooVariety}
                     onChange={(e) => setNewProductForm({ ...newProductForm, bambooVariety: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
                   />
                 </div>
               </div>
@@ -342,9 +312,9 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     placeholder="Enter image URL or upload below..."
                     value={uploadedImageUrl}
                     onChange={(e) => setUploadedImageUrl(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-mono"
+                    className="flex-1 px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs font-mono"
                   />
-                  <label className="px-3 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer hover:bg-forest-deep flex items-center gap-1">
+                  <label className="px-3 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer hover:bg-forest-deep flex items-center gap-1">
                     {isUploadingImage ? (
                       <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     ) : (
@@ -365,13 +335,13 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                 <button
                   type="button"
                   onClick={() => setIsAddProductOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-border-warm text-muted-olive hover:text-primary font-semibold cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-border-warm text-muted-olive hover:text-primary font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-primary text-on-primary font-bold shadow hover:bg-forest-deep transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-bold shadow hover:bg-forest-deep transition-all cursor-pointer"
                 >
                   Create & Publish Product
                 </button>

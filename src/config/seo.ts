@@ -3,22 +3,18 @@ import { siteConfig } from "./site";
 
 export const defaultSEO: Metadata = {
   title: {
-    default: `${siteConfig.name} | ${siteConfig.taglineBn}`,
+    default: `${siteConfig.name} | ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
   },
-  description: siteConfig.descriptionBn,
+  description: siteConfig.description,
   keywords: [
     "SimpleGrove",
-    "সিম্পলগ্রোভ",
-    "বাঁশের ল্যাম্পশেড",
-    "Bamboo Lampshades Bangladesh",
     "Eco friendly decor Dhaka",
-    "হ্যান্ডিক্রাফট বাংলাদেশ",
-    "বসিলা মোহাম্মদপুর হ্যান্ডিক্রাফট",
-    "হাতে বোনা ঝুড়ি",
-    "ব্যাম্বু হোম ডেকর",
-    "ইকো-ফ্রেন্ডলি লাইটিং",
-    "Artisanal cane furniture",
+    "Home and Lifestyle Products Bangladesh",
+    "Water Bottles and Drinkware",
+    "Baby Care and Feeding",
+    "Trending Smart Gadgets",
+    "Artisanal Lifestyle Bangladesh",
   ],
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
@@ -29,12 +25,11 @@ export const defaultSEO: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "bn_BD",
-    alternateLocale: ["en_US"],
+    locale: "en_US",
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} | ${siteConfig.taglineBn}`,
-    description: siteConfig.descriptionBn,
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description: siteConfig.description,
     images: [
       {
         url: siteConfig.logo.src,
@@ -46,8 +41,8 @@ export const defaultSEO: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} | ${siteConfig.taglineBn}`,
-    description: siteConfig.descriptionBn,
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description: siteConfig.description,
     images: [siteConfig.logo.src],
   },
   robots: {

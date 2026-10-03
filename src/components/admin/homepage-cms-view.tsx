@@ -78,9 +78,9 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
         <div>
-          <h2 className="font-headline-sm text-lg font-bold text-primary">Homepage Bilingual CMS</h2>
+          <h2 className="font-headline-sm text-lg font-bold text-primary">Homepage CMS Manager</h2>
           <p className="text-xs text-muted-olive mt-0.5">
-            Update any text, banners, and collections for both English & বাংলা live on the storefront.
+            Update hero banners, announcements, collections, and reviews live on the storefront.
           </p>
         </div>
 
@@ -133,173 +133,90 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
       {/* 1. HERO BANNER CMS */}
       {cmsSubTab === "hero" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-5">
           <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
             Hero Section Setup
           </h3>
 
-          {/* Pill Badge */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Pill Badge (English)
-              </label>
-              <input
-                type="text"
-                value={cmsData.heroBanner.pillBadge.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      pillBadge: { ...cmsData.heroBanner.pillBadge, en: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Pill Badge (বাংলা - Bengali)
-              </label>
-              <input
-                type="text"
-                value={cmsData.heroBanner.pillBadge.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      pillBadge: { ...cmsData.heroBanner.pillBadge, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-primary mb-1">
+              Pill Badge Text
+            </label>
+            <input
+              type="text"
+              value={cmsData.heroBanner.pillBadge.en}
+              onChange={(e) =>
+                setCmsData({
+                  ...cmsData,
+                  heroBanner: {
+                    ...cmsData.heroBanner,
+                    pillBadge: { en: e.target.value, bn: e.target.value },
+                  },
+                })
+              }
+              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+            />
           </div>
 
-          {/* Main Headline */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Main Headline (English)
-              </label>
-              <input
-                type="text"
-                value={cmsData.heroBanner.headline.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      headline: { ...cmsData.heroBanner.headline, en: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Main Headline (বাংলা - Bengali)
-              </label>
-              <input
-                type="text"
-                value={cmsData.heroBanner.headline.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      headline: { ...cmsData.heroBanner.headline, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold font-bangla"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-primary mb-1">
+              Main Headline
+            </label>
+            <input
+              type="text"
+              value={cmsData.heroBanner.headline.en}
+              onChange={(e) =>
+                setCmsData({
+                  ...cmsData,
+                  heroBanner: {
+                    ...cmsData.heroBanner,
+                    headline: { en: e.target.value, bn: e.target.value },
+                  },
+                })
+              }
+              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+            />
           </div>
 
-          {/* Sub Headline */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Sub-Headline / Description (English)
-              </label>
-              <textarea
-                rows={3}
-                value={cmsData.heroBanner.subHeadline.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      subHeadline: { ...cmsData.heroBanner.subHeadline, en: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Sub-Headline / Description (বাংলা - Bengali)
-              </label>
-              <textarea
-                rows={3}
-                value={cmsData.heroBanner.subHeadline.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      subHeadline: { ...cmsData.heroBanner.subHeadline, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-primary mb-1">
+              Sub-Headline / Description
+            </label>
+            <textarea
+              rows={3}
+              value={cmsData.heroBanner.subHeadline.en}
+              onChange={(e) =>
+                setCmsData({
+                  ...cmsData,
+                  heroBanner: {
+                    ...cmsData.heroBanner,
+                    subHeadline: { en: e.target.value, bn: e.target.value },
+                  },
+                })
+              }
+              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+            />
           </div>
 
           {/* Primary & Secondary CTA Buttons */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border-warm/60">
             <div className="space-y-3 p-4 rounded-xl bg-surface-subtle">
               <p className="text-xs font-bold text-primary">Primary CTA Button</p>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  placeholder="Button Text (EN)"
-                  value={cmsData.heroBanner.primaryCtaText.en}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      heroBanner: {
-                        ...cmsData.heroBanner,
-                        primaryCtaText: { ...cmsData.heroBanner.primaryCtaText, en: e.target.value },
-                      },
-                    })
-                  }
-                  className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="বাটন টেক্সট (BN)"
-                  value={cmsData.heroBanner.primaryCtaText.bn}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      heroBanner: {
-                        ...cmsData.heroBanner,
-                        primaryCtaText: { ...cmsData.heroBanner.primaryCtaText, bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                />
-              </div>
+              <input
+                type="text"
+                placeholder="Button Text (e.g. Shop Now)"
+                value={cmsData.heroBanner.primaryCtaText.en}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    heroBanner: {
+                      ...cmsData.heroBanner,
+                      primaryCtaText: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
+              />
               <input
                 type="text"
                 placeholder="Link URL (e.g. /shop?category=baby-care)"
@@ -310,44 +227,27 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                     heroBanner: { ...cmsData.heroBanner, primaryCtaLink: e.target.value },
                   })
                 }
-                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
               />
             </div>
 
             <div className="space-y-3 p-4 rounded-xl bg-surface-subtle">
               <p className="text-xs font-bold text-primary">Secondary CTA Button</p>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  placeholder="Button Text (EN)"
-                  value={cmsData.heroBanner.secondaryCtaText.en}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      heroBanner: {
-                        ...cmsData.heroBanner,
-                        secondaryCtaText: { ...cmsData.heroBanner.secondaryCtaText, en: e.target.value },
-                      },
-                    })
-                  }
-                  className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="বাটন টেক্সট (BN)"
-                  value={cmsData.heroBanner.secondaryCtaText.bn}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      heroBanner: {
-                        ...cmsData.heroBanner,
-                        secondaryCtaText: { ...cmsData.heroBanner.secondaryCtaText, bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                />
-              </div>
+              <input
+                type="text"
+                placeholder="Button Text (e.g. View All Products)"
+                value={cmsData.heroBanner.secondaryCtaText.en}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    heroBanner: {
+                      ...cmsData.heroBanner,
+                      secondaryCtaText: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
+              />
               <input
                 type="text"
                 placeholder="Link URL (e.g. /shop)"
@@ -358,7 +258,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                     heroBanner: { ...cmsData.heroBanner, secondaryCtaLink: e.target.value },
                   })
                 }
-                className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
               />
             </div>
           </div>
@@ -407,7 +307,6 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                 {/* Image Preview Thumbnail */}
                 {cmsData.heroBanner.imageUrl && (
                   <div className="relative w-full h-36 rounded-xl overflow-hidden border border-border-warm bg-surface-subtle group">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={cmsData.heroBanner.imageUrl}
                       alt="Hero Showcase Preview"
@@ -422,102 +321,51 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
               <div className="space-y-3 p-4 rounded-xl bg-surface-subtle border border-border-warm">
                 <p className="text-xs font-bold text-primary">Floating Card Overlay Text</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Badge (EN)"
-                    value={cmsData.heroBanner.cardBadge?.en || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        heroBanner: {
-                          ...cmsData.heroBanner,
-                          cardBadge: { ...(cmsData.heroBanner.cardBadge || { en: "", bn: "" }), en: e.target.value },
-                        },
-                      })
-                    }
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                  <input
-                    type="text"
-                    placeholder="ব্যাজ (BN)"
-                    value={cmsData.heroBanner.cardBadge?.bn || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        heroBanner: {
-                          ...cmsData.heroBanner,
-                          cardBadge: { ...(cmsData.heroBanner.cardBadge || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Card Title (EN)"
-                    value={cmsData.heroBanner.cardTitle?.en || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        heroBanner: {
-                          ...cmsData.heroBanner,
-                          cardTitle: { ...(cmsData.heroBanner.cardTitle || { en: "", bn: "" }), en: e.target.value },
-                        },
-                      })
-                    }
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                  <input
-                    type="text"
-                    placeholder="কার্ড শিরোনাম (BN)"
-                    value={cmsData.heroBanner.cardTitle?.bn || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        heroBanner: {
-                          ...cmsData.heroBanner,
-                          cardTitle: { ...(cmsData.heroBanner.cardTitle || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Subtitle (EN)"
-                    value={cmsData.heroBanner.cardSubtitle?.en || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        heroBanner: {
-                          ...cmsData.heroBanner,
-                          cardSubtitle: { ...(cmsData.heroBanner.cardSubtitle || { en: "", bn: "" }), en: e.target.value },
-                        },
-                      })
-                    }
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                  <input
-                    type="text"
-                    placeholder="সাবটাইটেল (BN)"
-                    value={cmsData.heroBanner.cardSubtitle?.bn || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        heroBanner: {
-                          ...cmsData.heroBanner,
-                          cardSubtitle: { ...(cmsData.heroBanner.cardSubtitle || { en: "", bn: "" }), bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                  />
-                </div>
+                <input
+                  type="text"
+                  placeholder="Badge (e.g. Best Seller)"
+                  value={cmsData.heroBanner.cardBadge?.en || ""}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      heroBanner: {
+                        ...cmsData.heroBanner,
+                        cardBadge: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Card Title (e.g. Silicone Feeding Set)"
+                  value={cmsData.heroBanner.cardTitle?.en || ""}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      heroBanner: {
+                        ...cmsData.heroBanner,
+                        cardTitle: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Subtitle (e.g. 100% BPA-Free & Safe)"
+                  value={cmsData.heroBanner.cardSubtitle?.en || ""}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      heroBanner: {
+                        ...cmsData.heroBanner,
+                        cardSubtitle: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
+                />
               </div>
             </div>
           </div>
@@ -526,11 +374,8 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
           <div className="pt-4 border-t border-border-warm/60 space-y-4">
             <div>
               <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
-                3 Quick Highlight / Trust Cards (Below Hero)
+                3 Quick Highlight Cards (Below Hero)
               </h4>
-              <p className="text-[11px] text-muted-olive">
-                Customize the 3 cards displayed directly below the hero headline (e.g. 100% Authentic & Safe, Free Shipping On Pre-Payment, COD Available).
-              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -540,82 +385,44 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
                   <div>
                     <label className="block text-[10px] font-semibold text-primary mb-0.5">Main Highlight / Value</label>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <input
-                        type="text"
-                        placeholder="Value (EN - e.g. 100%)"
-                        value={metric.value.en}
-                        onChange={(e) => {
-                          const updated = [...cmsData.heroBanner.metrics];
-                          updated[mIdx] = {
-                            ...updated[mIdx],
-                            value: { ...updated[mIdx].value, en: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            heroBanner: { ...cmsData.heroBanner, metrics: updated },
-                          });
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                      />
-                      <input
-                        type="text"
-                        placeholder="ভ্যালু (BN - e.g. ১০০%)"
-                        value={metric.value.bn}
-                        onChange={(e) => {
-                          const updated = [...cmsData.heroBanner.metrics];
-                          updated[mIdx] = {
-                            ...updated[mIdx],
-                            value: { ...updated[mIdx].value, bn: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            heroBanner: { ...cmsData.heroBanner, metrics: updated },
-                          });
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      placeholder="e.g. 100% Authentic"
+                      value={metric.value.en}
+                      onChange={(e) => {
+                        const updated = [...cmsData.heroBanner.metrics];
+                        updated[mIdx] = {
+                          ...updated[mIdx],
+                          value: { en: e.target.value, bn: e.target.value },
+                        };
+                        setCmsData({
+                          ...cmsData,
+                          heroBanner: { ...cmsData.heroBanner, metrics: updated },
+                        });
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                    />
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-semibold text-primary mb-0.5">Subtitle / Label</label>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <input
-                        type="text"
-                        placeholder="Label (EN - e.g. Authentic & Safe)"
-                        value={metric.label.en}
-                        onChange={(e) => {
-                          const updated = [...cmsData.heroBanner.metrics];
-                          updated[mIdx] = {
-                            ...updated[mIdx],
-                            label: { ...updated[mIdx].label, en: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            heroBanner: { ...cmsData.heroBanner, metrics: updated },
-                          });
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs"
-                      />
-                      <input
-                        type="text"
-                        placeholder="লেবেল (BN - e.g. অথেনটিক ও সেফ)"
-                        value={metric.label.bn}
-                        onChange={(e) => {
-                          const updated = [...cmsData.heroBanner.metrics];
-                          updated[mIdx] = {
-                            ...updated[mIdx],
-                            label: { ...updated[mIdx].label, bn: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            heroBanner: { ...cmsData.heroBanner, metrics: updated },
-                          });
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      placeholder="e.g. Safe for Babies & Daily Use"
+                      value={metric.label.en}
+                      onChange={(e) => {
+                        const updated = [...cmsData.heroBanner.metrics];
+                        updated[mIdx] = {
+                          ...updated[mIdx],
+                          label: { en: e.target.value, bn: e.target.value },
+                        };
+                        setCmsData({
+                          ...cmsData,
+                          heroBanner: { ...cmsData.heroBanner, metrics: updated },
+                        });
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                    />
                   </div>
                 </div>
               ))}
@@ -649,7 +456,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Badge Text (English)</label>
+              <label className="block text-xs font-bold text-primary mb-1">Badge Text</label>
               <input
                 type="text"
                 value={cmsData.announcementBar.badge.en}
@@ -658,7 +465,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                     ...cmsData,
                     announcementBar: {
                       ...cmsData.announcementBar,
-                      badge: { ...cmsData.announcementBar.badge, en: e.target.value },
+                      badge: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
@@ -666,27 +473,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Badge Text (বাংলা - Bengali)</label>
-              <input
-                type="text"
-                value={cmsData.announcementBar.badge.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    announcementBar: {
-                      ...cmsData.announcementBar,
-                      badge: { ...cmsData.announcementBar.badge, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Message Text (English)</label>
+              <label className="block text-xs font-bold text-primary mb-1">Message Text</label>
               <input
                 type="text"
                 value={cmsData.announcementBar.text.en}
@@ -695,35 +482,18 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                     ...cmsData,
                     announcementBar: {
                       ...cmsData.announcementBar,
-                      text: { ...cmsData.announcementBar.text, en: e.target.value },
+                      text: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
                 className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
               />
             </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Message Text (বাংলা - Bengali)</label>
-              <input
-                type="text"
-                value={cmsData.announcementBar.text.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    announcementBar: {
-                      ...cmsData.announcementBar,
-                      text: { ...cmsData.announcementBar.text, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Action Button Text (EN)</label>
+              <label className="block text-xs font-bold text-primary mb-1">Action Button Text</label>
               <input
                 type="text"
                 value={cmsData.announcementBar.linkText.en}
@@ -732,28 +502,11 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                     ...cmsData,
                     announcementBar: {
                       ...cmsData.announcementBar,
-                      linkText: { ...cmsData.announcementBar.linkText, en: e.target.value },
+                      linkText: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
                 className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Action Button Text (BN)</label>
-              <input
-                type="text"
-                value={cmsData.announcementBar.linkText.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    announcementBar: {
-                      ...cmsData.announcementBar,
-                      linkText: { ...cmsData.announcementBar.linkText, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
               />
             </div>
             <div>
@@ -781,7 +534,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
             Trust & Value Badges (4 Feature Strip)
           </h3>
 
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {cmsData.trustBadges.map((badge, idx) => (
               <div key={badge.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
                 <div className="flex items-center justify-between">
@@ -801,62 +554,32 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Title (English)</label>
-                    <input
-                      type="text"
-                      value={badge.title.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.trustBadges];
-                        updated[idx].title.en = e.target.value;
-                        setCmsData({ ...cmsData, trustBadges: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Title (বাংলা - Bengali)</label>
-                    <input
-                      type="text"
-                      value={badge.title.bn}
-                      onChange={(e) => {
-                        const updated = [...cmsData.trustBadges];
-                        updated[idx].title.bn = e.target.value;
-                        setCmsData({ ...cmsData, trustBadges: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={badge.title.en}
+                    onChange={(e) => {
+                      const updated = [...cmsData.trustBadges];
+                      updated[idx].title = { en: e.target.value, bn: e.target.value };
+                      setCmsData({ ...cmsData, trustBadges: updated });
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                  />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Description (English)</label>
-                    <input
-                      type="text"
-                      value={badge.description.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.trustBadges];
-                        updated[idx].description.en = e.target.value;
-                        setCmsData({ ...cmsData, trustBadges: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Description (বাংলা - Bengali)</label>
-                    <input
-                      type="text"
-                      value={badge.description.bn}
-                      onChange={(e) => {
-                        const updated = [...cmsData.trustBadges];
-                        updated[idx].description.bn = e.target.value;
-                        setCmsData({ ...cmsData, trustBadges: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Description</label>
+                  <input
+                    type="text"
+                    value={badge.description.en}
+                    onChange={(e) => {
+                      const updated = [...cmsData.trustBadges];
+                      updated[idx].description = { en: e.target.value, bn: e.target.value };
+                      setCmsData({ ...cmsData, trustBadges: updated });
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                  />
                 </div>
               </div>
             ))}
@@ -871,7 +594,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
             Featured Category Product Sections
           </h3>
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             {cmsData.featuredSections.map((sec, idx) => (
               <div key={sec.id || idx} className="p-5 rounded-xl bg-surface-subtle border border-border-warm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-warm/60 pb-2">
@@ -893,89 +616,45 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Tag (English)</label>
+                    <label className="block text-[11px] font-semibold text-primary mb-1">Badge Tag</label>
                     <input
                       type="text"
                       value={sec.tag.en}
                       onChange={(e) => {
                         const updated = [...cmsData.featuredSections];
-                        updated[idx].tag.en = e.target.value;
+                        updated[idx].tag = { en: e.target.value, bn: e.target.value };
                         setCmsData({ ...cmsData, featuredSections: updated });
                       }}
                       className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Tag (বাংলা - Bengali)</label>
-                    <input
-                      type="text"
-                      value={sec.tag.bn}
-                      onChange={(e) => {
-                        const updated = [...cmsData.featuredSections];
-                        updated[idx].tag.bn = e.target.value;
-                        setCmsData({ ...cmsData, featuredSections: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Section Title (English)</label>
+                    <label className="block text-[11px] font-semibold text-primary mb-1">Section Title</label>
                     <input
                       type="text"
                       value={sec.title.en}
                       onChange={(e) => {
                         const updated = [...cmsData.featuredSections];
-                        updated[idx].title.en = e.target.value;
+                        updated[idx].title = { en: e.target.value, bn: e.target.value };
                         setCmsData({ ...cmsData, featuredSections: updated });
                       }}
                       className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
                     />
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Section Title (বাংলা - Bengali)</label>
-                    <input
-                      type="text"
-                      value={sec.title.bn}
-                      onChange={(e) => {
-                        const updated = [...cmsData.featuredSections];
-                        updated[idx].title.bn = e.target.value;
-                        setCmsData({ ...cmsData, featuredSections: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Description (English)</label>
-                    <textarea
-                      rows={2}
-                      value={sec.description.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.featuredSections];
-                        updated[idx].description.en = e.target.value;
-                        setCmsData({ ...cmsData, featuredSections: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Description (বাংলা - Bengali)</label>
-                    <textarea
-                      rows={2}
-                      value={sec.description.bn}
-                      onChange={(e) => {
-                        const updated = [...cmsData.featuredSections];
-                        updated[idx].description.bn = e.target.value;
-                        setCmsData({ ...cmsData, featuredSections: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-primary mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={sec.description.en}
+                    onChange={(e) => {
+                      const updated = [...cmsData.featuredSections];
+                      updated[idx].description = { en: e.target.value, bn: e.target.value };
+                      setCmsData({ ...cmsData, featuredSections: updated });
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                  />
                 </div>
               </div>
             ))}
@@ -992,95 +671,48 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Tag (English)</label>
+              <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
               <input
                 type="text"
                 value={cmsData.brandPromise.tag.en}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, tag: { ...cmsData.brandPromise.tag, en: e.target.value } },
+                    brandPromise: { ...cmsData.brandPromise, tag: { en: e.target.value, bn: e.target.value } },
                   })
                 }
                 className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Tag (বাংলা - Bengali)</label>
-              <input
-                type="text"
-                value={cmsData.brandPromise.tag.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, tag: { ...cmsData.brandPromise.tag, bn: e.target.value } },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Title (English)</label>
+              <label className="block text-xs font-bold text-primary mb-1">Headline Title</label>
               <input
                 type="text"
                 value={cmsData.brandPromise.title.en}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, title: { ...cmsData.brandPromise.title, en: e.target.value } },
+                    brandPromise: { ...cmsData.brandPromise, title: { en: e.target.value, bn: e.target.value } },
                   })
                 }
                 className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
               />
             </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Title (বাংলা - Bengali)</label>
-              <input
-                type="text"
-                value={cmsData.brandPromise.title.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, title: { ...cmsData.brandPromise.title, bn: e.target.value } },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold font-bangla"
-              />
-            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Quote Paragraph (English)</label>
-              <textarea
-                rows={4}
-                value={cmsData.brandPromise.quote.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, quote: { ...cmsData.brandPromise.quote, en: e.target.value } },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Quote Paragraph (বাংলা - Bengali)</label>
-              <textarea
-                rows={4}
-                value={cmsData.brandPromise.quote.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, quote: { ...cmsData.brandPromise.quote, bn: e.target.value } },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-primary mb-1">Quote Paragraph</label>
+            <textarea
+              rows={4}
+              value={cmsData.brandPromise.quote.en}
+              onChange={(e) =>
+                setCmsData({
+                  ...cmsData,
+                  brandPromise: { ...cmsData.brandPromise, quote: { en: e.target.value, bn: e.target.value } },
+                })
+              }
+              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+            />
           </div>
         </div>
       )}
@@ -1108,78 +740,40 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
             </label>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Title (English)</label>
-              <input
-                type="text"
-                value={cmsData.teaserBanner.title.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    teaserBanner: {
-                      ...cmsData.teaserBanner,
-                      title: { ...cmsData.teaserBanner.title, en: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Title (বাংলা - Bengali)</label>
-              <input
-                type="text"
-                value={cmsData.teaserBanner.title.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    teaserBanner: {
-                      ...cmsData.teaserBanner,
-                      title: { ...cmsData.teaserBanner.title, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold font-bangla"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-primary mb-1">Teaser Title</label>
+            <input
+              type="text"
+              value={cmsData.teaserBanner.title.en}
+              onChange={(e) =>
+                setCmsData({
+                  ...cmsData,
+                  teaserBanner: {
+                    ...cmsData.teaserBanner,
+                    title: { en: e.target.value, bn: e.target.value },
+                  },
+                })
+              }
+              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+            />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Description (English)</label>
-              <textarea
-                rows={2}
-                value={cmsData.teaserBanner.description.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    teaserBanner: {
-                      ...cmsData.teaserBanner,
-                      description: { ...cmsData.teaserBanner.description, en: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Description (বাংলা - Bengali)</label>
-              <textarea
-                rows={2}
-                value={cmsData.teaserBanner.description.bn}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    teaserBanner: {
-                      ...cmsData.teaserBanner,
-                      description: { ...cmsData.teaserBanner.description, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bangla"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-primary mb-1">Teaser Description</label>
+            <textarea
+              rows={2}
+              value={cmsData.teaserBanner.description.en}
+              onChange={(e) =>
+                setCmsData({
+                  ...cmsData,
+                  teaserBanner: {
+                    ...cmsData.teaserBanner,
+                    description: { en: e.target.value, bn: e.target.value },
+                  },
+                })
+              }
+              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+            />
           </div>
         </div>
       )}
@@ -1193,7 +787,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                 Customer Testimonials & Verified Reviews
               </h3>
               <p className="text-xs text-muted-olive mt-0.5">
-                Manage real customer feedback, star ratings, and decide which reviews appear on the homepage.
+                Manage customer feedback, ratings, and decide which reviews appear on the homepage.
               </p>
             </div>
 
@@ -1201,8 +795,8 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
               onClick={() => {
                 const newReview = {
                   id: `rev-${Date.now()}`,
-                  name: { en: "Customer Name", bn: "গ্রাহকের নাম" },
-                  location: { en: "Dhaka, Bangladesh", bn: "ঢাকা, বাংলাদেশ" },
+                  name: { en: "Customer Name", bn: "Customer Name" },
+                  location: { en: "Dhaka, Bangladesh", bn: "Dhaka, Bangladesh" },
                   rating: 5,
                   comment: "“Excellent product quality, fast delivery and authentic experience!”",
                   isVerified: true,
@@ -1259,10 +853,8 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                   typeof rev.comment === "string"
                     ? rev.comment
                     : (rev.comment as any)?.en || (rev.comment as any)?.bn || "";
-                const nameEn = typeof rev.name === "object" ? rev.name.en : rev.name;
-                const nameBn = typeof rev.name === "object" ? rev.name.bn : rev.name;
-                const locEn = typeof rev.location === "object" ? rev.location.en : rev.location || "";
-                const locBn = typeof rev.location === "object" ? rev.location.bn : rev.location || "";
+                const nameValue = typeof rev.name === "object" ? rev.name.en : rev.name;
+                const locValue = typeof rev.location === "object" ? rev.location.en : rev.location || "";
 
                 return (
                   <div key={rev.id || idx} className="p-5 rounded-2xl bg-surface-subtle border border-border-warm space-y-4 shadow-xs">
@@ -1333,16 +925,16 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name (EN)</label>
+                        <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name</label>
                         <input
                           type="text"
-                          value={nameEn}
+                          value={nameValue}
                           onChange={(e) => {
                             const updated = [...cmsData.customerReviews];
                             if (typeof updated[idx].name === "object") {
-                              (updated[idx].name as any).en = e.target.value;
+                              updated[idx].name = { en: e.target.value, bn: e.target.value };
                             } else {
                               updated[idx].name = e.target.value;
                             }
@@ -1352,63 +944,28 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name (BN)</label>
+                        <label className="block text-[11px] font-semibold text-primary mb-1">Location / City</label>
                         <input
                           type="text"
-                          value={nameBn}
+                          placeholder="e.g. Dhaka, Bangladesh"
+                          value={locValue}
                           onChange={(e) => {
                             const updated = [...cmsData.customerReviews];
-                            if (typeof updated[idx].name === "object") {
-                              (updated[idx].name as any).bn = e.target.value;
+                            if (typeof updated[idx].location === "object") {
+                              updated[idx].location = { en: e.target.value, bn: e.target.value };
                             } else {
-                              updated[idx].name = e.target.value;
+                              updated[idx].location = e.target.value;
                             }
                             setCmsData({ ...cmsData, customerReviews: updated });
                           }}
-                          className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold font-bangla"
+                          className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
                         />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-primary mb-1">Location / City</label>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <input
-                            type="text"
-                            placeholder="Location (EN)"
-                            value={locEn}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              if (typeof updated[idx].location === "object") {
-                                (updated[idx].location as any).en = e.target.value;
-                              } else {
-                                updated[idx].location = { en: e.target.value, bn: locBn };
-                              }
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                          />
-                          <input
-                            type="text"
-                            placeholder="লোকেশন (BN)"
-                            value={locBn}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              if (typeof updated[idx].location === "object") {
-                                (updated[idx].location as any).bn = e.target.value;
-                              } else {
-                                updated[idx].location = { en: locEn, bn: e.target.value };
-                              }
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bangla"
-                          />
-                        </div>
                       </div>
                     </div>
 
-                    {/* Single Unified Review Comment */}
                     <div>
                       <label className="block text-[11px] font-semibold text-primary mb-1">
-                        Review Comment (English / বাংলা / Any Language)
+                        Review Comment
                       </label>
                       <textarea
                         rows={2}

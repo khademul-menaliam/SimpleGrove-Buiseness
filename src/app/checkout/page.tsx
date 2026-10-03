@@ -3,9 +3,9 @@ import { Metadata } from "next";
 import { CheckoutClient } from "@/components/checkout/checkout-client";
 
 export const metadata: Metadata = {
-  title: "ক্যাশ অন ডেলিভারি চেকআউট | নিরাপদ অর্ডার",
+  title: "Cash on Delivery Checkout | SimpleGrove",
   description:
-    "সহজ ও দ্রুত ১-পৃষ্ঠা চেকআউটের মাধ্যমে কোনো রেজিস্ট্রেশন ছাড়াই আপনার অর্ডার সম্পন্ন করুন। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা।",
+    "Complete your order quickly and securely with 1-page checkout. Cash on delivery available nationwide across Bangladesh.",
   alternates: {
     canonical: "/checkout",
   },

@@ -94,17 +94,20 @@ const ROUTE_TITLES: Record<string, { bn: string; en: string }> = {
 };
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("bn");
+  const [language, setLanguageState] = useState<Language>("en");
   const pathname = usePathname();
 
-  // Load persisted language from localStorage on client mount
+  // Load persisted language from localStorage on client mount (defaulting to en)
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language | null;
-      if (savedLang === "bn" || savedLang === "en") {
-        setLanguageState(savedLang);
-        document.documentElement.lang = savedLang;
+      if (savedLang === "en") {
+        setLanguageState("en");
+      } else {
+        setLanguageState("en");
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
       }
+      document.documentElement.lang = "en";
     } catch {
       // ignore storage errors
     }
@@ -113,20 +116,20 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // Synchronize dynamic tab document.title and html lang tag
   useEffect(() => {
     if (typeof document !== "undefined") {
-      document.documentElement.lang = language;
+      document.documentElement.lang = "en";
       if (pathname && ROUTE_TITLES[pathname]) {
-        document.title = language === "en" ? ROUTE_TITLES[pathname].en : ROUTE_TITLES[pathname].bn;
+        document.title = ROUTE_TITLES[pathname].en;
       }
     }
   }, [language, pathname]);
 
   const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
+    setLanguageState("en");
     try {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-      document.documentElement.lang = lang;
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
+      document.documentElement.lang = "en";
       if (pathname && ROUTE_TITLES[pathname]) {
-        document.title = lang === "en" ? ROUTE_TITLES[pathname].en : ROUTE_TITLES[pathname].bn;
+        document.title = ROUTE_TITLES[pathname].en;
       }
     } catch {
       // ignore storage errors
@@ -134,21 +137,21 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleLanguage = () => {
-    setLanguage(language === "bn" ? "en" : "bn");
+    setLanguage("en");
   };
 
   const t = (bn: string, en: string) => {
-    return language === "en" ? en : bn;
+    return en;
   };
 
   return (
     <LanguageContext.Provider
       value={{
-        language,
+        language: "en",
         setLanguage,
         toggleLanguage,
-        isBn: language === "bn",
-        isEn: language === "en",
+        isBn: false,
+        isEn: true,
         t,
       }}
     >
