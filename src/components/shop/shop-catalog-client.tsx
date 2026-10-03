@@ -269,145 +269,65 @@ export function ShopCatalogClient({
           {/* Right Column: Catalog Toolbar & Products Grid */}
           <div className="flex-1 min-w-0 w-full space-y-4">
             {/* Catalog Toolbar */}
-            <div className="bg-surface-card p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-border-warm shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-              {/* Left: Filter Button (< xl) & Active Filter Chips */}
-              <div className="flex items-center flex-wrap gap-2">
-                {/* Mobile / Tablet Filter Button (Visible on < xl) */}
-                <button
-                  type="button"
-                  onClick={() => setIsMobileFilterOpen(true)}
-                  className="xl:hidden flex items-center gap-1.5 py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
-                  aria-label={isEn ? "Open filters modal" : "ফিল্টার খুলুন"}
-                >
-                  <span className="material-symbols-outlined text-[18px]">tune</span>
-                  <span>{isEn ? "Filters" : "ফিল্টার"}</span>
-                  {totalActiveFilters > 0 && (
-                    <span className="w-4.5 h-4.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
-                      {totalActiveFilters}
-                    </span>
-                  )}
-                </button>
-
-                {/* Active Category Chip */}
-                {activeCategory !== "all" && activeCategoryObj && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20">
-                    <span>{isEn ? activeCategoryObj.name : activeCategoryObj.nameBn}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectCategory("all")}
-                      aria-label="Remove category filter"
-                      className="hover:text-red-500 rounded-full p-0.5"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">close</span>
-                    </button>
-                  </span>
-                )}
-
-                {/* Active Search Chip */}
-                {searchQuery && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20">
-                    <span>&ldquo;{searchQuery}&rdquo;</span>
-                    <button
-                      type="button"
-                      onClick={handleClearSearch}
-                      aria-label="Remove search query"
-                      className="hover:text-red-500 rounded-full p-0.5"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">close</span>
-                    </button>
-                  </span>
-                )}
-
-                {/* In Stock Only Chip */}
-                {inStockOnly && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-leaf/10 text-success-leaf font-bold text-xs border border-success-leaf/20">
-                    <span>{isEn ? "In Stock Only" : "স্টকে আছে"}</span>
-                    <button
-                      type="button"
-                      onClick={() => setInStockOnly(false)}
-                      aria-label="Remove stock filter"
-                      className="hover:text-red-500 rounded-full p-0.5"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">close</span>
-                    </button>
-                  </span>
-                )}
-
-                {/* Price Range Chip */}
-                {priceRange !== "all" && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20">
-                    <span>
-                      {priceRange === "under-1000"
-                        ? isEn ? "Under ৳1,000" : "৳১,০০০ এর নিচে"
-                        : priceRange === "1000-2000"
-                        ? isEn ? "৳1,000 - ৳2,000" : "৳১,০০০ - ৳২,০০০"
-                        : isEn ? "৳2,000+" : "৳২,০০০+"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setPriceRange("all")}
-                      aria-label="Remove price filter"
-                      className="hover:text-red-500 rounded-full p-0.5"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">close</span>
-                    </button>
-                  </span>
-                )}
-
+            <div className="flex items-center gap-2 sm:gap-3.5 w-full">
+              {/* Left: Filter Button (< xl) with active count badge */}
+              <button
+                type="button"
+                onClick={() => setIsMobileFilterOpen(true)}
+                className="xl:hidden flex items-center gap-1.5 py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
+                aria-label={isEn ? "Open filters modal" : "ফিল্টার খুলুন"}
+              >
+                <span className="material-symbols-outlined text-[18px]">tune</span>
+                <span className="hidden xs:inline sm:inline">{isEn ? "Filters" : "ফিল্টার"}</span>
                 {totalActiveFilters > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleResetAllFilters}
-                    className="text-xs text-muted-olive hover:text-red-600 font-semibold underline transition-colors cursor-pointer px-1"
-                  >
-                    {isEn ? "Clear all" : "সব মুছুন"}
-                  </button>
+                  <span className="w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                    {totalActiveFilters}
+                  </span>
                 )}
+              </button>
+
+              {/* Center: Search Bar filling all available space */}
+              <div className="flex-1 min-w-0">
+                <ShopSearchAutocomplete
+                  products={initialProducts}
+                  categories={categories}
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  onSearchSubmit={handleSearchSubmit}
+                />
               </div>
 
-              {/* Right: Search Bar & Sorting Select side-by-side */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 ml-auto w-full md:w-auto flex-1 md:justify-end">
-                <div className="w-full sm:w-72 md:w-80 lg:w-96 xl:w-[420px]">
-                  <ShopSearchAutocomplete
-                    products={initialProducts}
-                    categories={categories}
-                    searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    onSearchSubmit={handleSearchSubmit}
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0 justify-between sm:justify-start">
-                  <span className="hidden sm:inline text-xs font-semibold text-muted-olive shrink-0">
-                    {isEn ? "Sort by:" : "বাছাই:"}
+              {/* Right: Sorting Select (Visible on sm+ devices; on mobile it is inside the Filters drawer) */}
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
+                <span className="hidden md:inline text-xs font-semibold text-muted-olive shrink-0">
+                  {isEn ? "Sort by:" : "বাছাই:"}
+                </span>
+                <div className="relative min-w-[130px] sm:min-w-[150px]">
+                  <select
+                    id="sortProducts"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="w-full appearance-none bg-surface-card hover:bg-surface-container px-2.5 sm:px-3 py-1.5 sm:py-2 pr-7 sm:pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
+                  >
+                    <option value="default">
+                      {isEn ? "Default Sorting" : "ডিফল্ট বাছাই"}
+                    </option>
+                    <option value="popular">
+                      {isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে"}
+                    </option>
+                    <option value="price-asc">
+                      {isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}
+                    </option>
+                    <option value="price-desc">
+                      {isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}
+                    </option>
+                    <option value="newest">
+                      {isEn ? "New Arrivals" : "নতুন সংকলন"}
+                    </option>
+                  </select>
+                  <span className="material-symbols-outlined absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
+                    expand_more
                   </span>
-                  <div className="relative min-w-[130px] sm:min-w-[150px] w-full sm:w-auto">
-                    <select
-                      id="sortProducts"
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value)}
-                      className="w-full appearance-none bg-surface-subtle hover:bg-surface-container px-3 py-1.5 sm:py-2 pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
-                    >
-                      <option value="default">
-                        {isEn ? "Default Sorting" : "ডিফল্ট বাছাই"}
-                      </option>
-                      <option value="popular">
-                        {isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে"}
-                      </option>
-                      <option value="price-asc">
-                        {isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}
-                      </option>
-                      <option value="price-desc">
-                        {isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}
-                      </option>
-                      <option value="newest">
-                        {isEn ? "New Arrivals" : "নতুন সংকলন"}
-                      </option>
-                    </select>
-                    <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
-                      expand_more
-                    </span>
-                  </div>
                 </div>
               </div>
             </div>
