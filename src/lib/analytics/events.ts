@@ -9,8 +9,8 @@ import { Order } from "@/types/order";
 export const analytics = {
   viewContent: (product: Product) => {
     event("ViewContent", {
-      content_name: product.nameBn,
-      content_category: product.categoryNameBn,
+      content_name: product.name,
+      content_category: product.categoryName || product.categorySlug,
       content_ids: [product.id, product.sku],
       content_type: "product",
       value: product.price,
@@ -20,8 +20,8 @@ export const analytics = {
 
   addToCart: (product: Product, quantity: number = 1) => {
     event("AddToCart", {
-      content_name: product.nameBn,
-      content_category: product.categoryNameBn,
+      content_name: product.name,
+      content_category: product.categoryName || product.categorySlug,
       content_ids: [product.id, product.sku],
       content_type: "product",
       value: product.price * quantity,

@@ -56,15 +56,13 @@ function mapDbRowToProduct(row: any, images: any[] = []): Product {
     slug: row.slug,
     sku: row.sku,
     name: row.name,
-    nameBn: row.name_bn || row.name,
     categorySlug: row.category_slug,
-    categoryNameBn: row.category_name_bn || "Category",
+    categoryName: row.category_name || row.category_name_bn || "Category",
     subCategorySlug: row.subcategory_slug || row.sub_category_slug || undefined,
-    subCategoryName: row.subcategory_name || row.sub_category_name || undefined,
-    subCategoryNameBn: row.subcategory_name_bn || row.sub_category_name_bn || undefined,
-    shortDescriptionBn: row.short_description_bn || "",
-    descriptionBn: row.description_bn || "",
-    careGuideBn: row.care_guide_bn || "",
+    subCategoryName: row.subcategory_name || row.sub_category_name || row.subcategory_name_bn || undefined,
+    shortDescription: row.short_description || row.short_description_bn || "",
+    description: row.description || row.description_bn || "",
+    careGuide: row.care_guide || row.care_guide_bn || "",
     price: Number(row.price),
     compareAtPrice: row.compare_at_price ? Number(row.compare_at_price) : undefined,
     discountBadge: row.discount_badge || undefined,
@@ -79,7 +77,7 @@ function mapDbRowToProduct(row: any, images: any[] = []): Product {
     material: row.material || undefined,
     holderType: row.holder_type || undefined,
     images: productImages,
-    featuresBn: row.features_bn || [
+    features: row.features || row.features_bn || [
       "100% Premium & Safe Material",
       "High Quality Finishing & Long-lasting Durability",
       "BPA-Free & Certified Food-Safe",
@@ -161,11 +159,9 @@ export const productService = {
             list = list.filter(
               (p: Product) =>
                 p.name.toLowerCase().includes(q) ||
-                p.nameBn.toLowerCase().includes(q) ||
                 p.sku.toLowerCase().includes(q) ||
-                p.categoryNameBn.toLowerCase().includes(q) ||
-                (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q)) ||
-                (p.subCategoryNameBn && p.subCategoryNameBn.toLowerCase().includes(q))
+                (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
+                (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q))
             );
           }
 
@@ -199,12 +195,10 @@ export const productService = {
       const q = filters.search.toLowerCase();
       result = result.filter(
         (p) =>
-          p.nameBn.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          p.categoryNameBn.toLowerCase().includes(q) ||
-          (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q)) ||
-          (p.subCategoryNameBn && p.subCategoryNameBn.toLowerCase().includes(q))
+          (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
+          (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q))
       );
     }
     return result;

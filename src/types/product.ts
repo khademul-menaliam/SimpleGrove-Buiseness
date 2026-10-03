@@ -27,17 +27,17 @@ export interface Product {
   slug: string;
   sku: string;
   name: string;
-  nameBn: string;
+  nameBn?: string;
   categorySlug: string;
   categoryName?: string;
-  categoryNameBn: string;
+  categoryNameBn?: string;
   subCategorySlug?: string;
   subCategoryName?: string;
   subCategoryNameBn?: string;
   shortDescription?: string;
-  shortDescriptionBn: string;
+  shortDescriptionBn?: string;
   description?: string;
-  descriptionBn: string;
+  descriptionBn?: string;
   careGuide?: string;
   careGuideBn?: string;
   price: number;
@@ -56,8 +56,9 @@ export interface Product {
   images: ProductImage[];
   specifications: ProductSpecification[];
   features?: string[];
-  featuresBn: string[];
+  featuresBn?: string[];
   reviews?: ProductReview[];
   createdAt: string;
   updatedAt: string;
 }
+

@@ -6,18 +6,15 @@ export const products: Product[] = [
     slug: "anti-colic-thermal-glass-baby-bottle",
     sku: "BC-101",
     name: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
-    nameBn: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
     categorySlug: "baby-care",
     categoryName: "Baby Care & Feeding",
-    categoryNameBn: "Baby Care & Feeding",
     subCategorySlug: "bottles-teats",
     subCategoryName: "Bottles & Teats",
-    subCategoryNameBn: "Bottles & Teats",
-    shortDescriptionBn:
+    shortDescription:
       "100% BPA-free and thermal-resistant borosilicate glass. Anti-colic silicone teat and easy sterilization.",
-    descriptionBn:
+    description:
       "Made of premium borosilicate glass, this anti-colic baby feeding bottle ensures safe nutrition and comfortable feeding. It resists extreme temperatures, is easily sterilized in boiling water, and features a flexible food-grade silicone teat designed to prevent gas and colic.",
-    careGuideBn:
+    careGuide:
       "Sterilize in boiling water for 3-5 minutes before first use. Dishwasher and bottle-warmer safe.",
     price: 1250,
     compareAtPrice: 1650,
@@ -52,7 +49,7 @@ export const products: Product[] = [
       { label: "Temperature Range", value: "-20°C to 150°C" },
       { label: "Certification", value: "BPA-Free, FDA Approved" },
     ],
-    featuresBn: [
+    features: [
       "Medical-grade thermal resistant borosilicate glass",
       "Anti-colic dual air-vent teat technology",
       "Easy to clean & 100% boil-sterilization safe",
@@ -77,18 +74,15 @@ export const products: Product[] = [
     slug: "silicone-suction-bowl-spoon-set",
     sku: "BC-102",
     name: "Food-Grade Silicone Suction Bowl & Soft Spoon Set",
-    nameBn: "Food-Grade Silicone Suction Bowl & Soft Spoon Set",
     categorySlug: "baby-care",
     categoryName: "Baby Care & Feeding",
-    categoryNameBn: "Baby Care & Feeding",
     subCategorySlug: "bowls-plates-cutlery",
     subCategoryName: "Bowls, Plates & Cutlery",
-    subCategoryNameBn: "Bowls, Plates & Cutlery",
-    shortDescriptionBn:
+    shortDescription:
       "Medical-grade silicone with a strong suction base that stays firmly on the table for mess-free meals.",
-    descriptionBn:
+    description:
       "A mess-free solution for baby self-feeding. The strong suction base locks firmly to tables or high-chair trays, preventing spills and flips. The ultra-soft silicone spoon is gentle on sensitive gums and teething toddlers.",
-    careGuideBn:
+    careGuide:
       "Wash with warm water and baby-safe soap. Microwave and dishwasher safe.",
     price: 950,
     compareAtPrice: 1350,
@@ -117,7 +111,7 @@ export const products: Product[] = [
       { label: "Safety", value: "BPA & Phthalate Free, Non-Toxic" },
       { label: "Microwave Safe", value: "Yes (Up to 220°C)" },
     ],
-    featuresBn: [
+    features: [
       "Strong suction base prevents spills and tipping",
       "Ultra-soft spoon safe for sensitive gums",
       "Microwave, dishwasher and freezer friendly",
@@ -142,18 +136,15 @@ export const products: Product[] = [
     slug: "complete-all-in-one-baby-weaning-gift-set",
     sku: "BC-103",
     name: "Complete All-in-One Baby Feeding & Weaning Gift Kit",
-    nameBn: "Complete All-in-One Baby Feeding & Weaning Gift Kit",
     categorySlug: "baby-care",
     categoryName: "Baby Care & Feeding",
-    categoryNameBn: "Baby Care & Feeding",
     subCategorySlug: "weaning-gift-sets",
     subCategoryName: "Weaning & Gift Sets",
-    subCategoryNameBn: "Weaning & Gift Sets",
-    shortDescriptionBn:
+    shortDescription:
       "Includes divided suction plate, bowl, training sippy cup, soft spoon, fork and waterproof catch-all bib.",
-    descriptionBn:
+    description:
       "The ultimate starter gift set for babies starting solid food at 6+ months. Features a 3-compartment suction plate, suction bowl, food catcher bib, straw training cup, and ergonomic fork & spoon.",
-    careGuideBn:
+    careGuide:
       "All pieces are boil-sterilizable and dishwasher safe.",
     price: 2450,
     compareAtPrice: 3200,
@@ -182,7 +173,7 @@ export const products: Product[] = [
       { label: "Age Suitability", value: "6 Months to 4 Years" },
       { label: "Packaging", value: "Premium Gift Box" },
     ],
-    featuresBn: [
+    features: [
       "Complete solution for all weaning and baby feeding stages",
       "Includes divided suction plate and waterproof silicone bib",
       "Encourages independent self-feeding confidence",
@@ -207,18 +198,15 @@ export const products: Product[] = [
     slug: "double-wall-vacuum-insulated-stainless-steel-bottle",
     sku: "DW-201",
     name: "Double-Wall Vacuum Insulated Stainless Steel Bottle (750ml)",
-    nameBn: "Double-Wall Vacuum Insulated Stainless Steel Bottle (750ml)",
     categorySlug: "drinkware",
     categoryName: "Drinkware & Hydration",
-    categoryNameBn: "Drinkware & Hydration",
     subCategorySlug: "insulated-flasks-tumblers",
     subCategoryName: "Insulated Flasks & Tumblers",
-    subCategoryNameBn: "Insulated Flasks & Tumblers",
-    shortDescriptionBn:
+    shortDescription:
       "Keeps drinks 24 hours cold and 12 hours hot. Food-grade 18/8 stainless steel with 100% leakproof lid.",
-    descriptionBn:
+    description:
       "Keep your hydration at the perfect temperature for gym, office, or long road trips. Double-wall vacuum insulation ensures no exterior condensation while keeping iced drinks freezing cold and hot coffee steaming.",
-    careGuideBn:
+    careGuide:
       "Hand wash with warm soapy water. Do not use harsh bleach or chlorine.",
     price: 1350,
     compareAtPrice: 1800,
@@ -247,7 +235,7 @@ export const products: Product[] = [
       { label: "Material", value: "18/8 Pro-Grade Stainless Steel" },
       { label: "Coating", value: "Non-Slip Matte Powder Coat" },
     ],
-    featuresBn: [
+    features: [
       "24 hours cold and 12 hours hot retention",
       "Pro-grade 18/8 food stainless steel with zero flavor transfer",
       "100% leakproof and sweat-free exterior design",
@@ -272,18 +260,15 @@ export const products: Product[] = [
     slug: "ergonomic-sports-hydration-bottle-with-time-marker",
     sku: "DW-202",
     name: "Ergonomic Hydration Sports Bottle with Time Marker (1000ml)",
-    nameBn: "Ergonomic Hydration Sports Bottle with Time Marker (1000ml)",
     categorySlug: "drinkware",
     categoryName: "Drinkware & Hydration",
-    categoryNameBn: "Drinkware & Hydration",
     subCategorySlug: "water-bottles",
     subCategoryName: "Water Bottles",
-    subCategoryNameBn: "Water Bottles",
-    shortDescriptionBn:
+    shortDescription:
       "Motivational time markers to hit daily water intake goals. BPA-free Tritan co-polyester with one-click flip lid.",
-    descriptionBn:
+    description:
       "Stay energized and meet daily hydration goals effortlessly with this motivational time-marker water bottle. Made from durable shatter-resistant Tritan material with zero plastic odor and a quick one-touch open flip cap.",
-    careGuideBn:
+    careGuide:
       "Wash with room temperature water. Do not microwave directly.",
     price: 850,
     compareAtPrice: 1200,
@@ -312,7 +297,7 @@ export const products: Product[] = [
       { label: "Features", value: "Time & Volume Markers, One-Click Open" },
       { label: "Lock System", value: "Leakproof Security Latch" },
     ],
-    featuresBn: [
+    features: [
       "Motivational hourly time markers for healthy hydration",
       "100% BPA-free and odor-free eco-Tritan material",
       "One-click easy flip cap and silicone drinking straw",
@@ -337,18 +322,15 @@ export const products: Product[] = [
     slug: "smart-temperature-display-insulated-thermal-flask",
     sku: "TR-301",
     name: "Smart LED Temperature Display Insulated Thermal Flask (500ml)",
-    nameBn: "Smart LED Temperature Display Insulated Thermal Flask (500ml)",
     categorySlug: "smart-living",
     categoryName: "Smart Living & Gadgets",
-    categoryNameBn: "Smart Living & Gadgets",
     subCategorySlug: "small-electronics",
     subCategoryName: "Small Electronics",
-    subCategoryNameBn: "Small Electronics",
-    shortDescriptionBn:
+    shortDescription:
       "Touch LED display on the lid indicates instant beverage temperature. Medical-grade 316 stainless steel with tea infuser.",
-    descriptionBn:
+    description:
       "Never burn your tongue again. The smart HD touch-LED lid reads liquid temperature in real time. Crafted from premium SUS316 medical-grade stainless steel with an included infuser filter for tea or coffee.",
-    careGuideBn:
+    careGuide:
       "Wipe lid with a damp cloth; do not immerse the LED lid in water for prolonged periods.",
     price: 1150,
     compareAtPrice: 1600,
@@ -377,7 +359,7 @@ export const products: Product[] = [
       { label: "Interior Material", value: "SUS316 Medical Grade Stainless Steel" },
       { label: "Insulation", value: "12 Hours Hot / 24 Hours Cold" },
     ],
-    featuresBn: [
+    features: [
       "Real-time instant liquid temperature display with a gentle touch",
       "SUS316 medical-grade anti-corrosion stainless steel interior",
       "Includes removable stainless steel tea and fruit infuser",
@@ -402,18 +384,15 @@ export const products: Product[] = [
     slug: "portable-rechargeable-mini-blender-for-smoothies",
     sku: "TR-302",
     name: "Multi-Function Portable Rechargeable Mini Blender (400ml)",
-    nameBn: "Multi-Function Portable Rechargeable Mini Blender (400ml)",
     categorySlug: "smart-living",
     categoryName: "Smart Living & Gadgets",
-    categoryNameBn: "Smart Living & Gadgets",
     subCategorySlug: "small-electronics",
     subCategoryName: "Small Electronics",
-    subCategoryNameBn: "Small Electronics",
-    shortDescriptionBn:
+    shortDescription:
       "USB-C rechargeable 6-blade high speed stainless motor for fresh smoothies, baby puree & protein shakes on the go.",
-    descriptionBn:
+    description:
       "Blend fresh smoothies, baby puree, or protein shakes anywhere without needing a wall plug. Features a high-capacity rechargeable battery, 6 stainless steel 3D blades, and magnetic safety protection.",
-    careGuideBn:
+    careGuide:
       "Detach cup to wash after blending. Do not submerge the motorized base under water.",
     price: 1850,
     compareAtPrice: 2500,
@@ -442,7 +421,7 @@ export const products: Product[] = [
       { label: "Blades", value: "6-Leaf 3D Stainless Steel" },
       { label: "Battery", value: "2000mAh High-Capacity Lithium-Ion" },
     ],
-    featuresBn: [
+    features: [
       "Rechargeable from powerbanks, laptops, or car adapters",
       "6 powerful 3D stainless steel vortex blades",
       "Magnetic sensor safety lock mechanism",
@@ -467,18 +446,15 @@ export const products: Product[] = [
     slug: "handcrafted-eco-friendly-living-decor-basket",
     sku: "LF-401",
     name: "Handwoven Eco-Friendly Artisanal Home Storage Basket",
-    nameBn: "Handwoven Eco-Friendly Artisanal Home Storage Basket",
     categorySlug: "artisan-handcraft",
     categoryName: "Artisan & Handcrafted",
-    categoryNameBn: "Artisan & Handcrafted",
     subCategorySlug: "home-accents-decor",
     subCategoryName: "Home Accents & Decor",
-    subCategoryNameBn: "Home Accents & Decor",
-    shortDescriptionBn:
+    shortDescription:
       "100% natural organic fiber, handwoven by skilled local artisans for living room and bedroom organization.",
-    descriptionBn:
+    description:
       "Add natural warmth and organic texture to any living space. Beautifully handwoven by artisan weavers, perfect for storing toys, blankets, towels, or plants.",
-    careGuideBn:
+    careGuide:
       "Wipe dust with a dry cloth. Keep in a dry, ventilated area.",
     price: 1150,
     compareAtPrice: 1550,
@@ -506,7 +482,7 @@ export const products: Product[] = [
       { label: "Use Case", value: "Home Storage & Aesthetic Decor" },
       { label: "Production", value: "Handwoven Artisanal Craft" },
     ],
-    featuresBn: [
+    features: [
       "100% eco-friendly, biodegradable natural material",
       "Combines elegant rustic decor with functional storage",
       "Lightweight yet tightly woven and durable",
@@ -526,3 +502,4 @@ export const products: Product[] = [
     updatedAt: "2026-10-01T00:00:00.000Z",
   },
 ];
+
