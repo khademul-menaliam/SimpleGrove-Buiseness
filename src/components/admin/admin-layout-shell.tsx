@@ -104,6 +104,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
     { href: "/secure-panel", label: "Dashboard", icon: "dashboard", exact: true },
     { href: "/secure-panel/homepage-cms", label: "Homepage CMS", icon: "home_app_logo" },
     { href: "/secure-panel/pages-cms", label: "Pages & Policies", icon: "article" },
+    { href: "/secure-panel/categories", label: "Categories Architecture", icon: "category" },
     { href: "/secure-panel/products", label: "Products Catalog", icon: "inventory_2" },
     {
       href: "/secure-panel/orders",
@@ -120,6 +121,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
     if (pathname === "/secure-panel") return "Dashboard Overview";
     if (pathname.startsWith("/secure-panel/homepage-cms")) return "Homepage Bilingual CMS";
     if (pathname.startsWith("/secure-panel/pages-cms")) return "Pages & Policies CMS";
+    if (pathname.startsWith("/secure-panel/categories")) return "Category & Subcategory Architecture";
     if (pathname.startsWith("/secure-panel/products")) return "Products Catalog & Inventory";
     if (pathname.startsWith("/secure-panel/orders")) return "Customer Orders Manager";
     if (pathname.startsWith("/secure-panel/users")) return "Customer Accounts & Order History";

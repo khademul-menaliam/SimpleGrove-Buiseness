@@ -31,6 +31,9 @@ export interface Product {
   categorySlug: string;
   categoryName?: string;
   categoryNameBn: string;
+  subCategorySlug?: string;
+  subCategoryName?: string;
+  subCategoryNameBn?: string;
   shortDescription?: string;
   shortDescriptionBn: string;
   description?: string;

@@ -271,19 +271,27 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             </Link>
 
             <Link
-              href="/shop?category=trending"
+              href="/shop?category=smart-living"
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
             >
-              <span className="material-symbols-outlined text-[16px]">trending_up</span>
-              <span>Trending Finds</span>
+              <span className="material-symbols-outlined text-[16px]">devices</span>
+              <span>Smart Living & Gadgets</span>
             </Link>
 
             <Link
-              href="/shop?category=lifestyle"
+              href="/shop?category=artisan-handcraft"
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
             >
-              <span className="material-symbols-outlined text-[16px]">home</span>
-              <span>Lifestyle & Decor</span>
+              <span className="material-symbols-outlined text-[16px]">palette</span>
+              <span>Artisan & Handcrafted</span>
+            </Link>
+
+            <Link
+              href="/shop?category=fashion"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
+            >
+              <span className="material-symbols-outlined text-[16px]">checkroom</span>
+              <span>Fashion & Lifestyle</span>
             </Link>
           </div>
         </div>
@@ -292,11 +300,11 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       {/* ========================================================
           FEATURED CATEGORY CARDS SHOWCASE
           ======================================================== */}
-      <section className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">
+      <section id="categories" className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-8">
             <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest">
-              CURATED COLLECTIONS
+              CURATED ARCHITECTURE
             </span>
             <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
               Shop by Category
@@ -306,60 +314,73 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-            {categories.slice(0, 4).map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/shop?category=${cat.slug}`}
-                className="product-item group flex flex-col rounded-2xl bg-surface-card border border-border-warm/70 shadow-2xs hover:shadow-lg transition-all duration-300 overflow-hidden hover:border-bamboo-tan/60"
-              >
-                {/* Category Image Stage (Same 4:3 Aspect Ratio as ProductCard) */}
-                <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
-                  <Image
-                    src={cat.imageUrl}
-                    alt={cat.name}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
-                    {cat.itemCount}+ Items
-                  </span>
-                </div>
-
-                {/* Category Info & CTA Button (Same layout as ProductCard) */}
-                <div className="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2">
-                  <div>
-                    <span className="font-label-sm text-[10px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
-                      CATEGORY
-                    </span>
-                    <h3 className="font-headline-sm text-xs sm:text-[13px] text-primary font-semibold line-clamp-1 leading-snug group-hover:text-success-leaf transition-colors mt-0.5">
-                      {cat.name}
-                    </h3>
-                    <p className="font-body-sm text-[10px] sm:text-[11px] text-muted-olive truncate mt-0.5">
-                      {cat.itemCount} verified products
-                    </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-4">
+            {categories.map((cat) => {
+              const isUpcoming = cat.status === "upcoming";
+              return (
+                <Link
+                  key={cat.id}
+                  href={`/shop?category=${cat.slug}`}
+                  className="product-item group flex flex-col rounded-2xl bg-surface-card border border-border-warm/70 shadow-2xs hover:shadow-lg transition-all duration-300 overflow-hidden hover:border-bamboo-tan/60"
+                >
+                  {/* Category Image Stage (4:3 Aspect Ratio) */}
+                  <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
+                    <Image
+                      src={cat.imageUrl}
+                      alt={cat.name}
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    {isUpcoming ? (
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-amber-500 text-white font-label-sm text-[10px] font-bold shadow-xs">
+                        Upcoming
+                      </span>
+                    ) : (
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] font-bold shadow-xs pointer-events-none">
+                        {cat.itemCount}+ Items
+                      </span>
+                    )}
                   </div>
 
-                  <div>
-                    <div className="w-full py-1.5 sm:py-2 px-3 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold group-hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98">
-                      <span>View Products</span>
-                      <span className="material-symbols-outlined text-[14px]">
-                        arrow_forward
+                  {/* Category Info & CTA Button */}
+                  <div className="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2">
+                    <div>
+                      <span className="font-label-sm text-[10px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
+                        {isUpcoming ? "COMING SOON" : "CATEGORY"}
                       </span>
+                      <h3 className="font-headline-sm text-xs sm:text-[13px] text-primary font-semibold line-clamp-1 leading-snug group-hover:text-success-leaf transition-colors mt-0.5">
+                        {cat.name}
+                      </h3>
+                      <p className="font-body-sm text-[10px] text-muted-olive truncate mt-0.5">
+                        {cat.subcategories?.length || 0} subcategories
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className={`w-full py-1.5 sm:py-2 px-3 rounded-lg font-label-md text-[11px] sm:text-xs font-semibold transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98 ${
+                        isUpcoming
+                          ? "bg-amber-100 text-amber-900 group-hover:bg-amber-200"
+                          : "bg-primary-container text-on-primary group-hover:bg-success-leaf"
+                      }`}>
+                        <span>{isUpcoming ? "Preview" : "Explore"}</span>
+                        <span className="material-symbols-outlined text-[14px]">
+                          arrow_forward
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="mt-8 text-center">
             <Link
-              href="/shop#categories"
+              href="/shop"
               className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-card border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
             >
-              <span>Explore All Categories</span>
+              <span>Explore All Products</span>
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </Link>
           </div>

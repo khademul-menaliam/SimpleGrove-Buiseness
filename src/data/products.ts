@@ -8,7 +8,11 @@ export const products: Product[] = [
     name: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
     nameBn: "অ্যান্টি-কোলিক থার্মাল গ্লাস বেবি ফিডিং বোতল (২৪০ মিলি)",
     categorySlug: "baby-care",
+    categoryName: "Baby Care & Feeding",
     categoryNameBn: "বেবি কেয়ার ও ফিডিং",
+    subCategorySlug: "bottles-teats",
+    subCategoryName: "Bottles & Teats",
+    subCategoryNameBn: "ফিডিং বোতল ও টিট",
     shortDescriptionBn:
       "১০০% বিপিএ-মুক্ত ও থার্মাল-রেজিস্ট্যান্ট বোরোসিলিকেট গ্লাস। অ্যান্টি-কোলিক সিলিকন নিপল ও সহজ স্টেরিলাইজেশন।",
     descriptionBn:
@@ -75,7 +79,11 @@ export const products: Product[] = [
     name: "Food-Grade Silicone Suction Bowl & Soft Spoon Set",
     nameBn: "নন-স্লিপ ফুড-গ্রেড সিলিকন বেবি বোল ও সফট চামচ সেট",
     categorySlug: "baby-care",
+    categoryName: "Baby Care & Feeding",
     categoryNameBn: "বেবি কেয়ার ও ফিডিং",
+    subCategorySlug: "bowls-plates-cutlery",
+    subCategoryName: "Bowls, Plates & Cutlery",
+    subCategoryNameBn: "বোল, প্লেট ও চামচ",
     shortDescriptionBn:
       "মেডিকেল গ্রেড সিলিকন। স্ট্রং সাকশন বেস টেবিলের সাথে শক্তভাবে আটকে থাকে, খাবার ছিটকে পড়ার ভয় নেই।",
     descriptionBn:
@@ -136,7 +144,11 @@ export const products: Product[] = [
     name: "Complete All-in-One Baby Feeding & Weaning Gift Kit",
     nameBn: "অল-ইন-ওয়ান বেবি উইনিং ও ফিডিং গিফট সেট (৬ পিস)",
     categorySlug: "baby-care",
+    categoryName: "Baby Care & Feeding",
     categoryNameBn: "বেবি কেয়ার ও ফিডিং",
+    subCategorySlug: "weaning-gift-sets",
+    subCategoryName: "Weaning & Gift Sets",
+    subCategoryNameBn: "উইনিং ও কম্বো গিফট সেট",
     shortDescriptionBn:
       "সিলিকন প্লেট, বোল, স্লিপার কাপ, নরম চামচ ও অ্যাডজাস্টেবল বিব সহ নতুন মা-বাবার জন্য পারফেক্ট কমপ্লিট সেট।",
     descriptionBn:
@@ -197,7 +209,11 @@ export const products: Product[] = [
     name: "Double-Wall Vacuum Insulated Stainless Steel Bottle (750ml)",
     nameBn: "ডাবল-ওয়াল ভ্যাকুয়াম ইনসুলেটেড স্টেইনলেস স্টিল বোতল (৭৫০ মিলি)",
     categorySlug: "drinkware",
-    categoryNameBn: "ওয়াটার বটল ও ড্রিংকওয়্যার",
+    categoryName: "Drinkware & Hydration",
+    categoryNameBn: "ড্রিংকওয়্যার ও হাইড্রেশন",
+    subCategorySlug: "insulated-flasks-tumblers",
+    subCategoryName: "Insulated Flasks & Tumblers",
+    subCategoryNameBn: "ইনসুলেটেড ফ্লাস্ক ও টাম্বলার",
     shortDescriptionBn:
       "২৪ ঘণ্টা ঠান্ডা ও ১২ ঘণ্টা গরম রাখার ক্ষমতা। ফুড-গ্রেড ১৮/৮ স্টেইনলেস স্টিল ও ১০০% লিকপ্রুফ ক্যাপ।",
     descriptionBn:
@@ -258,7 +274,11 @@ export const products: Product[] = [
     name: "Ergonomic Hydration Sports Bottle with Time Marker (1000ml)",
     nameBn: "টাইম মার্কার সহ স্পোর্টস হাইড্রেশন ওয়াটার বটল (১ লিটার)",
     categorySlug: "drinkware",
-    categoryNameBn: "ওয়াটার বটল ও ড্রিংকওয়্যার",
+    categoryName: "Drinkware & Hydration",
+    categoryNameBn: "ড্রিংকওয়্যার ও হাইড্রেশন",
+    subCategorySlug: "water-bottles",
+    subCategoryName: "Water Bottles",
+    subCategoryNameBn: "ওয়াটার বটল",
     shortDescriptionBn:
       "সারাদিন সঠিক পরিমাণ পানি পানের রিমাইন্ডার মার্কার যুক্ত। ট্রাইটান বিপিএ-মুক্ত ম্যাটেরিয়াল ও ওয়ান-ক্লিক ফ্লিপ লিড।",
     descriptionBn:
@@ -318,8 +338,12 @@ export const products: Product[] = [
     sku: "TR-301",
     name: "Smart LED Temperature Display Insulated Thermal Flask (500ml)",
     nameBn: "স্মার্ট এলইডি টেম্পারেচার ডিসপ্লে ইনসুলেটেড থার্মাল ফ্লাস্ক (৫০০ মিলি)",
-    categorySlug: "trending",
-    categoryNameBn: "ট্রেন্ডিং ও স্মার্ট গ্যাজেট",
+    categorySlug: "smart-living",
+    categoryName: "Smart Living & Gadgets",
+    categoryNameBn: "স্মার্ট লিভিং ও গ্যাজেট",
+    subCategorySlug: "small-electronics",
+    subCategoryName: "Small Electronics",
+    subCategoryNameBn: "স্মার্ট ইলেকট্রনিক্স",
     shortDescriptionBn:
       "ঢাকনায় আলতো স্পর্শেই পানির সঠিক তাপমাত্রা প্রদর্শন করে। ব্যাটারি পরিবর্তনের ঝামেলামুক্ত ও চমৎকার স্টাইলিশ ডিজাইন।",
     descriptionBn:
@@ -379,8 +403,12 @@ export const products: Product[] = [
     sku: "TR-302",
     name: "Multi-Function Portable Rechargeable Mini Blender (400ml)",
     nameBn: "পোর্টেবল রিচার্জেবল মিনি জুসার ও স্মুদি ব্লেন্ডার (৪০০ মিলি)",
-    categorySlug: "trending",
-    categoryNameBn: "ট্রেন্ডিং ও স্মার্ট গ্যাজেট",
+    categorySlug: "smart-living",
+    categoryName: "Smart Living & Gadgets",
+    categoryNameBn: "স্মার্ট লিভিং ও গ্যাজেট",
+    subCategorySlug: "small-electronics",
+    subCategoryName: "Small Electronics",
+    subCategoryNameBn: "স্মার্ট ইলেকট্রনিক্স",
     shortDescriptionBn:
       "ইউএসবি-সি রিচার্জেবল ও ৬-ব্লেড হাই-স্পিড স্টেইনলেস মোটর। জিম স্মুদি, বেবি ফুড ও ফ্রুট জুসের জন্য পারফেক্ট।",
     descriptionBn:
@@ -426,7 +454,7 @@ export const products: Product[] = [
         author: "ফাহমিদা আক্তার",
         location: "উত্তরা, ঢাকা",
         rating: 5,
-        comment: "বাবুর ফ্রুট পিউরি ও মিল্কশেক বানাতে আমার প্রতিদিনের সঙ্গী। খুব দ্রুত কাজ করে ও ধোয়াও খুব সহজ।",
+        comment: " বাবুর ফ্রুট পিউরি ও মিল্কশেক বানাতে আমার প্রতিদিনের সঙ্গী। খুব দ্রুত কাজ করে ও ধোয়াও খুব সহজ।",
         createdAt: "২০২৬-০৮-২৯",
         verifiedPurchase: true,
       },
@@ -440,8 +468,12 @@ export const products: Product[] = [
     sku: "LF-401",
     name: "Handwoven Eco-Friendly Artisanal Home Storage Basket",
     nameBn: "হস্তনির্মিত পরিবেশবান্ধব অর্গানাইজার ও স্টোরেজ বাস্কেট",
-    categorySlug: "lifestyle",
-    categoryNameBn: "লাইফস্টাইল ও হোম ডেকর",
+    categorySlug: "artisan-handcraft",
+    categoryName: "Artisan & Handcrafted",
+    categoryNameBn: "আর্টিসান ও হ্যান্ডক্রাফট",
+    subCategorySlug: "home-accents-decor",
+    subCategoryName: "Home Accents & Decor",
+    subCategoryNameBn: "হোম অ্যাকসেন্ট ও সাজসজ্জা",
     shortDescriptionBn:
       "১০০% প্রাকৃতিক উপাদান ও লোকজ কারিগরদের নিখুঁত হাতে বোনা। ড্রয়িংরুম বা বেডরুম অর্গানাইজেশনের নান্দনিক সমাধান।",
     descriptionBn:

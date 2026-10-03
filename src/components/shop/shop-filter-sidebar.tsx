@@ -7,7 +7,8 @@ import { useLanguage } from "@/context/language-context";
 interface ShopFilterSidebarProps {
   categories: Category[];
   activeCategory: string;
-  onSelectCategory: (slug: string) => void;
+  activeSubCategory?: string;
+  onSelectCategory: (categorySlug: string, subCategorySlug?: string) => void;
   inStockOnly: boolean;
   onToggleInStock: () => void;
   priceRange: string;
@@ -21,6 +22,7 @@ interface ShopFilterSidebarProps {
 export function ShopFilterSidebar({
   categories,
   activeCategory,
+  activeSubCategory = "all",
   onSelectCategory,
   inStockOnly,
   onToggleInStock,
@@ -40,16 +42,21 @@ export function ShopFilterSidebar({
     { label: isEn ? "৳2,000 and Above" : "৳২,০০০ ও এর বেশি", value: "2000-plus" },
   ];
 
-  const getCategoryIcon = (slug: string) => {
-    switch (slug) {
+  const getCategoryIcon = (cat: Category) => {
+    if (cat.icon) return cat.icon;
+    switch (cat.slug) {
       case "baby-care":
         return "child_care";
       case "drinkware":
         return "water_bottle";
+      case "smart-living":
       case "trending":
-        return "trending_up";
+        return "devices";
+      case "artisan-handcraft":
+        return "palette";
+      case "fashion":
       case "lifestyle":
-        return "home";
+        return "checkroom";
       default:
         return "category";
     }
@@ -88,11 +95,11 @@ export function ShopFilterSidebar({
         <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
           {isEn ? "Product Categories" : "পণ্য ক্যাটাগরি"}
         </span>
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           {/* All Products Option */}
           <button
             type="button"
-            onClick={() => onSelectCategory("all")}
+            onClick={() => onSelectCategory("all", "all")}
             className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeCategory === "all"
                 ? "bg-primary text-on-primary shadow-xs font-bold"
@@ -117,33 +124,91 @@ export function ShopFilterSidebar({
           {/* Dynamic Categories */}
           {categories.map((cat) => {
             const isSelected = activeCategory === cat.slug;
+            const hasSub = cat.subcategories && cat.subcategories.length > 0;
+            const isUpcoming = cat.status === "upcoming";
+
             return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onSelectCategory(cat.slug)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-primary text-on-primary shadow-xs font-bold"
-                    : "bg-surface-subtle hover:bg-surface-container text-on-surface"
-                }`}
-              >
-                <div className="flex items-center gap-2 truncate pr-2">
-                  <span className="material-symbols-outlined text-[18px]">
-                    {getCategoryIcon(cat.slug)}
-                  </span>
-                  <span className="truncate">{isEn ? cat.name : cat.nameBn}</span>
-                </div>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full shrink-0 ${
+              <div key={cat.id} className="flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => onSelectCategory(cat.slug, "all")}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-white/20 text-white"
-                      : "bg-surface-container text-muted-olive"
+                      ? "bg-primary text-on-primary shadow-xs font-bold"
+                      : "bg-surface-subtle hover:bg-surface-container text-on-surface"
                   }`}
                 >
-                  {cat.itemCount}
-                </span>
-              </button>
+                  <div className="flex items-center gap-2 truncate pr-2">
+                    <span className="material-symbols-outlined text-[18px]">
+                      {getCategoryIcon(cat)}
+                    </span>
+                    <span className="truncate">{isEn ? cat.name : cat.nameBn}</span>
+                    {isUpcoming && (
+                      <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
+                        isSelected ? "bg-white/25 text-white" : "bg-amber-100 text-amber-800"
+                      }`}>
+                        {isEn ? "Soon" : "শীঘ্রই"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className={`text-[11px] px-2 py-0.5 rounded-full ${
+                        isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-surface-container text-muted-olive"
+                      }`}
+                    >
+                      {cat.itemCount}
+                    </span>
+                    {hasSub && (
+                      <span className={`material-symbols-outlined text-[16px] transition-transform ${isSelected ? "rotate-90" : ""}`}>
+                        chevron_right
+                      </span>
+                    )}
+                  </div>
+                </button>
+
+                {/* Subcategories Accordion List */}
+                {isSelected && hasSub && (
+                  <div className="ml-4 pl-3 border-l-2 border-primary/30 my-1.5 space-y-1 animate-in fade-in slide-in-from-top-1 duration-200">
+                    <button
+                      type="button"
+                      onClick={() => onSelectCategory(cat.slug, "all")}
+                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                        activeSubCategory === "all"
+                          ? "bg-primary/10 text-primary font-bold"
+                          : "text-muted-olive hover:text-primary hover:bg-surface-container"
+                      }`}
+                    >
+                      <span>{isEn ? "All Subcategories" : "সকল সাব-ক্যাটাগরি"}</span>
+                      {activeSubCategory === "all" && (
+                        <span className="material-symbols-outlined text-[14px]">check</span>
+                      )}
+                    </button>
+                    {cat.subcategories?.map((sub) => {
+                      const isSubSelected = activeSubCategory === sub.slug;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => onSelectCategory(cat.slug, sub.slug)}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                            isSubSelected
+                              ? "bg-primary/10 text-primary font-bold"
+                              : "text-on-surface-variant hover:text-primary hover:bg-surface-container"
+                          }`}
+                        >
+                          <span className="truncate">{isEn ? sub.name : sub.nameBn}</span>
+                          {isSubSelected && (
+                            <span className="material-symbols-outlined text-[14px]">check</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>

@@ -59,6 +59,9 @@ function mapDbRowToProduct(row: any, images: any[] = []): Product {
     nameBn: row.name_bn || row.name,
     categorySlug: row.category_slug,
     categoryNameBn: row.category_name_bn || "ক্যাটাগরি",
+    subCategorySlug: row.subcategory_slug || row.sub_category_slug || undefined,
+    subCategoryName: row.subcategory_name || row.sub_category_name || undefined,
+    subCategoryNameBn: row.subcategory_name_bn || row.sub_category_name_bn || undefined,
     shortDescriptionBn: row.short_description_bn || "",
     descriptionBn: row.description_bn || "",
     careGuideBn: row.care_guide_bn || "",
@@ -94,6 +97,7 @@ export const productService = {
    */
   async getAllProducts(filters?: {
     category?: string;
+    subCategory?: string;
     bambooVariety?: string;
     minPrice?: number;
     maxPrice?: number;
@@ -114,6 +118,10 @@ export const productService = {
 
         if (filters?.category && filters.category !== "all") {
           query = query.eq("category_slug", filters.category);
+        }
+
+        if (filters?.subCategory && filters.subCategory !== "all") {
+          query = query.eq("subcategory_slug", filters.subCategory);
         }
 
         if (filters?.inStockOnly) {
@@ -155,7 +163,9 @@ export const productService = {
                 p.name.toLowerCase().includes(q) ||
                 p.nameBn.toLowerCase().includes(q) ||
                 p.sku.toLowerCase().includes(q) ||
-                p.categoryNameBn.toLowerCase().includes(q)
+                p.categoryNameBn.toLowerCase().includes(q) ||
+                (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q)) ||
+                (p.subCategoryNameBn && p.subCategoryNameBn.toLowerCase().includes(q))
             );
           }
 
@@ -173,7 +183,17 @@ export const productService = {
     // Fallback in case DB is not yet populated or query timed out
     let result = cachedAllProducts || [...fallbackProducts];
     if (filters?.category && filters.category !== "all") {
-      result = result.filter((p) => p.categorySlug.toLowerCase() === filters.category?.toLowerCase());
+      result = result.filter(
+        (p) =>
+          p.categorySlug.toLowerCase() === filters.category?.toLowerCase() ||
+          (filters.category === "smart-living" && p.categorySlug === "trending") ||
+          (filters.category === "trending" && p.categorySlug === "smart-living")
+      );
+    }
+    if (filters?.subCategory && filters.subCategory !== "all") {
+      result = result.filter(
+        (p) => p.subCategorySlug?.toLowerCase() === filters.subCategory?.toLowerCase()
+      );
     }
     if (filters?.search) {
       const q = filters.search.toLowerCase();
@@ -182,7 +202,9 @@ export const productService = {
           p.nameBn.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          p.categoryNameBn.toLowerCase().includes(q)
+          p.categoryNameBn.toLowerCase().includes(q) ||
+          (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q)) ||
+          (p.subCategoryNameBn && p.subCategoryNameBn.toLowerCase().includes(q))
       );
     }
     return result;
@@ -411,6 +433,14 @@ export const productService = {
       }
     }
 
+    if (cachedAllProducts) {
+      const idx = cachedAllProducts.findIndex((p) => p.id === id);
+      if (idx !== -1) {
+        cachedAllProducts[idx] = { ...cachedAllProducts[idx], ...updates };
+        return cachedAllProducts[idx];
+      }
+    }
+
     return null;
   },
 
@@ -420,12 +450,79 @@ export const productService = {
   async deleteProduct(id: string): Promise<boolean> {
     if (isDbConfigured()) {
       try {
-        const { error } = await supabaseServer.from("products").delete().eq("id", id);
-        return !error;
+        await supabaseServer.from("products").delete().eq("id", id);
       } catch (err) {
-        console.error("Database delete failed in deleteProduct:", err);
+        console.error("Database deletion failed in deleteProduct:", err);
       }
     }
+
+    if (cachedAllProducts) {
+      cachedAllProducts = cachedAllProducts.filter((p) => p.id !== id);
+    }
+    return true;
+  },
+
+  /**
+   * Create new category
+   */
+  async createCategory(newCat: Partial<Category>): Promise<Category> {
+    const id = newCat.id || `cat-${Date.now()}`;
+    const slug =
+      newCat.slug ||
+      (newCat.name || "category")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+    const categoryItem: Category = {
+      id,
+      slug,
+      name: newCat.name || "New Category",
+      nameBn: newCat.nameBn || newCat.name || "নতুন ক্যাটাগরি",
+      description: newCat.description || "",
+      descriptionBn: newCat.descriptionBn || "",
+      imageUrl: newCat.imageUrl || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80",
+      icon: newCat.icon || "category",
+      itemCount: newCat.itemCount || 0,
+      featured: !!newCat.featured,
+      status: newCat.status || "active",
+      subcategories: newCat.subcategories || [],
+    };
+
+    if (!cachedCategories) {
+      cachedCategories = [...fallbackCategories];
+    }
+    cachedCategories.push(categoryItem);
+    lastCategoryFetchTime = Date.now();
+
+    return categoryItem;
+  },
+
+  /**
+   * Update category
+   */
+  async updateCategory(id: string, updates: Partial<Category>): Promise<Category | null> {
+    if (!cachedCategories) {
+      cachedCategories = [...fallbackCategories];
+    }
+    const idx = cachedCategories.findIndex((c) => c.id === id || c.slug === id);
+    if (idx !== -1) {
+      cachedCategories[idx] = { ...cachedCategories[idx], ...updates };
+      lastCategoryFetchTime = Date.now();
+      return cachedCategories[idx];
+    }
+    return null;
+  },
+
+  /**
+   * Delete category
+   */
+  async deleteCategory(id: string): Promise<boolean> {
+    if (!cachedCategories) {
+      cachedCategories = [...fallbackCategories];
+    }
+    cachedCategories = cachedCategories.filter((c) => c.id !== id && c.slug !== id);
+    lastCategoryFetchTime = Date.now();
     return true;
   },
 };

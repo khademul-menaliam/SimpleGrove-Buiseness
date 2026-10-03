@@ -22,10 +22,12 @@ export function ShopCatalogClient({
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
   const initialCategory = searchParams.get("category") || "all";
+  const initialSubCategory = searchParams.get("subCategory") || "all";
   const { isEn } = useLanguage();
 
   const [searchQuery, setSearchQuery] = useState<string>(urlSearch);
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
+  const [activeSubCategory, setActiveSubCategory] = useState<string>(initialSubCategory);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [priceRange, setPriceRange] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
@@ -35,7 +37,7 @@ export function ShopCatalogClient({
 
   // Sync URL helper
   const updateUrl = useCallback(
-    (newSearch: string, newCategory: string) => {
+    (newSearch: string, newCategory: string, newSubCategory: string = "all") => {
       const params = new URLSearchParams(searchParams.toString());
       if (newSearch.trim()) {
         params.set("search", newSearch.trim());
@@ -51,6 +53,12 @@ export function ShopCatalogClient({
         params.delete("category");
       }
 
+      if (newSubCategory && newSubCategory !== "all") {
+        params.set("subCategory", newSubCategory);
+      } else {
+        params.delete("subCategory");
+      }
+
       const queryString = params.toString();
       const newUrl = queryString ? `/shop?${queryString}` : "/shop";
       router.replace(newUrl, { scroll: false });
@@ -61,24 +69,26 @@ export function ShopCatalogClient({
   const handleSearchSubmit = (val: string) => {
     setSearchQuery(val);
     setVisibleCount(12);
-    updateUrl(val, activeCategory);
+    updateUrl(val, activeCategory, activeSubCategory);
   };
 
-  const handleSelectCategory = (catSlug: string) => {
+  const handleSelectCategory = (catSlug: string, subCatSlug: string = "all") => {
     setActiveCategory(catSlug);
+    setActiveSubCategory(subCatSlug);
     setVisibleCount(12);
-    updateUrl(searchQuery, catSlug);
+    updateUrl(searchQuery, catSlug, subCatSlug);
   };
 
   const handleClearSearch = () => {
     setSearchQuery("");
     setVisibleCount(12);
-    updateUrl("", activeCategory);
+    updateUrl("", activeCategory, activeSubCategory);
   };
 
   const handleResetAllFilters = () => {
     setSearchQuery("");
     setActiveCategory("all");
+    setActiveSubCategory("all");
     setInStockOnly(false);
     setPriceRange("all");
     setSortBy("default");
@@ -108,6 +118,8 @@ export function ShopCatalogClient({
           p.sku.toLowerCase().includes(q) ||
           p.categoryNameBn.toLowerCase().includes(q) ||
           (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
+          (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q)) ||
+          (p.subCategoryNameBn && p.subCategoryNameBn.toLowerCase().includes(q)) ||
           (p.descriptionBn && p.descriptionBn.toLowerCase().includes(q)) ||
           (p.description && p.description.toLowerCase().includes(q))
       );
@@ -115,7 +127,12 @@ export function ShopCatalogClient({
 
     // Category filter
     if (activeCategory !== "all") {
-      result = result.filter((p) => p.categorySlug === activeCategory);
+      result = result.filter((p) => p.categorySlug === activeCategory || (activeCategory === "trending" && p.categorySlug === "smart-living"));
+    }
+
+    // Subcategory filter
+    if (activeSubCategory !== "all") {
+      result = result.filter((p) => p.subCategorySlug === activeSubCategory);
     }
 
     // In stock filter
@@ -146,19 +163,22 @@ export function ShopCatalogClient({
     }
 
     return result;
-  }, [initialProducts, searchQuery, activeCategory, inStockOnly, priceRange, sortBy]);
+  }, [initialProducts, searchQuery, activeCategory, activeSubCategory, inStockOnly, priceRange, sortBy]);
 
   // Count active filters (for badge)
   const totalActiveFilters = useMemo(() => {
     let count = 0;
     if (activeCategory !== "all") count += 1;
+    if (activeSubCategory !== "all") count += 1;
     if (inStockOnly) count += 1;
     if (priceRange !== "all") count += 1;
     if (searchQuery.trim()) count += 1;
     return count;
-  }, [activeCategory, inStockOnly, priceRange, searchQuery]);
+  }, [activeCategory, activeSubCategory, inStockOnly, priceRange, searchQuery]);
 
   const activeCategoryObj = categories.find((c) => c.slug === activeCategory);
+  const activeSubCategoryObj = activeCategoryObj?.subcategories?.find((s) => s.slug === activeSubCategory);
+  const isUpcomingCategory = activeCategoryObj?.status === "upcoming";
 
   return (
     <div className="flex flex-col w-full pb-16">
@@ -192,7 +212,7 @@ export function ShopCatalogClient({
           <div>
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-olive mb-0.5"
+              className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-olive mb-0.5 flex-wrap"
             >
               <Link
                 href="/"
@@ -202,14 +222,34 @@ export function ShopCatalogClient({
                 <span>{isEn ? "Home" : "হোম"}</span>
               </Link>
               <span className="opacity-40">/</span>
-              <span className="text-primary font-semibold">
+              <button
+                type="button"
+                onClick={() => handleSelectCategory("all", "all")}
+                className={`hover:text-primary transition-colors cursor-pointer ${
+                  activeCategory === "all" ? "text-primary font-semibold" : ""
+                }`}
+              >
                 {isEn ? "Shop" : "শপ"}
-              </span>
+              </button>
               {activeCategory !== "all" && activeCategoryObj && (
                 <>
                   <span className="opacity-40">/</span>
-                  <span className="text-muted-olive truncate max-w-[100px] sm:max-w-none">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCategory(activeCategory, "all")}
+                    className={`hover:text-primary transition-colors truncate max-w-[120px] sm:max-w-none cursor-pointer ${
+                      activeSubCategory === "all" ? "text-primary font-semibold" : "text-muted-olive"
+                    }`}
+                  >
                     {isEn ? activeCategoryObj.name : activeCategoryObj.nameBn}
+                  </button>
+                </>
+              )}
+              {activeSubCategory !== "all" && activeSubCategoryObj && (
+                <>
+                  <span className="opacity-40">/</span>
+                  <span className="text-primary font-semibold truncate max-w-[120px] sm:max-w-none">
+                    {isEn ? activeSubCategoryObj.name : activeSubCategoryObj.nameBn}
                   </span>
                 </>
               )}
@@ -217,7 +257,7 @@ export function ShopCatalogClient({
                 <>
                   <span className="opacity-40">/</span>
                   <span className="text-muted-olive truncate max-w-[100px] sm:max-w-none">
-                    {isEn ? `"${searchQuery}"` : `"${searchQuery}"`}
+                    {`"${searchQuery}"`}
                   </span>
                 </>
               )}
@@ -225,7 +265,17 @@ export function ShopCatalogClient({
 
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
-                {isEn ? "All Products & Catalog" : "আমাদের সকল পণ্য সংকলন"}
+                {activeSubCategory !== "all" && activeSubCategoryObj
+                  ? isEn
+                    ? activeSubCategoryObj.name
+                    : activeSubCategoryObj.nameBn
+                  : activeCategory !== "all" && activeCategoryObj
+                  ? isEn
+                    ? activeCategoryObj.name
+                    : activeCategoryObj.nameBn
+                  : isEn
+                  ? "All Products & Catalog"
+                  : "আমাদের সকল পণ্য সংকলন"}
               </h1>
               <span className="px-2 py-0.5 rounded-full bg-surface-card font-label-sm text-[10px] sm:text-xs font-semibold text-on-surface inline-flex items-center gap-1 shadow-2xs border border-border-warm shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-success-leaf animate-pulse" />
@@ -235,10 +285,19 @@ export function ShopCatalogClient({
                     : `${filteredProducts.length}টি পণ্য`}
                 </span>
               </span>
+              {isUpcomingCategory && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
+                  {isEn ? "Upcoming Collection" : "শীঘ্রই আসছে"}
+                </span>
+              )}
             </div>
             <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant mt-0.5 line-clamp-1 sm:line-clamp-none">
-              {isEn
-                ? "Thoughtfully curated baby feeding essentials, hydration gear, and lifestyle products."
+              {activeCategoryObj?.description
+                ? isEn
+                  ? activeCategoryObj.description
+                  : activeCategoryObj.descriptionBn
+                : isEn
+                ? "Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products."
                 : "বাচ্চাদের নিরাপদ ফিডিং সেট, প্রিমিয়াম বোতল ও দৈনন্দিন লাইফস্টাইল সমাধান।"}
             </p>
           </div>
@@ -254,6 +313,7 @@ export function ShopCatalogClient({
               <ShopFilterSidebar
                 categories={categories}
                 activeCategory={activeCategory}
+                activeSubCategory={activeSubCategory}
                 onSelectCategory={handleSelectCategory}
                 inStockOnly={inStockOnly}
                 onToggleInStock={() => setInStockOnly((prev) => !prev)}
@@ -336,13 +396,23 @@ export function ShopCatalogClient({
             {filteredProducts.length === 0 ? (
               <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
                 <span className="material-symbols-outlined text-[48px] text-muted-olive">
-                  search_off
+                  {isUpcomingCategory ? "schedule" : "search_off"}
                 </span>
                 <h3 className="font-headline-sm text-lg font-bold text-primary">
-                  {isEn ? "No products found" : "কোনো পণ্য পাওয়া যায়নি"}
+                  {isUpcomingCategory
+                    ? isEn
+                      ? "Upcoming Collection - Launching Soon!"
+                      : "আপকামিং কালেকশন - শীঘ্রই আসছে!"
+                    : isEn
+                    ? "No products found"
+                    : "কোনো পণ্য পাওয়া যায়নি"}
                 </h3>
                 <p className="text-sm text-muted-olive max-w-md">
-                  {searchQuery
+                  {isUpcomingCategory
+                    ? isEn
+                      ? `We are carefully curating products for ${activeCategoryObj?.name}. Stay tuned for the upcoming launch.`
+                      : `আমরা ${activeCategoryObj?.nameBn} ক্যাটাগরির জন্য প্রিমিয়াম পণ্য প্রস্তুত করছি। শীঘ্রই যুক্ত হবে।`
+                    : searchQuery
                     ? isEn
                       ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
                       : `"${searchQuery}" এর সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে বানান পরিবর্তন বা রিসেট করুন।`
@@ -363,7 +433,7 @@ export function ShopCatalogClient({
                     onClick={handleResetAllFilters}
                     className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm cursor-pointer"
                   >
-                    {isEn ? "Reset All Filters" : "সকল ফিল্টার রিসেট করুন"}
+                    {isEn ? "Explore All Products" : "সকল পণ্য দেখুন"}
                   </button>
                 </div>
               </div>
@@ -415,6 +485,7 @@ export function ShopCatalogClient({
         onClose={() => setIsMobileFilterOpen(false)}
         categories={categories}
         activeCategory={activeCategory}
+        activeSubCategory={activeSubCategory}
         onSelectCategory={handleSelectCategory}
         inStockOnly={inStockOnly}
         onToggleInStock={() => setInStockOnly((prev) => !prev)}

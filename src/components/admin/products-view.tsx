@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Product } from "@/types/product";
+import { Category } from "@/types/category";
+import { categories as defaultCategories } from "@/data/categories";
 import { formatPrice } from "@/lib/utils";
 import { useAdmin } from "./admin-context";
 
@@ -12,21 +14,49 @@ interface ProductsViewProps {
 export function ProductsView({ initialProducts }: ProductsViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [categoriesList, setCategoriesList] = useState<Category[]>(defaultCategories);
   const [productSearch, setProductSearch] = useState("");
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
 
+  // Load dynamic categories from API
+  useEffect(() => {
+    fetch("/api/admin/categories")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.categories) {
+          setCategoriesList(data.categories);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const [newProductForm, setNewProductForm] = useState({
     name: "",
+    nameBn: "",
     sku: "",
     categorySlug: "baby-care",
+    subCategorySlug: "bottles-teats",
     price: 990,
     compareAtPrice: 1250,
     stockQuantity: 20,
     bambooVariety: "Medical Grade Silicone",
     isFeatured: true,
   });
+
+  const selectedCategoryObj = categoriesList.find((c) => c.slug === newProductForm.categorySlug);
+  const availableSubcategories = selectedCategoryObj?.subcategories || [];
+
+  const handleCategoryChange = (slug: string) => {
+    const cat = categoriesList.find((c) => c.slug === slug);
+    const firstSub = cat?.subcategories?.[0]?.slug || "";
+    setNewProductForm({
+      ...newProductForm,
+      categorySlug: slug,
+      subCategorySlug: firstSub,
+    });
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -42,10 +72,17 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const catObj = categoriesList.find((c) => c.slug === newProductForm.categorySlug);
+      const subObj = catObj?.subcategories?.find((s) => s.slug === newProductForm.subCategorySlug);
+
       const payload = {
         ...newProductForm,
-        nameBn: newProductForm.name,
-        categoryNameBn: newProductForm.categorySlug,
+        nameBn: newProductForm.nameBn || newProductForm.name,
+        categoryName: catObj?.name || newProductForm.categorySlug,
+        categoryNameBn: catObj?.nameBn || newProductForm.categorySlug,
+        subCategorySlug: newProductForm.subCategorySlug || undefined,
+        subCategoryName: subObj?.name || undefined,
+        subCategoryNameBn: subObj?.nameBn || undefined,
         images: uploadedImageUrl
           ? [{ id: `img-${Date.now()}`, url: uploadedImageUrl, alt: newProductForm.name, isPrimary: true }]
           : [
@@ -100,7 +137,8 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
     return (
       p.name.toLowerCase().includes(query) ||
       p.sku.toLowerCase().includes(query) ||
-      p.categorySlug.toLowerCase().includes(query)
+      p.categorySlug.toLowerCase().includes(query) ||
+      (p.subCategoryName && p.subCategoryName.toLowerCase().includes(query))
     );
   });
 
@@ -110,7 +148,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
         <div>
           <h2 className="font-headline-sm text-lg font-bold text-primary">Products Catalog Manager</h2>
           <p className="text-xs text-muted-olive mt-0.5">
-            Manage inventory, pricing, feature flags, and add new product items.
+            Manage inventory, pricing, feature flags, and add new product items with structured categories.
           </p>
         </div>
 
@@ -131,7 +169,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
           </span>
           <input
             type="text"
-            placeholder="Search products by title, SKU, or category..."
+            placeholder="Search products by title, SKU, category, or subcategory..."
             value={productSearch}
             onChange={(e) => setProductSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
@@ -147,7 +185,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
               <tr>
                 <th className="py-3 px-4">Item</th>
                 <th className="py-3 px-4">SKU</th>
-                <th className="py-3 px-4">Category</th>
+                <th className="py-3 px-4">Category & Subcategory</th>
                 <th className="py-3 px-4">Price</th>
                 <th className="py-3 px-4">Stock</th>
                 <th className="py-3 px-4">Featured</th>
@@ -168,14 +206,24 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                           />
                         )}
                       </div>
-                      <p className="font-bold text-primary">{p.name}</p>
+                      <div>
+                        <p className="font-bold text-primary">{p.name}</p>
+                        <p className="text-[11px] text-muted-olive">{p.nameBn}</p>
+                      </div>
                     </div>
                   </td>
                   <td className="py-3 px-4 font-mono text-[11px]">{p.sku}</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-surface-subtle border border-border-warm font-medium capitalize">
-                      {p.categorySlug.replace(/-/g, " ")}
-                    </span>
+                    <div className="flex flex-col gap-1 items-start">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/10 text-primary border border-primary/20 font-semibold capitalize">
+                        {p.categoryName || p.categorySlug.replace(/-/g, " ")}
+                      </span>
+                      {p.subCategoryName && (
+                        <span className="px-1.5 py-0.2 rounded text-[10px] bg-surface-subtle text-muted-olive border border-border-warm">
+                          ↳ {p.subCategoryName}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3 px-4 font-bold text-primary">{formatPrice(p.price)}</td>
                   <td className="py-3 px-4">
@@ -234,33 +282,79 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             </div>
 
             <form onSubmit={handleCreateProduct} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-primary mb-1">Product Title</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Silicone Baby Feeding Bowl"
-                  value={newProductForm.name}
-                  onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-primary mb-1">Category</label>
-                  <select
-                    value={newProductForm.categorySlug}
-                    onChange={(e) => setNewProductForm({ ...newProductForm, categorySlug: e.target.value })}
+                  <label className="block font-bold text-primary mb-1">Product Title (English) *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Silicone Baby Feeding Bowl"
+                    value={newProductForm.name}
+                    onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })}
                     className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-                  >
-                    <option value="baby-care">Baby Care & Feeding</option>
-                    <option value="drinkware">Hydration & Drinkware</option>
-                    <option value="trending">Smart Lifestyle Gadgets</option>
-                  </select>
+                  />
                 </div>
                 <div>
-                  <label className="block font-bold text-primary mb-1">Selling Price (BDT)</label>
+                  <label className="block font-bold text-primary mb-1">Product Title (বাংলা)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. সিলিকন বেবি ফিডিং বাটি"
+                    value={newProductForm.nameBn}
+                    onChange={(e) => setNewProductForm({ ...newProductForm, nameBn: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Category & Subcategory Selectors */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface-subtle p-3 rounded-xl border border-border-warm/60">
+                <div>
+                  <label className="block font-bold text-primary mb-1">Main Category (Parent) *</label>
+                  <select
+                    value={newProductForm.categorySlug}
+                    onChange={(e) => handleCategoryChange(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-card text-xs font-semibold"
+                  >
+                    {categoriesList.map((cat) => (
+                      <option key={cat.id} value={cat.slug}>
+                        {cat.name} ({cat.nameBn})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-primary mb-1">Child Subcategory</label>
+                  <select
+                    value={newProductForm.subCategorySlug}
+                    onChange={(e) =>
+                      setNewProductForm({ ...newProductForm, subCategorySlug: e.target.value })
+                    }
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-card text-xs"
+                  >
+                    <option value="">-- None / Main Only --</option>
+                    {availableSubcategories.map((sub) => (
+                      <option key={sub.id} value={sub.slug}>
+                        {sub.name} ({sub.nameBn})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-primary mb-1">SKU</label>
+                  <input
+                    type="text"
+                    placeholder="Auto-generated if empty"
+                    value={newProductForm.sku}
+                    onChange={(e) => setNewProductForm({ ...newProductForm, sku: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-primary mb-1">Selling Price (BDT) *</label>
                   <input
                     type="number"
                     required
