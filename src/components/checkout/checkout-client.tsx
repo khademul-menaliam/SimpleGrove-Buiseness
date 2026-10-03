@@ -679,21 +679,28 @@ export function CheckoutClient() {
                     )}
                   </div>
 
-                  <form onSubmit={handleApplyCoupon} className="flex gap-1.5">
+                  <div className="flex gap-1.5">
                     <input
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleApplyCoupon();
+                        }
+                      }}
                       placeholder={appliedCoupon || "BAMBOO50"}
                       className="flex-1 min-w-0 px-2.5 py-1.5 bg-surface-card rounded-lg text-xs font-bold uppercase tracking-wider text-primary border border-border-warm outline-none focus:border-primary transition-colors"
                     />
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => handleApplyCoupon()}
                       className="px-2.5 py-1.5 bg-primary text-on-primary text-xs font-semibold rounded-lg hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
                     >
                       {isEn ? "Apply" : "প্রয়োগ"}
                     </button>
-                  </form>
+                  </div>
 
                   {/* Active Applied Coupon Chip with Quick Remove Button */}
                   {appliedCoupon && discountAmount > 0 ? (
