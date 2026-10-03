@@ -144,18 +144,18 @@ function HeaderContent() {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="h-20 bg-surface/95 backdrop-blur-xl border-b border-border-warm/50">
-        <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div className="h-16 sm:h-20 bg-surface/95 backdrop-blur-xl border-b border-border-warm/50">
+        <div className="h-full max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 flex items-center justify-between gap-1.5 sm:gap-4">
           {/* Left: Mobile Hamburger & Logo */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               type="button"
               aria-label={mobileMenuOpen ? (isEn ? "Close menu" : "মেনু বন্ধ করুন") : (isEn ? "Open menu" : "মেনু খুলুন")}
               aria-expanded={mobileMenuOpen}
-              className="xl:hidden p-2 rounded-lg text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="xl:hidden p-1.5 sm:p-2 rounded-lg text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
-              <span className="material-symbols-outlined text-[24px]">
+              <span className="material-symbols-outlined text-[22px] sm:text-[24px]">
                 {mobileMenuOpen ? "close" : "menu"}
               </span>
             </button>
@@ -163,24 +163,24 @@ function HeaderContent() {
             <Link
               href="/"
               onClick={closeAllMenus}
-              className="flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-primary rounded-lg"
+              className="flex items-center gap-2 group focus:outline-none focus:ring-2 focus:ring-primary rounded-lg"
               aria-label={`${siteConfig.name} Home`}
             >
-              <div className="relative h-10 w-28 sm:w-36 flex items-center">
+              <div className="relative h-8 w-24 sm:h-9 sm:w-32 md:h-10 md:w-36 flex items-center">
                 <Image
                   src={siteConfig.logo.src}
                   alt={siteConfig.logo.alt}
                   fill
                   priority
                   className="object-contain object-left group-hover:scale-105 transition-transform"
-                  sizes="(max-width: 640px) 112px, 144px"
+                  sizes="(max-width: 640px) 96px, 144px"
                 />
               </div>
             </Link>
           </div>
 
           {/* Center: Desktop Navigation Links */}
-          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-1">
+          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-0.5 2xl:gap-1">
             {mainNavigation.map((item) => {
               const active = isNavActive(item.href);
               const isCategory = item.titleBn === "ক্যাটাগরি" || item.href.includes("categories");
@@ -191,14 +191,14 @@ function HeaderContent() {
                   <div key={item.href} className="relative group/category">
                     <Link
                       href="/shop#categories"
-                      className={`px-3 py-2 rounded-lg font-label-lg text-sm transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary inline-flex items-center gap-1 ${
+                      className={`px-2 2xl:px-3 py-1.5 2xl:py-2 rounded-lg font-label-lg text-xs 2xl:text-sm transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary inline-flex items-center gap-1 ${
                         active
                           ? "bg-primary-container text-on-primary font-semibold shadow-sm"
                           : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
                       }`}
                     >
                       <span>{navLabel}</span>
-                      <span className="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover/category:rotate-180">
+                      <span className="material-symbols-outlined text-[16px] 2xl:text-[18px] transition-transform duration-200 group-hover/category:rotate-180">
                         keyboard_arrow_down
                       </span>
                     </Link>
@@ -264,7 +264,7 @@ function HeaderContent() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3 py-2 rounded-lg font-label-lg text-sm transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary ${
+                  className={`px-2 2xl:px-3 py-1.5 2xl:py-2 rounded-lg font-label-lg text-xs 2xl:text-sm transition-all whitespace-nowrap relative focus:outline-none focus:ring-2 focus:ring-primary ${
                     active
                       ? "bg-primary-container text-on-primary font-semibold shadow-sm"
                       : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
@@ -272,7 +272,7 @@ function HeaderContent() {
                 >
                   {navLabel}
                   {item.badge && (
-                    <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold">
+                    <span className="ml-1 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[9px] 2xl:text-[10px] font-bold">
                       {isEn ? (item.badge === "হট ডিল" ? "HOT" : item.badge === "অফার" ? "SALE" : "NEW") : item.badge}
                     </span>
                   )}
@@ -282,20 +282,20 @@ function HeaderContent() {
           </nav>
 
           {/* Right Action Icons */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 shrink-0">
             {/* Search Trigger */}
             <button
               type="button"
               aria-label={isEn ? "Search products" : "পণ্য খুঁজুন"}
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen(!searchOpen)}
-              className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
+              className={`w-8.5 h-8.5 sm:w-9 sm:h-9 2xl:w-10 2xl:h-10 rounded-lg flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
                 searchOpen
                   ? "bg-primary-container text-on-primary"
                   : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
               }`}
             >
-              <span className="material-symbols-outlined text-[22px]">
+              <span className="material-symbols-outlined text-[20px] sm:text-[22px]">
                 {searchOpen ? "close" : "search"}
               </span>
             </button>
@@ -305,12 +305,12 @@ function HeaderContent() {
               aria-label={isEn ? "Wishlist" : "পছন্দের তালিকা (Wishlist)"}
               href="/wishlist"
               onClick={closeAllMenus}
-              className="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 2xl:w-10 2xl:h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               title={isEn ? "Wishlist" : "পছন্দের তালিকা"}
             >
-              <span className="material-symbols-outlined text-[22px]">favorite</span>
+              <span className="material-symbols-outlined text-[20px] sm:text-[22px]">favorite</span>
               {wishlist.length > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] flex items-center justify-center font-bold">
+                <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] sm:text-[10px] flex items-center justify-center font-bold">
                   {wishlist.length}
                 </span>
               )}
@@ -321,17 +321,21 @@ function HeaderContent() {
               type="button"
               aria-label={isEn ? "Open shopping cart" : "শপিং কার্ট খুলুন"}
               onClick={() => setIsCartOpen(true)}
-              className="relative w-10 h-10 md:w-auto md:px-3 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+              className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 md:w-auto md:px-2.5 2xl:px-3 md:h-9 2xl:h-10 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[22px] md:text-[20px] text-primary">
+              <span className="material-symbols-outlined text-[20px] sm:text-[22px] md:text-[20px] text-primary">
                 shopping_bag
               </span>
               {itemCount > 0 && (
-                <span className="md:hidden absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] flex items-center justify-center font-bold shadow-xs">
+                <span className="md:hidden absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] sm:text-[10px] flex items-center justify-center font-bold shadow-xs">
                   {itemCount}
                 </span>
               )}
-              <span className="hidden md:inline font-label-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
+              {/* Short Cart text on md-xl, Full price text on 2xl */}
+              <span className="hidden md:inline 2xl:hidden font-label-lg text-xs font-semibold whitespace-nowrap">
+                Cart ({itemCount})
+              </span>
+              <span className="hidden 2xl:inline font-label-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
                 {isEn ? `Cart (${itemCount}) / ${formatPrice(subtotal, { locale: language })}` : `কার্ট (${itemCount}) / ${formatPrice(subtotal, { locale: language })}`}
               </span>
             </button>
@@ -343,12 +347,12 @@ function HeaderContent() {
                 title={isEn ? `Account: ${user.name}` : `অ্যাকাউন্ট: ${user.name}`}
                 aria-label={isEn ? "My Account" : "আমার অ্যাকাউন্ট"}
                 onClick={closeAllMenus}
-                className="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="relative h-8.5 sm:h-9 2xl:h-10 px-2 sm:px-2.5 2xl:px-3 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary shrink-0"
               >
-                <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-primary shrink-0">
+                <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary shrink-0">
                   account_circle
                 </span>
-                <span className="inline text-[11px] sm:text-xs max-w-[65px] sm:max-w-[100px] truncate">
+                <span className="hidden sm:inline text-[11px] sm:text-xs max-w-[65px] 2xl:max-w-[100px] truncate">
                   {user.name.split(" ")[0]}
                 </span>
               </Link>
@@ -358,12 +362,12 @@ function HeaderContent() {
                 onClick={() => openAuthModal("login")}
                 title={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
                 aria-label={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
-                className="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                className="relative h-8.5 sm:h-9 2xl:h-10 px-2 sm:px-2.5 2xl:px-3 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
               >
-                <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-primary shrink-0">
+                <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary shrink-0">
                   person
                 </span>
-                <span className="inline text-[11px] sm:text-xs whitespace-nowrap">
+                <span className="hidden sm:inline text-[11px] sm:text-xs whitespace-nowrap">
                   {isEn ? "Log In" : "লগইন"}
                 </span>
               </button>
