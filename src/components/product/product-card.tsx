@@ -17,7 +17,24 @@ export function ProductCard({ product }: { product: Product }) {
   const isWish = isInWishlist(product.id);
 
   const productName = isEn ? product.name : product.nameBn;
-  const categoryName = isEn ? (product.categoryName || product.categoryNameBn) : product.categoryNameBn;
+  const categoryName = isEn
+    ? product.categoryName ||
+      (product.categorySlug === "baby-care"
+        ? "Baby Care"
+        : product.categorySlug === "drinkware"
+        ? "Drinkware & Flasks"
+        : product.categorySlug === "trending"
+        ? "Trending Gadgets"
+        : "Lifestyle & Home")
+    : product.categoryNameBn;
+
+  const discountBadgeText = React.useMemo(() => {
+    if (product.compareAtPrice && product.compareAtPrice > product.price) {
+      const diff = product.compareAtPrice - product.price;
+      return isEn ? `Save ৳${diff}` : `ছাড় ৳${diff}!`;
+    }
+    return product.discountBadge || null;
+  }, [product, isEn]);
 
   const handleDirectOrder = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -48,8 +65,8 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <div className="product-item group flex flex-col rounded-2xl bg-surface-card border border-border-warm/70 shadow-2xs hover:shadow-lg transition-all duration-300 overflow-hidden hover:border-bamboo-tan/60">
-      {/* Product Image Stage */}
-      <div className="relative aspect-square bg-surface-container overflow-hidden">
+      {/* Product Image Stage (Compact 4:3 Aspect Ratio) */}
+      <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
         <Link
           href={`/products/${product.slug}`}
           onClick={handleProductClick}
@@ -70,9 +87,9 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-neutral-800 text-white font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
             {isEn ? "Out of Stock" : "স্টক আউট"}
           </span>
-        ) : product.discountBadge ? (
+        ) : discountBadgeText ? (
           <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
-            {product.discountBadge}
+            {discountBadgeText}
           </span>
         ) : null}
 
@@ -98,9 +115,9 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Product Info & Actions */}
-      <div className="p-3 sm:p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+      <div className="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2">
         <div>
-          <span className="font-label-sm text-[10px] sm:text-[11px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
+          <span className="font-label-sm text-[10px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
             {categoryName}
           </span>
           <Link
@@ -108,13 +125,13 @@ export function ProductCard({ product }: { product: Product }) {
             onClick={handleProductClick}
             className="block focus:outline-none focus:underline mt-0.5"
           >
-            <h3 className="font-headline-sm text-xs sm:text-sm text-primary font-semibold line-clamp-2 leading-snug hover:text-success-leaf transition-colors min-h-[2rem] sm:min-h-[2.3rem]">
+            <h3 className="font-headline-sm text-xs sm:text-[13px] text-primary font-semibold line-clamp-2 leading-snug hover:text-success-leaf transition-colors min-h-[2rem] sm:min-h-[2.1rem]">
               {productName}
             </h3>
           </Link>
 
           {/* Ratings */}
-          <div className="flex items-center gap-1 mt-1">
+          <div className="flex items-center gap-1 mt-0.5">
             <div className="flex items-center text-bamboo-tan" aria-label={`Rating: ${product.rating} out of 5`}>
               {[...Array(5)].map((_, i) => (
                 <span
@@ -135,7 +152,7 @@ export function ProductCard({ product }: { product: Product }) {
                 </span>
               ))}
             </div>
-            <span className="font-body-sm text-[11px] text-muted-olive">
+            <span className="font-body-sm text-[10px] sm:text-[11px] text-muted-olive">
               ({product.reviewCount})
             </span>
           </div>
@@ -143,7 +160,7 @@ export function ProductCard({ product }: { product: Product }) {
 
         <div>
           {/* Price */}
-          <div className="flex items-baseline gap-1.5 mb-2.5">
+          <div className="flex items-baseline gap-1.5 mb-1.5">
             <span className="font-price-lg text-sm sm:text-base text-primary font-bold">
               {formatPrice(product.price, { locale: language })}
             </span>
@@ -160,7 +177,7 @@ export function ProductCard({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="col-span-4 py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98 cursor-pointer"
+                className="col-span-4 py-1.5 sm:py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98 cursor-pointer"
               >
                 <span>{isEn ? "Buy Now" : "এখনই কিনুন"}</span>
                 <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
@@ -171,7 +188,7 @@ export function ProductCard({ product }: { product: Product }) {
                 type="button"
                 aria-label={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
                 onClick={handleQuickAdd}
-                className={`col-span-1 py-2 rounded-lg transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
+                className={`col-span-1 py-1.5 sm:py-2 rounded-lg transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
                   isAdded
                     ? "bg-success-leaf text-white border-success-leaf shadow-xs scale-105"
                     : "bg-surface-container text-primary hover:bg-surface-container-high border-border-warm/60"
@@ -188,7 +205,7 @@ export function ProductCard({ product }: { product: Product }) {
               <button
                 type="button"
                 disabled
-                className="w-full py-2 px-2 rounded-lg bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 font-label-md text-[11px] sm:text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-1"
+                className="w-full py-1.5 sm:py-2 px-2 rounded-lg bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 font-label-md text-[11px] sm:text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-1"
               >
                 <span className="material-symbols-outlined text-[14px]">
                   block

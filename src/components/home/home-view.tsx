@@ -36,6 +36,12 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
     return products.filter((p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge);
   }, [products]);
 
+  const comboProducts = useMemo(() => {
+    return products
+      .filter((p) => (p.compareAtPrice && p.compareAtPrice - p.price >= 400) || p.isBestSeller)
+      .slice(0, 4);
+  }, [products]);
+
   const trendingProducts = useMemo(() => {
     return products.filter((p) => p.isFeatured || p.isBestSeller || p.rating >= 4.8);
   }, [products]);
@@ -158,7 +164,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             <div className="md:col-span-5 relative">
               {heroFeaturedProduct ? (
                 <div className="relative rounded-2xl overflow-hidden bg-surface-card border border-border-warm shadow-xl p-3 sm:p-4 flex flex-col gap-3 group">
-                  <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-surface-container">
+                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-surface-container">
                     <Image
                       src={heroFeaturedProduct.images[0]?.url || hero.imageUrl || "/brand/logo.svg"}
                       alt={heroFeaturedProduct.name}
@@ -169,7 +175,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                     />
                     {heroFeaturedProduct.discountBadge && (
                       <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-bold text-[11px] shadow-xs">
-                        {heroFeaturedProduct.discountBadge}
+                        Save ৳{(heroFeaturedProduct.compareAtPrice || 1650) - heroFeaturedProduct.price}
                       </span>
                     )}
                     <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold">
@@ -180,7 +186,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                   <div className="flex flex-col gap-2 p-1">
                     <div>
                       <span className="text-[10px] font-bold text-muted-olive uppercase tracking-wider">
-                        {heroFeaturedProduct.categoryName}
+                        {heroFeaturedProduct.categoryName || "Baby Care"}
                       </span>
                       <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary line-clamp-1 mt-0.5">
                         {heroFeaturedProduct.name}
@@ -217,11 +223,11 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       {/* ========================================================
           CATEGORY QUICK-JUMP CHIPS BAR
           ======================================================== */}
-      <section className="w-full bg-surface-card py-3 border-b border-border-warm sticky top-20 z-20 shadow-xs">
+      <section className="w-full bg-surface-card py-3 border-b border-border-warm sticky top-16 sm:top-20 z-20 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
             <span className="text-xs font-bold text-muted-olive uppercase tracking-wider shrink-0 hidden sm:inline mr-1">
-              {isEn ? "Quick Categories:" : "ক্যাটাগরি:"}
+              Quick Categories:
             </span>
 
             <Link
@@ -229,7 +235,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[16px]">apps</span>
-              <span>{isEn ? "All Products" : "সকল পণ্য"}</span>
+              <span>All Products</span>
             </Link>
 
             <a
@@ -237,7 +243,15 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-secondary/10 hover:bg-secondary hover:text-on-secondary text-secondary font-bold text-xs transition-all border border-secondary/20 whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[16px]">local_fire_department</span>
-              <span>{isEn ? "Flash Sale" : "ফ্ল্যাশ সেল"}</span>
+              <span>Flash Sale</span>
+            </a>
+
+            <a
+              href="#combo-offers"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 hover:bg-primary hover:text-on-primary text-primary font-bold text-xs transition-all border border-primary/20 whitespace-nowrap"
+            >
+              <span className="material-symbols-outlined text-[16px]">redeem</span>
+              <span>Combo Offers</span>
             </a>
 
             <Link
@@ -245,7 +259,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[16px]">child_care</span>
-              <span>{isEn ? "Baby Care" : "বেবি কেয়ার"}</span>
+              <span>Baby Care</span>
             </Link>
 
             <Link
@@ -253,7 +267,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[16px]">water_bottle</span>
-              <span>{isEn ? "Drinkware & Flasks" : "ড্রিঙ্কওয়্যার ও ফ্লাস্ক"}</span>
+              <span>Drinkware & Flasks</span>
             </Link>
 
             <Link
@@ -261,7 +275,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[16px]">trending_up</span>
-              <span>{isEn ? "Trending Finds" : "ট্রেন্ডিং গ্যাজেট"}</span>
+              <span>Trending Finds</span>
             </Link>
 
             <Link
@@ -269,7 +283,84 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[16px]">home</span>
-              <span>{isEn ? "Lifestyle & Decor" : "লাইফস্টাইল ডেকর"}</span>
+              <span>Lifestyle & Decor</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          FEATURED CATEGORY CARDS SHOWCASE
+          ======================================================== */}
+      <section className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest">
+              CURATED COLLECTIONS
+            </span>
+            <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
+              Shop by Category
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
+              Explore authentic daily lifestyle and baby essentials crafted for safety and style.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+            {categories.slice(0, 4).map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/shop?category=${cat.slug}`}
+                className="product-item group flex flex-col rounded-2xl bg-surface-card border border-border-warm/70 shadow-2xs hover:shadow-lg transition-all duration-300 overflow-hidden hover:border-bamboo-tan/60"
+              >
+                {/* Category Image Stage (Same 4:3 Aspect Ratio as ProductCard) */}
+                <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
+                  <Image
+                    src={cat.imageUrl}
+                    alt={cat.name}
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
+                    {cat.itemCount}+ Items
+                  </span>
+                </div>
+
+                {/* Category Info & CTA Button (Same layout as ProductCard) */}
+                <div className="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2">
+                  <div>
+                    <span className="font-label-sm text-[10px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
+                      CATEGORY
+                    </span>
+                    <h3 className="font-headline-sm text-xs sm:text-[13px] text-primary font-semibold line-clamp-1 leading-snug group-hover:text-success-leaf transition-colors mt-0.5">
+                      {cat.name}
+                    </h3>
+                    <p className="font-body-sm text-[10px] sm:text-[11px] text-muted-olive truncate mt-0.5">
+                      {cat.itemCount} verified products
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="w-full py-1.5 sm:py-2 px-3 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold group-hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98">
+                      <span>View Products</span>
+                      <span className="material-symbols-outlined text-[14px]">
+                        arrow_forward
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-8 text-center">
+            <Link
+              href="/shop#categories"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-card border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
+            >
+              <span>Explore All Categories</span>
+              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </Link>
           </div>
         </div>
@@ -279,211 +370,248 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           2. ⚡ FLASH SALE / HOT DEALS SECTION (WITH COUNTDOWN)
           ======================================================== */}
       {flashSaleProducts.length > 0 && (
-        <section id="flash-sale" className="py-8 sm:py-12 bg-surface-card border-b border-border-warm">
+        <section id="flash-sale" className="py-10 sm:py-14 bg-surface-card border-b border-border-warm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            {/* Header with Title, Countdown & View All */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-border-warm/70">
-              <div className="flex items-center flex-wrap gap-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-secondary text-on-secondary flex items-center justify-center shadow-xs">
-                    <span className="material-symbols-outlined text-[20px]">
-                      local_fire_department
-                    </span>
-                  </div>
-                  <h2 className="font-headline-lg text-lg sm:text-2xl font-bold text-primary tracking-tight">
-                    {isEn ? "Flash Sale & Hot Deals" : "ফ্ল্যাশ সেল ও হট অফার"}
-                  </h2>
-                </div>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span className="font-label-md text-xs font-bold text-secondary uppercase tracking-widest inline-flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px]">local_fire_department</span>
+                LIMITED TIME DISCOUNTS
+              </span>
+              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
+                Flash Sale & Mega Deals
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
+                Exclusive limited-time promotional savings on authentic top-rated essentials.
+              </p>
+              <div className="flex justify-center mt-3">
                 <FlashSaleCountdown />
               </div>
-
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-secondary hover:text-wood-brown transition-colors cursor-pointer"
-              >
-                <span>{isEn ? "View All Flash Deals" : "সকল অফার দেখুন"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </Link>
             </div>
 
             {/* Flash Sale Product Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
               {flashSaleProducts.slice(0, 4).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-secondary text-on-secondary hover:bg-wood-brown font-bold text-xs transition-colors shadow-xs"
+              >
+                <span>View All Flash Deals</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ========================================================
-          3. 🔥 TRENDING & POPULAR PRODUCTS SECTION
+          3. 🎁 COMBO OFFERS & VALUE BUNDLES SECTION
           ======================================================== */}
-      {trendingProducts.length > 0 && (
-        <section className="py-8 sm:py-12 bg-surface-subtle border-b border-border-warm">
+      {comboProducts.length > 0 && (
+        <section id="combo-offers" className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-border-warm/70">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[20px]">
-                    trending_up
-                  </span>
-                </div>
-                <div>
-                  <h2 className="font-headline-lg text-lg sm:text-2xl font-bold text-primary tracking-tight">
-                    {isEn ? "Trending & Best Sellers" : "জনপ্রিয় ও বেস্ট-সেলার পণ্য"}
-                  </h2>
-                </div>
-              </div>
-
-              <Link
-                href="/shop?category=trending"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:text-success-leaf transition-colors cursor-pointer"
-              >
-                <span>{isEn ? "View All Trending" : "সকল ট্রেন্ডিং দেখুন"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </Link>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px]">redeem</span>
+                VALUE BUNDLES & SETS
+              </span>
+              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
+                Combo Offers & Savings Sets
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
+                Curated bundles combining our best essentials with maximum cost savings.
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+              {comboProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/shop?category=combo"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-card border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
+              >
+                <span>View All Combo Offers</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================
+          4. 🔥 TRENDING & POPULAR PRODUCTS SECTION
+          ======================================================== */}
+      {trendingProducts.length > 0 && (
+        <section className="py-10 sm:py-14 bg-surface-card border-b border-border-warm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px]">trending_up</span>
+                MOST POPULAR PICKS
+              </span>
+              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
+                Trending & Best Sellers
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
+                Top-rated daily lifestyle gear backed by verified customer satisfaction.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
               {trendingProducts.slice(0, 4).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/shop?category=trending"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-subtle border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
+              >
+                <span>View All Trending Products</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ========================================================
-          4. 👶 BABY CARE & FEEDING SHOWCASE SECTION
+          5. 👶 BABY CARE & FEEDING SHOWCASE SECTION
           ======================================================== */}
       {babyCareProducts.length > 0 && (
-        <section className="py-8 sm:py-12 bg-surface-card border-b border-border-warm">
+        <section className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-border-warm/70">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-success-leaf/15 text-success-leaf flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[20px]">
-                    child_care
-                  </span>
-                </div>
-                <div>
-                  <h2 className="font-headline-lg text-lg sm:text-2xl font-bold text-primary tracking-tight">
-                    {isEn ? "Baby Care & Feeding Essentials" : "বেবি কেয়ার ও ফিডিং সংকলন"}
-                  </h2>
-                </div>
-              </div>
-
-              <Link
-                href="/shop?category=baby-care"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:text-success-leaf transition-colors cursor-pointer"
-              >
-                <span>{isEn ? "View All Baby Care" : "সকল বেবি কেয়ার দেখুন"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </Link>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span className="font-label-md text-xs font-bold text-success-leaf uppercase tracking-widest inline-flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px]">child_care</span>
+                100% SAFE & TESTED
+              </span>
+              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
+                Baby Care & Feeding Essentials
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
+                Food-grade silicone suction bowls, thermal glass baby bottles, and gentle weaning kits.
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
               {babyCareProducts.slice(0, 4).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/shop?category=baby-care"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-card border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
+              >
+                <span>View All Baby Care</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ========================================================
-          5. 💧 HYDRATION & DRINKWARE SHOWCASE SECTION
+          6. 💧 HYDRATION & DRINKWARE SHOWCASE SECTION
           ======================================================== */}
       {drinkwareProducts.length > 0 && (
-        <section className="py-8 sm:py-12 bg-surface-subtle border-b border-border-warm">
+        <section className="py-10 sm:py-14 bg-surface-card border-b border-border-warm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-border-warm/70">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-bamboo-tan/20 text-wood-brown flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[20px]">
-                    water_bottle
-                  </span>
-                </div>
-                <div>
-                  <h2 className="font-headline-lg text-lg sm:text-2xl font-bold text-primary tracking-tight">
-                    {isEn ? "Hydration & Insulated Drinkware" : "স্মার্ট ফ্লাস্ক ও ওয়াটার বটল"}
-                  </h2>
-                </div>
-              </div>
-
-              <Link
-                href="/shop?category=drinkware"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:text-success-leaf transition-colors cursor-pointer"
-              >
-                <span>{isEn ? "View All Drinkware" : "সকল ড্রিঙ্কওয়্যার দেখুন"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </Link>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px]">water_bottle</span>
+                ALL-DAY TEMPERATURE LOCK
+              </span>
+              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
+                Hydration & Insulated Drinkware
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
+                Vacuum-insulated tumblers, smart temperature flasks, and durable sports bottles.
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
               {drinkwareProducts.slice(0, 4).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/shop?category=drinkware"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-subtle border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
+              >
+                <span>View All Drinkware & Flasks</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ========================================================
-          6. 🏷️ CLEARANCE & SPECIAL SAVINGS SHOWCASE
+          7. 🏷️ CLEARANCE & SPECIAL SAVINGS SHOWCASE
           ======================================================== */}
       {clearanceProducts.length > 0 && (
-        <section className="py-8 sm:py-12 bg-surface-card border-b border-border-warm">
+        <section className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-border-warm/70">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[20px]">
-                    sell
-                  </span>
-                </div>
-                <div>
-                  <h2 className="font-headline-lg text-lg sm:text-2xl font-bold text-primary tracking-tight">
-                    {isEn ? "Clearance & Mega Savings Deals" : "ক্লিয়ারেন্স ও মেগা ডিসকাউন্ট"}
-                  </h2>
-                </div>
-              </div>
-
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-secondary hover:text-wood-brown transition-colors cursor-pointer"
-              >
-                <span>{isEn ? "View All Clearance" : "সকল ক্লিয়ারেন্স দেখুন"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </Link>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span className="font-label-md text-xs font-bold text-secondary uppercase tracking-widest inline-flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px]">sell</span>
+                UNBEATABLE CLEARANCE
+              </span>
+              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
+                Clearance & Mega Savings
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
+                Last chance savings on authentic premium warehouse stock while supplies last.
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
               {clearanceProducts.slice(0, 4).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-card border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
+              >
+                <span>View All Clearance Items</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ========================================================
-          7. 🛍️ ALL PRODUCTS CATALOG WITH "LOAD MORE" (NO PAGINATION)
+          8. 🛍️ ALL PRODUCTS CATALOG WITH "LOAD MORE" (NO PAGINATION)
           ======================================================== */}
       <section id="all-products" className="py-10 sm:py-14 bg-surface-subtle">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-8">
             <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest">
-              {isEn ? "DISCOVER EVERYTHING" : "আমাদের সম্পূর্ণ ক্যাটালগ"}
+              DISCOVER EVERYTHING
             </span>
             <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
-              {isEn ? "Explore All Store Products" : "সকল প্রডাক্ট সংকলন"}
+              Explore All Store Products
             </h2>
             <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
-              {isEn
-                ? "Browse by category and easily load more items without leaving the page."
-                : "ক্যাটাগরি ফিল্টার করুন এবং সহজেই আরো পণ্য লোড করুন।"}
+              Browse by category and easily load more items without leaving the page.
             </p>
           </div>
 
