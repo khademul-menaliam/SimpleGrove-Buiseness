@@ -2,18 +2,16 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/auth-context";
-import { useLanguage } from "@/context/language-context";
 
 interface AuthCardProps {
   onSuccess?: () => void;
-  defaultMode?: "login" | "register";
+  defaultMode?: "login" | "register" | "forgot_password";
 }
 
 export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
   const { login, register, sendOtp } = useAuth();
-  const { isEn } = useLanguage();
 
-  const [mode, setMode] = useState<"login" | "register">(defaultMode);
+  const [mode, setMode] = useState<"login" | "register" | "forgot_password">(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
 
   // Login form state
@@ -28,6 +26,13 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
   const [regPassword, setRegPassword] = useState("");
   const [regConfirmPassword, setRegConfirmPassword] = useState("");
   const [otpCode, setOtpCode] = useState("");
+
+  // Forgot Password state
+  const [forgotStep, setForgotStep] = useState<"email" | "reset">("email");
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotOtpCode, setForgotOtpCode] = useState("");
+  const [forgotNewPassword, setForgotNewPassword] = useState("");
+  const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
 
   // OTP Cooldown & Loading
   const [isSendingOtp, setIsSendingOtp] = useState(false);
@@ -55,11 +60,11 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     setSuccessMessage("");
 
     if (!loginIdentifier.trim()) {
-      setErrorMessage(isEn ? "Please enter your mobile phone number or email." : "অনুগ্রহ করে আপনার মোবাইল নম্বর অথবা ইমেইল দিন।");
+      setErrorMessage("Please enter your mobile phone number or email.");
       return;
     }
     if (!loginPassword) {
-      setErrorMessage(isEn ? "Please enter your password." : "অনুগ্রহ করে পাসওয়ার্ড দিন।");
+      setErrorMessage("Please enter your password.");
       return;
     }
 
@@ -68,45 +73,41 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     setIsLoading(false);
 
     if (result.success) {
-      setSuccessMessage(isEn ? "Logged in successfully! Redirecting..." : "লগইন সফল হয়েছে!");
+      setSuccessMessage("Logged in successfully! Redirecting...");
       if (onSuccess) onSuccess();
     } else {
-      setErrorMessage(result.message || (isEn ? "Invalid credentials." : "ভুল তথ্য দিয়েছেন। আবার চেষ্টা করুন।"));
+      setErrorMessage(result.message || "Invalid credentials. Please try again.");
     }
   };
 
-  // STEP 1: Validate Registration Details & Request Mandatory OTP
+  // REGISTER STEP 1: Request Mandatory OTP
   const handleRequestRegistrationOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
 
     if (!regName.trim()) {
-      setErrorMessage(isEn ? "Please enter your full name." : "অনুগ্রহ করে আপনার পুরো নাম লিখুন।");
+      setErrorMessage("Please enter your full name.");
       return;
     }
-    if (!regPhone.trim() && !regEmail.trim()) {
-      setErrorMessage(isEn ? "Please provide either a mobile phone or email address." : "অনুগ্রহ করে মোবাইল নম্বর অথবা ইমেইল ঠিকানা দিন।");
+    if (!regEmail.trim() || !regEmail.includes("@")) {
+      setErrorMessage("Please provide a valid email address to receive your verification OTP.");
       return;
     }
     if (regPhone.trim() && regPhone.trim().replace(/\D/g, "").length < 11) {
-      setErrorMessage(isEn ? "Please enter a valid 11-digit mobile number." : "অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।");
-      return;
-    }
-    if (regEmail.trim() && !regEmail.includes("@")) {
-      setErrorMessage(isEn ? "Please enter a valid email address." : "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা দিন।");
+      setErrorMessage("Please enter a valid 11-digit mobile number.");
       return;
     }
     if (regPassword.length < 6) {
-      setErrorMessage(isEn ? "Password must be at least 6 characters." : "পাসওয়ার্ড ন্যূনতম ৬ অক্ষরের হতে হবে।");
+      setErrorMessage("Password must be at least 6 characters.");
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      setErrorMessage(isEn ? "Passwords do not match." : "পাসওয়ার্ড দুটি মিলছে না।");
+      setErrorMessage("Passwords do not match.");
       return;
     }
 
-    const targetEmail = regEmail.trim() || `${regPhone.trim().replace(/\D/g, "")}@phone.simplegrove.com`;
+    const targetEmail = regEmail.trim();
 
     setIsSendingOtp(true);
     const result = await sendOtp(targetEmail, regPhone.trim(), "register");
@@ -117,29 +118,29 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
       setOtpCooldown(60);
       setSuccessMessage(
         result.simulated
-          ? (isEn ? "Demo Mode: Verification OTP generated." : "টেস্টিং মোড: ওটিপি কোড জেনারেট হয়েছে।")
-          : (isEn ? `6-digit verification code sent to ${targetEmail}!` : `আপনার ${targetEmail} ঠিকানায় ৬-ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে!`)
+          ? "Demo Mode: Verification OTP generated."
+          : `6-digit verification code sent to ${targetEmail}!`
       );
     } else {
       if (result.cooldownRemaining) {
         setOtpCooldown(result.cooldownRemaining);
       }
-      setErrorMessage(result.message || (isEn ? "Failed to send OTP." : "ওটিপি পাঠাতে সমস্যা হয়েছে।"));
+      setErrorMessage(result.message || "Failed to send OTP.");
     }
   };
 
-  // STEP 2: Submit Registration with Mandatory OTP Code
+  // REGISTER STEP 2: Submit Registration with OTP
   const handleCompleteRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
 
     if (!otpCode.trim() || otpCode.trim().length !== 6) {
-      setErrorMessage(isEn ? "Please enter the 6-digit OTP code." : "অনুগ্রহ করে ৬-ডিজিটের ওটিপি কোডটি লিখুন।");
+      setErrorMessage("Please enter the 6-digit OTP code.");
       return;
     }
 
-    const targetEmail = regEmail.trim() || `${regPhone.trim().replace(/\D/g, "")}@phone.simplegrove.com`;
+    const targetEmail = regEmail.trim();
 
     setIsLoading(true);
     const result = await register({
@@ -152,10 +153,10 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     setIsLoading(false);
 
     if (result.success) {
-      setSuccessMessage(isEn ? "Account registered successfully!" : "অ্যাকাউন্ট তৈরি সফল হয়েছে!");
+      setSuccessMessage("Account registered successfully!");
       if (onSuccess) onSuccess();
     } else {
-      setErrorMessage(result.message || (isEn ? "Registration failed." : "নিবন্ধন ব্যর্থ হয়েছে।"));
+      setErrorMessage(result.message || "Registration failed.");
     }
   };
 
@@ -163,19 +164,101 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     if (otpCooldown > 0) return;
     setErrorMessage("");
     setSuccessMessage("");
-    const targetEmail = regEmail.trim() || `${regPhone.trim().replace(/\D/g, "")}@phone.simplegrove.com`;
+    const targetEmail = regEmail.trim();
     setIsSendingOtp(true);
     const result = await sendOtp(targetEmail, regPhone.trim(), "register");
     setIsSendingOtp(false);
 
     if (result.success) {
       setOtpCooldown(60);
-      setSuccessMessage(isEn ? "New OTP code sent!" : "নতুন ওটিপি কোড পাঠানো হয়েছে!");
+      setSuccessMessage("New OTP code sent!");
     } else {
       if (result.cooldownRemaining) {
         setOtpCooldown(result.cooldownRemaining);
       }
-      setErrorMessage(result.message || (isEn ? "Failed to resend OTP." : "ওটিপি পাঠাতে সমস্যা হয়েছে।"));
+      setErrorMessage(result.message || "Failed to resend OTP.");
+    }
+  };
+
+  // FORGOT PASSWORD STEP 1: Request Password Reset OTP
+  const handleRequestForgotOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    if (!forgotEmail.trim() || !forgotEmail.includes("@")) {
+      setErrorMessage("Please enter your registered email address.");
+      return;
+    }
+
+    setIsSendingOtp(true);
+    const result = await sendOtp(forgotEmail.trim(), undefined, "reset_password");
+    setIsSendingOtp(false);
+
+    if (result.success) {
+      setForgotStep("reset");
+      setOtpCooldown(60);
+      setSuccessMessage(
+        result.simulated
+          ? "Demo Mode: Password reset code generated."
+          : `A 6-digit reset code has been sent to ${forgotEmail.trim()}!`
+      );
+    } else {
+      if (result.cooldownRemaining) {
+        setOtpCooldown(result.cooldownRemaining);
+      }
+      setErrorMessage(result.message || "Unable to send password reset code.");
+    }
+  };
+
+  // FORGOT PASSWORD STEP 2: Verify OTP and Set New Password
+  const handleResetPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    if (!forgotOtpCode.trim() || forgotOtpCode.trim().length !== 6) {
+      setErrorMessage("Please enter the 6-digit reset code sent to your email.");
+      return;
+    }
+    if (forgotNewPassword.length < 6) {
+      setErrorMessage("New password must be at least 6 characters long.");
+      return;
+    }
+    if (forgotNewPassword !== forgotConfirmPassword) {
+      setErrorMessage("New passwords do not match.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: forgotEmail.trim(),
+          otpCode: forgotOtpCode.trim(),
+          newPassword: forgotNewPassword.trim(),
+        }),
+      });
+      const data = await res.json();
+      setIsLoading(false);
+
+      if (data.success) {
+        setSuccessMessage("Password reset successfully! You can now log in.");
+        setMode("login");
+        setLoginIdentifier(forgotEmail.trim());
+        setLoginPassword("");
+        setForgotStep("email");
+        setForgotOtpCode("");
+        setForgotNewPassword("");
+        setForgotConfirmPassword("");
+      } else {
+        setErrorMessage(data.message || "Failed to reset password.");
+      }
+    } catch {
+      setIsLoading(false);
+      setErrorMessage("Network error while resetting password. Please try again.");
     }
   };
 
@@ -194,33 +277,35 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
         <div className="relative z-10">
           <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center mx-auto mb-2.5 text-bamboo-tan shadow-inner">
             <span className="material-symbols-outlined text-[26px]">
-              {mode === "login" ? "login" : regStep === "otp" ? "mark_email_read" : "person_add"}
+              {mode === "login"
+                ? "login"
+                : mode === "forgot_password"
+                ? "lock_reset"
+                : regStep === "otp"
+                ? "mark_email_read"
+                : "person_add"}
             </span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
             {mode === "login"
-              ? isEn
-                ? "Customer Login"
-                : "গ্রাহক লগইন"
+              ? "Customer Login"
+              : mode === "forgot_password"
+              ? "Reset Password"
               : regStep === "otp"
-              ? isEn
-                ? "Verify OTP Code"
-                : "ওটিপি ভেরিফিকেশন"
-              : isEn
-              ? "Create Account"
-              : "নতুন অ্যাকাউন্ট"}
+              ? "Verify OTP Code"
+              : "Create Account"}
           </h2>
           {mode === "login" ? (
             <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
-              {isEn
-                ? "Access order tracking, address book, and exclusive offers using your Phone or Email."
-                : "আপনার মোবাইল নম্বর অথবা ইমেইল ও পাসওয়ার্ড দিয়ে সরাসরি লগইন করুন।"}
+              Access order tracking, address book, and exclusive offers using your Phone or Email.
+            </p>
+          ) : mode === "forgot_password" ? (
+            <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
+              Recover your account access by verifying a 6-digit OTP sent to your email.
             </p>
           ) : regStep === "otp" ? (
             <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
-              {isEn
-                ? `Enter the 6-digit OTP code sent to ${targetEmailDisplay}`
-                : `${targetEmailDisplay} ঠিকানায় পাঠানো ৬-ডিজিটের কোডটি দিন।`}
+              Enter the 6-digit OTP code sent to {targetEmailDisplay}
             </p>
           ) : null}
         </div>
@@ -246,7 +331,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           }`}
         >
           <span className="material-symbols-outlined text-[16px]">lock_open</span>
-          <span>{isEn ? "Log In" : "লগইন"}</span>
+          <span>Log In</span>
         </button>
 
         <button
@@ -263,7 +348,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           }`}
         >
           <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
-          <span>{isEn ? "Register" : "নিবন্ধন"}</span>
+          <span>Register</span>
         </button>
       </div>
 
@@ -289,7 +374,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           <form onSubmit={handleLoginSubmit} className="space-y-3.5">
             <div>
               <label className="block text-xs font-bold text-primary mb-1">
-                {isEn ? "Mobile Number or Email" : "মোবাইল নম্বর অথবা ইমেইল"}
+                Mobile Number or Email
                 <span className="text-rose-500 ml-0.5">*</span>
               </label>
               <div className="relative flex items-center">
@@ -301,7 +386,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 <input
                   type="text"
                   required
-                  placeholder={isEn ? "017xxxxxxxx or name@email.com" : "০১৭১২৩৪৫৬৭৮ অথবা ইমেইল ঠিকানা..."}
+                  placeholder="017xxxxxxxx or name@email.com"
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
                   className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
@@ -312,9 +397,21 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold text-primary">
-                  {isEn ? "Password" : "পাসওয়ার্ড"}
+                  Password
                   <span className="text-rose-500 ml-0.5">*</span>
                 </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("forgot_password");
+                    setForgotStep("email");
+                    setErrorMessage("");
+                    setSuccessMessage("");
+                  }}
+                  className="text-[11px] text-primary hover:underline font-semibold cursor-pointer"
+                >
+                  Forgot Password?
+                </button>
               </div>
               <div className="relative flex items-center">
                 <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
@@ -351,12 +448,12 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               {isLoading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isEn ? "Logging in..." : "যাচাই করা হচ্ছে..."}</span>
+                  <span>Logging in...</span>
                 </>
               ) : (
                 <>
                   <span className="material-symbols-outlined text-[18px]">login</span>
-                  <span>{isEn ? "Log In to Account" : "লগইন করুন"}</span>
+                  <span>Log In to Account</span>
                 </>
               )}
             </button>
@@ -364,7 +461,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             {/* Quick Demo Testing Accounts */}
             <div className="mt-4 pt-3 border-t border-border-warm/60">
               <p className="text-[11px] font-bold text-muted-olive text-center mb-2">
-                {isEn ? "Quick Demo Testing Accounts:" : "দ্রুত টেস্ট অ্যাকাউন্ট (এক ক্লিকে ট্রাই করুন):"}
+                Quick Demo Testing Accounts:
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -372,7 +469,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   onClick={() => handleDemoFill("01712345678", "tanvir123")}
                   className="p-2 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-warm text-[11px] text-left transition-colors cursor-pointer"
                 >
-                  <div className="font-bold text-primary truncate">তানভীর (Phone)</div>
+                  <div className="font-bold text-primary truncate">Tanvir (Phone)</div>
                   <div className="text-[10px] text-muted-olive font-mono">01712345678</div>
                 </button>
 
@@ -381,12 +478,164 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   onClick={() => handleDemoFill("sadia.islam@yahoo.com", "sadia123")}
                   className="p-2 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-warm text-[11px] text-left transition-colors cursor-pointer"
                 >
-                  <div className="font-bold text-primary truncate">সাদিয়া (Email)</div>
+                  <div className="font-bold text-primary truncate">Sadia (Email)</div>
                   <div className="text-[10px] text-muted-olive font-mono">sadia.islam@...</div>
                 </button>
               </div>
             </div>
           </form>
+        ) : mode === "forgot_password" ? (
+          /* ================= FORGOT / RESET PASSWORD FORM ================= */
+          forgotStep === "email" ? (
+            <form onSubmit={handleRequestForgotOtp} className="space-y-4 animate-fade-in">
+              <div className="p-3.5 rounded-2xl bg-surface-subtle border border-border-warm text-center space-y-1">
+                <p className="text-xs font-semibold text-neutral-800">
+                  Enter your registered email address to receive a 6-digit password reset code.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">
+                  Registered Email Address
+                  <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <div className="relative flex items-center">
+                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                      mail
+                    </span>
+                  </div>
+                  <input
+                    type="email"
+                    required
+                    placeholder="name@email.com"
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSendingOtp}
+                className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {isSendingOtp ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Sending Reset Code...</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[18px]">send</span>
+                    <span>Send Password Reset Code</span>
+                  </>
+                )}
+              </button>
+
+              <div className="text-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("login");
+                    setErrorMessage("");
+                    setSuccessMessage("");
+                  }}
+                  className="text-xs text-muted-olive hover:text-primary font-semibold flex items-center justify-center gap-1 mx-auto cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                  <span>Back to Log In</span>
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleResetPasswordSubmit} className="space-y-3.5 animate-fade-in">
+              <div className="p-3 rounded-2xl bg-surface-subtle border border-border-warm text-center space-y-1">
+                <p className="text-xs font-semibold text-neutral-800">
+                  Reset code sent to <strong className="text-primary font-mono">{forgotEmail}</strong>
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary text-center mb-1">
+                  Enter 6-Digit Reset Code
+                  <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  placeholder="000000"
+                  value={forgotOtpCode}
+                  onChange={(e) => setForgotOtpCode(e.target.value.replace(/\D/g, ""))}
+                  className="w-full py-2.5 px-4 text-center font-mono font-extrabold text-xl tracking-[0.4em] bg-surface-subtle rounded-xl border-2 border-primary/40 focus:border-primary text-primary focus:outline-none focus:ring-4 focus:ring-primary/15 transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">
+                  New Password (6+ characters)
+                  <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={forgotNewPassword}
+                  onChange={(e) => setForgotNewPassword(e.target.value)}
+                  className="w-full h-11 px-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">
+                  Confirm New Password
+                  <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={forgotConfirmPassword}
+                  onChange={(e) => setForgotConfirmPassword(e.target.value)}
+                  className="w-full h-11 px-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading || forgotOtpCode.length !== 6}
+                className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-2"
+              >
+                {isLoading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Resetting Password...</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                    <span>Set New Password & Log In</span>
+                  </>
+                )}
+              </button>
+
+              <div className="text-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotStep("email");
+                    setErrorMessage("");
+                  }}
+                  className="text-xs text-muted-olive hover:text-primary font-semibold flex items-center justify-center gap-1 mx-auto cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                  <span>Change Email</span>
+                </button>
+              </div>
+            </form>
+          )
         ) : regStep === "details" ? (
           /* ================= REGISTER STEP 1: FILL DETAILS ================= */
           <form onSubmit={handleRequestRegistrationOtp} className="space-y-3">
@@ -394,7 +643,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
-                  {isEn ? "Full Name" : "পূর্ণ নাম"}
+                  Full Name
                   <span className="text-rose-500 ml-0.5">*</span>
                 </label>
                 <div className="relative flex items-center">
@@ -406,7 +655,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   <input
                     type="text"
                     required
-                    placeholder={isEn ? "e.g. Tanvir Hasan" : "যেমন: তানভীর হাসান"}
+                    placeholder="e.g. Tanvir Hasan"
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     className="w-full h-11 pl-11 pr-3 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
@@ -416,7 +665,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
-                  {isEn ? "Mobile Phone" : "মোবাইল নম্বর"}
+                  Mobile Phone
                 </label>
                 <div className="relative flex items-center">
                   <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
@@ -435,10 +684,11 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               </div>
             </div>
 
-            {/* Row 2: Email Address in single row */}
+            {/* Row 2: Email Address in single row (Mandatory for OTP) */}
             <div>
               <label className="block text-xs font-bold text-primary mb-1">
-                {isEn ? "Email Address" : "ইমেইল ঠিকানা"}
+                Email Address
+                <span className="text-rose-500 ml-0.5">*</span>
               </label>
               <div className="relative flex items-center">
                 <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
@@ -448,6 +698,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </div>
                 <input
                   type="email"
+                  required
                   placeholder="name@email.com"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
@@ -460,7 +711,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
-                  {isEn ? "Create Password" : "পাসওয়ার্ড (৬+ অক্ষর)"}
+                  Create Password
                   <span className="text-rose-500 ml-0.5">*</span>
                 </label>
                 <div className="relative flex items-center">
@@ -492,7 +743,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
-                  {isEn ? "Confirm Password" : "পাসওয়ার্ড নিশ্চিত"}
+                  Confirm Password
                   <span className="text-rose-500 ml-0.5">*</span>
                 </label>
                 <div className="relative flex items-center">
@@ -521,12 +772,12 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               {isSendingOtp ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isEn ? "Processing Registration..." : "ওটিপি কোড পাঠানো হচ্ছে..."}</span>
+                  <span>Processing Registration...</span>
                 </>
               ) : (
                 <>
                   <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
-                  <span>{isEn ? "Continue Registration" : "নিবন্ধন এগিয়ে নিন"}</span>
+                  <span>Continue Registration</span>
                 </>
               )}
             </button>
@@ -539,14 +790,14 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 mark_email_read
               </span>
               <p className="text-xs font-semibold text-neutral-800">
-                {isEn ? "We sent a 6-digit verification code to:" : "আমরা ৬-ডিজিটের ওটিপি কোডটি পাঠিয়েছি:"}
+                We sent a 6-digit verification code to:
               </p>
               <p className="text-xs font-bold text-primary font-mono">{targetEmailDisplay}</p>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-primary text-center mb-1.5">
-                {isEn ? "Enter 6-Digit Verification OTP" : "৬-ডিজিটের ভেরিফিকেশন ওটিপি দিন"}
+                Enter 6-Digit Verification OTP
                 <span className="text-rose-500 ml-0.5">*</span>
               </label>
               <input
@@ -572,7 +823,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 className="text-muted-olive hover:text-primary font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">edit</span>
-                <span>{isEn ? "Edit Information" : "তথ্য পরিবর্তন"}</span>
+                <span>Edit Information</span>
               </button>
 
               <button
@@ -583,13 +834,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   otpCooldown > 0 ? "text-neutral-400 cursor-not-allowed" : "text-primary hover:underline"
                 }`}
               >
-                {otpCooldown > 0
-                  ? isEn
-                    ? `Resend Code (${otpCooldown}s)`
-                    : `পুনরায় পাঠান (${otpCooldown}s)`
-                  : isEn
-                  ? "Resend Code"
-                  : "কোড আবার পাঠান"}
+                {otpCooldown > 0 ? `Resend Code (${otpCooldown}s)` : "Resend Code"}
               </button>
             </div>
 
@@ -601,12 +846,12 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               {isLoading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isEn ? "Verifying..." : "যাচাই ও অ্যাকাউন্ট তৈরি হচ্ছে..."}</span>
+                  <span>Verifying...</span>
                 </>
               ) : (
                 <>
                   <span className="material-symbols-outlined text-[18px]">verified_user</span>
-                  <span>{isEn ? "Complete Registration" : "নিবন্ধন সম্পন্ন করুন"}</span>
+                  <span>Complete Registration</span>
                 </>
               )}
             </button>

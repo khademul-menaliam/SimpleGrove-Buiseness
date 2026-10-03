@@ -761,14 +761,14 @@ export function AccountDashboardClient() {
 
                 <div>
                   <label className="block text-xs font-bold text-primary mb-1">
-                    {isEn ? "Email Address (1-to-1 Bound)" : "ইমেইল ঠিকানা"}
+                    Email Address
                   </label>
                   <input
                     type="email"
-                    required
+                    placeholder="name@email.com (Add your email)"
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400"
                   />
                 </div>
               </div>

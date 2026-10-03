@@ -34,6 +34,18 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // For password reset: verify user exists
+    if (purpose === "reset_password") {
+      const normEmail = normalizeEmail(email);
+      const existingUser = await userService.getUserByIdentifier(normEmail);
+      if (!existingUser) {
+        return NextResponse.json(
+          { success: false, message: "No account found with this email address." },
+          { status: 404 }
+        );
+      }
+    }
+
     const result = await otpService.requestOtp(email, purpose || "register");
 
     if (!result.success) {

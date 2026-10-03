@@ -69,7 +69,8 @@ export function normalizePhone(rawPhone: string): string {
   return cleaned;
 }
 
-export function normalizeEmail(rawEmail: string): string {
+export function normalizeEmail(rawEmail?: string | null): string {
+  if (!rawEmail) return "";
   return rawEmail.trim().toLowerCase();
 }
 
@@ -77,7 +78,7 @@ function mapRowToUser(row: DbUserRow): User {
   return {
     id: row.id,
     name: row.name,
-    email: row.email,
+    email: row.email || "",
     phone: row.phone,
     role: (row.role as "customer" | "admin") || "customer",
     status: (row.status as "active" | "suspended") || "active",
@@ -141,7 +142,7 @@ export const userService = {
 
     const found = inMemoryUsers.find((u) => {
       if (isEmail) {
-        return normalizeEmail(u.email) === normalized;
+        return u.email && normalizeEmail(u.email) === normalized;
       }
       return normalizePhone(u.phone) === normalized;
     });
@@ -160,21 +161,27 @@ export const userService = {
    * Check if email or phone is already registered (Strict 1-to-1 validation)
    */
   async checkConflict(email: string, phone: string, excludeUserId?: string): Promise<{ emailConflict: boolean; phoneConflict: boolean }> {
-    const normEmail = normalizeEmail(email);
-    const normPhone = normalizePhone(phone);
+    const normEmail = email ? normalizeEmail(email) : "";
+    const normPhone = phone ? normalizePhone(phone) : "";
 
     if (isDbConfigured()) {
       try {
-        const { data } = await supabaseServer
-          .from("users")
-          .select("id, email, phone")
-          .or(`email.ilike.${normEmail},phone.eq.${normPhone}`);
+        const filters: string[] = [];
+        if (normEmail) filters.push(`email.ilike.${normEmail}`);
+        if (normPhone) filters.push(`phone.eq.${normPhone}`);
 
-        if (data && data.length > 0) {
-          const filtered = excludeUserId ? data.filter((u: { id: string }) => u.id !== excludeUserId) : data;
-          const emailConflict = filtered.some((u: { email: string }) => normalizeEmail(u.email) === normEmail);
-          const phoneConflict = filtered.some((u: { phone: string }) => normalizePhone(u.phone) === normPhone);
-          return { emailConflict, phoneConflict };
+        if (filters.length > 0) {
+          const { data } = await supabaseServer
+            .from("users")
+            .select("id, email, phone")
+            .or(filters.join(","));
+
+          if (data && data.length > 0) {
+            const filtered = excludeUserId ? data.filter((u: { id: string }) => u.id !== excludeUserId) : data;
+            const emailConflict = normEmail ? filtered.some((u: { email: string }) => u.email && normalizeEmail(u.email) === normEmail) : false;
+            const phoneConflict = normPhone ? filtered.some((u: { phone: string }) => u.phone && normalizePhone(u.phone) === normPhone) : false;
+            return { emailConflict, phoneConflict };
+          }
         }
       } catch (err) {
         console.warn("Supabase checkConflict fallback:", err);
@@ -182,8 +189,8 @@ export const userService = {
     }
 
     const filtered = excludeUserId ? inMemoryUsers.filter((u) => u.id !== excludeUserId) : inMemoryUsers;
-    const emailConflict = filtered.some((u) => normalizeEmail(u.email) === normEmail);
-    const phoneConflict = filtered.some((u) => normalizePhone(u.phone) === normPhone);
+    const emailConflict = normEmail ? filtered.some((u) => u.email && normalizeEmail(u.email) === normEmail) : false;
+    const phoneConflict = normPhone ? filtered.some((u) => u.phone && normalizePhone(u.phone) === normPhone) : false;
     return { emailConflict, phoneConflict };
   },
 
@@ -198,16 +205,16 @@ export const userService = {
     defaultAddress?: string;
     role?: "customer" | "admin";
   }): Promise<{ user: User | null; error?: string }> {
-    const normEmail = normalizeEmail(data.email);
+    const normEmail = data.email ? normalizeEmail(data.email) : "";
     const normPhone = normalizePhone(data.phone);
 
     // Validate 1-to-1 unique mapping
     const conflict = await this.checkConflict(normEmail, normPhone);
     if (conflict.emailConflict) {
-      return { user: null, error: "এই ইমেইল ঠিকানাটি ইতোমধ্যে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।" };
+      return { user: null, error: "This email address is already registered. Please log in instead." };
     }
     if (conflict.phoneConflict) {
-      return { user: null, error: "এই ফোন নম্বরটি ইতোমধ্যে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।" };
+      return { user: null, error: "This phone number is already registered. Please log in instead." };
     }
 
     const plainPassword = data.password && data.password.trim() ? data.password.trim() : normPhone;
@@ -268,15 +275,22 @@ export const userService = {
     const existing = await this.getUserByIdentifier(normPhone);
 
     if (existing) {
-      // If user exists, update their address if not present
+      // If user exists, update their address or email if not present
+      const updates: Partial<{ defaultAddress: string; email: string }> = {};
       if (!existing.defaultAddress && data.fullAddress) {
-        await this.updateUser(existing.id, { defaultAddress: data.fullAddress });
+        updates.defaultAddress = data.fullAddress;
+      }
+      if (!existing.email && data.email && data.email.trim()) {
+        updates.email = normalizeEmail(data.email);
+      }
+      if (Object.keys(updates).length > 0) {
+        await this.updateUser(existing.id, updates);
       }
       return existing;
     }
 
-    // Generate fallback unique email if not provided
-    const email = data.email && data.email.trim() ? normalizeEmail(data.email) : `user_${normPhone}@simplegrove.com`;
+    // If email is not provided during checkout, leave it blank ("")
+    const email = data.email && data.email.trim() ? normalizeEmail(data.email) : "";
 
     const res = await this.createUser({
       name: data.fullName,
@@ -291,30 +305,17 @@ export const userService = {
       return res.user;
     }
 
-    // If email conflicted, create with unique timestamp
-    const safeEmail = `user_${normPhone}_${Date.now()}@simplegrove.com`;
-    const retryRes = await this.createUser({
+    return {
+      id: `u-${normPhone}`,
       name: data.fullName,
-      email: safeEmail,
+      email: email,
       phone: normPhone,
-      password: normPhone,
-      defaultAddress: data.fullAddress,
       role: "customer",
-    });
-
-    return (
-      retryRes.user || {
-        id: `u-${normPhone}`,
-        name: data.fullName,
-        email: safeEmail,
-        phone: normPhone,
-        role: "customer",
-        status: "active",
-        defaultAddress: data.fullAddress,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }
-    );
+      status: "active",
+      defaultAddress: data.fullAddress,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
   },
 
   /**

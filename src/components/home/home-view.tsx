@@ -91,23 +91,23 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
         <div className="absolute top-1/2 -right-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
             {/* Left Column: Compact Headline & CTAs */}
-            <div className="lg:col-span-7 flex flex-col gap-3.5">
+            <div className="md:col-span-7 flex flex-col gap-3.5">
               {/* Trust Badge Pill */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-card w-fit shadow-xs border border-border-warm text-xs font-semibold text-primary">
                 <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
-                <span>{isEn ? "100% Authentic & Safe • Fast Nationwide Delivery" : "১০০% নিরাপদ ও খাঁটি পণ্য • সারা দেশে ক্যাশ অন ডেলিভারি"}</span>
+                <span>100% Authentic & Safe • Fast Nationwide Delivery</span>
               </div>
 
               {/* Headline */}
-              <h1 className="font-headline-lg text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-primary tracking-tight leading-[1.2]">
-                {isEn ? hero.headline.en : hero.headline.bn}
+              <h1 className="font-headline-lg text-2xl sm:text-3xl md:text-3xl lg:text-[40px] font-bold text-primary tracking-tight leading-[1.2]">
+                {hero.headline.en}
               </h1>
 
               {/* Sub-headline */}
               <p className="font-body-md text-xs sm:text-sm text-neutral-700 max-w-xl leading-relaxed">
-                {isEn ? hero.subHeadline.en : hero.subHeadline.bn}
+                {hero.subHeadline.en}
               </p>
 
               {/* Action Buttons */}
@@ -117,7 +117,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-bold text-xs sm:text-sm shadow-md hover:bg-success-leaf transition-all duration-200 active:scale-95"
                 >
                   <span className="material-symbols-outlined text-[18px]">shopping_bag</span>
-                  <span>{isEn ? "Shop All Products" : "সকল পণ্য দেখুন"}</span>
+                  <span>Shop All Products</span>
                 </Link>
 
                 <a
@@ -125,7 +125,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-secondary text-on-secondary font-bold text-xs sm:text-sm shadow-xs hover:bg-wood-brown transition-all duration-200 active:scale-95"
                 >
                   <span className="material-symbols-outlined text-[18px]">local_fire_department</span>
-                  <span>{isEn ? "Flash Deals" : "হট অফার"}</span>
+                  <span>Flash Deals</span>
                 </a>
 
                 <Link
@@ -133,7 +133,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-card text-primary border border-border-warm font-semibold text-xs sm:text-sm shadow-xs hover:bg-surface-container transition-all duration-200"
                 >
                   <span className="material-symbols-outlined text-[18px]">child_care</span>
-                  <span>{isEn ? "Baby Care" : "বেবি কেয়ার"}</span>
+                  <span>Baby Care</span>
                 </Link>
               </div>
 
@@ -141,24 +141,24 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               <div className="grid grid-cols-3 gap-2 pt-2 max-w-md">
                 <div className="p-2.5 rounded-xl bg-surface-card border border-border-warm/80 text-center">
                   <p className="font-bold text-xs sm:text-sm text-primary">100%</p>
-                  <p className="text-[10px] text-muted-olive font-medium">{isEn ? "Safe & Tested" : "নিরাপদ উপাদান"}</p>
+                  <p className="text-[10px] text-muted-olive font-medium">Safe & Tested</p>
                 </div>
                 <div className="p-2.5 rounded-xl bg-surface-card border border-border-warm/80 text-center">
-                  <p className="font-bold text-xs sm:text-sm text-primary">{isEn ? "Fast Dispatch" : "দ্রুত ডেলিভারি"}</p>
-                  <p className="text-[10px] text-muted-olive font-medium">{isEn ? "Inside & Outside Dhaka" : "সারা দেশে"}</p>
+                  <p className="font-bold text-xs sm:text-sm text-primary">Fast Dispatch</p>
+                  <p className="text-[10px] text-muted-olive font-medium">Inside & Outside Dhaka</p>
                 </div>
                 <div className="p-2.5 rounded-xl bg-surface-card border border-border-warm/80 text-center">
-                  <p className="font-bold text-xs sm:text-sm text-primary">{isEn ? "COD" : "ক্যাশ অন"}</p>
-                  <p className="text-[10px] text-muted-olive font-medium">{isEn ? "Pay on Delivery" : "ডেলিভারি সুবিধা"}</p>
+                  <p className="font-bold text-xs sm:text-sm text-primary">COD</p>
+                  <p className="text-[10px] text-muted-olive font-medium">Pay on Delivery</p>
                 </div>
               </div>
             </div>
 
             {/* Right Column: Compact Highlight Visual Card */}
-            <div className="lg:col-span-5 relative">
+            <div className="md:col-span-5 relative">
               {heroFeaturedProduct ? (
-                <div className="relative rounded-2xl overflow-hidden bg-surface-card border border-border-warm shadow-xl p-3 flex flex-col sm:flex-row lg:flex-col gap-3 group">
-                  <div className="relative aspect-[16/10] sm:aspect-square lg:aspect-[16/10] w-full rounded-xl overflow-hidden bg-surface-container">
+                <div className="relative rounded-2xl overflow-hidden bg-surface-card border border-border-warm shadow-xl p-3 sm:p-4 flex flex-col gap-3 group">
+                  <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-surface-container">
                     <Image
                       src={heroFeaturedProduct.images[0]?.url || hero.imageUrl || "/brand/logo.svg"}
                       alt={heroFeaturedProduct.name}
@@ -173,23 +173,23 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                       </span>
                     )}
                     <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold">
-                      {isEn ? "Featured Item" : "হট স্পটলাইট"}
+                      Featured Item
                     </span>
                   </div>
 
-                  <div className="flex-1 flex flex-col justify-between gap-2 p-1">
+                  <div className="flex flex-col gap-2 p-1">
                     <div>
                       <span className="text-[10px] font-bold text-muted-olive uppercase tracking-wider">
-                        {isEn ? heroFeaturedProduct.categoryName : heroFeaturedProduct.categoryNameBn}
+                        {heroFeaturedProduct.categoryName}
                       </span>
                       <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary line-clamp-1 mt-0.5">
-                        {isEn ? heroFeaturedProduct.name : heroFeaturedProduct.nameBn}
+                        {heroFeaturedProduct.name}
                       </h3>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-border-warm/60">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-border-warm/60">
                       <div className="flex items-baseline gap-1.5">
-                        <span className="font-bold text-base text-primary">
+                        <span className="font-bold text-base sm:text-lg text-primary">
                           {formatPrice(heroFeaturedProduct.price, { locale: language })}
                         </span>
                         {heroFeaturedProduct.compareAtPrice && heroFeaturedProduct.compareAtPrice > heroFeaturedProduct.price && (
@@ -200,9 +200,9 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                       </div>
                       <Link
                         href={`/products/${heroFeaturedProduct.slug}`}
-                        className="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-bold text-xs hover:bg-success-leaf transition-colors flex items-center gap-1 shadow-xs"
+                        className="px-3.5 py-1.5 rounded-xl bg-primary text-on-primary font-bold text-xs hover:bg-success-leaf transition-colors flex items-center gap-1 shadow-xs"
                       >
-                        <span>{isEn ? "View Product" : "বিস্তারিত"}</span>
+                        <span>View Product</span>
                         <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                       </Link>
                     </div>
