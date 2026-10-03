@@ -9,20 +9,20 @@ export async function POST(req: NextRequest) {
     const { name, email, phone, password, otpCode } = body;
 
     if (!name || !name.trim()) {
-      return NextResponse.json({ success: false, message: "অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।" }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Please provide your full name." }, { status: 400 });
     }
 
     if (!email || !email.includes("@")) {
-      return NextResponse.json({ success: false, message: "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা দিন।" }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Please provide a valid email address." }, { status: 400 });
     }
 
     const normPhone = phone ? normalizePhone(phone) : "";
     if (phone && (!normPhone || normPhone.length < 11)) {
-      return NextResponse.json({ success: false, message: "অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।" }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Please provide a valid 11-digit mobile number." }, { status: 400 });
     }
 
     if (!password || password.length < 6) {
-      return NextResponse.json({ success: false, message: "পাসওয়ার্ড ন্যূনতম ৬ অক্ষরের হতে হবে।" }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Password must be at least 6 characters long." }, { status: 400 });
     }
 
     // OTP Code is STRICTLY MANDATORY for registration
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: "অ্যাকাউন্ট নিবন্ধন করতে আপনার ইমেইলে পাঠানো ৬-ডিজিটের ওটিপি ভেরিফিকেশন কোডটি দিন।",
+          message: "Please enter the 6-digit OTP verification code sent to your email.",
         },
         { status: 400 }
       );
@@ -51,13 +51,13 @@ export async function POST(req: NextRequest) {
     });
 
     if (result.error || !result.user) {
-      return NextResponse.json({ success: false, message: result.error || "নিবন্ধন ব্যর্থ হয়েছে।" }, { status: 400 });
+      return NextResponse.json({ success: false, message: result.error || "Registration failed." }, { status: 400 });
     }
 
     const token = generateToken();
     const response = NextResponse.json({
       success: true,
-      message: "ইমেইল ভেরিফিকেশন ও অ্যাকাউন্ট নিবন্ধন সফল হয়েছে!",
+      message: "Email verification and account registration successful!",
       user: result.user,
       token,
     });

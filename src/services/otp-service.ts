@@ -37,7 +37,7 @@ export const otpService = {
   }> {
     const email = normalizeEmail(rawEmail);
     if (!email || !email.includes("@")) {
-      return { success: false, message: "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা দিন।" };
+      return { success: false, message: "Please provide a valid email address." };
     }
 
     const now = Date.now();
@@ -50,7 +50,7 @@ export const otpService = {
         const remainingSeconds = Math.ceil((COOLDOWN_MS - timeSinceLastSent) / 1000);
         return {
           success: false,
-          message: `অনুগ্রহ করে ${remainingSeconds} সেকেন্ড পর পুনরায় চেষ্টা করুন।`,
+          message: `Please wait ${remainingSeconds} seconds before requesting a new OTP.`,
           cooldownRemaining: remainingSeconds,
         };
       }
@@ -63,7 +63,7 @@ export const otpService = {
           );
           return {
             success: false,
-            message: `আপনি ওটিপি অনুরোধের সীমা অতিক্রম করেছেন। অনুগ্রহ করে ${windowRemainingMinutes} মিনিট পর চেষ্টা করুন।`,
+            message: `You have reached the maximum OTP request limit. Please try again in ${windowRemainingMinutes} minutes.`,
           };
         }
       } else {
@@ -82,7 +82,7 @@ export const otpService = {
     if (!sendResult.success) {
       return {
         success: false,
-        message: sendResult.message || "ইমেইলে ওটিপি পাঠানো সম্ভব হয়নি।",
+        message: sendResult.message || "Unable to send verification OTP email.",
       };
     }
 
@@ -105,7 +105,7 @@ export const otpService = {
 
     return {
       success: true,
-      message: "আপনার ইমেইলে ৬-ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে।",
+      message: "A 6-digit verification code has been sent to your email.",
       simulated: sendResult.simulated,
       expiresInSeconds: 300,
     };
@@ -119,14 +119,14 @@ export const otpService = {
     const cleanCode = code.trim();
 
     if (!email || !cleanCode) {
-      return { success: false, message: "ইমেইল ও ওটিপি কোড আবশ্যক।" };
+      return { success: false, message: "Email and OTP code are required." };
     }
 
     const record = otpStore.get(email);
     if (!record) {
       return {
         success: false,
-        message: "কোনো সক্রিয় ওটিপি পাওয়া যায়নি। অনুগ্রহ করে নতুন ওটিপি নিন।",
+        message: "No active OTP found. Please request a new verification code.",
       };
     }
 
@@ -137,7 +137,7 @@ export const otpService = {
       otpStore.delete(email);
       return {
         success: false,
-        message: "ওটিপি কোডের মেয়াদ উত্তীর্ণ হয়ে গেছে। নতুন কোড অনুরোধ করুন।",
+        message: "OTP code has expired. Please request a new code.",
       };
     }
 
@@ -146,7 +146,7 @@ export const otpService = {
       otpStore.delete(email);
       return {
         success: false,
-        message: "অতিরিক্ত ভুল প্রচেষ্টার কারণে ওটিপি বাতিল করা হয়েছে। নতুন কোড নিন।",
+        message: "Too many failed attempts. This OTP is invalidated. Please request a new code.",
       };
     }
 
@@ -155,12 +155,12 @@ export const otpService = {
       const remainingAttempts = MAX_FAILED_ATTEMPTS - record.attempts;
       return {
         success: false,
-        message: `ভুল ওটিপি কোড! আপনার আর ${remainingAttempts} বার চেষ্টা করার সুযোগ আছে।`,
+        message: `Invalid OTP code. You have ${remainingAttempts} attempts remaining.`,
       };
     }
 
     // OTP Verified successfully! Remove from active store
     otpStore.delete(email);
-    return { success: true, message: "ওটিপি সফলভাবে যাচাই হয়েছে!" };
+    return { success: true, message: "OTP verified successfully!" };
   },
 };

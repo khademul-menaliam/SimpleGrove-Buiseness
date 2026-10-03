@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
 
     if (!email || !email.includes("@")) {
       return NextResponse.json(
-        { success: false, message: "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা দিন।" },
+        { success: false, message: "Please provide a valid email address." },
         { status: 400 }
       );
     }
@@ -22,13 +22,13 @@ export async function POST(req: NextRequest) {
       const conflict = await userService.checkConflict(normEmail, normPhone || "00000000000");
       if (conflict.emailConflict) {
         return NextResponse.json(
-          { success: false, message: "এই ইমেইল ঠিকানাটি ইতোমধ্যে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।" },
+          { success: false, message: "This email address is already registered. Please log in instead." },
           { status: 400 }
         );
       }
       if (normPhone && conflict.phoneConflict) {
         return NextResponse.json(
-          { success: false, message: "এই ফোন নম্বরটি ইতোমধ্যে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।" },
+          { success: false, message: "This phone number is already registered. Please log in instead." },
           { status: 400 }
         );
       }

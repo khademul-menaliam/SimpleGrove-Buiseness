@@ -2,48 +2,109 @@ import { NextRequest, NextResponse } from "next/server";
 import { userService } from "@/services/user-service";
 import { verifyPassword, generateToken } from "@/lib/auth-crypto";
 
+// In-memory rate limiting map for login attempts: key -> { count: number, resetAt: number }
+interface LoginAttemptRecord {
+  failedAttempts: number;
+  resetAt: number;
+}
+const loginAttemptStore = new Map<string, LoginAttemptRecord>();
+
+const MAX_FAILED_LOGINS = 5; // Max 5 failed logins
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes lockout
+
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get("x-forwarded-for") || "unknown-ip";
     const body = await req.json();
     const { identifier, password } = body;
 
     if (!identifier || !identifier.trim()) {
       return NextResponse.json(
-        { success: false, message: "অনুগ্রহ করে আপনার মোবাইল নম্বর অথবা ইমেইল লিখুন।" },
+        { success: false, message: "Please provide your mobile number or email." },
         { status: 400 }
       );
     }
 
     if (!password) {
       return NextResponse.json(
-        { success: false, message: "অনুগ্রহ করে আপনার পাসওয়ার্ড লিখুন।" },
+        { success: false, message: "Please provide your password." },
         { status: 400 }
       );
+    }
+
+    const cleanIdentifier = identifier.trim().toLowerCase();
+    const rateLimitKey = `${ip}:${cleanIdentifier}`;
+    const now = Date.now();
+
+    // Check failed login rate limit
+    const existingAttempt = loginAttemptStore.get(rateLimitKey);
+    if (existingAttempt) {
+      if (now < existingAttempt.resetAt) {
+        if (existingAttempt.failedAttempts >= MAX_FAILED_LOGINS) {
+          const minutesRemaining = Math.ceil((existingAttempt.resetAt - now) / 60000);
+          return NextResponse.json(
+            {
+              success: false,
+              message: `Too many failed login attempts. Please try again in ${minutesRemaining} minutes.`,
+            },
+            { status: 429 }
+          );
+        }
+      } else {
+        // Lockout window expired, reset
+        loginAttemptStore.delete(rateLimitKey);
+      }
     }
 
     const userWithHash = await userService.getUserByIdentifier(identifier);
 
     if (!userWithHash) {
+      // Record failed attempt
+      const attempt = loginAttemptStore.get(rateLimitKey) || {
+        failedAttempts: 0,
+        resetAt: now + LOCKOUT_DURATION_MS,
+      };
+      attempt.failedAttempts += 1;
+      loginAttemptStore.set(rateLimitKey, attempt);
+
       return NextResponse.json(
-        { success: false, message: "এই মোবাইল নম্বর বা ইমেইল দিয়ে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যায়নি।" },
+        { success: false, message: "No account found with this email or mobile number." },
         { status: 401 }
       );
     }
 
     if (userWithHash.status === "suspended") {
       return NextResponse.json(
-        { success: false, message: "আপনার অ্যাকাউন্টটি সাময়িকভাবে স্থগিত করা হয়েছে। সাপোর্টে যোগাযোগ করুন।" },
+        { success: false, message: "Your account has been suspended. Please contact customer support." },
         { status: 403 }
       );
     }
 
     const isMatch = verifyPassword(password, userWithHash.passwordHash);
     if (!isMatch) {
+      // Record failed attempt
+      const attempt = loginAttemptStore.get(rateLimitKey) || {
+        failedAttempts: 0,
+        resetAt: now + LOCKOUT_DURATION_MS,
+      };
+      attempt.failedAttempts += 1;
+      loginAttemptStore.set(rateLimitKey, attempt);
+
+      const remaining = MAX_FAILED_LOGINS - attempt.failedAttempts;
       return NextResponse.json(
-        { success: false, message: "ভুল পাসওয়ার্ড! অনুগ্রহ করে আবার চেষ্টা করুন।" },
+        {
+          success: false,
+          message:
+            remaining > 0
+              ? `Incorrect password. You have ${remaining} attempts remaining before temporary lockout.`
+              : "Incorrect password. Your account is temporarily locked out for 15 minutes.",
+        },
         { status: 401 }
       );
     }
+
+    // On successful login, clear failed attempt counters
+    loginAttemptStore.delete(rateLimitKey);
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { passwordHash, ...safeUser } = userWithHash;
@@ -51,7 +112,7 @@ export async function POST(req: NextRequest) {
 
     const response = NextResponse.json({
       success: true,
-      message: "লগইন সফল হয়েছে!",
+      message: "Login successful!",
       user: safeUser,
       token,
     });

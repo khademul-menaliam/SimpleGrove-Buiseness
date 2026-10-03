@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
 
     if (!email || !code) {
       return NextResponse.json(
-        { success: false, message: "ইমেইল ও ওটিপি কোড আবশ্যক।" },
+        { success: false, message: "Email and OTP code are required." },
         { status: 400 }
       );
     }
