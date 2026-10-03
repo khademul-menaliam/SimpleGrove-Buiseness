@@ -346,12 +346,17 @@ function HeaderContent() {
               type="button"
               aria-label={isEn ? "Open shopping cart" : "শপিং কার্ট খুলুন"}
               onClick={() => setIsCartOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="relative w-10 h-10 md:w-auto md:px-3 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[20px] text-primary">
+              <span className="material-symbols-outlined text-[22px] md:text-[20px] text-primary">
                 shopping_bag
               </span>
-              <span className="font-label-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
+              {itemCount > 0 && (
+                <span className="md:hidden absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] flex items-center justify-center font-bold shadow-xs">
+                  {itemCount}
+                </span>
+              )}
+              <span className="hidden md:inline font-label-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
                 {isEn ? `Cart (${itemCount}) / ${formatPrice(subtotal, { locale: language })}` : `কার্ট (${itemCount}) / ${formatPrice(subtotal, { locale: language })}`}
               </span>
             </button>

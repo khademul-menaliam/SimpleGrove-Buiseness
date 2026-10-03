@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { CartToast } from "@/components/cart/cart-toast";
 import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
 import { AuthModal } from "@/components/auth/auth-modal";
 
@@ -25,6 +26,7 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
       <Header />
       <main className="flex-1 pt-28">{children}</main>
       <CartDrawer />
+      <CartToast />
       <AuthModal />
       <WhatsAppBubble />
       <Footer />

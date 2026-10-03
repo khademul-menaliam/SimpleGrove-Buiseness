@@ -16,6 +16,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
   const { isEn, language } = useLanguage();
   const [qty, setQty] = useState(1);
+  const [isAdded, setIsAdded] = useState(false);
   const isWish = isInWishlist(product.id);
 
   useEffect(() => {
@@ -33,6 +34,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
   const handleAddToCart = () => {
     addItem(product, qty);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 1600);
   };
 
   const savingsAmount =
@@ -190,23 +193,34 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="flex-1 py-3.5 px-4 rounded-xl bg-primary-container text-on-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-success-leaf transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0"
+                className="flex-1 py-3.5 px-4 rounded-xl bg-primary-container text-on-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-success-leaf transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">
                   bolt
                 </span>
-                <span>{isEn ? "Order Now" : "সরাসরি অর্ডার করুন"}</span>
+                <span>{isEn ? "Buy Now" : "এখনই কিনুন"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="flex-1 py-3.5 px-4 rounded-xl bg-surface-subtle text-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-surface-container-high transition-all border border-border-warm shadow-sm active:scale-95"
+                className={`flex-1 py-3.5 px-4 rounded-xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition-all border shadow-sm active:scale-95 cursor-pointer ${
+                  isAdded
+                    ? "bg-success-leaf text-white border-success-leaf shadow-md scale-[1.02]"
+                    : "bg-surface-subtle text-primary hover:bg-surface-container-high border-border-warm"
+                }`}
               >
-                <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
-                  shopping_basket
+                <span
+                  className="material-symbols-outlined text-[20px] transition-transform"
+                  style={{ color: isAdded ? "white" : undefined }}
+                >
+                  {isAdded ? "check_circle" : "shopping_basket"}
                 </span>
-                <span>{isEn ? "Add to Cart" : "কার্টে যোগ করুন"}</span>
+                <span>
+                  {isAdded
+                    ? (isEn ? "Added to Cart!" : "কার্টে যুক্ত হয়েছে!")
+                    : (isEn ? "Add to Cart" : "কার্টে যোগ করুন")}
+                </span>
               </button>
             </div>
 

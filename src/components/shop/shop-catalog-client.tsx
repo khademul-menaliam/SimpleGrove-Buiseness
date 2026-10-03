@@ -1,12 +1,15 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { ProductCard } from "@/components/product/product-card";
 import { useLanguage } from "@/context/language-context";
+import { ShopSearchAutocomplete } from "./shop-search-autocomplete";
+import { ShopFilterSidebar } from "./shop-filter-sidebar";
+import { ShopMobileFilterDrawer } from "./shop-mobile-filter-drawer";
 
 export function ShopCatalogClient({
   initialProducts,
@@ -19,85 +22,69 @@ export function ShopCatalogClient({
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
   const initialCategory = searchParams.get("category") || "all";
-  const { isEn, language } = useLanguage();
+  const { isEn } = useLanguage();
 
   const [searchQuery, setSearchQuery] = useState<string>(urlSearch);
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
+  const [priceRange, setPriceRange] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
 
-  // Keep search query state in sync whenever URL param changes (e.g. from navbar search)
-  useEffect(() => {
-    setSearchQuery(urlSearch);
-  }, [urlSearch]);
-
-  // Keep category in sync if URL param changes
-  useEffect(() => {
-    if (initialCategory) {
-      setActiveCategory(initialCategory);
-    }
-  }, [initialCategory]);
-
-  const filterChips = [
-    { label: isEn ? "All Products" : "সকল পণ্য", value: "all", icon: "apps" },
-    { label: isEn ? "Baby Care" : "বেবি কেয়ার", value: "baby-care", icon: "child_care" },
-    { label: isEn ? "Drinkware" : "ড্রিঙ্কওয়্যার", value: "drinkware", icon: "water_bottle" },
-    { label: isEn ? "Trending Finds" : "ট্রেন্ডিং গ্যাজেট", value: "trending", icon: "trending_up" },
-    { label: isEn ? "Lifestyle & Decor" : "লাইফস্টাইল ডেকর", value: "lifestyle", icon: "home" },
-  ];
-
-  const popularSearches = isEn
-    ? ["Baby Feeding", "Smart Flask", "Baby Bowl", "Tumbler", "Silicone Spoon"]
-    : ["বেবি ফিডিং বোল", "স্মার্ট ফ্লাস্ক", "ইনসুলেটেড বোতল", "টাম্বলার", "সিলিকন চামচ"];
-
-  const handleSearchChange = (val: string) => {
-    setSearchQuery(val);
-    if (!val.trim()) {
-      // Clean up URL if empty
+  // Sync URL helper
+  const updateUrl = useCallback(
+    (newSearch: string, newCategory: string) => {
       const params = new URLSearchParams(searchParams.toString());
-      params.delete("search");
-      params.delete("q");
-      const newUrl = params.toString() ? `/shop?${params.toString()}` : "/shop";
+      if (newSearch.trim()) {
+        params.set("search", newSearch.trim());
+        params.delete("q");
+      } else {
+        params.delete("search");
+        params.delete("q");
+      }
+
+      if (newCategory && newCategory !== "all") {
+        params.set("category", newCategory);
+      } else {
+        params.delete("category");
+      }
+
+      const queryString = params.toString();
+      const newUrl = queryString ? `/shop?${queryString}` : "/shop";
       router.replace(newUrl, { scroll: false });
-    }
+    },
+    [router, searchParams]
+  );
+
+  const handleSearchSubmit = (val: string) => {
+    setSearchQuery(val);
+    updateUrl(val, activeCategory);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    const params = new URLSearchParams(searchParams.toString());
-    if (q) {
-      params.set("search", q);
-      params.delete("q");
-    } else {
-      params.delete("search");
-      params.delete("q");
-    }
-    const newUrl = params.toString() ? `/shop?${params.toString()}` : "/shop";
-    router.replace(newUrl, { scroll: false });
+  const handleSelectCategory = (catSlug: string) => {
+    setActiveCategory(catSlug);
+    updateUrl(searchQuery, catSlug);
   };
 
   const handleClearSearch = () => {
     setSearchQuery("");
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("search");
-    params.delete("q");
-    const newUrl = params.toString() ? `/shop?${params.toString()}` : "/shop";
-    router.replace(newUrl, { scroll: false });
+    updateUrl("", activeCategory);
   };
 
-  const handlePopularSearch = (term: string) => {
-    setSearchQuery(term);
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("search", term);
-    params.delete("q");
-    router.replace(`/shop?${params.toString()}`, { scroll: false });
+  const handleResetAllFilters = () => {
+    setSearchQuery("");
+    setActiveCategory("all");
+    setInStockOnly(false);
+    setPriceRange("all");
+    setSortBy("default");
+    router.replace("/shop", { scroll: false });
   };
 
+  // Filter and sort products
   const filteredProducts = useMemo(() => {
     let result = [...initialProducts];
 
-    // Search query filter (matches name, nameBn, SKU, category, and descriptions)
+    // Search query filter
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
       result = result.filter(
@@ -122,6 +109,15 @@ export function ShopCatalogClient({
       result = result.filter((p) => p.inStock);
     }
 
+    // Price range filter
+    if (priceRange === "under-1000") {
+      result = result.filter((p) => p.price < 1000);
+    } else if (priceRange === "1000-2000") {
+      result = result.filter((p) => p.price >= 1000 && p.price <= 2000);
+    } else if (priceRange === "2000-plus") {
+      result = result.filter((p) => p.price > 2000);
+    }
+
     // Sorting
     if (sortBy === "price-asc") {
       result.sort((a, b) => a.price - b.price);
@@ -130,21 +126,29 @@ export function ShopCatalogClient({
     } else if (sortBy === "popular") {
       result.sort((a, b) => b.reviewCount - a.reviewCount);
     } else if (sortBy === "newest") {
-      result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      result.sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
     }
 
     return result;
-  }, [
-    initialProducts,
-    searchQuery,
-    activeCategory,
-    inStockOnly,
-    sortBy,
-  ]);
+  }, [initialProducts, searchQuery, activeCategory, inStockOnly, priceRange, sortBy]);
+
+  // Count active filters (for badge)
+  const totalActiveFilters = useMemo(() => {
+    let count = 0;
+    if (activeCategory !== "all") count += 1;
+    if (inStockOnly) count += 1;
+    if (priceRange !== "all") count += 1;
+    if (searchQuery.trim()) count += 1;
+    return count;
+  }, [activeCategory, inStockOnly, priceRange, searchQuery]);
+
+  const activeCategoryObj = categories.find((c) => c.slug === activeCategory);
 
   return (
     <div className="flex flex-col w-full pb-16">
-      {/* Top Urgency Highlight Banner */}
+      {/* Top Highlight Banner */}
       <section className="w-full bg-secondary-fixed text-on-secondary-fixed py-2.5 px-4 shadow-sm">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-center md:text-left text-xs sm:text-sm">
           <div className="flex items-center gap-2 mx-auto md:mx-0 font-semibold">
@@ -168,258 +172,300 @@ export function ShopCatalogClient({
         </div>
       </section>
 
-      {/* Breadcrumb & Header Section */}
+      {/* Breadcrumb, Header & Top Search Showcase */}
       <section className="w-full bg-surface-subtle py-6 px-4 sm:px-6 border-b border-border-warm/60">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-xs text-muted-olive mb-1"
-            >
-              <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-                <span className="material-symbols-outlined text-[16px]">home</span>
-                <span>{isEn ? "Home" : "হোম"}</span>
-              </Link>
-              <span className="opacity-40">/</span>
-              <span className="text-primary font-semibold">{isEn ? "Shop" : "শপ"}</span>
-              {searchQuery && (
-                <>
-                  <span className="opacity-40">/</span>
-                  <span className="text-muted-olive">
-                    {isEn ? `Search: "${searchQuery}"` : `অনুসন্ধান: "${searchQuery}"`}
-                  </span>
-                </>
-              )}
-            </nav>
-            <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight">
-              {isEn ? "All Products & Catalog (Shop All)" : "আমাদের সকল পণ্য সংকলন (Shop All)"}
-            </h1>
-            <p className="font-body-sm text-xs sm:text-sm text-on-surface-variant mt-1">
-              {isEn
-                ? "Thoughtfully curated baby feeding essentials, hydration gear, and lifestyle products."
-                : "বাচ্চাদের নিরাপদ ফিডিং সেট, প্রিমিয়াম বোতল ও দৈনন্দিন লাইফস্টাইল সমাধান।"}
-            </p>
-          </div>
+        <div className="max-w-7xl mx-auto flex flex-col gap-5">
+          {/* Header Row */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-2 text-xs text-muted-olive mb-1"
+              >
+                <Link
+                  href="/"
+                  className="hover:text-primary transition-colors flex items-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-[16px]">home</span>
+                  <span>{isEn ? "Home" : "হোম"}</span>
+                </Link>
+                <span className="opacity-40">/</span>
+                <span className="text-primary font-semibold">
+                  {isEn ? "Shop" : "শপ"}
+                </span>
+                {activeCategory !== "all" && activeCategoryObj && (
+                  <>
+                    <span className="opacity-40">/</span>
+                    <span className="text-muted-olive">
+                      {isEn ? activeCategoryObj.name : activeCategoryObj.nameBn}
+                    </span>
+                  </>
+                )}
+                {searchQuery && (
+                  <>
+                    <span className="opacity-40">/</span>
+                    <span className="text-muted-olive">
+                      {isEn ? `Search: "${searchQuery}"` : `অনুসন্ধান: "${searchQuery}"`}
+                    </span>
+                  </>
+                )}
+              </nav>
 
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <div className="px-3.5 py-1.5 rounded-full bg-surface-container font-label-sm text-xs font-semibold text-on-surface flex items-center gap-1.5 shadow-sm border border-border-warm">
-              <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
-              <span>
-                {isEn ? `Showing ${filteredProducts.length} items` : `দেখাচ্ছে মোট ${filteredProducts.length}টি পণ্য`}
-              </span>
+              <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight">
+                {isEn ? "All Products & Catalog (Shop All)" : "আমাদের সকল পণ্য সংকলন (Shop All)"}
+              </h1>
+              <p className="font-body-sm text-xs sm:text-sm text-on-surface-variant mt-1">
+                {isEn
+                  ? "Thoughtfully curated baby feeding essentials, hydration gear, and lifestyle products."
+                  : "বাচ্চাদের নিরাপদ ফিডিং সেট, প্রিমিয়াম বোতল ও দৈনন্দিন লাইফস্টাইল সমাধান।"}
+              </p>
+            </div>
+
+            {/* Total items badge */}
+            <div className="flex items-center gap-2 self-start md:self-auto">
+              <div className="px-3.5 py-1.5 rounded-full bg-surface-card font-label-sm text-xs font-semibold text-on-surface flex items-center gap-1.5 shadow-xs border border-border-warm">
+                <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
+                <span>
+                  {isEn
+                    ? `Showing ${filteredProducts.length} items`
+                    : `দেখাচ্ছে মোট ${filteredProducts.length}টি পণ্য`}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Integrated In-Shop Search & Quick Tags */}
-        <div className="max-w-7xl mx-auto mt-5 pt-4 border-t border-border-warm/50 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="relative flex-1 max-w-xl flex items-center"
-          >
-            <span className="material-symbols-outlined absolute left-3.5 text-muted-olive text-[20px] pointer-events-none">
-              search
-            </span>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              placeholder={
-                isEn
-                  ? "Search by product name, model SKU, or category..."
-                  : "পণ্য, মডেল SKU অথবা ক্যাটাগরি খুঁজুন..."
-              }
-              className="w-full pl-10 pr-10 py-2.5 bg-surface-card rounded-xl border border-border-warm text-xs sm:text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-xs"
+          {/* Autocomplete Search Bar */}
+          <div className="pt-2">
+            <ShopSearchAutocomplete
+              products={initialProducts}
+              categories={categories}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onSearchSubmit={handleSearchSubmit}
+              onSelectCategory={handleSelectCategory}
             />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                aria-label={isEn ? "Clear search" : "ক্লিয়ার করুন"}
-                className="absolute right-3 text-muted-olive hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors"
-              >
-                <span className="material-symbols-outlined text-[18px]">close</span>
-              </button>
-            )}
-          </form>
-
-          {/* Quick Search Tags */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <span className="text-[11px] font-semibold text-muted-olive shrink-0">
-              {isEn ? "Popular:" : "জনপ্রিয়:"}
-            </span>
-            {popularSearches.map((term) => (
-              <button
-                key={term}
-                type="button"
-                onClick={() => handlePopularSearch(term)}
-                className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors whitespace-nowrap ${
-                  searchQuery.toLowerCase() === term.toLowerCase()
-                    ? "bg-primary text-on-primary border-primary"
-                    : "bg-surface-card text-on-surface-variant hover:text-primary hover:bg-surface-container border-border-warm"
-                }`}
-              >
-                {term}
-              </button>
-            ))}
           </div>
         </div>
       </section>
 
-      {/* Filter & Sorting Sticky Toolbar */}
-      <section className="w-full bg-surface-card sticky top-20 z-30 shadow-[0_4px_20px_-4px_rgba(27,67,50,0.06)] py-3 px-4 sm:px-6 border-b border-border-warm">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          {/* Horizontal Category Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-            {filterChips.map((chip) => {
-              const isActive = activeCategory === chip.value;
-              return (
-                <button
-                  key={chip.value}
-                  onClick={() => setActiveCategory(chip.value)}
-                  className={`px-4 py-2 rounded-full font-label-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                    isActive
-                      ? "bg-primary text-on-primary shadow-sm"
-                      : "bg-surface-container text-on-surface hover:bg-surface-container-high"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[16px]">
-                    {chip.icon}
-                  </span>
-                  <span>{chip.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Controls: Stock Toggle & Sort Dropdown */}
-          <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0">
-            {/* In-Stock Toggle Button */}
-            <button
-              type="button"
-              role="switch"
-              id="stockToggle"
-              aria-checked={inStockOnly}
-              onClick={() => setInStockOnly((prev) => !prev)}
-              className="flex items-center gap-2 cursor-pointer select-none py-1.5 px-3 rounded-lg hover:bg-surface-container transition-colors group"
-            >
-              <div
-                className={`w-9 h-5 rounded-full transition-colors relative flex items-center px-0.5 ${
-                  inStockOnly ? "bg-primary" : "bg-neutral-300 dark:bg-neutral-600"
-                }`}
-              >
-                <div
-                  className={`w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform duration-200 ease-in-out ${
-                    inStockOnly ? "translate-x-4" : "translate-x-0"
-                  }`}
-                />
-              </div>
-              <span className={`font-label-md text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
-                inStockOnly ? "text-primary font-bold" : "text-on-surface-variant"
-              }`}>
-                {isEn ? "In Stock Only" : "স্টকে আছে এমন পণ্য"}
-              </span>
-            </button>
-
-            {/* Sorting Select */}
-            <div className="relative min-w-[170px]">
-              <select
-                id="sortProducts"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="w-full appearance-none bg-surface-container px-3.5 py-2 pr-8 rounded-lg font-label-md text-xs sm:text-sm font-medium text-on-surface focus:outline-none focus:bg-surface-container-high cursor-pointer shadow-sm border border-border-warm"
-              >
-                <option value="default">{isEn ? "Default Sorting" : "ডিফল্ট বাছাই"}</option>
-                <option value="popular">{isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে"}</option>
-                <option value="price-asc">{isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}</option>
-                <option value="price-desc">{isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}</option>
-                <option value="newest">{isEn ? "New Arrivals" : "নতুন সংকলন"}</option>
-              </select>
-              <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
-                expand_more
-              </span>
+      {/* Main Catalog Section: Sidebar (Desktop) + Product Grid */}
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          {/* Desktop Left Sidebar Filters (Hidden on mobile) */}
+          <div className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-24">
+            <div className="bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
+              <ShopFilterSidebar
+                categories={categories}
+                activeCategory={activeCategory}
+                onSelectCategory={handleSelectCategory}
+                inStockOnly={inStockOnly}
+                onToggleInStock={() => setInStockOnly((prev) => !prev)}
+                priceRange={priceRange}
+                onSelectPriceRange={setPriceRange}
+                totalActiveFilters={totalActiveFilters}
+                onResetFilters={handleResetAllFilters}
+                totalItemsCount={initialProducts.length}
+              />
             </div>
           </div>
-        </div>
 
-        {/* Active Search & Filter Indicator */}
-        {searchQuery && (
-          <div className="max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-border-warm/60 flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="text-muted-olive font-medium">
-                {isEn ? "Active Search:" : "বর্তমান অনুসন্ধান:"}
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-bold inline-flex items-center gap-1.5 border border-primary/20">
-                <span>&ldquo;{searchQuery}&rdquo;</span>
+          {/* Right Column: Catalog Toolbar & Products Grid */}
+          <div className="flex-1 min-w-0 w-full space-y-4">
+            {/* Catalog Toolbar */}
+            <div className="bg-surface-card p-3.5 sm:p-4 rounded-2xl border border-border-warm shadow-xs flex flex-wrap items-center justify-between gap-3">
+              {/* Left: Mobile Filter Button & Active Filter Chips */}
+              <div className="flex items-center flex-wrap gap-2">
+                {/* Mobile Filter Button (Visible only on < lg) */}
                 <button
                   type="button"
-                  onClick={handleClearSearch}
-                  aria-label="Clear active search"
-                  className="hover:text-red-500 rounded-full p-0.5"
+                  onClick={() => setIsMobileFilterOpen(true)}
+                  className="lg:hidden flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer"
+                  aria-label={isEn ? "Open filters modal" : "ফিল্টার খুলুন"}
                 >
-                  <span className="material-symbols-outlined text-[14px]">close</span>
+                  <span className="material-symbols-outlined text-[18px]">tune</span>
+                  <span>{isEn ? "Filters" : "ফিল্টার"}</span>
+                  {totalActiveFilters > 0 && (
+                    <span className="w-5 h-5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                      {totalActiveFilters}
+                    </span>
+                  )}
                 </button>
-              </span>
+
+                {/* Active Category Chip */}
+                {activeCategory !== "all" && activeCategoryObj && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20">
+                    <span>{isEn ? activeCategoryObj.name : activeCategoryObj.nameBn}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCategory("all")}
+                      aria-label="Remove category filter"
+                      className="hover:text-red-500 rounded-full p-0.5"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">close</span>
+                    </button>
+                  </span>
+                )}
+
+                {/* Active Search Chip */}
+                {searchQuery && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20">
+                    <span>&ldquo;{searchQuery}&rdquo;</span>
+                    <button
+                      type="button"
+                      onClick={handleClearSearch}
+                      aria-label="Remove search query"
+                      className="hover:text-red-500 rounded-full p-0.5"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">close</span>
+                    </button>
+                  </span>
+                )}
+
+                {/* In Stock Only Chip */}
+                {inStockOnly && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-leaf/10 text-success-leaf font-bold text-xs border border-success-leaf/20">
+                    <span>{isEn ? "In Stock Only" : "স্টকে আছে"}</span>
+                    <button
+                      type="button"
+                      onClick={() => setInStockOnly(false)}
+                      aria-label="Remove stock filter"
+                      className="hover:text-red-500 rounded-full p-0.5"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">close</span>
+                    </button>
+                  </span>
+                )}
+
+                {/* Price Range Chip */}
+                {priceRange !== "all" && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20">
+                    <span>
+                      {priceRange === "under-1000"
+                        ? isEn ? "Under ৳1,000" : "৳১,০০০ এর নিচে"
+                        : priceRange === "1000-2000"
+                        ? isEn ? "৳1,000 - ৳2,000" : "৳১,০০০ - ৳২,০০০"
+                        : isEn ? "৳2,000+" : "৳২,০০০+"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPriceRange("all")}
+                      aria-label="Remove price filter"
+                      className="hover:text-red-500 rounded-full p-0.5"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">close</span>
+                    </button>
+                  </span>
+                )}
+
+                {totalActiveFilters > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetAllFilters}
+                    className="text-xs text-muted-olive hover:text-red-600 font-semibold underline transition-colors cursor-pointer px-1"
+                  >
+                    {isEn ? "Clear all" : "সব মুছুন"}
+                  </button>
+                )}
+              </div>
+
+              {/* Right: Sorting Select */}
+              <div className="flex items-center gap-2 ml-auto">
+                <span className="hidden sm:inline text-xs font-semibold text-muted-olive">
+                  {isEn ? "Sort by:" : "বাছাই:"}
+                </span>
+                <div className="relative min-w-[150px] sm:min-w-[170px]">
+                  <select
+                    id="sortProducts"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="w-full appearance-none bg-surface-subtle hover:bg-surface-container px-3 py-2 pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
+                  >
+                    <option value="default">
+                      {isEn ? "Default Sorting" : "ডিফল্ট বাছাই"}
+                    </option>
+                    <option value="popular">
+                      {isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে"}
+                    </option>
+                    <option value="price-asc">
+                      {isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}
+                    </option>
+                    <option value="price-desc">
+                      {isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}
+                    </option>
+                    <option value="newest">
+                      {isEn ? "New Arrivals" : "নতুন সংকলন"}
+                    </option>
+                  </select>
+                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
+                    expand_more
+                  </span>
+                </div>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={handleClearSearch}
-              className="text-primary font-semibold hover:underline text-xs"
-            >
-              {isEn ? "Clear Search" : "অনুসন্ধান মুছুন"}
-            </button>
+
+            {/* Products Grid or Empty State */}
+            {filteredProducts.length === 0 ? (
+              <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
+                <span className="material-symbols-outlined text-[48px] text-muted-olive">
+                  search_off
+                </span>
+                <h3 className="font-headline-sm text-lg font-bold text-primary">
+                  {isEn ? "No products found" : "কোনো পণ্য পাওয়া যায়নি"}
+                </h3>
+                <p className="text-sm text-muted-olive max-w-md">
+                  {searchQuery
+                    ? isEn
+                      ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
+                      : `"${searchQuery}" এর সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে বানান পরিবর্তন বা রিসেট করুন।`
+                    : isEn
+                    ? "No products match your selected category or filters. Please adjust or reset."
+                    : "আপনার নির্বাচিত ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে ফিল্টার পরিবর্তন বা রিসেট করুন।"}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+                  {searchQuery && (
+                    <button
+                      onClick={handleClearSearch}
+                      className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors shadow-sm cursor-pointer"
+                    >
+                      {isEn ? "Clear Search Query" : "অনুসন্ধান ক্লিয়ার করুন"}
+                    </button>
+                  )}
+                  <button
+                    onClick={handleResetAllFilters}
+                    className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm cursor-pointer"
+                  >
+                    {isEn ? "Reset All Filters" : "সকল ফিল্টার রিসেট করুন"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </section>
 
-      {/* Main Shop Layout: Full-width Catalog Grid */}
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        {filteredProducts.length === 0 ? (
-          <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
-            <span className="material-symbols-outlined text-[48px] text-muted-olive">
-              search_off
-            </span>
-            <h3 className="font-headline-sm text-lg font-bold text-primary">
-              {isEn ? "No products found" : "কোনো পণ্য পাওয়া যায়নি"}
-            </h3>
-            <p className="text-sm text-muted-olive max-w-md">
-              {searchQuery
-                ? isEn
-                  ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
-                  : `"${searchQuery}" এর সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে বানান পরিবর্তন বা রিসেট করুন।`
-                : isEn
-                ? "No products match your selected category or filters. Please adjust or reset."
-                : "আপনার নির্বাচিত ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে ফিল্টার পরিবর্তন বা রিসেট করুন।"}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
-              {searchQuery && (
-                <button
-                  onClick={handleClearSearch}
-                  className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors shadow-sm"
-                >
-                  {isEn ? "Clear Search Query" : "অনুসন্ধান ক্লিয়ার করুন"}
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  setActiveCategory("all");
-                  setInStockOnly(false);
-                  handleClearSearch();
-                }}
-                className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm"
-              >
-                {isEn ? "Reset All Filters" : "সকল ফিল্টার রিসেট করুন"}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-      </section>
+      {/* Mobile Filter Drawer */}
+      <ShopMobileFilterDrawer
+        isOpen={isMobileFilterOpen}
+        onClose={() => setIsMobileFilterOpen(false)}
+        categories={categories}
+        activeCategory={activeCategory}
+        onSelectCategory={handleSelectCategory}
+        inStockOnly={inStockOnly}
+        onToggleInStock={() => setInStockOnly((prev) => !prev)}
+        priceRange={priceRange}
+        onSelectPriceRange={setPriceRange}
+        sortBy={sortBy}
+        onSelectSortBy={setSortBy}
+        totalActiveFilters={totalActiveFilters}
+        onResetFilters={handleResetAllFilters}
+        filteredCount={filteredProducts.length}
+      />
     </div>
   );
 }

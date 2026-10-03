@@ -124,7 +124,6 @@ export function AccountDashboardClient() {
     addItem(product, 1);
     setAddedProductId(product.id);
     setTimeout(() => setAddedProductId(null), 1800);
-    setIsCartOpen(true);
   };
 
   const handleBuyNow = (product: (typeof products)[0]) => {
@@ -671,7 +670,7 @@ export function AccountDashboardClient() {
                         }`}
                       >
                         <span className="material-symbols-outlined text-[16px]">bolt</span>
-                        <span>{isEn ? "Order Now" : "অর্ডার করুন"}</span>
+                        <span>{isEn ? "Buy Now" : "এখনই কিনুন"}</span>
                       </button>
                     </div>
                   </div>

@@ -13,6 +13,7 @@ export function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
   const { isEn, language } = useLanguage();
+  const [isAdded, setIsAdded] = React.useState(false);
   const isWish = isInWishlist(product.id);
 
   const productName = isEn ? product.name : product.nameBn;
@@ -31,6 +32,8 @@ export function ProductCard({ product }: { product: Product }) {
     e.stopPropagation();
     addRecentlyViewed(product.id);
     addItem(product, 1);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 1400);
   };
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
@@ -157,22 +160,26 @@ export function ProductCard({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="col-span-4 py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98"
+                className="col-span-4 py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98 cursor-pointer"
               >
-                <span>{isEn ? "Order" : "অর্ডার"}</span>
+                <span>{isEn ? "Buy Now" : "এখনই কিনুন"}</span>
                 <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
-                  shopping_cart_checkout
+                  bolt
                 </span>
               </button>
               <button
                 type="button"
                 aria-label={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
                 onClick={handleQuickAdd}
-                className="col-span-1 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors flex items-center justify-center border border-border-warm/60 active:scale-95"
-                title={isEn ? "Add to cart" : "কার্টে যোগ করুন"}
+                className={`col-span-1 py-2 rounded-lg transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
+                  isAdded
+                    ? "bg-success-leaf text-white border-success-leaf shadow-xs scale-105"
+                    : "bg-surface-container text-primary hover:bg-surface-container-high border-border-warm/60"
+                }`}
+                title={isAdded ? (isEn ? "Added!" : "যুক্ত হয়েছে!") : (isEn ? "Add to cart" : "কার্টে যোগ করুন")}
               >
-                <span className="material-symbols-outlined text-[16px] sm:text-[17px]">
-                  add_shopping_cart
+                <span className="material-symbols-outlined text-[16px] sm:text-[17px] transition-transform">
+                  {isAdded ? "check" : "add_shopping_cart"}
                 </span>
               </button>
             </div>

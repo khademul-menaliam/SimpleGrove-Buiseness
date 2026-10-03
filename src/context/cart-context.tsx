@@ -6,9 +6,15 @@ import { CartItem } from "@/types/cart";
 import { siteConfig } from "@/config/site";
 import { analytics } from "@/lib/analytics/events";
 
+export interface CartNotification {
+  id: string;
+  product: Product;
+  quantity: number;
+}
+
 interface CartContextType {
   items: CartItem[];
-  addItem: (product: Product, quantity?: number) => void;
+  addItem: (product: Product, quantity?: number, options?: { openDrawer?: boolean }) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -30,6 +36,8 @@ interface CartContextType {
   recentlyViewed: string[];
   addRecentlyViewed: (productId: string) => void;
   clearRecentlyViewed: () => void;
+  cartNotification: CartNotification | null;
+  clearNotification: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -122,6 +130,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const savedCart = localStorage.getItem("sg_cart") || localStorage.getItem("bhd_cart");
         const savedWishlist = localStorage.getItem("sg_wishlist") || localStorage.getItem("bhd_wishlist");
         const savedRecent = localStorage.getItem("sg_recently_viewed");
+        const savedCoupon = localStorage.getItem("sg_coupon");
 
         const initialCart = savedCart ? JSON.parse(savedCart) : null;
         const initialWishlist = savedWishlist ? JSON.parse(savedWishlist) : null;
@@ -135,6 +144,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
         if (initialRecent && Array.isArray(initialRecent)) {
           setRecentlyViewed(initialRecent);
+        }
+        if (savedCoupon !== null) {
+          setAppliedCoupon(savedCoupon);
         }
       } catch {
         // ignore parsing errors
@@ -160,6 +172,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isHydrated) return;
     try {
+      localStorage.setItem("sg_coupon", appliedCoupon);
+    } catch {
+      // ignore storage errors
+    }
+  }, [appliedCoupon, isHydrated]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
       localStorage.setItem("sg_wishlist", JSON.stringify(wishlist));
     } catch {
       // ignore storage errors
@@ -175,7 +196,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [recentlyViewed, isHydrated]);
 
-  const addItem = (product: Product, quantity: number = 1) => {
+  const [cartNotification, setCartNotification] = useState<CartNotification | null>(null);
+
+  const addItem = (product: Product, quantity: number = 1, options?: { openDrawer?: boolean }) => {
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -189,7 +212,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
 
     analytics.addToCart(product, quantity);
-    setIsCartOpen(true);
+
+    if (options?.openDrawer) {
+      setIsCartOpen(true);
+    } else {
+      setCartNotification({
+        id: `${Date.now()}_${product.id}`,
+        product,
+        quantity,
+      });
+    }
+  };
+
+  const clearNotification = () => {
+    setCartNotification(null);
   };
 
   const removeItem = (productId: string) => {
@@ -294,6 +330,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         recentlyViewed,
         addRecentlyViewed,
         clearRecentlyViewed,
+        cartNotification,
+        clearNotification,
       }}
     >
       {children}
