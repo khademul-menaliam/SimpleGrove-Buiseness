@@ -20,12 +20,22 @@ export function ShopCatalogClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
-  const initialCategory = searchParams.get("category") || "all";
-  const initialSubCategory = searchParams.get("subCategory") || "all";
+  
+  const initialCategoryParam = searchParams.get("category") || "";
+  const initialCategories = useMemo(() => {
+    if (!initialCategoryParam || initialCategoryParam === "all") return [];
+    return initialCategoryParam.split(",").map((c) => c.trim()).filter(Boolean);
+  }, [initialCategoryParam]);
+
+  const initialSubCategoryParam = searchParams.get("subCategory") || "";
+  const initialSubCategories = useMemo(() => {
+    if (!initialSubCategoryParam || initialSubCategoryParam === "all") return [];
+    return initialSubCategoryParam.split(",").map((s) => s.trim()).filter(Boolean);
+  }, [initialSubCategoryParam]);
 
   const [searchQuery, setSearchQuery] = useState<string>(urlSearch);
-  const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
-  const [activeSubCategory, setActiveSubCategory] = useState<string>(initialSubCategory);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(initialCategories);
+  const [selectedSubCategories, setSelectedSubCategories] = useState<string[]>(initialSubCategories);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [priceRange, setPriceRange] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
@@ -35,7 +45,7 @@ export function ShopCatalogClient({
 
   // Sync URL helper
   const updateUrl = useCallback(
-    (newSearch: string, newCategory: string, newSubCategory: string = "all") => {
+    (newSearch: string, newCategories: string[], newSubCategories: string[] = []) => {
       const params = new URLSearchParams(searchParams.toString());
       if (newSearch.trim()) {
         params.set("search", newSearch.trim());
@@ -45,14 +55,14 @@ export function ShopCatalogClient({
         params.delete("q");
       }
 
-      if (newCategory && newCategory !== "all") {
-        params.set("category", newCategory);
+      if (newCategories.length > 0) {
+        params.set("category", newCategories.join(","));
       } else {
         params.delete("category");
       }
 
-      if (newSubCategory && newSubCategory !== "all") {
-        params.set("subCategory", newSubCategory);
+      if (newSubCategories.length > 0) {
+        params.set("subCategory", newSubCategories.join(","));
       } else {
         params.delete("subCategory");
       }
@@ -67,26 +77,89 @@ export function ShopCatalogClient({
   const handleSearchSubmit = (val: string) => {
     setSearchQuery(val);
     setVisibleCount(12);
-    updateUrl(val, activeCategory, activeSubCategory);
+    updateUrl(val, selectedCategories, selectedSubCategories);
   };
 
-  const handleSelectCategory = (catSlug: string, subCatSlug: string = "all") => {
-    setActiveCategory(catSlug);
-    setActiveSubCategory(subCatSlug);
+  const handleToggleCategory = (catSlug: string) => {
+    const cat = categories.find((c) => c.slug === catSlug);
+    const subSlugs = cat?.subcategories?.map((s) => s.slug) || [];
+
+    setSelectedCategories((prevCats) => {
+      const isCurrentlySelected = prevCats.includes(catSlug) || (
+        subSlugs.length > 0 && subSlugs.every((s) => selectedSubCategories.includes(s))
+      );
+      
+      const nextCats = isCurrentlySelected
+        ? prevCats.filter((c) => c !== catSlug)
+        : [...prevCats.filter((c) => c !== catSlug), catSlug];
+
+      setSelectedSubCategories((prevSubs) => {
+        let nextSubs: string[];
+        if (isCurrentlySelected) {
+          // Deselect all subcategories belonging to this category
+          nextSubs = prevSubs.filter((s) => !subSlugs.includes(s));
+        } else {
+          // Select all subcategories belonging to this category
+          const toAdd = subSlugs.filter((s) => !prevSubs.includes(s));
+          nextSubs = [...prevSubs, ...toAdd];
+        }
+        updateUrl(searchQuery, nextCats, nextSubs);
+        return nextSubs;
+      });
+
+      setVisibleCount(12);
+      return nextCats;
+    });
+  };
+
+  const handleToggleSubCategory = (subCatSlug: string, parentCatSlug?: string) => {
+    setSelectedSubCategories((prevSubs) => {
+      const isChecked = prevSubs.includes(subCatSlug);
+      const nextSubs = isChecked
+        ? prevSubs.filter((s) => s !== subCatSlug)
+        : [...prevSubs, subCatSlug];
+
+      if (parentCatSlug) {
+        const parentCat = categories.find((c) => c.slug === parentCatSlug);
+        const allParentSubs = parentCat?.subcategories?.map((s) => s.slug) || [];
+        const allChecked = allParentSubs.length > 0 && allParentSubs.every((s) => nextSubs.includes(s));
+
+        setSelectedCategories((prevCats) => {
+          let nextCats: string[];
+          if (allChecked) {
+            nextCats = prevCats.includes(parentCatSlug) ? prevCats : [...prevCats, parentCatSlug];
+          } else {
+            nextCats = prevCats.filter((c) => c !== parentCatSlug);
+          }
+          updateUrl(searchQuery, nextCats, nextSubs);
+          return nextCats;
+        });
+      } else {
+        updateUrl(searchQuery, selectedCategories, nextSubs);
+      }
+
+      setVisibleCount(12);
+      return nextSubs;
+    });
+  };
+
+  const handleSelectAllCategories = () => {
+    setSelectedCategories([]);
+    setSelectedSubCategories([]);
     setVisibleCount(12);
-    updateUrl(searchQuery, catSlug, subCatSlug);
+    updateUrl(searchQuery, [], []);
   };
 
   const handleClearSearch = () => {
     setSearchQuery("");
     setVisibleCount(12);
-    updateUrl("", activeCategory, activeSubCategory);
+    updateUrl("", selectedCategories, selectedSubCategories);
   };
 
   const handleResetAllFilters = () => {
     setSearchQuery("");
-    setActiveCategory("all");
-    setActiveSubCategory("all");
+    setSelectedCategories([]);
+    setSelectedSubCategories([]);
     setInStockOnly(false);
     setPriceRange("all");
     setSortBy("default");
@@ -119,14 +192,19 @@ export function ShopCatalogClient({
       );
     }
 
-    // Category filter
-    if (activeCategory !== "all") {
-      result = result.filter((p) => p.categorySlug === activeCategory || (activeCategory === "trending" && p.categorySlug === "smart-living"));
-    }
+    // Categories & Subcategories filter (multi-select)
+    if (selectedCategories.length > 0 || selectedSubCategories.length > 0) {
+      result = result.filter((p) => {
+        const matchesCategory =
+          selectedCategories.includes(p.categorySlug) ||
+          (selectedCategories.includes("smart-living") && p.categorySlug === "trending") ||
+          (selectedCategories.includes("trending") && p.categorySlug === "smart-living");
 
-    // Subcategory filter
-    if (activeSubCategory !== "all") {
-      result = result.filter((p) => p.subCategorySlug === activeSubCategory);
+        const matchesSubCategory =
+          p.subCategorySlug ? selectedSubCategories.includes(p.subCategorySlug) : false;
+
+        return matchesCategory || matchesSubCategory;
+      });
     }
 
     // In stock filter
@@ -157,22 +235,27 @@ export function ShopCatalogClient({
     }
 
     return result;
-  }, [initialProducts, searchQuery, activeCategory, activeSubCategory, inStockOnly, priceRange, sortBy]);
+  }, [initialProducts, searchQuery, selectedCategories, selectedSubCategories, inStockOnly, priceRange, sortBy]);
 
   // Count active filters (for badge)
   const totalActiveFilters = useMemo(() => {
     let count = 0;
-    if (activeCategory !== "all") count += 1;
-    if (activeSubCategory !== "all") count += 1;
+    count += selectedCategories.length;
+    count += selectedSubCategories.length;
     if (inStockOnly) count += 1;
     if (priceRange !== "all") count += 1;
     if (searchQuery.trim()) count += 1;
     return count;
-  }, [activeCategory, activeSubCategory, inStockOnly, priceRange, searchQuery]);
+  }, [selectedCategories, selectedSubCategories, inStockOnly, priceRange, searchQuery]);
 
-  const activeCategoryObj = categories.find((c) => c.slug === activeCategory);
-  const activeSubCategoryObj = activeCategoryObj?.subcategories?.find((s) => s.slug === activeSubCategory);
-  const isUpcomingCategory = activeCategoryObj?.status === "upcoming";
+  const activeCategoryTitles = useMemo(() => {
+    if (selectedCategories.length === 0) return "All Products & Catalog";
+    if (selectedCategories.length === 1) {
+      const found = categories.find((c) => c.slug === selectedCategories[0]);
+      return found?.name || "Products";
+    }
+    return `${selectedCategories.length} Categories Selected`;
+  }, [selectedCategories, categories]);
 
   return (
     <div className="flex flex-col w-full pb-16">
@@ -198,48 +281,28 @@ export function ShopCatalogClient({
 
       {/* Breadcrumb & Header Showcase */}
       <section className="w-full bg-surface-subtle py-2 sm:py-3.5 px-3 sm:px-6 border-b border-border-warm/60">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-1 sm:gap-2">
-          <div>
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-olive mb-0.5 flex-wrap"
-            >
-              <Link
-                href="/"
-                className="hover:text-primary transition-colors flex items-center gap-0.5"
-              >
-                <span className="material-symbols-outlined text-[13px] sm:text-[15px]">home</span>
-                <span>Home</span>
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col gap-1">
+            {/* Breadcrumb Line */}
+            <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-muted-olive">
+              <Link href="/" className="hover:text-primary transition-colors">
+                Home
               </Link>
               <span className="opacity-40">/</span>
               <button
                 type="button"
-                onClick={() => handleSelectCategory("all", "all")}
+                onClick={handleSelectAllCategories}
                 className={`hover:text-primary transition-colors cursor-pointer ${
-                  activeCategory === "all" ? "text-primary font-semibold" : ""
+                  selectedCategories.length === 0 ? "text-primary font-semibold" : "text-muted-olive"
                 }`}
               >
                 Shop
               </button>
-              {activeCategory !== "all" && activeCategoryObj && (
+              {selectedCategories.length > 0 && (
                 <>
                   <span className="opacity-40">/</span>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectCategory(activeCategory, "all")}
-                    className={`hover:text-primary transition-colors truncate max-w-[120px] sm:max-w-none cursor-pointer ${
-                      activeSubCategory === "all" ? "text-primary font-semibold" : "text-muted-olive"
-                    }`}
-                  >
-                    {activeCategoryObj.name}
-                  </button>
-                </>
-              )}
-              {activeSubCategory !== "all" && activeSubCategoryObj && (
-                <>
-                  <span className="opacity-40">/</span>
-                  <span className="text-primary font-semibold truncate max-w-[120px] sm:max-w-none">
-                    {activeSubCategoryObj.name}
+                  <span className="text-primary font-semibold truncate max-w-[150px] sm:max-w-none">
+                    {activeCategoryTitles}
                   </span>
                 </>
               )}
@@ -255,25 +318,15 @@ export function ShopCatalogClient({
 
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
-                {activeSubCategory !== "all" && activeSubCategoryObj
-                  ? activeSubCategoryObj.name
-                  : activeCategory !== "all" && activeCategoryObj
-                  ? activeCategoryObj.name
-                  : "All Products & Catalog"}
+                {activeCategoryTitles}
               </h1>
               <span className="px-2 py-0.5 rounded-full bg-surface-card font-label-sm text-[10px] sm:text-xs font-semibold text-on-surface inline-flex items-center gap-1 shadow-2xs border border-border-warm shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-success-leaf animate-pulse" />
                 <span>{`${filteredProducts.length} items`}</span>
               </span>
-              {isUpcomingCategory && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
-                  Upcoming Collection
-                </span>
-              )}
             </div>
             <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant mt-0.5 line-clamp-1 sm:line-clamp-none">
-              {activeCategoryObj?.description ||
-                "Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products."}
+              Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products.
             </p>
           </div>
         </div>
@@ -287,9 +340,11 @@ export function ShopCatalogClient({
             <div className="bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
               <ShopFilterSidebar
                 categories={categories}
-                activeCategory={activeCategory}
-                activeSubCategory={activeSubCategory}
-                onSelectCategory={handleSelectCategory}
+                selectedCategories={selectedCategories}
+                selectedSubCategories={selectedSubCategories}
+                onToggleCategory={handleToggleCategory}
+                onToggleSubCategory={handleToggleSubCategory}
+                onSelectAllCategories={handleSelectAllCategories}
                 inStockOnly={inStockOnly}
                 onToggleInStock={() => setInStockOnly((prev) => !prev)}
                 priceRange={priceRange}
@@ -357,21 +412,66 @@ export function ShopCatalogClient({
               </div>
             </div>
 
+            {/* Active Filters Summary Chips (Removable tags) */}
+            {(selectedCategories.length > 0 || selectedSubCategories.length > 0 || inStockOnly || priceRange !== "all") && (
+              <div className="flex items-center gap-1.5 flex-wrap py-1">
+                <span className="text-[11px] font-semibold text-muted-olive mr-1">Active:</span>
+                {selectedCategories.map((slug) => {
+                  const cat = categories.find((c) => c.slug === slug);
+                  return (
+                    <button
+                      key={slug}
+                      type="button"
+                      onClick={() => handleToggleCategory(slug)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold hover:bg-primary/20 transition-colors cursor-pointer"
+                    >
+                      <span>{cat?.name || slug}</span>
+                      <span className="material-symbols-outlined text-[13px]">close</span>
+                    </button>
+                  );
+                })}
+                {selectedSubCategories.map((slug) => (
+                  <button
+                    key={slug}
+                    type="button"
+                    onClick={() => handleToggleSubCategory(slug)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary/10 text-secondary text-[11px] font-bold hover:bg-secondary/20 transition-colors cursor-pointer"
+                  >
+                    <span>{slug.replace(/-/g, " ")}</span>
+                    <span className="material-symbols-outlined text-[13px]">close</span>
+                  </button>
+                ))}
+                {inStockOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setInStockOnly(false)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-leaf/10 text-success-leaf text-[11px] font-bold hover:bg-success-leaf/20 transition-colors cursor-pointer"
+                  >
+                    <span>In Stock Only</span>
+                    <span className="material-symbols-outlined text-[13px]">close</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleResetAllFilters}
+                  className="text-[11px] font-bold text-secondary hover:underline ml-1 cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
             {/* Products Grid or Empty State */}
             {filteredProducts.length === 0 ? (
               <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
                 <span className="material-symbols-outlined text-[48px] text-muted-olive">
-                  {isUpcomingCategory ? "schedule" : "search_off"}
+                  search_off
                 </span>
                 <h3 className="font-headline-sm text-lg font-bold text-primary">
-                  {isUpcomingCategory
-                    ? "Upcoming Collection - Launching Soon!"
-                    : "No products found"}
+                  No products found
                 </h3>
                 <p className="text-sm text-muted-olive max-w-md">
-                  {isUpcomingCategory
-                    ? `We are carefully curating products for ${activeCategoryObj?.name}. Stay tuned for the upcoming launch.`
-                    : searchQuery
+                  {searchQuery
                     ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
                     : "No products match your selected category or filters. Please adjust or reset."}
                 </p>
@@ -433,14 +533,16 @@ export function ShopCatalogClient({
         </div>
       </section>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile & Tablet Filter Drawer */}
       <ShopMobileFilterDrawer
         isOpen={isMobileFilterOpen}
         onClose={() => setIsMobileFilterOpen(false)}
         categories={categories}
-        activeCategory={activeCategory}
-        activeSubCategory={activeSubCategory}
-        onSelectCategory={handleSelectCategory}
+        selectedCategories={selectedCategories}
+        selectedSubCategories={selectedSubCategories}
+        onToggleCategory={handleToggleCategory}
+        onToggleSubCategory={handleToggleSubCategory}
+        onSelectAllCategories={handleSelectAllCategories}
         inStockOnly={inStockOnly}
         onToggleInStock={() => setInStockOnly((prev) => !prev)}
         priceRange={priceRange}
@@ -454,4 +556,3 @@ export function ShopCatalogClient({
     </div>
   );
 }
-

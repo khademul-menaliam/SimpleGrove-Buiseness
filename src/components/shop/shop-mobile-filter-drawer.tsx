@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Category } from "@/types/category";
 
 interface ShopMobileFilterDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   categories: Category[];
-  activeCategory: string;
-  activeSubCategory?: string;
-  onSelectCategory: (categorySlug: string, subCategorySlug?: string) => void;
+  selectedCategories: string[];
+  selectedSubCategories: string[];
+  onToggleCategory: (categorySlug: string) => void;
+  onToggleSubCategory: (subCategorySlug: string, parentCatSlug?: string) => void;
+  onSelectAllCategories: () => void;
   inStockOnly: boolean;
   onToggleInStock: () => void;
   priceRange: string;
@@ -25,9 +27,11 @@ export function ShopMobileFilterDrawer({
   isOpen,
   onClose,
   categories,
-  activeCategory,
-  activeSubCategory = "all",
-  onSelectCategory,
+  selectedCategories,
+  selectedSubCategories,
+  onToggleCategory,
+  onToggleSubCategory,
+  onSelectAllCategories,
   inStockOnly,
   onToggleInStock,
   priceRange,
@@ -50,7 +54,32 @@ export function ShopMobileFilterDrawer({
     };
   }, [isOpen]);
 
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    categories.forEach((cat, idx) => {
+      if (
+        idx < 2 ||
+        selectedCategories.includes(cat.slug) ||
+        cat.subcategories?.some((s) => selectedSubCategories.includes(s.slug))
+      ) {
+        initial[cat.id] = true;
+      }
+    });
+    return initial;
+  });
+
+  const toggleExpand = (catId: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setExpandedCategories((prev) => ({
+      ...prev,
+      [catId]: !prev[catId],
+    }));
+  };
+
   if (!isOpen) return null;
+
+  const isAllSelected = selectedCategories.length === 0 && selectedSubCategories.length === 0;
 
   const priceOptions = [
     { label: "All Prices", value: "all" },
@@ -66,26 +95,6 @@ export function ShopMobileFilterDrawer({
     { label: "Price: High to Low", value: "price-desc" },
     { label: "New Arrivals", value: "newest" },
   ];
-
-  const getCategoryIcon = (cat: Category) => {
-    if (cat.icon) return cat.icon;
-    switch (cat.slug) {
-      case "baby-care":
-        return "child_care";
-      case "drinkware":
-        return "water_bottle";
-      case "smart-living":
-      case "trending":
-        return "devices";
-      case "artisan-handcraft":
-        return "palette";
-      case "fashion":
-      case "lifestyle":
-        return "checkroom";
-      default:
-        return "category";
-    }
-  };
 
   return (
     <div className="fixed inset-0 z-[100] overflow-hidden">
@@ -124,7 +133,7 @@ export function ShopMobileFilterDrawer({
           </div>
 
           {/* Drawer Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-6">
+          <div className="flex-1 overflow-y-auto p-4 space-y-5">
             {/* Sort Options */}
             <div className="space-y-2.5">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
@@ -153,106 +162,143 @@ export function ShopMobileFilterDrawer({
 
             {/* Categories */}
             <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
-              <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                Categories
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+                  Categories
+                </span>
+                {selectedCategories.length > 0 && (
+                  <span className="text-[10px] text-primary font-bold">
+                    {selectedCategories.length} selected
+                  </span>
+                )}
+              </div>
+
               <div className="space-y-1.5">
+                {/* All Products Option */}
                 <button
                   type="button"
-                  onClick={() => onSelectCategory("all", "all")}
+                  onClick={onSelectAllCategories}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    activeCategory === "all"
+                    isAllSelected
                       ? "bg-primary text-on-primary shadow-xs font-bold"
                       : "bg-surface-subtle hover:bg-surface-container text-on-surface"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px]">apps</span>
-                    <span>All Products</span>
-                  </div>
+                  <span>All Products</span>
                   <span className="text-[11px] opacity-80">All</span>
                 </button>
 
+                {/* Dynamic Categories */}
                 {categories.map((cat) => {
-                  const isSelected = activeCategory === cat.slug;
                   const hasSub = cat.subcategories && cat.subcategories.length > 0;
+                  const allSubSlugs = cat.subcategories?.map((s) => s.slug) || [];
+                  const isCatChecked = selectedCategories.includes(cat.slug) || (
+                    allSubSlugs.length > 0 && allSubSlugs.every((s) => selectedSubCategories.includes(s))
+                  );
+                  const hasPartialSubSelected = !isCatChecked && allSubSlugs.some((s) => selectedSubCategories.includes(s));
+                  const isExpanded = !!expandedCategories[cat.id];
                   const isUpcoming = cat.status === "upcoming";
 
                   return (
-                    <div key={cat.id} className="flex flex-col">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCategory(cat.slug, "all")}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-primary text-on-primary shadow-xs font-bold"
-                            : "bg-surface-subtle hover:bg-surface-container text-on-surface"
+                    <div
+                      key={cat.id}
+                      className="flex flex-col bg-surface-subtle/60 rounded-xl overflow-hidden border border-border-warm/50"
+                    >
+                      {/* Category Header Row */}
+                      <div
+                        className={`flex items-center justify-between px-3 py-2 transition-colors ${
+                          isCatChecked
+                            ? "bg-primary/10"
+                            : hasPartialSubSelected
+                            ? "bg-primary/5"
+                            : "hover:bg-surface-container"
                         }`}
                       >
-                        <div className="flex items-center gap-2 truncate pr-2">
-                          <span className="material-symbols-outlined text-[18px]">
-                            {getCategoryIcon(cat)}
+                        {/* Checkbox + Category Name (Clickable to Filter) */}
+                        <label className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer select-none py-0.5">
+                          <input
+                            type="checkbox"
+                            checked={isCatChecked}
+                            ref={(el) => {
+                              if (el) el.indeterminate = hasPartialSubSelected;
+                            }}
+                            onChange={() => onToggleCategory(cat.slug)}
+                            className="w-4 h-4 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                          />
+                          <span
+                            className={`text-xs truncate ${
+                              isCatChecked || hasPartialSubSelected
+                                ? "font-bold text-primary"
+                                : "font-medium text-neutral-800"
+                            }`}
+                          >
+                            {cat.name}
                           </span>
-                          <span className="truncate">{cat.name}</span>
                           {isUpcoming && (
-                            <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
-                              isSelected ? "bg-white/25 text-white" : "bg-amber-100 text-amber-800"
-                            }`}>
+                            <span className="text-[9px] px-1.5 py-0.2 rounded font-bold uppercase bg-amber-100 text-amber-800 shrink-0">
                               Soon
                             </span>
                           )}
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span
-                            className={`text-[11px] px-2 py-0.5 rounded-full ${
-                              isSelected ? "bg-white/20 text-white" : "bg-surface-container text-muted-olive"
-                            }`}
-                          >
+                        </label>
+
+                        {/* Right: Count + Dedicated Open/Off Accordion Toggle */}
+                        <div className="flex items-center gap-1 shrink-0 ml-1.5">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container text-muted-olive font-medium">
                             {cat.itemCount}
                           </span>
-                          {hasSub && (
-                            <span className={`material-symbols-outlined text-[16px] transition-transform ${isSelected ? "rotate-90" : ""}`}>
-                              chevron_right
-                            </span>
-                          )}
-                        </div>
-                      </button>
 
-                      {/* Subcategories Accordion in Drawer */}
-                      {isSelected && hasSub && (
-                        <div className="ml-4 pl-3 border-l-2 border-primary/30 my-1 space-y-1">
-                          <button
-                            type="button"
-                            onClick={() => onSelectCategory(cat.slug, "all")}
-                            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                              activeSubCategory === "all"
-                                ? "bg-primary/10 text-primary font-bold"
-                                : "text-muted-olive hover:bg-surface-container"
-                            }`}
-                          >
-                            <span>All Subcategories</span>
-                            {activeSubCategory === "all" && (
-                              <span className="material-symbols-outlined text-[14px]">check</span>
-                            )}
-                          </button>
-                          {cat.subcategories?.map((sub) => {
-                            const isSubSelected = activeSubCategory === sub.slug;
-                            return (
-                              <button
-                                key={sub.id}
-                                type="button"
-                                onClick={() => onSelectCategory(cat.slug, sub.slug)}
-                                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                  isSubSelected
-                                    ? "bg-primary/10 text-primary font-bold"
-                                    : "text-on-surface-variant hover:bg-surface-container"
+                          {hasSub && (
+                            <button
+                              type="button"
+                              onClick={(e) => toggleExpand(cat.id, e)}
+                              title={isExpanded ? "Collapse subcategories" : "Expand subcategories"}
+                              aria-label={isExpanded ? `Collapse ${cat.name}` : `Expand ${cat.name}`}
+                              className={`w-6 h-6 rounded-lg flex items-center justify-center text-muted-olive hover:text-primary hover:bg-surface-container-high transition-colors cursor-pointer ${
+                                isExpanded ? "bg-surface-container text-primary font-bold" : ""
+                              }`}
+                            >
+                              <span
+                                className={`material-symbols-outlined text-[17px] transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180" : ""
                                 }`}
                               >
-                                <span className="truncate">{sub.name}</span>
-                                {isSubSelected && (
-                                  <span className="material-symbols-outlined text-[14px]">check</span>
+                                keyboard_arrow_down
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Subcategories (Multi-Select Checkboxes) */}
+                      {hasSub && isExpanded && (
+                        <div className="px-3 py-2 bg-surface-card border-t border-border-warm/50 space-y-1.5">
+                          {cat.subcategories?.map((sub) => {
+                            const isSubChecked = selectedSubCategories.includes(sub.slug);
+
+                            return (
+                              <label
+                                key={sub.id}
+                                className={`flex items-center justify-between py-1 px-2 rounded-lg text-[11px] transition-colors cursor-pointer select-none ${
+                                  isSubChecked
+                                    ? "bg-primary/10 text-primary font-bold"
+                                    : "text-neutral-700 hover:bg-surface-subtle"
+                                }`}
+                              >
+                                <div className="flex items-center gap-2 truncate pr-1">
+                                  <input
+                                    type="checkbox"
+                                    checked={isSubChecked}
+                                    onChange={() => onToggleSubCategory(sub.slug, cat.slug)}
+                                    className="w-3.5 h-3.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                                  />
+                                  <span className="truncate">{sub.name}</span>
+                                </div>
+                                {sub.itemCount !== undefined && (
+                                  <span className="text-[10px] text-muted-olive shrink-0">
+                                    ({sub.itemCount})
+                                  </span>
                                 )}
-                              </button>
+                              </label>
                             );
                           })}
                         </div>
@@ -263,38 +309,22 @@ export function ShopMobileFilterDrawer({
               </div>
             </div>
 
-            {/* In Stock Toggle */}
+            {/* Availability */}
             <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
                 Availability
               </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={inStockOnly}
-                onClick={onToggleInStock}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-surface-subtle hover:bg-surface-container border border-border-warm/70 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-success-leaf">
-                    inventory_2
-                  </span>
-                  <span className="text-xs font-semibold text-on-surface">
-                    In Stock Only
-                  </span>
-                </div>
-                <div
-                  className={`w-9 h-5 rounded-full transition-colors relative flex items-center px-0.5 ${
-                    inStockOnly ? "bg-primary" : "bg-neutral-300 dark:bg-neutral-600"
-                  }`}
-                >
-                  <div
-                    className={`w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform duration-200 ease-in-out ${
-                      inStockOnly ? "translate-x-4" : "translate-x-0"
-                    }`}
-                  />
-                </div>
-              </button>
+              <label className="flex items-center justify-between p-3 rounded-xl bg-surface-subtle hover:bg-surface-container border border-border-warm/70 transition-colors cursor-pointer select-none">
+                <span className="text-xs font-semibold text-on-surface">
+                  In Stock Only
+                </span>
+                <input
+                  type="checkbox"
+                  checked={inStockOnly}
+                  onChange={onToggleInStock}
+                  className="w-4 h-4 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary"
+                />
+              </label>
             </div>
 
             {/* Price Range */}
@@ -302,27 +332,33 @@ export function ShopMobileFilterDrawer({
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
                 Price Range
               </span>
-              <div className="space-y-1">
-                {priceOptions.map((opt) => (
-                  <label
-                    key={opt.value}
-                    className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
-                      priceRange === opt.value
-                        ? "bg-primary/10 text-primary font-bold border border-primary/20"
-                        : "hover:bg-surface-subtle text-on-surface-variant"
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    <input
-                      type="radio"
-                      name="mobilePriceRange"
-                      value={opt.value}
-                      checked={priceRange === opt.value}
-                      onChange={() => onSelectPriceRange(opt.value)}
-                      className="accent-primary w-4 h-4 cursor-pointer"
-                    />
-                  </label>
-                ))}
+              <div className="grid grid-cols-1 gap-1.5">
+                {priceOptions.map((opt) => {
+                  const isSelected = priceRange === opt.value;
+                  return (
+                    <label
+                      key={opt.value}
+                      className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all select-none ${
+                        isSelected
+                          ? "bg-primary text-on-primary shadow-xs font-bold"
+                          : "bg-surface-subtle hover:bg-surface-container text-on-surface"
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      <input
+                        type="radio"
+                        name="mobilePriceRange"
+                        value={opt.value}
+                        checked={isSelected}
+                        onChange={() => onSelectPriceRange(opt.value)}
+                        className="hidden"
+                      />
+                      {isSelected && (
+                        <span className="material-symbols-outlined text-[16px]">check</span>
+                      )}
+                    </label>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -333,18 +369,17 @@ export function ShopMobileFilterDrawer({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="py-2.5 px-3 rounded-xl bg-surface-card hover:bg-surface-container text-muted-olive hover:text-primary text-xs font-semibold border border-border-warm transition-colors"
+                className="flex-1 py-2.5 px-3 rounded-xl border border-border-warm text-xs font-bold text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
               >
-                Reset
+                Reset All
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-1.5"
+              className="flex-1 py-2.5 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold shadow-xs hover:bg-success-leaf transition-colors cursor-pointer text-center"
             >
-              <span>Show {filteredCount} Products</span>
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              {`Show (${filteredCount})`}
             </button>
           </div>
         </div>
