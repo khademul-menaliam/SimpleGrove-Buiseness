@@ -12,7 +12,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
   const [cmsSubTab, setCmsSubTab] = useState<
-    "hero" | "announcement" | "trust" | "sections" | "brand" | "teaser" | "reviews"
+    "hero" | "announcement" | "trust" | "brand" | "teaser" | "reviews"
   >("hero");
   const [isSavingCms, setIsSavingCms] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -112,10 +112,9 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
           { key: "hero", label: "1. Hero Banner" },
           { key: "announcement", label: "2. Announcement Bar" },
           { key: "trust", label: "3. Trust Badges" },
-          { key: "sections", label: "4. Featured Sections" },
-          { key: "brand", label: "5. Brand Promise" },
-          { key: "teaser", label: "6. Teaser Strip" },
-          { key: "reviews", label: "7. Customer Reviews" },
+          { key: "brand", label: "4. Brand Promise" },
+          { key: "teaser", label: "5. Teaser Strip" },
+          { key: "reviews", label: "6. Customer Reviews" },
         ].map((sub) => (
           <button
             key={sub.key}
@@ -587,82 +586,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
         </div>
       )}
 
-      {/* 4. FEATURED PRODUCT SECTIONS CMS */}
-      {cmsSubTab === "sections" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
-          <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
-            Featured Category Product Sections
-          </h3>
-
-          <div className="space-y-4">
-            {cmsData.featuredSections.map((sec, idx) => (
-              <div key={sec.id || idx} className="p-5 rounded-xl bg-surface-subtle border border-border-warm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-warm/60 pb-2">
-                  <span className="text-xs font-bold text-primary">Section #{idx + 1} ({sec.categorySlug})</span>
-                  <div className="flex items-center gap-2">
-                    <label className="text-[11px] text-muted-olive font-semibold">Category Slug:</label>
-                    <input
-                      type="text"
-                      value={sec.categorySlug}
-                      onChange={(e) => {
-                        const updated = [...cmsData.featuredSections];
-                        updated[idx].categorySlug = e.target.value;
-                        setCmsData({ ...cmsData, featuredSections: updated });
-                      }}
-                      className="px-2 py-1 rounded border border-border-warm bg-white text-xs font-mono"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Badge Tag</label>
-                    <input
-                      type="text"
-                      value={sec.tag.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.featuredSections];
-                        updated[idx].tag = { en: e.target.value, bn: e.target.value };
-                        setCmsData({ ...cmsData, featuredSections: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Section Title</label>
-                    <input
-                      type="text"
-                      value={sec.title.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.featuredSections];
-                        updated[idx].title = { en: e.target.value, bn: e.target.value };
-                        setCmsData({ ...cmsData, featuredSections: updated });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Description</label>
-                  <textarea
-                    rows={2}
-                    value={sec.description.en}
-                    onChange={(e) => {
-                      const updated = [...cmsData.featuredSections];
-                      updated[idx].description = { en: e.target.value, bn: e.target.value };
-                      setCmsData({ ...cmsData, featuredSections: updated });
-                    }}
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 5. BRAND PROMISE CMS */}
+      {/* 4. BRAND PROMISE CMS */}
       {cmsSubTab === "brand" && (
         <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
           <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">

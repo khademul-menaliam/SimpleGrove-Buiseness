@@ -673,13 +673,12 @@ export function AccountDashboardClient() {
                         type="button"
                         disabled={!product.inStock}
                         onClick={() => handleBuyNow(product)}
-                        className={`py-2 px-2.5 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1 shadow-xs cursor-pointer ${
+                        className={`py-2 px-2.5 rounded-xl font-bold text-xs transition-colors flex items-center justify-center shadow-xs cursor-pointer ${
                           product.inStock
                             ? "bg-primary hover:bg-success-leaf text-white"
                             : "bg-neutral-200 text-neutral-400 cursor-not-allowed"
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[16px]">bolt</span>
                         <span>Buy Now</span>
                       </button>
                     </div>

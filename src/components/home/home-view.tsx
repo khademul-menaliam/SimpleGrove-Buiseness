@@ -43,14 +43,6 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
     return products.filter((p) => p.isFeatured || p.isBestSeller || p.rating >= 4.8);
   }, [products]);
 
-  const babyCareProducts = useMemo(() => {
-    return products.filter((p) => p.categorySlug === "baby-care");
-  }, [products]);
-
-  const drinkwareProducts = useMemo(() => {
-    return products.filter((p) => p.categorySlug === "drinkware");
-  }, [products]);
-
   const clearanceProducts = useMemo(() => {
     return products
       .filter((p) => p.compareAtPrice && p.compareAtPrice > p.price)
@@ -213,83 +205,6 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </div>
               ) : null}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          CATEGORY QUICK-JUMP CHIPS BAR
-          ======================================================== */}
-      <section className="w-full bg-surface-card py-3 border-b border-border-warm sticky top-16 sm:top-20 z-20 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-            <span className="text-xs font-bold text-muted-olive uppercase tracking-wider shrink-0 hidden sm:inline mr-1">
-              Quick Categories:
-            </span>
-
-            <Link
-              href="/shop"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">apps</span>
-              <span>All Products</span>
-            </Link>
-
-            <a
-              href="#flash-sale"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-secondary/10 hover:bg-secondary hover:text-on-secondary text-secondary font-bold text-xs transition-all border border-secondary/20 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">local_fire_department</span>
-              <span>Flash Sale</span>
-            </a>
-
-            <a
-              href="#combo-offers"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 hover:bg-primary hover:text-on-primary text-primary font-bold text-xs transition-all border border-primary/20 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">redeem</span>
-              <span>Combo Offers</span>
-            </a>
-
-            <Link
-              href="/shop?category=baby-care"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">child_care</span>
-              <span>Baby Care</span>
-            </Link>
-
-            <Link
-              href="/shop?category=drinkware"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">water_bottle</span>
-              <span>Drinkware & Flasks</span>
-            </Link>
-
-            <Link
-              href="/shop?category=smart-living"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">devices</span>
-              <span>Smart Living & Gadgets</span>
-            </Link>
-
-            <Link
-              href="/shop?category=artisan-handcraft"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">palette</span>
-              <span>Artisan & Handcrafted</span>
-            </Link>
-
-            <Link
-              href="/shop?category=fashion"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-subtle hover:bg-primary hover:text-on-primary text-primary font-semibold text-xs transition-all border border-border-warm/80 whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[16px]">checkroom</span>
-              <span>Fashion & Lifestyle</span>
-            </Link>
           </div>
         </div>
       </section>
@@ -503,83 +418,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       )}
 
       {/* ========================================================
-          5. 👶 BABY CARE & FEEDING SHOWCASE SECTION
-          ======================================================== */}
-      {babyCareProducts.length > 0 && (
-        <section className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-8">
-              <span className="font-label-md text-xs font-bold text-success-leaf uppercase tracking-widest inline-flex items-center gap-1">
-                <span className="material-symbols-outlined text-[15px]">child_care</span>
-                100% SAFE & TESTED
-              </span>
-              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
-                Baby Care & Feeding Essentials
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
-                Food-grade silicone suction bowls, thermal glass baby bottles, and gentle weaning kits.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-4">
-              {babyCareProducts.slice(0, 5).map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            <div className="mt-8 text-center">
-              <Link
-                href="/shop?category=baby-care"
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-card border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
-              >
-                <span>View All Baby Care</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ========================================================
-          6. 💧 HYDRATION & DRINKWARE SHOWCASE SECTION
-          ======================================================== */}
-      {drinkwareProducts.length > 0 && (
-        <section className="py-10 sm:py-14 bg-surface-card border-b border-border-warm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-8">
-              <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
-                <span className="material-symbols-outlined text-[15px]">water_bottle</span>
-                ALL-DAY TEMPERATURE LOCK
-              </span>
-              <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1">
-                Hydration & Insulated Drinkware
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-olive mt-1.5">
-                Vacuum-insulated tumblers, smart temperature flasks, and durable sports bottles.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-4">
-              {drinkwareProducts.slice(0, 5).map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            <div className="mt-8 text-center">
-              <Link
-                href="/shop?category=drinkware"
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-surface-subtle border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors shadow-2xs"
-              >
-                <span>View All Drinkware & Flasks</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ========================================================
-          7. 🏷️ CLEARANCE & SPECIAL SAVINGS SHOWCASE
+          5. 🏷️ CLEARANCE & SPECIAL SAVINGS SHOWCASE
           ======================================================== */}
       {clearanceProducts.length > 0 && (
         <section className="py-10 sm:py-14 bg-surface-subtle border-b border-border-warm">

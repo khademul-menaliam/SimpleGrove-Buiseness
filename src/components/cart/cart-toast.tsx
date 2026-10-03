@@ -118,9 +118,8 @@ export function CartToast() {
         <button
           type="button"
           onClick={handleGoToCheckout}
-          className="w-full py-2 px-3 rounded-xl bg-primary-container text-on-primary font-semibold text-xs hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-xs active:scale-95 cursor-pointer"
+          className="w-full py-2 px-3 rounded-xl bg-primary-container text-on-primary font-semibold text-xs hover:bg-success-leaf transition-colors flex items-center justify-center shadow-xs active:scale-95 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[16px]">bolt</span>
           <span>Buy Now</span>
         </button>
       </div>

@@ -174,12 +174,9 @@ export function ProductCard({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="col-span-3 py-1.5 sm:py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98 cursor-pointer"
+                className="col-span-3 py-1.5 sm:py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center shadow-2xs active:scale-98 cursor-pointer"
               >
                 <span>Buy Now</span>
-                <span className="material-symbols-outlined text-[13px] sm:text-[14px]">
-                  bolt
-                </span>
               </button>
               <button
                 type="button"

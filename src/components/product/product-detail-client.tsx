@@ -187,11 +187,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="flex-1 py-3.5 px-4 rounded-xl bg-primary-container text-on-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-success-leaf transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                className="flex-1 py-3.5 px-4 rounded-xl bg-primary-container text-on-primary font-semibold text-sm sm:text-base flex items-center justify-center hover:bg-success-leaf transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  bolt
-                </span>
                 <span>Buy Now</span>
               </button>
 
