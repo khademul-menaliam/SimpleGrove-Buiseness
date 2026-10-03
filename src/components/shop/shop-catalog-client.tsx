@@ -163,10 +163,10 @@ export function ShopCatalogClient({
   return (
     <div className="flex flex-col w-full pb-16">
       {/* Top Highlight Banner */}
-      <section className="w-full bg-secondary-fixed text-on-secondary-fixed py-2.5 px-4 shadow-sm">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-center md:text-left text-xs sm:text-sm">
-          <div className="flex items-center gap-2 mx-auto md:mx-0 font-semibold">
-            <span className="material-symbols-outlined text-secondary text-[20px]">
+      <section className="w-full bg-secondary-fixed text-on-secondary-fixed py-1.5 sm:py-2 px-3 sm:px-4 shadow-2xs">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 text-center md:text-left text-[11px] sm:text-xs">
+          <div className="flex items-center gap-1.5 mx-auto md:mx-0 font-semibold">
+            <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]">
               local_fire_department
             </span>
             <span>
@@ -175,8 +175,8 @@ export function ShopCatalogClient({
                 : "লিমিটেড টাইম অফার: প্রি-পেমেন্ট অর্ডারে সারা দেশে ফ্রি ডেলিভারি!"}
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-3 mx-auto md:mx-0">
-            <span className="bg-surface-card px-2.5 py-0.5 rounded-full font-bold text-secondary shadow-sm">
+          <div className="hidden sm:flex items-center gap-2 mx-auto md:mx-0">
+            <span className="bg-surface-card px-2 py-0.5 rounded-full font-bold text-secondary text-[10px] shadow-2xs">
               {isEn ? "FREE DELIVERY" : "ফ্রি ডেলিভারি"}
             </span>
             <span className="opacity-80">
@@ -186,87 +186,70 @@ export function ShopCatalogClient({
         </div>
       </section>
 
-      {/* Breadcrumb, Header & Top Search Showcase */}
-      <section className="w-full bg-surface-subtle py-6 px-4 sm:px-6 border-b border-border-warm/60">
-        <div className="max-w-7xl mx-auto flex flex-col gap-5">
-          {/* Header Row */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-2 text-xs text-muted-olive mb-1"
+      {/* Breadcrumb & Header Showcase */}
+      <section className="w-full bg-surface-subtle py-2 sm:py-3.5 px-3 sm:px-6 border-b border-border-warm/60">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-1 sm:gap-2">
+          <div>
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-olive mb-0.5"
+            >
+              <Link
+                href="/"
+                className="hover:text-primary transition-colors flex items-center gap-0.5"
               >
-                <Link
-                  href="/"
-                  className="hover:text-primary transition-colors flex items-center gap-1"
-                >
-                  <span className="material-symbols-outlined text-[16px]">home</span>
-                  <span>{isEn ? "Home" : "হোম"}</span>
-                </Link>
-                <span className="opacity-40">/</span>
-                <span className="text-primary font-semibold">
-                  {isEn ? "Shop" : "শপ"}
-                </span>
-                {activeCategory !== "all" && activeCategoryObj && (
-                  <>
-                    <span className="opacity-40">/</span>
-                    <span className="text-muted-olive">
-                      {isEn ? activeCategoryObj.name : activeCategoryObj.nameBn}
-                    </span>
-                  </>
-                )}
-                {searchQuery && (
-                  <>
-                    <span className="opacity-40">/</span>
-                    <span className="text-muted-olive">
-                      {isEn ? `Search: "${searchQuery}"` : `অনুসন্ধান: "${searchQuery}"`}
-                    </span>
-                  </>
-                )}
-              </nav>
+                <span className="material-symbols-outlined text-[13px] sm:text-[15px]">home</span>
+                <span>{isEn ? "Home" : "হোম"}</span>
+              </Link>
+              <span className="opacity-40">/</span>
+              <span className="text-primary font-semibold">
+                {isEn ? "Shop" : "শপ"}
+              </span>
+              {activeCategory !== "all" && activeCategoryObj && (
+                <>
+                  <span className="opacity-40">/</span>
+                  <span className="text-muted-olive truncate max-w-[100px] sm:max-w-none">
+                    {isEn ? activeCategoryObj.name : activeCategoryObj.nameBn}
+                  </span>
+                </>
+              )}
+              {searchQuery && (
+                <>
+                  <span className="opacity-40">/</span>
+                  <span className="text-muted-olive truncate max-w-[100px] sm:max-w-none">
+                    {isEn ? `"${searchQuery}"` : `"${searchQuery}"`}
+                  </span>
+                </>
+              )}
+            </nav>
 
-              <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight">
-                {isEn ? "All Products & Catalog (Shop All)" : "আমাদের সকল পণ্য সংকলন (Shop All)"}
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
+                {isEn ? "All Products & Catalog" : "আমাদের সকল পণ্য সংকলন"}
               </h1>
-              <p className="font-body-sm text-xs sm:text-sm text-on-surface-variant mt-1">
-                {isEn
-                  ? "Thoughtfully curated baby feeding essentials, hydration gear, and lifestyle products."
-                  : "বাচ্চাদের নিরাপদ ফিডিং সেট, প্রিমিয়াম বোতল ও দৈনন্দিন লাইফস্টাইল সমাধান।"}
-              </p>
-            </div>
-
-            {/* Total items badge */}
-            <div className="flex items-center gap-2 self-start md:self-auto">
-              <div className="px-3.5 py-1.5 rounded-full bg-surface-card font-label-sm text-xs font-semibold text-on-surface flex items-center gap-1.5 shadow-xs border border-border-warm">
-                <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
+              <span className="px-2 py-0.5 rounded-full bg-surface-card font-label-sm text-[10px] sm:text-xs font-semibold text-on-surface inline-flex items-center gap-1 shadow-2xs border border-border-warm shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-success-leaf animate-pulse" />
                 <span>
                   {isEn
-                    ? `Showing ${filteredProducts.length} items`
-                    : `দেখাচ্ছে মোট ${filteredProducts.length}টি পণ্য`}
+                    ? `${filteredProducts.length} items`
+                    : `${filteredProducts.length}টি পণ্য`}
                 </span>
-              </div>
+              </span>
             </div>
-          </div>
-
-          {/* Autocomplete Search Bar */}
-          <div className="pt-2">
-            <ShopSearchAutocomplete
-              products={initialProducts}
-              categories={categories}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              onSearchSubmit={handleSearchSubmit}
-              onSelectCategory={handleSelectCategory}
-            />
+            <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant mt-0.5 line-clamp-1 sm:line-clamp-none">
+              {isEn
+                ? "Thoughtfully curated baby feeding essentials, hydration gear, and lifestyle products."
+                : "বাচ্চাদের নিরাপদ ফিডিং সেট, প্রিমিয়াম বোতল ও দৈনন্দিন লাইফস্টাইল সমাধান।"}
+            </p>
           </div>
         </div>
       </section>
 
       {/* Main Catalog Section: Sidebar (Desktop) + Product Grid */}
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          {/* Desktop Left Sidebar Filters (Hidden on mobile) */}
-          <div className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-24">
+      <section className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+        <div className="flex flex-col xl:flex-row gap-6 lg:gap-8 items-start">
+          {/* Desktop Left Sidebar Filters (Visible on Large screens xl+) */}
+          <div className="hidden xl:block w-64 xl:w-72 shrink-0 sticky top-24">
             <div className="bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
               <ShopFilterSidebar
                 categories={categories}
@@ -286,20 +269,20 @@ export function ShopCatalogClient({
           {/* Right Column: Catalog Toolbar & Products Grid */}
           <div className="flex-1 min-w-0 w-full space-y-4">
             {/* Catalog Toolbar */}
-            <div className="bg-surface-card p-3.5 sm:p-4 rounded-2xl border border-border-warm shadow-xs flex flex-wrap items-center justify-between gap-3">
-              {/* Left: Mobile Filter Button & Active Filter Chips */}
+            <div className="bg-surface-card p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-border-warm shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+              {/* Left: Filter Button (< xl) & Active Filter Chips */}
               <div className="flex items-center flex-wrap gap-2">
-                {/* Mobile Filter Button (Visible only on < lg) */}
+                {/* Mobile / Tablet Filter Button (Visible on < xl) */}
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="lg:hidden flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer"
+                  className="xl:hidden flex items-center gap-1.5 py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
                   aria-label={isEn ? "Open filters modal" : "ফিল্টার খুলুন"}
                 >
                   <span className="material-symbols-outlined text-[18px]">tune</span>
                   <span>{isEn ? "Filters" : "ফিল্টার"}</span>
                   {totalActiveFilters > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                    <span className="w-4.5 h-4.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
                       {totalActiveFilters}
                     </span>
                   )}
@@ -382,37 +365,49 @@ export function ShopCatalogClient({
                 )}
               </div>
 
-              {/* Right: Sorting Select */}
-              <div className="flex items-center gap-2 ml-auto">
-                <span className="hidden sm:inline text-xs font-semibold text-muted-olive">
-                  {isEn ? "Sort by:" : "বাছাই:"}
-                </span>
-                <div className="relative min-w-[150px] sm:min-w-[170px]">
-                  <select
-                    id="sortProducts"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full appearance-none bg-surface-subtle hover:bg-surface-container px-3 py-2 pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
-                  >
-                    <option value="default">
-                      {isEn ? "Default Sorting" : "ডিফল্ট বাছাই"}
-                    </option>
-                    <option value="popular">
-                      {isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে"}
-                    </option>
-                    <option value="price-asc">
-                      {isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}
-                    </option>
-                    <option value="price-desc">
-                      {isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}
-                    </option>
-                    <option value="newest">
-                      {isEn ? "New Arrivals" : "নতুন সংকলন"}
-                    </option>
-                  </select>
-                  <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
-                    expand_more
+              {/* Right: Search Bar & Sorting Select side-by-side */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 ml-auto w-full md:w-auto flex-1 md:justify-end">
+                <div className="w-full sm:w-72 md:w-80 lg:w-96 xl:w-[420px]">
+                  <ShopSearchAutocomplete
+                    products={initialProducts}
+                    categories={categories}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    onSearchSubmit={handleSearchSubmit}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 justify-between sm:justify-start">
+                  <span className="hidden sm:inline text-xs font-semibold text-muted-olive shrink-0">
+                    {isEn ? "Sort by:" : "বাছাই:"}
                   </span>
+                  <div className="relative min-w-[130px] sm:min-w-[150px] w-full sm:w-auto">
+                    <select
+                      id="sortProducts"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="w-full appearance-none bg-surface-subtle hover:bg-surface-container px-3 py-1.5 sm:py-2 pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
+                    >
+                      <option value="default">
+                        {isEn ? "Default Sorting" : "ডিফল্ট বাছাই"}
+                      </option>
+                      <option value="popular">
+                        {isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে"}
+                      </option>
+                      <option value="price-asc">
+                        {isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}
+                      </option>
+                      <option value="price-desc">
+                        {isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}
+                      </option>
+                      <option value="newest">
+                        {isEn ? "New Arrivals" : "নতুন সংকলন"}
+                      </option>
+                    </select>
+                    <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
+                      expand_more
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -454,7 +449,7 @@ export function ShopCatalogClient({
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
                   {filteredProducts.slice(0, visibleCount).map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}
