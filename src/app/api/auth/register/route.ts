@@ -16,8 +16,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা দিন।" }, { status: 400 });
     }
 
-    const normPhone = normalizePhone(phone || "");
-    if (!normPhone || normPhone.length < 11) {
+    const normPhone = phone ? normalizePhone(phone) : "";
+    if (phone && (!normPhone || normPhone.length < 11)) {
       return NextResponse.json({ success: false, message: "অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।" }, { status: 400 });
     }
 

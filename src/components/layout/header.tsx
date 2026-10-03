@@ -368,12 +368,12 @@ function HeaderContent() {
                 title={isEn ? `Account: ${user.name}` : `অ্যাকাউন্ট: ${user.name}`}
                 aria-label={isEn ? "My Account" : "আমার অ্যাকাউন্ট"}
                 onClick={closeAllMenus}
-                className="relative h-10 px-3 rounded-xl flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
               >
-                <span className="material-symbols-outlined text-[20px] text-primary">
+                <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-primary shrink-0">
                   account_circle
                 </span>
-                <span className="hidden sm:inline max-w-[100px] truncate">
+                <span className="inline text-[11px] sm:text-xs max-w-[65px] sm:max-w-[100px] truncate">
                   {user.name.split(" ")[0]}
                 </span>
               </Link>
@@ -383,12 +383,12 @@ function HeaderContent() {
                 onClick={() => openAuthModal("login")}
                 title={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
                 aria-label={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
-                className="relative h-10 px-3 rounded-xl flex items-center justify-center gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                className="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px] text-primary">
+                <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-primary shrink-0">
                   person
                 </span>
-                <span className="hidden sm:inline whitespace-nowrap">
+                <span className="inline text-[11px] sm:text-xs whitespace-nowrap">
                   {isEn ? "Log In" : "লগইন"}
                 </span>
               </button>

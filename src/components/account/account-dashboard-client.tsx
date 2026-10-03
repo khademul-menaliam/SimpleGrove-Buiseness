@@ -19,7 +19,7 @@ export function AccountDashboardClient() {
   const isMounted = useIsMounted();
   const { wishlist, toggleWishlist, addItem, setIsCartOpen } = useCart();
   const { isEn, language } = useLanguage();
-  const { user, isAuthenticated, isLoading: isAuthLoading, logout, updateProfile } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading, openAuthModal, logout, updateProfile } = useAuth();
 
   const [activeTab, setActiveTab] = useState<"orders" | "wishlist" | "profile">("orders");
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>("all");
@@ -27,6 +27,25 @@ export function AccountDashboardClient() {
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
+
+  const isLoggingOutRef = React.useRef(false);
+
+  // Auto-redirect unauthenticated users to home and open login modal (only if visiting account while logged out)
+  useEffect(() => {
+    if (isMounted && !isAuthLoading && !isAuthenticated) {
+      if (isLoggingOutRef.current) {
+        return;
+      }
+      router.replace("/");
+      openAuthModal("login");
+    }
+  }, [isMounted, isAuthLoading, isAuthenticated, router, openAuthModal]);
+
+  const handleLogout = async () => {
+    isLoggingOutRef.current = true;
+    router.replace("/");
+    await logout();
+  };
 
   // Profile edit states
   const [editName, setEditName] = useState("");
@@ -144,11 +163,12 @@ export function AccountDashboardClient() {
     );
   }
 
-  // If NOT Logged In: Show Auth Form
+  // If NOT Logged In: Redirecting to Home
   if (!isAuthenticated) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        <AuthCard onSuccess={() => setActiveTab("orders")} />
+      <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
+        <p className="text-xs font-semibold text-primary">{isEn ? "Redirecting to Home..." : "হোম পেজে নিয়ে যাওয়া হচ্ছে..."}</p>
       </div>
     );
   }
@@ -197,7 +217,7 @@ export function AccountDashboardClient() {
             </Link>
             <button
               type="button"
-              onClick={logout}
+              onClick={handleLogout}
               className="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 border border-rose-400/30 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">logout</span>

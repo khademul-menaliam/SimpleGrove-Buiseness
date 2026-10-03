@@ -85,11 +85,15 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
       setErrorMessage(isEn ? "Please enter your full name." : "অনুগ্রহ করে আপনার পুরো নাম লিখুন।");
       return;
     }
-    if (!regPhone.trim() || regPhone.trim().replace(/\D/g, "").length < 11) {
+    if (!regPhone.trim() && !regEmail.trim()) {
+      setErrorMessage(isEn ? "Please provide either a mobile phone or email address." : "অনুগ্রহ করে মোবাইল নম্বর অথবা ইমেইল ঠিকানা দিন।");
+      return;
+    }
+    if (regPhone.trim() && regPhone.trim().replace(/\D/g, "").length < 11) {
       setErrorMessage(isEn ? "Please enter a valid 11-digit mobile number." : "অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।");
       return;
     }
-    if (!regEmail.trim() || !regEmail.includes("@")) {
+    if (regEmail.trim() && !regEmail.includes("@")) {
       setErrorMessage(isEn ? "Please enter a valid email address." : "অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা দিন।");
       return;
     }
@@ -102,8 +106,10 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
       return;
     }
 
+    const targetEmail = regEmail.trim() || `${regPhone.trim().replace(/\D/g, "")}@phone.simplegrove.com`;
+
     setIsSendingOtp(true);
-    const result = await sendOtp(regEmail.trim(), regPhone.trim(), "register");
+    const result = await sendOtp(targetEmail, regPhone.trim(), "register");
     setIsSendingOtp(false);
 
     if (result.success) {
@@ -111,8 +117,8 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
       setOtpCooldown(60);
       setSuccessMessage(
         result.simulated
-          ? (isEn ? "Demo Mode: Verification OTP generated and logged." : "টেস্টিং মোড: ওটিপি কোড জেনারেট হয়েছে।")
-          : (isEn ? `6-digit verification code sent to ${regEmail}!` : `আপনার ${regEmail} ইমেইলে ৬-ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে!`)
+          ? (isEn ? "Demo Mode: Verification OTP generated." : "টেস্টিং মোড: ওটিপি কোড জেনারেট হয়েছে।")
+          : (isEn ? `6-digit verification code sent to ${targetEmail}!` : `আপনার ${targetEmail} ঠিকানায় ৬-ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে!`)
       );
     } else {
       if (result.cooldownRemaining) {
@@ -129,22 +135,24 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     setSuccessMessage("");
 
     if (!otpCode.trim() || otpCode.trim().length !== 6) {
-      setErrorMessage(isEn ? "Please enter the 6-digit OTP code sent to your email." : "অনুগ্রহ করে আপনার ইমেইলে পাঠানো ৬-ডিজিটের ওটিপি কোডটি লিখুন।");
+      setErrorMessage(isEn ? "Please enter the 6-digit OTP code." : "অনুগ্রহ করে ৬-ডিজিটের ওটিপি কোডটি লিখুন।");
       return;
     }
+
+    const targetEmail = regEmail.trim() || `${regPhone.trim().replace(/\D/g, "")}@phone.simplegrove.com`;
 
     setIsLoading(true);
     const result = await register({
       name: regName.trim(),
       phone: regPhone.trim(),
-      email: regEmail.trim(),
+      email: targetEmail,
       password: regPassword,
       otpCode: otpCode.trim(),
     });
     setIsLoading(false);
 
     if (result.success) {
-      setSuccessMessage(isEn ? "Email verified & account registered successfully!" : "ইমেইল ভেরিফিকেশন সম্পন্ন ও অ্যাকাউন্ট তৈরি সফল হয়েছে!");
+      setSuccessMessage(isEn ? "Account registered successfully!" : "অ্যাকাউন্ট তৈরি সফল হয়েছে!");
       if (onSuccess) onSuccess();
     } else {
       setErrorMessage(result.message || (isEn ? "Registration failed." : "নিবন্ধন ব্যর্থ হয়েছে।"));
@@ -155,13 +163,14 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     if (otpCooldown > 0) return;
     setErrorMessage("");
     setSuccessMessage("");
+    const targetEmail = regEmail.trim() || `${regPhone.trim().replace(/\D/g, "")}@phone.simplegrove.com`;
     setIsSendingOtp(true);
-    const result = await sendOtp(regEmail.trim(), regPhone.trim(), "register");
+    const result = await sendOtp(targetEmail, regPhone.trim(), "register");
     setIsSendingOtp(false);
 
     if (result.success) {
       setOtpCooldown(60);
-      setSuccessMessage(isEn ? "New OTP code sent to your email!" : "নতুন ওটিপি কোড আপনার ইমেইলে পাঠানো হয়েছে!");
+      setSuccessMessage(isEn ? "New OTP code sent!" : "নতুন ওটিপি কোড পাঠানো হয়েছে!");
     } else {
       if (result.cooldownRemaining) {
         setOtpCooldown(result.cooldownRemaining);
@@ -176,42 +185,44 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     setMode("login");
   };
 
+  const targetEmailDisplay = regEmail.trim() || regPhone.trim();
+
   return (
     <div className="w-full max-w-md mx-auto bg-surface-card rounded-3xl border border-border-warm shadow-xl overflow-hidden">
       {/* Header Accent */}
-      <div className="bg-[#1B4332] text-white p-6 sm:p-7 text-center relative overflow-hidden">
+      <div className="bg-[#1B4332] text-white p-5 sm:p-6 text-center relative overflow-hidden">
         <div className="relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center mx-auto mb-3 text-bamboo-tan shadow-inner">
-            <span className="material-symbols-outlined text-[28px]">
+          <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center mx-auto mb-2.5 text-bamboo-tan shadow-inner">
+            <span className="material-symbols-outlined text-[26px]">
               {mode === "login" ? "login" : regStep === "otp" ? "mark_email_read" : "person_add"}
             </span>
           </div>
-          <h2 className="text-xl font-bold text-white tracking-tight">
+          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
             {mode === "login"
               ? isEn
                 ? "Customer Login"
                 : "গ্রাহক লগইন"
               : regStep === "otp"
               ? isEn
-                ? "Verify Email OTP"
-                : "ইমেইল ওটিপি ভেরিফিকেশন"
+                ? "Verify OTP Code"
+                : "ওটিপি ভেরিফিকেশন"
               : isEn
-              ? "Create Verified Account"
-              : "নতুন ভেরিফাইড অ্যাকাউন্ট"}
+              ? "Create Account"
+              : "নতুন অ্যাকাউন্ট"}
           </h2>
-          <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
-            {mode === "login"
-              ? isEn
+          {mode === "login" ? (
+            <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
+              {isEn
                 ? "Access order tracking, address book, and exclusive offers using your Phone or Email."
-                : "আপনার মোবাইল নম্বর অথবা ইমেইল ও পাসওয়ার্ড দিয়ে সরাসরি লগইন করুন।"
-              : regStep === "otp"
-              ? isEn
-                ? `Enter the 6-digit OTP code sent to ${regEmail}`
-                : `${regEmail} ঠিকানায় পাঠানো ৬-ডিজিটের কোডটি দিন।`
-              : isEn
-              ? "Mandatory OTP email verification ensures 100% secure account ownership."
-              : "১-টু-১ সংযুক্ত মোবাইল ও ইমেইলে ওটিপি ভেরিফিকেশন সম্পন্ন করুন।"}
-          </p>
+                : "আপনার মোবাইল নম্বর অথবা ইমেইল ও পাসওয়ার্ড দিয়ে সরাসরি লগইন করুন।"}
+            </p>
+          ) : regStep === "otp" ? (
+            <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
+              {isEn
+                ? `Enter the 6-digit OTP code sent to ${targetEmailDisplay}`
+                : `${targetEmailDisplay} ঠিকানায় পাঠানো ৬-ডিজিটের কোডটি দিন।`}
+            </p>
+          ) : null}
         </div>
 
         {/* Ambient background glow */}
@@ -252,11 +263,11 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           }`}
         >
           <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
-          <span>{isEn ? "Register with OTP" : "ওটিপি নিবন্ধন"}</span>
+          <span>{isEn ? "Register" : "নিবন্ধন"}</span>
         </button>
       </div>
 
-      <div className="p-6 sm:p-7 space-y-4">
+      <div className="p-5 sm:p-6 space-y-4">
         {/* Error Alert */}
         {errorMessage && (
           <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-start gap-2 animate-fade-in">
@@ -275,23 +286,25 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
         {/* ================= LOGIN FORM ================= */}
         {mode === "login" ? (
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
+          <form onSubmit={handleLoginSubmit} className="space-y-3.5">
             <div>
               <label className="block text-xs font-bold text-primary mb-1">
                 {isEn ? "Mobile Number or Email" : "মোবাইল নম্বর অথবা ইমেইল"}
                 <span className="text-rose-500 ml-0.5">*</span>
               </label>
-              <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-2.5 text-muted-olive text-[20px]">
-                  person
-                </span>
+              <div className="relative flex items-center">
+                <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                    person
+                  </span>
+                </div>
                 <input
                   type="text"
                   required
                   placeholder={isEn ? "017xxxxxxxx or name@email.com" : "০১৭১২৩৪৫৬৭৮ অথবা ইমেইল ঠিকানা..."}
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
                 />
               </div>
             </div>
@@ -303,24 +316,27 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   <span className="text-rose-500 ml-0.5">*</span>
                 </label>
               </div>
-              <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-2.5 text-muted-olive text-[20px]">
-                  lock
-                </span>
+              <div className="relative flex items-center">
+                <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                    lock
+                  </span>
+                </div>
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   placeholder="••••••••"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full pl-11 pr-11 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-11 pl-11 pr-11 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-2.5 text-muted-olive hover:text-primary cursor-pointer"
+                  className="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-muted-olive hover:text-primary transition-colors cursor-pointer"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  <span className="material-symbols-outlined text-[20px]">
+                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
                     {showPassword ? "visibility_off" : "visibility"}
                   </span>
                 </button>
@@ -330,7 +346,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-2"
+              className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-2"
             >
               {isLoading ? (
                 <>
@@ -346,7 +362,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             </button>
 
             {/* Quick Demo Testing Accounts */}
-            <div className="mt-4 pt-4 border-t border-border-warm/60">
+            <div className="mt-4 pt-3 border-t border-border-warm/60">
               <p className="text-[11px] font-bold text-muted-olive text-center mb-2">
                 {isEn ? "Quick Demo Testing Accounts:" : "দ্রুত টেস্ট অ্যাকাউন্ট (এক ক্লিকে ট্রাই করুন):"}
               </p>
@@ -373,147 +389,159 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           </form>
         ) : regStep === "details" ? (
           /* ================= REGISTER STEP 1: FILL DETAILS ================= */
-          <form onSubmit={handleRequestRegistrationOtp} className="space-y-3.5">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                {isEn ? "Full Name" : "পূর্ণ নাম"}
-                <span className="text-rose-500 ml-0.5">*</span>
-              </label>
-              <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-2.5 text-muted-olive text-[20px]">
-                  badge
-                </span>
-                <input
-                  type="text"
-                  required
-                  placeholder={isEn ? "e.g. Tanvir Hasan" : "যেমন: তানভীর হাসান"}
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
-            </div>
-
+          <form onSubmit={handleRequestRegistrationOtp} className="space-y-3">
+            {/* Row 1: Full Name & Mobile Phone side-by-side on large screens */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
-                  {isEn ? "Mobile Phone" : "মোবাইল নম্বর (1-to-1)"}
+                  {isEn ? "Full Name" : "পূর্ণ নাম"}
                   <span className="text-rose-500 ml-0.5">*</span>
                 </label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-2 text-muted-olive text-[18px]">
-                    call
-                  </span>
+                <div className="relative flex items-center">
+                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                      badge
+                    </span>
+                  </div>
                   <input
-                    type="tel"
+                    type="text"
                     required
-                    placeholder="017xxxxxxxx"
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-surface-subtle rounded-xl border border-border-warm text-xs sm:text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    placeholder={isEn ? "e.g. Tanvir Hasan" : "যেমন: তানভীর হাসান"}
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    className="w-full h-11 pl-11 pr-3 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
-                  {isEn ? "Email Address" : "ইমেইল (1-to-1)"}
-                  <span className="text-rose-500 ml-0.5">*</span>
+                  {isEn ? "Mobile Phone" : "মোবাইল নম্বর"}
                 </label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-2 text-muted-olive text-[18px]">
-                    mail
-                  </span>
+                <div className="relative flex items-center">
+                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                      call
+                    </span>
+                  </div>
                   <input
-                    type="email"
-                    required
-                    placeholder="name@email.com"
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-surface-subtle rounded-xl border border-border-warm text-xs sm:text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    type="tel"
+                    placeholder="017xxxxxxxx"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    className="w-full h-11 pl-11 pr-3 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
                   />
                 </div>
               </div>
             </div>
 
+            {/* Row 2: Email Address in single row */}
             <div>
               <label className="block text-xs font-bold text-primary mb-1">
-                {isEn ? "Create Password" : "পাসওয়ার্ড (ন্যূনতম ৬ অক্ষর)"}
-                <span className="text-rose-500 ml-0.5">*</span>
+                {isEn ? "Email Address" : "ইমেইল ঠিকানা"}
               </label>
-              <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-2.5 text-muted-olive text-[20px]">
-                  lock
-                </span>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  placeholder="••••••••"
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  className="w-full pl-11 pr-11 py-2 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-2.5 text-muted-olive hover:text-primary cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {showPassword ? "visibility_off" : "visibility"}
+              <div className="relative flex items-center">
+                <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                    mail
                   </span>
-                </button>
+                </div>
+                <input
+                  type="email"
+                  placeholder="name@email.com"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                {isEn ? "Confirm Password" : "পাসওয়ার্ড নিশ্চিত করুন"}
-                <span className="text-rose-500 ml-0.5">*</span>
-              </label>
-              <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-2.5 text-muted-olive text-[20px]">
-                  lock_reset
-                </span>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  placeholder="••••••••"
-                  value={regConfirmPassword}
-                  onChange={(e) => setRegConfirmPassword(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
+            {/* Row 3: Passwords side-by-side on sm+ */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">
+                  {isEn ? "Create Password" : "পাসওয়ার্ড (৬+ অক্ষর)"}
+                  <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <div className="relative flex items-center">
+                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                      lock
+                    </span>
+                  </div>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    placeholder="••••••••"
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    className="w-full h-11 pl-11 pr-11 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-muted-olive hover:text-primary transition-colors cursor-pointer"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    <span className="material-symbols-outlined text-[18px] leading-none select-none">
+                      {showPassword ? "visibility_off" : "visibility"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">
+                  {isEn ? "Confirm Password" : "পাসওয়ার্ড নিশ্চিত"}
+                  <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <div className="relative flex items-center">
+                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
+                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
+                      lock_reset
+                    </span>
+                  </div>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    placeholder="••••••••"
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                  />
+                </div>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={isSendingOtp}
-              className="w-full py-3 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-3"
+              className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-3"
             >
               {isSendingOtp ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isEn ? "Sending Verification OTP..." : "ওটিপি কোড পাঠানো হচ্ছে..."}</span>
+                  <span>{isEn ? "Processing Registration..." : "ওটিপি কোড পাঠানো হচ্ছে..."}</span>
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-[18px]">forward_to_inbox</span>
-                  <span>{isEn ? "Send OTP Code & Continue" : "ইমেইল ওটিপি কোড পাঠান ও এগিয়ে যান"}</span>
+                  <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
+                  <span>{isEn ? "Continue Registration" : "নিবন্ধন এগিয়ে নিন"}</span>
                 </>
               )}
             </button>
           </form>
         ) : (
-          /* ================= REGISTER STEP 2: MANDATORY OTP VERIFICATION ================= */
+          /* ================= REGISTER STEP 2: OTP VERIFICATION ================= */
           <form onSubmit={handleCompleteRegistration} className="space-y-4 animate-fade-in">
             <div className="p-4 rounded-2xl bg-surface-subtle border border-border-warm text-center space-y-1">
-              <span className="material-symbols-outlined text-[28px] text-wood-brown">
+              <span className="material-symbols-outlined text-[26px] text-wood-brown">
                 mark_email_read
               </span>
               <p className="text-xs font-semibold text-neutral-800">
                 {isEn ? "We sent a 6-digit verification code to:" : "আমরা ৬-ডিজিটের ওটিপি কোডটি পাঠিয়েছি:"}
               </p>
-              <p className="text-xs font-bold text-primary font-mono">{regEmail}</p>
+              <p className="text-xs font-bold text-primary font-mono">{targetEmailDisplay}</p>
             </div>
 
             <div>
@@ -560,7 +588,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                     ? `Resend Code (${otpCooldown}s)`
                     : `পুনরায় পাঠান (${otpCooldown}s)`
                   : isEn
-                  ? "Resend OTP Code"
+                  ? "Resend Code"
                   : "কোড আবার পাঠান"}
               </button>
             </div>
@@ -568,17 +596,17 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             <button
               type="submit"
               disabled={isLoading || otpCode.length !== 6}
-              className="w-full py-3 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-3"
+              className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-3"
             >
               {isLoading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isEn ? "Verifying OTP..." : "যাচাই ও অ্যাকাউন্ট তৈরি হচ্ছে..."}</span>
+                  <span>{isEn ? "Verifying..." : "যাচাই ও অ্যাকাউন্ট তৈরি হচ্ছে..."}</span>
                 </>
               ) : (
                 <>
                   <span className="material-symbols-outlined text-[18px]">verified_user</span>
-                  <span>{isEn ? "Verify OTP & Complete Registration" : "ওটিপি যাচাই ও নিবন্ধন সম্পন্ন করুন"}</span>
+                  <span>{isEn ? "Complete Registration" : "নিবন্ধন সম্পন্ন করুন"}</span>
                 </>
               )}
             </button>
