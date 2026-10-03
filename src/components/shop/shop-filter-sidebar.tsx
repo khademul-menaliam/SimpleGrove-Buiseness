@@ -2,7 +2,6 @@
 
 import React from "react";
 import { Category } from "@/types/category";
-import { useLanguage } from "@/context/language-context";
 
 interface ShopFilterSidebarProps {
   categories: Category[];
@@ -33,13 +32,11 @@ export function ShopFilterSidebar({
   totalItemsCount,
   className = "",
 }: ShopFilterSidebarProps) {
-  const { isEn } = useLanguage();
-
   const priceOptions = [
-    { label: isEn ? "All Prices" : "সকল দাম", value: "all" },
-    { label: isEn ? "Under ৳1,000" : "৳১,০০০ এর নিচে", value: "under-1000" },
-    { label: isEn ? "৳1,000 - ৳2,000" : "৳১,০০০ - ৳২,০০০", value: "1000-2000" },
-    { label: isEn ? "৳2,000 and Above" : "৳২,০০০ ও এর বেশি", value: "2000-plus" },
+    { label: "All Prices", value: "all" },
+    { label: "Under ৳1,000", value: "under-1000" },
+    { label: "৳1,000 - ৳2,000", value: "1000-2000" },
+    { label: "৳2,000 and Above", value: "2000-plus" },
   ];
 
   const getCategoryIcon = (cat: Category) => {
@@ -71,7 +68,7 @@ export function ShopFilterSidebar({
             tune
           </span>
           <h3 className="font-headline-sm text-base font-bold text-primary">
-            {isEn ? "Filters" : "ফিল্টারসমূহ"}
+            Filters
           </h3>
           {totalActiveFilters > 0 && (
             <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">
@@ -85,7 +82,7 @@ export function ShopFilterSidebar({
             onClick={onResetFilters}
             className="text-xs font-semibold text-secondary hover:text-wood-brown transition-colors cursor-pointer"
           >
-            {isEn ? "Reset All" : "রিসেট করুন"}
+            Reset All
           </button>
         )}
       </div>
@@ -93,7 +90,7 @@ export function ShopFilterSidebar({
       {/* Categories Filter Block */}
       <div className="space-y-3">
         <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-          {isEn ? "Product Categories" : "পণ্য ক্যাটাগরি"}
+          Product Categories
         </span>
         <div className="space-y-1.5">
           {/* All Products Option */}
@@ -108,7 +105,7 @@ export function ShopFilterSidebar({
           >
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">apps</span>
-              <span>{isEn ? "All Products" : "সকল পণ্য"}</span>
+              <span>All Products</span>
             </div>
             <span
               className={`text-[11px] px-2 py-0.5 rounded-full ${
@@ -142,12 +139,12 @@ export function ShopFilterSidebar({
                     <span className="material-symbols-outlined text-[18px]">
                       {getCategoryIcon(cat)}
                     </span>
-                    <span className="truncate">{isEn ? cat.name : cat.nameBn}</span>
+                    <span className="truncate">{cat.name}</span>
                     {isUpcoming && (
                       <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
                         isSelected ? "bg-white/25 text-white" : "bg-amber-100 text-amber-800"
                       }`}>
-                        {isEn ? "Soon" : "শীঘ্রই"}
+                        Soon
                       </span>
                     )}
                   </div>
@@ -181,7 +178,7 @@ export function ShopFilterSidebar({
                           : "text-muted-olive hover:text-primary hover:bg-surface-container"
                       }`}
                     >
-                      <span>{isEn ? "All Subcategories" : "সকল সাব-ক্যাটাগরি"}</span>
+                      <span>All Subcategories</span>
                       {activeSubCategory === "all" && (
                         <span className="material-symbols-outlined text-[14px]">check</span>
                       )}
@@ -199,7 +196,7 @@ export function ShopFilterSidebar({
                               : "text-on-surface-variant hover:text-primary hover:bg-surface-container"
                           }`}
                         >
-                          <span className="truncate">{isEn ? sub.name : sub.nameBn}</span>
+                          <span className="truncate">{sub.name}</span>
                           {isSubSelected && (
                             <span className="material-symbols-outlined text-[14px]">check</span>
                           )}
@@ -217,7 +214,7 @@ export function ShopFilterSidebar({
       {/* Stock Availability Filter Block */}
       <div className="space-y-3 pt-2 border-t border-border-warm/60">
         <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-          {isEn ? "Availability" : "স্টক প্রাপ্যতা"}
+          Availability
         </span>
         <button
           type="button"
@@ -231,7 +228,7 @@ export function ShopFilterSidebar({
               inventory_2
             </span>
             <span className="text-xs font-semibold text-on-surface">
-              {isEn ? "In Stock Only" : "স্টকে আছে এমন পণ্য"}
+              In Stock Only
             </span>
           </div>
           <div
@@ -251,7 +248,7 @@ export function ShopFilterSidebar({
       {/* Price Range Filter Block */}
       <div className="space-y-3 pt-2 border-t border-border-warm/60">
         <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-          {isEn ? "Price Range" : "দামের সীমা"}
+          Price Range
         </span>
         <div className="space-y-1.5">
           {priceOptions.map((opt) => (
@@ -283,26 +280,26 @@ export function ShopFilterSidebar({
           <span className="material-symbols-outlined text-[18px] text-bamboo-tan">
             verified
           </span>
-          <span>{isEn ? "SimpleGrove Assurance" : "সিম্পলগ্রোভ কোয়ালিটি"}</span>
+          <span>SimpleGrove Assurance</span>
         </div>
         <ul className="space-y-2 text-muted-olive text-[11px]">
           <li className="flex items-start gap-1.5">
             <span className="material-symbols-outlined text-[14px] text-success-leaf shrink-0 mt-0.5">
               check
             </span>
-            <span>{isEn ? "100% Pure & Non-toxic Materials" : "১০০% নিরাপদ ও বিষমুক্ত কাঁচামাল"}</span>
+            <span>100% Pure & Non-toxic Materials</span>
           </li>
           <li className="flex items-start gap-1.5">
             <span className="material-symbols-outlined text-[14px] text-success-leaf shrink-0 mt-0.5">
               check
             </span>
-            <span>{isEn ? "Cash on Delivery Available" : "ক্যাশ অন ডেলিভারি সুবিধা"}</span>
+            <span>Cash on Delivery Available</span>
           </li>
           <li className="flex items-start gap-1.5">
             <span className="material-symbols-outlined text-[14px] text-success-leaf shrink-0 mt-0.5">
               check
             </span>
-            <span>{isEn ? "Fast Delivery Across Bangladesh" : "সারা দেশে দ্রুত হোম ডেলিভারি"}</span>
+            <span>Fast Delivery Across Bangladesh</span>
           </li>
         </ul>
       </div>

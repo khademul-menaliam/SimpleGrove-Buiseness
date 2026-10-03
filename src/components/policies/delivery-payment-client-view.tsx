@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
-import { useLanguage } from "@/context/language-context";
 import { FullCmsData } from "@/types/cms";
 import { defaultCmsData } from "@/data/cms-defaults";
 
@@ -12,7 +11,6 @@ interface DeliveryPaymentClientViewProps {
 }
 
 export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaymentClientViewProps) {
-  const { isEn, language } = useLanguage();
   const dp = cms.deliveryPaymentPage || defaultCmsData.deliveryPaymentPage;
   const site = cms.siteSettings || defaultCmsData.siteSettings;
 
@@ -21,42 +19,40 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
       <nav className="flex items-center gap-2 text-xs text-muted-olive mb-6">
         <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
           <span className="material-symbols-outlined text-[16px]">home</span>
-          <span>{isEn ? "Home" : "হোম"}</span>
+          <span>Home</span>
         </Link>
         <span className="opacity-40">/</span>
         <span className="text-primary font-semibold">
-          {isEn ? dp.title.en : dp.title.bn}
+          {dp.title.en}
         </span>
       </nav>
 
       <div className="bg-surface-card rounded-2xl p-6 sm:p-10 border border-border-warm shadow-sm space-y-6 text-on-surface-variant text-sm sm:text-base leading-relaxed">
         <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary">
-          {isEn ? dp.title.en : dp.title.bn}
+          {dp.title.en}
         </h1>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
           <div className="p-5 rounded-xl bg-surface-subtle border border-border-warm">
             <h3 className="font-bold text-primary text-base mb-1">
-              {isEn ? dp.insideDhakaTitle.en : dp.insideDhakaTitle.bn}
+              {dp.insideDhakaTitle.en}
             </h3>
             <p className="text-sm text-muted-olive">
-              {isEn ? `Timeline: ${dp.insideDhakaTimeline.en}` : `সময়: ${dp.insideDhakaTimeline.bn}`}
+              Timeline: {dp.insideDhakaTimeline.en}
             </p>
             <p className="font-bold text-primary mt-2">
-              {isEn ? "Standard Fee: " : "চার্জ: "}
-              {formatPrice(site.insideDhakaFee || dp.insideDhakaFee, { locale: language })}
+              Standard Fee: {formatPrice(site.insideDhakaFee || dp.insideDhakaFee, { locale: "en" })}
             </p>
           </div>
           <div className="p-5 rounded-xl bg-surface-subtle border border-border-warm">
             <h3 className="font-bold text-primary text-base mb-1">
-              {isEn ? dp.outsideDhakaTitle.en : dp.outsideDhakaTitle.bn}
+              {dp.outsideDhakaTitle.en}
             </h3>
             <p className="text-sm text-muted-olive">
-              {isEn ? `Timeline: ${dp.outsideDhakaTimeline.en}` : `সময়: ${dp.outsideDhakaTimeline.bn}`}
+              Timeline: {dp.outsideDhakaTimeline.en}
             </p>
             <p className="font-bold text-primary mt-2">
-              {isEn ? "Standard Fee: " : "চার্জ: "}
-              {formatPrice(site.outsideDhakaFee || dp.outsideDhakaFee, { locale: language })}
+              Standard Fee: {formatPrice(site.outsideDhakaFee || dp.outsideDhakaFee, { locale: "en" })}
             </p>
           </div>
         </div>
@@ -70,10 +66,10 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
             </div>
             <div className="flex-1">
               <p className="text-xs font-bold uppercase tracking-wider text-secondary mb-0.5">
-                {isEn ? "Special Delivery Offer" : "বিশেষ ডেলিভারি অফার"}
+                Special Delivery Offer
               </p>
               <p className="text-xs sm:text-sm font-semibold text-neutral-800">
-                {isEn ? dp.promoNotice.en : dp.promoNotice.bn}
+                {dp.promoNotice.en}
               </p>
             </div>
           </div>
@@ -83,11 +79,11 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
           <div className="pt-6 border-t border-border-warm space-y-6">
             <div>
               <h2 className="font-headline-sm text-xl font-bold text-primary">
-                {isEn ? dp.paymentMethodsTitle.en : dp.paymentMethodsTitle.bn}
+                {dp.paymentMethodsTitle.en}
               </h2>
               {dp.paymentMethodsSubtitle && (
                 <p className="text-xs sm:text-sm text-muted-olive mt-1">
-                  {isEn ? dp.paymentMethodsSubtitle.en : dp.paymentMethodsSubtitle.bn}
+                  {dp.paymentMethodsSubtitle.en}
                 </p>
               )}
             </div>
@@ -107,23 +103,23 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
                       </div>
                       {pm.badge && (
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-bamboo-tan/20 text-wood-brown border border-bamboo-tan/30">
-                          {isEn ? pm.badge.en : pm.badge.bn}
+                          {pm.badge.en}
                         </span>
                       )}
                     </div>
 
                     <h4 className="font-bold text-primary text-base mb-1.5">
-                      {isEn ? pm.title.en : pm.title.bn}
+                      {pm.title.en}
                     </h4>
                     <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                      {isEn ? pm.content.en : pm.content.bn}
+                      {pm.content.en}
                     </p>
                   </div>
 
                   {pm.instruction && (
                     <div className="mt-4 pt-3 border-t border-border-warm/60 flex items-center gap-1.5 text-[11px] font-medium text-muted-olive">
                       <span className="material-symbols-outlined text-[15px] text-primary">info</span>
-                      <span>{isEn ? pm.instruction.en : pm.instruction.bn}</span>
+                      <span>{pm.instruction.en}</span>
                     </div>
                   )}
                 </div>
@@ -135,3 +131,4 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
     </div>
   );
 }
+

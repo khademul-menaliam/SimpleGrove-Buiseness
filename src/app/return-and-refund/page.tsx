@@ -4,8 +4,8 @@ import { cmsService } from "@/services/cms-service";
 import { PolicyClientView } from "@/components/policies/policy-client-view";
 
 export const metadata: Metadata = {
-  title: "রিটার্ন ও রিফান্ড পলিসি | SimpleGrove",
-  description: "SimpleGrove এর ৭ দিনের রিপ্লেসমেন্ট ও রিফান্ড নীতিমালা।",
+  title: "Return & Refund Policy | SimpleGrove",
+  description: "SimpleGrove 7-day return, replacement, and refund policy.",
 };
 
 export const revalidate = 0;

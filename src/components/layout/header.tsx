@@ -10,7 +10,6 @@ import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
 import { categories } from "@/data/categories";
-import { useLanguage } from "@/context/language-context";
 import { useAuth } from "@/context/auth-context";
 
 function HeaderContent() {
@@ -18,7 +17,6 @@ function HeaderContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { itemCount, subtotal, setIsCartOpen, wishlist, recentlyViewed } = useCart();
-  const { language, setLanguage, isEn, t } = useLanguage();
   const { user, isAuthenticated, openAuthModal } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,10 +72,9 @@ function HeaderContent() {
     return products
       .filter(
         (p) =>
-          p.nameBn.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          p.categoryNameBn.toLowerCase().includes(q)
+          (p.categoryName && p.categoryName.toLowerCase().includes(q))
       )
       .slice(0, 5);
   }, [searchQuery]);
@@ -116,11 +113,11 @@ function HeaderContent() {
               className="hover:underline font-semibold"
               aria-label={`Hotline call ${siteConfig.hotlineDisplay}`}
             >
-              {isEn ? `Hotline: ${siteConfig.hotline}` : `হটলাইন: ${siteConfig.hotlineDisplay}`}
+              Hotline: {siteConfig.hotline}
             </a>
             <span className="opacity-40">|</span>
             <span className="hidden sm:inline">
-              {isEn ? "Cash on Delivery Available Nationwide" : "সারা দেশে ক্যাশ অন ডেলিভারি"}
+              Cash on Delivery Available Nationwide
             </span>
           </div>
 
@@ -150,7 +147,7 @@ function HeaderContent() {
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               type="button"
-              aria-label={mobileMenuOpen ? (isEn ? "Close menu" : "মেনু বন্ধ করুন") : (isEn ? "Open menu" : "মেনু খুলুন")}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
               className="xl:hidden p-1.5 sm:p-2 rounded-lg text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -183,8 +180,7 @@ function HeaderContent() {
           <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-0.5 2xl:gap-1">
             {mainNavigation.map((item) => {
               const active = isNavActive(item.href);
-              const isCategory = item.titleBn === "ক্যাটাগরি" || item.href.includes("categories");
-              const navLabel = isEn ? item.title : item.titleBn;
+              const isCategory = item.title === "Categories" || item.href.includes("categories");
 
               if (isCategory) {
                 return (
@@ -197,7 +193,7 @@ function HeaderContent() {
                           : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
                       }`}
                     >
-                      <span>{navLabel}</span>
+                      <span>{item.title}</span>
                       <span className="material-symbols-outlined text-[16px] 2xl:text-[18px] transition-transform duration-200 group-hover/category:rotate-180">
                         keyboard_arrow_down
                       </span>
@@ -207,7 +203,7 @@ function HeaderContent() {
                     <div className="absolute top-full left-0 pt-2 w-72 opacity-0 translate-y-2 pointer-events-none group-hover/category:opacity-100 group-hover/category:translate-y-0 group-hover/category:pointer-events-auto transition-all duration-200 z-50">
                       <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/80 p-3">
                         <div className="text-[11px] font-bold text-muted-olive px-2.5 py-1 uppercase tracking-wider">
-                          {isEn ? "Product Categories" : "পণ্য ক্যাটাগরি সংকলন"}
+                          Product Categories
                         </div>
                         <div className="flex flex-col gap-1 mt-1">
                           {categories.map((cat) => (
@@ -220,7 +216,7 @@ function HeaderContent() {
                               <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
                                 <Image
                                   src={cat.imageUrl}
-                                  alt={isEn ? cat.name : cat.nameBn}
+                                  alt={cat.name}
                                   fill
                                   sizes="36px"
                                   className="object-cover group-hover/cat:scale-110 transition-transform duration-300"
@@ -229,14 +225,14 @@ function HeaderContent() {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between">
                                   <p className="text-xs font-bold text-primary group-hover/cat:text-success-leaf transition-colors truncate">
-                                    {isEn ? cat.name : cat.nameBn}
+                                    {cat.name}
                                   </p>
                                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/5 text-primary font-medium">
                                     {cat.itemCount}+
                                   </span>
                                 </div>
                                 <p className="text-[10px] text-muted-olive truncate">
-                                  {isEn ? cat.name : cat.descriptionBn}
+                                  {cat.description}
                                 </p>
                               </div>
                             </Link>
@@ -248,7 +244,7 @@ function HeaderContent() {
                             onClick={closeAllMenus}
                             className="flex items-center justify-center gap-1 py-1.5 px-3 rounded-lg bg-primary/5 hover:bg-primary/10 text-primary text-xs font-semibold transition-colors"
                           >
-                            <span>{isEn ? "View All Products & Filters" : "সকল পণ্য ও ফিল্টার দেখুন"}</span>
+                            <span>View All Products & Filters</span>
                             <span className="material-symbols-outlined text-[14px]">
                               arrow_forward
                             </span>
@@ -270,10 +266,10 @@ function HeaderContent() {
                       : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium"
                   }`}
                 >
-                  {navLabel}
+                  {item.title}
                   {item.badge && (
                     <span className="ml-1 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[9px] 2xl:text-[10px] font-bold">
-                      {isEn ? (item.badge === "হট ডিল" ? "HOT" : item.badge === "অফার" ? "SALE" : "NEW") : item.badge}
+                      {item.badge}
                     </span>
                   )}
                 </Link>
@@ -286,7 +282,7 @@ function HeaderContent() {
             {/* Search Trigger */}
             <button
               type="button"
-              aria-label={isEn ? "Search products" : "পণ্য খুঁজুন"}
+              aria-label="Search products"
               aria-expanded={searchOpen}
               onClick={() => setSearchOpen(!searchOpen)}
               className={`w-8.5 h-8.5 sm:w-9 sm:h-9 2xl:w-10 2xl:h-10 rounded-lg flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
@@ -302,11 +298,11 @@ function HeaderContent() {
 
             {/* Wishlist Link */}
             <Link
-              aria-label={isEn ? "Wishlist" : "পছন্দের তালিকা (Wishlist)"}
+              aria-label="Wishlist"
               href="/wishlist"
               onClick={closeAllMenus}
               className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 2xl:w-10 2xl:h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-              title={isEn ? "Wishlist" : "পছন্দের তালিকা"}
+              title="Wishlist"
             >
               <span className="material-symbols-outlined text-[20px] sm:text-[22px]">favorite</span>
               {wishlist.length > 0 && (
@@ -319,7 +315,7 @@ function HeaderContent() {
             {/* Interactive Cart Button */}
             <button
               type="button"
-              aria-label={isEn ? "Open shopping cart" : "শপিং কার্ট খুলুন"}
+              aria-label="Open shopping cart"
               onClick={() => setIsCartOpen(true)}
               className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 md:w-auto md:px-2.5 2xl:px-3 md:h-9 2xl:h-10 rounded-lg bg-surface-subtle text-primary hover:bg-surface-container transition-all shadow-[0_1px_4px_rgba(0,0,0,0.04)] border border-border-warm/60 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
             >
@@ -331,12 +327,11 @@ function HeaderContent() {
                   {itemCount}
                 </span>
               )}
-              {/* Short Cart text on md-xl, Full price text on 2xl */}
               <span className="hidden md:inline 2xl:hidden font-label-lg text-xs font-semibold whitespace-nowrap">
                 Cart ({itemCount})
               </span>
               <span className="hidden 2xl:inline font-label-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
-                {isEn ? `Cart (${itemCount}) / ${formatPrice(subtotal, { locale: language })}` : `কার্ট (${itemCount}) / ${formatPrice(subtotal, { locale: language })}`}
+                Cart ({itemCount}) / {formatPrice(subtotal)}
               </span>
             </button>
 
@@ -344,8 +339,8 @@ function HeaderContent() {
             {isAuthenticated && user ? (
               <Link
                 href="/account"
-                title={isEn ? `Account: ${user.name}` : `অ্যাকাউন্ট: ${user.name}`}
-                aria-label={isEn ? "My Account" : "আমার অ্যাকাউন্ট"}
+                title={`Account: ${user.name}`}
+                aria-label="My Account"
                 onClick={closeAllMenus}
                 className="relative h-8.5 sm:h-9 2xl:h-10 px-2 sm:px-2.5 2xl:px-3 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary shrink-0"
               >
@@ -360,15 +355,15 @@ function HeaderContent() {
               <button
                 type="button"
                 onClick={() => openAuthModal("login")}
-                title={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
-                aria-label={isEn ? "Login or Register" : "লগইন / নতুন অ্যাকাউন্ট"}
+                title="Login or Register"
+                aria-label="Login or Register"
                 className="relative h-8.5 sm:h-9 2xl:h-10 px-2 sm:px-2.5 2xl:px-3 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
               >
                 <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary shrink-0">
                   person
                 </span>
                 <span className="hidden sm:inline text-[11px] sm:text-xs whitespace-nowrap">
-                  {isEn ? "Log In" : "লগইন"}
+                  Log In
                 </span>
               </button>
             )}
@@ -387,11 +382,7 @@ function HeaderContent() {
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder={
-                      isEn
-                        ? "Search products or models (e.g. Baby bowl, Tumbler, Flask)..."
-                        : "পণ্য বা মডেলের নাম লিখে খুঁজুন (যেমন: ফিডিং বোল, ইনসুলেটেড বোতল, ফ্লাস্ক)..."
-                    }
+                    placeholder="Search products or models (e.g. Baby bowl, Tumbler, Flask)..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-9 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
@@ -411,7 +402,7 @@ function HeaderContent() {
                   type="submit"
                   className="px-5 py-2.5 bg-primary text-on-primary rounded-xl font-medium text-sm hover:bg-success-leaf transition-colors shrink-0"
                 >
-                  {isEn ? "Search" : "খুঁজুন"}
+                  Search
                 </button>
                 <button
                   type="button"
@@ -427,7 +418,7 @@ function HeaderContent() {
               {liveSuggestions.length > 0 && (
                 <div className="mt-3 bg-surface-subtle rounded-xl p-3 border border-border-warm divide-y divide-border-warm/60">
                   <span className="text-[11px] uppercase tracking-wider text-muted-olive font-semibold px-2 pb-1.5 block">
-                    {isEn ? "Instant Results:" : "তাৎক্ষণিক ফলাফল:"}
+                    Instant Results:
                   </span>
                   {liveSuggestions.map((product) => (
                     <Link
@@ -440,7 +431,7 @@ function HeaderContent() {
                         <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-surface-card shrink-0 border border-border-warm">
                           <Image
                             src={product.images[0]?.url || "/brand/logo.svg"}
-                            alt={isEn ? product.name : product.nameBn}
+                            alt={product.name}
                             fill
                             className="object-cover"
                             sizes="36px"
@@ -448,15 +439,15 @@ function HeaderContent() {
                         </div>
                         <div>
                           <p className="text-xs sm:text-sm font-semibold text-primary group-hover:text-success-leaf transition-colors">
-                            {isEn ? product.name : product.nameBn}
+                            {product.name}
                           </p>
                           <p className="text-[11px] text-muted-olive">
-                            {isEn ? (product.categoryName || product.categoryNameBn) : product.categoryNameBn} • Model: {product.sku}
+                            {product.categoryName} • Model: {product.sku}
                           </p>
                         </div>
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-primary font-price-md">
-                        {formatPrice(product.price, { locale: language })}
+                        {formatPrice(product.price)}
                       </span>
                     </Link>
                   ))}
@@ -469,9 +460,7 @@ function HeaderContent() {
                       }}
                       className="text-xs text-primary font-bold hover:underline cursor-pointer"
                     >
-                      {isEn
-                        ? `View all matching products in shop →`
-                        : `শপ ক্যাটালগে সকল ফলাফল দেখুন →`}
+                      View all matching products in shop →
                     </button>
                   </div>
                 </div>
@@ -495,7 +484,7 @@ function HeaderContent() {
               </span>
               <input
                 type="text"
-                placeholder={isEn ? "Search products or models..." : "পণ্য বা মডেল অনুসন্ধান করুন..."}
+                placeholder="Search products or models..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
@@ -505,8 +494,7 @@ function HeaderContent() {
             <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
               {mainNavigation.map((item) => {
                 const active = isNavActive(item.href);
-                const isCategory = item.titleBn === "ক্যাটাগরি" || item.href.includes("categories");
-                const navTitle = isEn ? item.title : item.titleBn;
+                const isCategory = item.title === "Categories" || item.href.includes("categories");
 
                 if (isCategory) {
                   return (
@@ -524,7 +512,7 @@ function HeaderContent() {
                           <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
                             category
                           </span>
-                          <span>{navTitle}</span>
+                          <span>{item.title}</span>
                         </span>
                         <span
                           className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${
@@ -544,7 +532,7 @@ function HeaderContent() {
                               onClick={closeAllMenus}
                               className="flex items-center justify-between py-2 px-3 rounded-lg text-xs font-medium text-neutral-700 hover:text-primary hover:bg-surface-subtle transition-colors"
                             >
-                              <span>{isEn ? cat.name : cat.nameBn}</span>
+                              <span>{cat.name}</span>
                               <span className="text-[10px] text-muted-olive">({cat.itemCount}+)</span>
                             </Link>
                           ))}
@@ -553,7 +541,7 @@ function HeaderContent() {
                             onClick={closeAllMenus}
                             className="flex items-center gap-1 py-2 px-3 text-xs font-semibold text-primary hover:underline"
                           >
-                            <span>{isEn ? "View All Products & Filters" : "সকল পণ্য ও ফিল্টার দেখুন"}</span>
+                            <span>View All Products & Filters</span>
                             <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                           </Link>
                         </div>
@@ -573,10 +561,10 @@ function HeaderContent() {
                         : "text-primary hover:bg-surface-container"
                     }`}
                   >
-                    <span>{navTitle}</span>
+                    <span>{item.title}</span>
                     {item.badge && (
                       <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-xs font-bold">
-                        {isEn ? (item.badge === "হট ডিল" ? "HOT" : item.badge === "অফার" ? "SALE" : "NEW") : item.badge}
+                        {item.badge}
                       </span>
                     )}
                   </Link>
@@ -599,12 +587,10 @@ function HeaderContent() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-neutral-900 truncate">
-                        {isEn ? "Wishlist" : "পছন্দের তালিকা"}
+                        Wishlist
                       </p>
                       <p className="text-[10px] text-rose-700 font-medium">
-                        {wishlist.length > 0
-                          ? (isEn ? `${wishlist.length} item(s)` : `${wishlist.length}টি পণ্য`)
-                          : (isEn ? "Empty" : "খালি")}
+                        {wishlist.length > 0 ? `${wishlist.length} item(s)` : "Empty"}
                       </p>
                     </div>
                   </Link>
@@ -622,12 +608,10 @@ function HeaderContent() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-neutral-900 truncate">
-                        {isEn ? "Recently Viewed" : "সম্প্রতি দেখা"}
+                        Recently Viewed
                       </p>
                       <p className="text-[10px] text-amber-800 font-medium">
-                        {recentlyViewed.length > 0
-                          ? (isEn ? `${recentlyViewed.length} items` : `${recentlyViewed.length}টি দেখা`)
-                          : (isEn ? "Browse" : "ব্রাউজ করুন")}
+                        {recentlyViewed.length > 0 ? `${recentlyViewed.length} items` : "Browse"}
                       </p>
                     </div>
                   </Link>
@@ -646,7 +630,7 @@ function HeaderContent() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-primary truncate">{user.name}</p>
-                        <p className="text-[10px] text-muted-olive truncate">{user.phone} • {isEn ? "View Account" : "প্রোফাইল দেখুন"}</p>
+                        <p className="text-[10px] text-muted-olive truncate">{user.phone} • View Account</p>
                       </div>
                     </div>
                     <span className="material-symbols-outlined text-[18px] text-primary group-hover:translate-x-0.5 transition-transform">
@@ -670,10 +654,10 @@ function HeaderContent() {
                       </div>
                       <div>
                         <p className="text-xs font-bold text-primary">
-                          {isEn ? "Login / Create Account" : "লগইন / নতুন অ্যাকাউন্ট তৈরি করুন"}
+                          Login / Create Account
                         </p>
                         <p className="text-[10px] text-muted-olive">
-                          {isEn ? "Instant order tracking & profile" : "দ্রুত অর্ডার ট্র্যাকিং ও প্রোফাইল সুবিধা"}
+                          Instant order tracking & profile
                         </p>
                       </div>
                     </div>
@@ -691,7 +675,7 @@ function HeaderContent() {
                   className="flex items-center gap-2 px-4 py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold active:scale-98"
                 >
                   <span className="material-symbols-outlined text-[20px]">call</span>
-                  <span>{isEn ? `Call Us: ${siteConfig.hotline}` : `কল করুন: ${siteConfig.hotlineDisplay}`}</span>
+                  <span>Call Us: {siteConfig.hotline}</span>
                 </a>
                 <a
                   href={siteConfig.whatsappUrl}

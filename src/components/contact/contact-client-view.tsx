@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { CustomOrderForm } from "@/components/contact/custom-order-form";
-import { useLanguage } from "@/context/language-context";
 import { FullCmsData } from "@/types/cms";
 import { defaultCmsData } from "@/data/cms-defaults";
 
@@ -13,13 +12,12 @@ interface ContactClientViewProps {
 }
 
 export function ContactClientView({ cms = defaultCmsData }: ContactClientViewProps) {
-  const { isEn } = useLanguage();
   const contact = cms.contactPage || defaultCmsData.contactPage;
   const site = cms.siteSettings || defaultCmsData.siteSettings;
 
   return (
     <div className="flex flex-col w-full pb-16">
-      {/* Top Organic Decorative Atmosphere & Header */}
+      {/* Top Atmosphere & Header */}
       <div className="relative w-full overflow-hidden bg-surface-subtle border-b border-border-warm/60">
         <div className="absolute -top-32 -right-24 w-96 h-96 rounded-full bg-bamboo-tan/10 blur-3xl pointer-events-none" />
         <div className="absolute top-1/2 -left-20 w-80 h-80 rounded-full bg-success-leaf/5 blur-3xl pointer-events-none" />
@@ -28,11 +26,11 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
           <nav className="flex items-center gap-2 text-muted-olive text-xs sm:text-sm mb-4">
             <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
               <span className="material-symbols-outlined text-[16px]">home</span>
-              <span>{isEn ? "Home" : "হোম"}</span>
+              <span>Home</span>
             </Link>
             <span className="opacity-40">/</span>
             <span className="text-primary font-semibold">
-              {isEn ? "Contact & Support" : "যোগাযোগ ও সহায়তা"}
+              Contact & Support
             </span>
           </nav>
 
@@ -41,14 +39,14 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-success-leaf text-xs font-semibold uppercase tracking-wider mb-3 shadow-sm border border-border-warm">
                 <span className="material-symbols-outlined text-[15px]">verified</span>
                 <span>
-                  {isEn ? contact.badge.en : contact.badge.bn}
+                  {contact.badge.en}
                 </span>
               </div>
               <h1 className="font-headline-lg text-2xl sm:text-4xl font-bold text-primary tracking-tight leading-tight">
-                {isEn ? contact.title.en : contact.title.bn}
+                {contact.title.en}
               </h1>
               <p className="font-body-lg text-sm sm:text-base text-on-surface-variant mt-3 max-w-3xl leading-relaxed">
-                {isEn ? contact.subtitle.en : contact.subtitle.bn}
+                {contact.subtitle.en}
               </p>
             </div>
 
@@ -61,10 +59,10 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 </div>
                 <div>
                   <p className="text-xs text-muted-olive uppercase font-medium">
-                    {isEn ? "Response Time" : "সরাসরি রেসপন্স টাইম"}
+                    Response Time
                   </p>
                   <p className="font-headline-sm text-sm sm:text-base font-bold text-primary">
-                    {isEn ? contact.responseTime.en : contact.responseTime.bn}
+                    {contact.responseTime.en}
                   </p>
                 </div>
               </div>
@@ -75,11 +73,11 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                     local_shipping
                   </span>
                   <span className="font-semibold text-xs sm:text-sm">
-                    {isEn ? "Nationwide Cash on Delivery" : "সারাদেশে ক্যাশ অন ডেলিভারি"}
+                    Nationwide Cash on Delivery
                   </span>
                 </div>
                 <span className="text-xs text-on-primary-container">
-                  {isEn ? "64 Districts" : "৬৪ জেলায়"}
+                  64 Districts
                 </span>
               </div>
             </div>
@@ -99,13 +97,13 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 </span>
               </div>
               <span className="text-[11px] text-muted-olive uppercase tracking-wider block mb-1">
-                {isEn ? (contact.hotlineBadge?.en || "Hotline Support") : (contact.hotlineBadge?.bn || "হটলাইন সাপোর্ট")}
+                {contact.hotlineBadge?.en || "Hotline Support"}
               </span>
               <h2 className="font-headline-sm text-base font-bold text-primary mb-1">
-                {isEn ? (contact.hotlineTitle?.en || "Call Directly") : (contact.hotlineTitle?.bn || "সরাসরি কল করুন")}
+                {contact.hotlineTitle?.en || "Call Directly"}
               </h2>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                {isEn ? (contact.hotlineSubtitle?.en || "") : (contact.hotlineSubtitle?.bn || "")}
+                {contact.hotlineSubtitle?.en || ""}
               </p>
             </div>
             <div className="pt-2 bg-surface-container-low p-3 rounded-xl border border-border-warm/50">
@@ -116,7 +114,7 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 {site.hotline || siteConfig.hotline}
               </a>
               <p className="text-[11px] text-muted-olive">
-                {isEn ? (contact.hotlineHours?.en || "9:00 AM - 10:00 PM (Daily)") : (contact.hotlineHours?.bn || "সকাল ৯টা - রাত ১০টা (প্রতিদিন)")}
+                {contact.hotlineHours?.en || "9:00 AM - 10:00 PM (Daily)"}
               </p>
             </div>
           </div>
@@ -128,13 +126,13 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 <span className="material-symbols-outlined text-[22px]">chat</span>
               </div>
               <span className="text-[11px] text-muted-olive uppercase tracking-wider block mb-1">
-                {isEn ? (contact.whatsappBadge?.en || "Instant Assistance") : (contact.whatsappBadge?.bn || "তাৎক্ষণিক সহায়তা")}
+                {contact.whatsappBadge?.en || "Instant Assistance"}
               </span>
               <h2 className="font-headline-sm text-base font-bold text-primary mb-1">
-                {isEn ? (contact.whatsappTitle?.en || "WhatsApp Chat") : (contact.whatsappTitle?.bn || "হোয়াটসঅ্যাপ চ্যাট")}
+                {contact.whatsappTitle?.en || "WhatsApp Chat"}
               </h2>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                {isEn ? (contact.whatsappSubtitle?.en || "") : (contact.whatsappSubtitle?.bn || "")}
+                {contact.whatsappSubtitle?.en || ""}
               </p>
             </div>
             <a
@@ -143,7 +141,7 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
               rel="noopener noreferrer"
               className="flex items-center justify-between p-3 rounded-xl bg-[#25D366] text-white text-xs font-semibold hover:bg-[#20ba59] transition-colors shadow-sm"
             >
-              <span>{isEn ? (contact.whatsappButtonText?.en || "Chat on WhatsApp") : (contact.whatsappButtonText?.bn || "হোয়াটসঅ্যাপে চ্যাট করুন")}</span>
+              <span>{contact.whatsappButtonText?.en || "Chat on WhatsApp"}</span>
               <span className="material-symbols-outlined text-[16px]">
                 arrow_forward
               </span>
@@ -159,20 +157,20 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 </span>
               </div>
               <span className="text-[11px] text-muted-olive uppercase tracking-wider block mb-1">
-                {isEn ? (contact.addressBadge?.en || "Office & Dispatch") : (contact.addressBadge?.bn || "প্রধান কেন্দ্র")}
+                {contact.addressBadge?.en || "Office & Dispatch"}
               </span>
               <h2 className="font-headline-sm text-base font-bold text-primary mb-1">
-                {isEn ? (contact.addressTitle?.en || "Office & Warehouse") : (contact.addressTitle?.bn || "অফিস ও ওয়্যারহাউজ")}
+                {contact.addressTitle?.en || "Office & Warehouse"}
               </h2>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                {isEn ? (site.address?.en || siteConfig.address.formatted) : (site.address?.bn || siteConfig.address.formattedBn)}
+                {site.address?.en || siteConfig.address.formatted}
               </p>
             </div>
             <div className="p-2.5 rounded-xl bg-surface-container-low flex items-center gap-1.5 text-muted-olive text-[11px] border border-border-warm/50">
               <span className="material-symbols-outlined text-[16px] text-secondary">
                 location_on
               </span>
-              <span>{isEn ? (contact.addressLocationTag?.en || "Dhaka, Bangladesh") : (contact.addressLocationTag?.bn || "ঢাকা, বাংলাদেশ")}</span>
+              <span>{contact.addressLocationTag?.en || "Dhaka, Bangladesh"}</span>
             </div>
           </div>
 
@@ -185,13 +183,13 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 </span>
               </div>
               <span className="text-[11px] text-muted-olive uppercase tracking-wider block mb-1">
-                {isEn ? (contact.emailBadge?.en || "Email Support") : (contact.emailBadge?.bn || "ইমেইল যোগাযোগ")}
+                {contact.emailBadge?.en || "Email Support"}
               </span>
               <h2 className="font-headline-sm text-base font-bold text-primary mb-1">
-                {isEn ? (contact.emailTitle?.en || "Send an Email") : (contact.emailTitle?.bn || "ইমেইলে লিখুন")}
+                {contact.emailTitle?.en || "Send an Email"}
               </h2>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                {isEn ? (contact.emailSubtitle?.en || "") : (contact.emailSubtitle?.bn || "")}
+                {contact.emailSubtitle?.en || ""}
               </p>
             </div>
             <div className="p-2.5 rounded-xl bg-surface-container-low truncate border border-border-warm/50">
@@ -202,7 +200,7 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 {site.email || siteConfig.email}
               </a>
               <span className="text-[11px] text-muted-olive block truncate">
-                {isEn ? (contact.emailTag?.en || site.salesEmail || siteConfig.salesEmail) : (contact.emailTag?.bn || site.salesEmail || siteConfig.salesEmail)}
+                {contact.emailTag?.en || site.salesEmail || siteConfig.salesEmail}
               </span>
             </div>
           </div>
@@ -224,17 +222,17 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
                 <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
                   help
                 </span>
-                <span>{isEn ? contact.faqsTitle.en : contact.faqsTitle.bn}</span>
+                <span>{contact.faqsTitle.en}</span>
               </h3>
 
               <div className="space-y-3 text-xs sm:text-sm divide-y divide-border-warm">
                 {contact.faqs && contact.faqs.map((faq, fIdx) => (
                   <div key={faq.id || fIdx} className="pt-2 first:pt-0">
                     <h4 className="font-semibold text-primary mb-1">
-                      {isEn ? faq.question.en : faq.question.bn}
+                      {faq.question.en}
                     </h4>
                     <p className="text-muted-olive leading-relaxed">
-                      {isEn ? faq.answer.en : faq.answer.bn}
+                      {faq.answer.en}
                     </p>
                   </div>
                 ))}
@@ -246,3 +244,4 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
     </div>
   );
 }
+

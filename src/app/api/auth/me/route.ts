@@ -67,7 +67,7 @@ export async function PUT(req: NextRequest) {
       defaultAddress,
     });
 
-    return NextResponse.json({ success: true, message: "প্রোফাইল তথ্য সফলভাবে আপডেট হয়েছে!", user: updated });
+    return NextResponse.json({ success: true, message: "Profile information successfully updated!", user: updated });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Internal server error";
     return NextResponse.json({ success: false, message }, { status: 500 });

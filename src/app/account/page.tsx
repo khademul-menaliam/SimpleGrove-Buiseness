@@ -3,8 +3,8 @@ import { Metadata } from "next";
 import { AccountDashboardClient } from "@/components/account/account-dashboard-client";
 
 export const metadata: Metadata = {
-  title: "আমার অ্যাকাউন্ট ও অর্ডার ট্র্যাকিং | SimpleGrove",
-  description: "আপনার সক্রিয় অর্ডার ট্র্যাক করুন, পছন্দের তালিকা ও প্রোফাইল ব্যবস্থাপনা করুন।",
+  title: "My Account & Orders | SimpleGrove",
+  description: "Track your active orders, manage your wishlist, and update your profile.",
   alternates: {
     canonical: "/account",
   },

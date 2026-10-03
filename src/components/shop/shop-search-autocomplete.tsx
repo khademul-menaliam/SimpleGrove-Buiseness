@@ -3,7 +3,6 @@
 import React, { useRef } from "react";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
-import { useLanguage } from "@/context/language-context";
 
 interface ShopSearchAutocompleteProps {
   products: Product[];
@@ -19,7 +18,6 @@ export function ShopSearchAutocomplete({
   onSearchChange,
   onSearchSubmit,
 }: ShopSearchAutocompleteProps) {
-  const { isEn } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -47,20 +45,16 @@ export function ShopSearchAutocomplete({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={
-            isEn
-              ? "Search products, SKU, category..."
-              : "পণ্য, SKU অথবা ক্যাটাগরি খুঁজুন..."
-          }
+          placeholder="Search products, SKU, category..."
           className="w-full px-2 sm:px-3 py-1.5 sm:py-1.5 bg-transparent text-xs sm:text-sm text-on-surface placeholder:text-muted-olive/70 focus:outline-none font-medium"
-          aria-label={isEn ? "Search products" : "পণ্য অনুসন্ধান"}
+          aria-label="Search products"
           autoComplete="off"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={handleClear}
-            aria-label={isEn ? "Clear search" : "ক্লিয়ার করুন"}
+            aria-label="Clear search"
             className="mr-1 text-muted-olive hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px] sm:text-[18px]">close</span>
@@ -69,12 +63,13 @@ export function ShopSearchAutocomplete({
         <button
           type="submit"
           className="flex items-center gap-1 px-3 sm:px-4 py-1.5 bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs rounded-lg shadow-xs transition-colors shrink-0 cursor-pointer"
-          aria-label={isEn ? "Search" : "খুঁজুন"}
+          aria-label="Search"
         >
           <span className="material-symbols-outlined text-[16px] sm:text-[18px]">search</span>
-          <span className="inline">{isEn ? "Search" : "খুঁজুন"}</span>
+          <span className="inline">Search</span>
         </button>
       </form>
     </div>
   );
 }
+

@@ -9,14 +9,14 @@ export async function POST(request: NextRequest) {
 
     if (!customer || !customer.fullName || !customer.phone || !customer.fullAddress) {
       return NextResponse.json(
-        { success: false, error: "গ্রাহকের নাম, মোবাইল নম্বর এবং সম্পূর্ণ ঠিকানা আবশ্যক।" },
+        { success: false, error: "Customer name, mobile number, and complete address are required." },
         { status: 400 }
       );
     }
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
-        { success: false, error: "কার্টে কোনো পণ্য পাওয়া যায়নি।" },
+        { success: false, error: "No items found in cart." },
         { status: 400 }
       );
     }
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "অর্ডার প্রক্রিয়াকরণে ব্যর্থ হয়েছে।";
+    const message = err instanceof Error ? err.message : "Failed to process order.";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, orders });
   } catch {
     return NextResponse.json(
-      { success: false, error: "অর্ডার লোড করতে ব্যর্থ হয়েছে।" },
+      { success: false, error: "Failed to fetch orders." },
       { status: 500 }
     );
   }

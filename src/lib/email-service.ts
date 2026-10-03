@@ -74,14 +74,14 @@ export async function sendOtpEmail(
 ): Promise<{ success: boolean; message?: string; simulated?: boolean }> {
   const purposeTitle =
     purpose === "register"
-      ? "অ্যাকাউন্ট নিবন্ধন ভেরিফিকেশন কোড"
+      ? "Account Registration Verification Code"
       : purpose === "reset_password"
-      ? "পাসওয়ার্ড রিসেট ভেরিফিকেশন"
-      : "লগইন ভেরিফিকেশন";
+      ? "Password Reset Verification"
+      : "Login Verification";
 
-  const subject = `[SimpleGrove] আপনার ওটিপি ভেরিফিকেশন কোড: ${otpCode}`;
+  const subject = `[SimpleGrove] Your OTP Verification Code: ${otpCode}`;
 
-  const textPart = `SimpleGrove এ আপনার ওটিপি (OTP) কোড: ${otpCode}। এই কোডটি আগামী ৫ মিনিটের জন্য কার্যকর থাকবে। অনুগ্রহ করে এটি কারও সাথে শেয়ার করবেন না।`;
+  const textPart = `Your SimpleGrove OTP verification code is: ${otpCode}. This code is valid for 5 minutes. Please do not share this code with anyone.`;
 
   const htmlPart = `
     <div style="max-width: 520px; margin: 0 auto; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #EAE0D5;">
@@ -92,13 +92,13 @@ export async function sendOtpEmail(
       <div style="padding: 32px 24px; text-align: center; color: #2D3748;">
         <h2 style="font-size: 18px; margin: 0 0 12px; color: #1B4332;">${purposeTitle}</h2>
         <p style="font-size: 14px; line-height: 1.6; color: #4A5568; margin: 0 0 24px;">
-          SimpleGrove-এ আপনার অ্যাকাউন্ট নিবন্ধন সম্পন্ন করতে নিচের ৬-ডিজিটের সিকিউরিটি কোডটি প্রবেশ করান:
+          Please enter the following 6-digit security code to verify your account:
         </p>
         <div style="background: #F4EBE1; border: 2px dashed #B08968; border-radius: 12px; padding: 18px; display: inline-block; margin: 0 auto 24px;">
           <span style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #1B4332; font-family: monospace;">${otpCode}</span>
         </div>
         <p style="font-size: 12px; color: #718096; margin: 0;">
-          ⏱️ এই কোডটি <strong>৫ মিনিট</strong> কার্যকর থাকবে। এটি কাউকে শেয়ার করবেন না।
+          ⏱️ This code is valid for <strong>5 minutes</strong>. Do not share it with anyone.
         </p>
       </div>
       <div style="background-color: #F7FAFC; padding: 16px 24px; text-align: center; border-top: 1px solid #EDF2F7; font-size: 11px; color: #A0AEC0;">

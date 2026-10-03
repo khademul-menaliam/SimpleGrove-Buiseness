@@ -70,13 +70,13 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: "SimpleGrove",
-  nameBn: "SimpleGrove (সিম্পলগ্রোভ)",
+  nameBn: "SimpleGrove",
   tagline: "Daily Essentials Made Safe, Simple & Stylish",
-  taglineBn: "নিরাপদ, সহজ ও প্রিমিয়াম দৈনন্দিন প্রয়োজনীয় লাইফস্টাইল প্রডাক্টস",
+  taglineBn: "Daily Essentials Made Safe, Simple & Stylish",
   description:
     "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep.",
   descriptionBn:
-    "সিম্পলগ্রোভ (SimpleGrove) - নিরাপদ ফুড-গ্রেড বেবি ফিডিং সেট, প্রিমিয়াম ওয়াটার বটল ও ট্রেন্ডিং দৈনন্দিন প্রয়োজনীয় লাইফস্টাইল পণ্য সরাসরি আপনার দোরগোড়ায়।",
+    "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://simplegrove.com",
   adminPath: "/secure-panel",
   logo: {
@@ -93,7 +93,7 @@ export const siteConfig: SiteConfig = {
   },
   favicon: "/favicon.ico",
   hotline: "01640305021",
-  hotlineDisplay: "০১৬৪০৩০৫০২১",
+  hotlineDisplay: "01640305021",
   whatsappNumber: "8801640305021",
   whatsappUrl: "https://wa.me/8801640305021",
   email: "khadimulmanaliam@gmail.com",
@@ -106,12 +106,12 @@ export const siteConfig: SiteConfig = {
     postalCode: "1207",
     country: "Bangladesh",
     formatted: "40 Feet Road, Future Town, Bosila, Mohammadpur, Dhaka, Bangladesh",
-    formattedBn: "৪০ ফিট রোড, ফিউচার টাউন, বসিলা, মোহাম্মদপুর, ঢাকা, বাংলাদেশ",
+    formattedBn: "40 Feet Road, Future Town, Bosila, Mohammadpur, Dhaka, Bangladesh",
   },
   currency: {
     code: "BDT",
     symbol: "৳",
-    nameBn: "টাকা",
+    nameBn: "Taka",
   },
   social: {
     // Only render active links when valid URLs are provided
@@ -124,21 +124,22 @@ export const siteConfig: SiteConfig = {
     insideDhakaFee: 80,
     outsideDhakaFee: 150,
     freeShippingMinQty: 3,
-    estimatedDeliveryDhaka: "২-৩ দিন",
-    estimatedDeliveryOutside: "৩-৫ দিন",
+    estimatedDeliveryDhaka: "24-48 Hours",
+    estimatedDeliveryOutside: "2-4 Days",
   },
   coupons: [
     {
       code: "BAMBOO50",
       discountType: "fixed",
       discountValue: 100,
-      description: "৳১০০ স্পেশাল ডিসকাউন্ট",
+      description: "৳100 Special Discount",
     },
     {
       code: "ECOFREE",
       discountType: "fixed",
       discountValue: 150,
-      description: "৩টি বা ততোধিক পণ্যে সারা দেশে ডেলিভারি ছাড়",
+      description: "Free Nationwide Shipping on 3+ Items",
     },
   ],
 };
+

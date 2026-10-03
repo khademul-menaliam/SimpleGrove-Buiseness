@@ -9,7 +9,6 @@ import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { FullCmsData } from "@/types/cms";
 import { defaultCmsData } from "@/data/cms-defaults";
-import { useLanguage } from "@/context/language-context";
 import { formatPrice } from "@/lib/utils";
 import { FlashSaleCountdown } from "./flash-sale-countdown";
 
@@ -20,8 +19,6 @@ interface HomeViewProps {
 }
 
 export function HomeView({ products, categories, cms = defaultCmsData }: HomeViewProps) {
-  const { isEn, language } = useLanguage();
-
   const hero = cms.heroBanner || defaultCmsData.heroBanner;
   const trustBadges = cms.trustBadges || defaultCmsData.trustBadges;
   const reviews = cms.customerReviews || defaultCmsData.customerReviews;
@@ -196,11 +193,11 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-border-warm/60">
                       <div className="flex items-baseline gap-1.5">
                         <span className="font-bold text-base sm:text-lg text-primary">
-                          {formatPrice(heroFeaturedProduct.price, { locale: language })}
+                          {formatPrice(heroFeaturedProduct.price, { locale: "en" })}
                         </span>
                         {heroFeaturedProduct.compareAtPrice && heroFeaturedProduct.compareAtPrice > heroFeaturedProduct.price && (
                           <span className="text-xs text-muted-olive line-through">
-                            {formatPrice(heroFeaturedProduct.compareAtPrice, { locale: language })}
+                            {formatPrice(heroFeaturedProduct.compareAtPrice, { locale: "en" })}
                           </span>
                         )}
                       </div>
@@ -647,7 +644,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                   : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
               }`}
             >
-              {isEn ? `All Items (${products.length})` : `সকল পণ্য (${products.length})`}
+              All Items ({products.length})
             </button>
 
             {categories.map((cat) => {
@@ -663,7 +660,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                       : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
                   }`}
                 >
-                  {isEn ? cat.name : cat.nameBn}
+                  {cat.name}
                 </button>
               );
             })}
@@ -679,9 +676,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           {/* "Load More" Action Area */}
           <div className="mt-10 flex flex-col items-center justify-center gap-3">
             <p className="text-xs text-muted-olive font-medium">
-              {isEn
-                ? `Showing ${Math.min(visibleCount, filteredCatalogProducts.length)} of ${filteredCatalogProducts.length} products`
-                : `মোট ${filteredCatalogProducts.length}টির মধ্যে ${Math.min(visibleCount, filteredCatalogProducts.length)}টি পণ্য দেখাচ্ছে`}
+              Showing {Math.min(visibleCount, filteredCatalogProducts.length)} of {filteredCatalogProducts.length} products
             </p>
 
             {visibleCount < filteredCatalogProducts.length ? (
@@ -694,12 +689,12 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 {isLoadingMore ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>{isEn ? "Loading Products..." : "পণ্য লোড হচ্ছে..."}</span>
+                    <span>Loading Products...</span>
                   </>
                 ) : (
                   <>
                     <span className="material-symbols-outlined text-[18px]">expand_circle_down</span>
-                    <span>{isEn ? "Load More Products" : "আরো পণ্য দেখুন"}</span>
+                    <span>Load More Products</span>
                   </>
                 )}
               </button>
@@ -708,7 +703,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 href="/shop"
                 className="px-6 py-2.5 rounded-xl bg-surface-card border border-border-warm hover:bg-surface-container text-primary font-semibold text-xs transition-colors flex items-center gap-1.5"
               >
-                <span>{isEn ? "Visit Full Shop Catalog & Filters" : "সম্পূর্ণ শপ ক্যাটালগ ও ফিল্টার দেখুন"}</span>
+                <span>Visit Full Shop Catalog & Filters</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Link>
             )}
@@ -739,10 +734,10 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                     </div>
                     <div>
                       <h4 className="font-headline-sm text-sm font-bold text-neutral-900">
-                        {isEn ? badge.title.en : badge.title.bn}
+                        {badge.title.en || (badge.title as unknown as string)}
                       </h4>
                       <p className="font-body-sm text-xs text-neutral-500 mt-0.5 leading-relaxed">
-                        {isEn ? badge.description.en : badge.description.bn}
+                        {badge.description.en || (badge.description as unknown as string)}
                       </p>
                     </div>
                   </div>
@@ -761,10 +756,10 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <span className="font-label-md text-xs font-bold text-bamboo-tan uppercase tracking-widest">
-                {isEn ? "VERIFIED CUSTOMER REVIEWS" : "গ্রাহক সন্তুষ্টি ও মতামত"}
+                VERIFIED CUSTOMER REVIEWS
               </span>
               <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-1.5">
-                {isEn ? "What Our Verified Customers Say" : "আমাদের পণ্য সম্পর্কে আসল গ্রাহকদের রিভিউ"}
+                What Our Verified Customers Say
               </h2>
             </div>
 
@@ -777,16 +772,16 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                   const nameStr =
                     typeof rev.name === "string"
                       ? rev.name
-                      : (isEn ? rev.name?.en : rev.name?.bn) || "Customer";
+                      : rev.name?.en || "Customer";
                   const initial = (nameStr || "C").charAt(0).toUpperCase();
                   const commentStr =
                     typeof rev.comment === "string"
                       ? rev.comment
-                      : (isEn ? rev.comment?.en : rev.comment?.bn) || "";
+                      : rev.comment?.en || "";
                   const locationStr =
                     typeof rev.location === "string"
                       ? rev.location
-                      : (isEn ? rev.location?.en : rev.location?.bn) || "";
+                      : rev.location?.en || "";
 
                   return (
                     <div
@@ -813,7 +808,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                           {rev.isVerified && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-leaf/10 text-success-leaf text-[10px] font-bold">
                               <span className="material-symbols-outlined text-[13px]">verified</span>
-                              <span>{isEn ? "Verified" : "ভেরিফাইড"}</span>
+                              <span>Verified</span>
                             </span>
                           )}
                         </div>

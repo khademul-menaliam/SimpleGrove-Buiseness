@@ -100,23 +100,23 @@ export async function POST() {
       const seedUsers = [
         {
           id: "u0000000-0000-0000-0000-000000000001",
-          name: "তানভীর হাসান",
+          name: "Tanvir Hasan",
           email: "tanvir.hasan@gmail.com",
           phone: "01712345678",
           password_hash: "a1b2c3d4:e5f6g7h8",
           role: "customer",
           status: "active",
-          default_address: "হাউস #১২, রোড #৪, ধানমন্ডি, ঢাকা",
+          default_address: "House #12, Road #4, Dhanmondi, Dhaka",
         },
         {
           id: "u0000000-0000-0000-0000-000000000002",
-          name: "সাদিয়া ইসলাম",
+          name: "Sadia Islam",
           email: "sadia.islam@yahoo.com",
           phone: "01812345678",
           password_hash: "a1b2c3d4:e5f6g7h8",
           role: "customer",
           status: "active",
-          default_address: "ফ্ল্যাট ৪বি, বনশ্রী ব্লক সি, রামপুরা, ঢাকা",
+          default_address: "Flat 4B, Banasree Block C, Rampura, Dhaka",
         },
       ];
 

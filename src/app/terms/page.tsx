@@ -4,8 +4,8 @@ import { cmsService } from "@/services/cms-service";
 import { PolicyClientView } from "@/components/policies/policy-client-view";
 
 export const metadata: Metadata = {
-  title: "শর্তাবলী ও নীতিমালা | SimpleGrove Terms",
-  description: "SimpleGrove এর সাথে কেনাকাটার সাধারণ শর্তাবলী ও নীতিমালা।",
+  title: "Terms & Conditions | SimpleGrove",
+  description: "Terms and conditions for purchasing and using SimpleGrove services.",
 };
 
 export const revalidate = 0;

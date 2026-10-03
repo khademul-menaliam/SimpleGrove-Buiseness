@@ -105,9 +105,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         closeAuthModal();
         return { success: true, message: data.message };
       }
-      return { success: false, message: data.message || "লগইন ব্যর্থ হয়েছে।" };
+      return { success: false, message: data.message || "Login failed. Please check your credentials." };
     } catch {
-      return { success: false, message: "সার্ভারে যোগাযোগ করা যায়নি।" };
+      return { success: false, message: "Unable to reach the server. Please try again." };
     }
   };
 
@@ -121,7 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
       return data;
     } catch {
-      return { success: false, message: "ওটিপি পাঠাতে সমস্যা হচ্ছে। কিছুক্ষণ পর চেষ্টা করুন।" };
+      return { success: false, message: "Error sending OTP. Please try again shortly." };
     }
   };
 
@@ -135,7 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
       return data;
     } catch {
-      return { success: false, message: "ওটিপি যাচাই করতে সমস্যা হচ্ছে।" };
+      return { success: false, message: "Error verifying OTP code." };
     }
   };
 
@@ -153,9 +153,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         closeAuthModal();
         return { success: true, message: resData.message };
       }
-      return { success: false, message: resData.message || "নিবন্ধন ব্যর্থ হয়েছে।" };
+      return { success: false, message: resData.message || "Registration failed. Please try again." };
     } catch {
-      return { success: false, message: "সার্ভারে যোগাযোগ করা যায়নি।" };
+      return { success: false, message: "Unable to reach the server." };
     }
   };
 
@@ -186,9 +186,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(resData.user);
         return { success: true, message: resData.message };
       }
-      return { success: false, message: resData.message || "আপডেট ব্যর্থ হয়েছে।" };
+      return { success: false, message: resData.message || "Profile update failed." };
     } catch {
-      return { success: false, message: "সার্ভার ত্রুটি।" };
+      return { success: false, message: "Server error occurred." };
     }
   };
 

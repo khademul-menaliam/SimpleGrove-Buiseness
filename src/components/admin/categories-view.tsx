@@ -21,10 +21,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
   const [categoryForm, setCategoryForm] = useState({
     name: "",
-    nameBn: "",
     slug: "",
     description: "",
-    descriptionBn: "",
     imageUrl: "",
     icon: "category",
     status: "active" as "active" | "upcoming",
@@ -35,10 +33,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
   const [activeManagingCategory, setActiveManagingCategory] = useState<Category | null>(null);
   const [newSubCategoryForm, setNewSubCategoryForm] = useState({
     name: "",
-    nameBn: "",
     slug: "",
     description: "",
-    descriptionBn: "",
     status: "active" as "active" | "upcoming",
   });
 
@@ -46,10 +42,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     setEditingCategory(null);
     setCategoryForm({
       name: "",
-      nameBn: "",
       slug: "",
       description: "",
-      descriptionBn: "",
       imageUrl: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80",
       icon: "category",
       status: "active",
@@ -62,10 +56,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     setEditingCategory(cat);
     setCategoryForm({
       name: cat.name,
-      nameBn: cat.nameBn,
       slug: cat.slug,
       description: cat.description || "",
-      descriptionBn: cat.descriptionBn,
       imageUrl: cat.imageUrl,
       icon: cat.icon || "category",
       status: cat.status,
@@ -89,6 +81,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         const updatedCat: Category = {
           ...editingCategory,
           ...categoryForm,
+          nameBn: categoryForm.name,
+          descriptionBn: categoryForm.description,
           slug: generatedSlug,
         };
 
@@ -113,6 +107,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         const newCat: Category = {
           id: `cat-${Date.now()}`,
           ...categoryForm,
+          nameBn: categoryForm.name,
+          descriptionBn: categoryForm.description,
           slug: generatedSlug,
           itemCount: 0,
           subcategories: [],
@@ -173,10 +169,10 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     const newSub: SubCategory = {
       id: `sub-${Date.now()}`,
       name: newSubCategoryForm.name,
-      nameBn: newSubCategoryForm.nameBn || newSubCategoryForm.name,
+      nameBn: newSubCategoryForm.name,
       slug: subSlug,
       description: newSubCategoryForm.description,
-      descriptionBn: newSubCategoryForm.descriptionBn,
+      descriptionBn: newSubCategoryForm.description,
       itemCount: 0,
       status: newSubCategoryForm.status,
     };
@@ -202,10 +198,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         setActiveManagingCategory(updatedCategory);
         setNewSubCategoryForm({
           name: "",
-          nameBn: "",
           slug: "",
           description: "",
-          descriptionBn: "",
           status: "active",
         });
         showNotification("success", `Subcategory "${newSub.name}" added to ${activeManagingCategory.name}!`);
@@ -252,11 +246,9 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     if (filterStatus !== "all" && c.status !== filterStatus) return false;
     if (searchTerm) {
       const q = searchTerm.toLowerCase();
-      const matchName = c.name.toLowerCase().includes(q) || c.nameBn.toLowerCase().includes(q);
+      const matchName = c.name.toLowerCase().includes(q);
       const matchSlug = c.slug.toLowerCase().includes(q);
-      const matchSub = (c.subcategories || []).some(
-        (s) => s.name.toLowerCase().includes(q) || s.nameBn.toLowerCase().includes(q)
-      );
+      const matchSub = (c.subcategories || []).some((s) => s.name.toLowerCase().includes(q));
       return matchName || matchSlug || matchSub;
     }
     return true;
@@ -272,7 +264,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
             <span>Category & Subcategory Architecture</span>
           </h2>
           <p className="text-xs sm:text-sm text-muted-olive mt-1">
-            Manage Main Categories (Parents) and Child Subcategories with status control and multi-language support.
+            Manage Main Categories (Parents) and Child Subcategories with status control.
           </p>
         </div>
 
@@ -300,7 +292,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   : "bg-surface-subtle text-muted-olive hover:text-primary"
               }`}
             >
-              {st === "all" ? "All Categories" : st === "active" ? "Active (Live)" : "Upcoming / Reserved"}
+              {st === "all" ? "All Categories" : st === "active" ? "Active (Live)" : "Upcoming"}
             </button>
           ))}
         </div>
@@ -345,14 +337,11 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                         : "bg-bamboo-tan text-white"
                     }`}
                   >
-                    {category.status === "active" ? "● Active Now" : "⏳ Upcoming"}
+                    {category.status === "active" ? "● Active" : "⏳ Upcoming"}
                   </span>
                   <h3 className="text-white font-headline-sm text-base font-bold leading-tight drop-shadow-sm">
                     {category.name}
                   </h3>
-                  <p className="text-white/80 text-[11px] font-medium drop-shadow-2xs">
-                    {category.nameBn}
-                  </p>
                 </div>
 
                 <div className="flex items-center gap-1 bg-black/40 backdrop-blur-xs px-2 py-1 rounded-lg text-white text-[11px] font-semibold">
@@ -366,18 +355,18 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
             <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
               <div>
                 <div className="flex items-center justify-between text-xs text-muted-olive font-mono bg-surface-subtle px-2.5 py-1 rounded-md border border-border-warm/60 mb-3">
-                  <span>URL: /{category.slug}</span>
+                  <span>Slug: /{category.slug}</span>
                   <span>{category.subcategories?.length || 0} Subcategories</span>
                 </div>
 
                 <p className="text-xs text-on-surface-variant line-clamp-2 mb-3">
-                  {category.description || category.descriptionBn}
+                  {category.description || "No description provided."}
                 </p>
 
                 {/* Subcategories preview chips */}
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-bold text-muted-olive uppercase tracking-wider block">
-                    Subcategories (Children):
+                    Subcategories:
                   </span>
                   {category.subcategories && category.subcategories.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
@@ -446,7 +435,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                 <span className="material-symbols-outlined text-primary text-[22px]">
                   {editingCategory ? "edit" : "add_circle"}
                 </span>
-                <span>{editingCategory ? "Edit Main Category" : "Add New Main Category"}</span>
+                <span>{editingCategory ? "Edit Category" : "Add New Category"}</span>
               </h3>
               <button
                 type="button"
@@ -458,34 +447,18 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
             </div>
 
             <form onSubmit={handleSaveCategory} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-primary mb-1">
-                    Category Name (English) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Baby Care & Feeding"
-                    value={categoryForm.name}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-primary mb-1">
-                    Category Name (বাংলা) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. বেবি কেয়ার ও ফিডিং"
-                    value={categoryForm.nameBn}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, nameBn: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">
+                  Category Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Baby Care & Feeding"
+                  value={categoryForm.name}
+                  onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -512,8 +485,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                     }
                     className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
                   >
-                    <option value="active">Active Now (Live on Store)</option>
-                    <option value="upcoming">Upcoming (Coming Soon / Reserved)</option>
+                    <option value="active">Active (Live on Store)</option>
+                    <option value="upcoming">Upcoming (Coming Soon)</option>
                   </select>
                 </div>
               </div>
@@ -531,7 +504,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
-                  Description (English)
+                  Description
                 </label>
                 <textarea
                   rows={2}
@@ -539,21 +512,6 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   value={categoryForm.description}
                   onChange={(e) =>
                     setCategoryForm({ ...categoryForm, description: e.target.value })
-                  }
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-primary mb-1">
-                  Description (বাংলা)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="সংক্ষিপ্ত বিবরণ..."
-                  value={categoryForm.descriptionBn}
-                  onChange={(e) =>
-                    setCategoryForm({ ...categoryForm, descriptionBn: e.target.value })
                   }
                   className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
@@ -635,7 +593,6 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-xs text-primary">{sub.name}</span>
-                          <span className="text-xs text-muted-olive font-medium">({sub.nameBn})</span>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
                               sub.status === "upcoming"
@@ -673,14 +630,14 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
             <div className="bg-surface-subtle p-4 rounded-xl border border-border-warm">
               <h4 className="text-xs font-bold text-primary mb-3 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[16px] text-primary">add_circle</span>
-                <span>Add Child Subcategory under {activeManagingCategory.name}</span>
+                <span>Add Subcategory under {activeManagingCategory.name}</span>
               </h4>
 
               <form onSubmit={handleAddSubCategory} className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-primary mb-1">
-                      Subcategory Name (English) *
+                      Subcategory Name *
                     </label>
                     <input
                       type="text"
@@ -696,24 +653,6 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
                   <div>
                     <label className="block text-[11px] font-bold text-primary mb-1">
-                      Subcategory Name (বাংলা) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. ফিডিং বোতল ও টিট"
-                      value={newSubCategoryForm.nameBn}
-                      onChange={(e) =>
-                        setNewSubCategoryForm({ ...newSubCategoryForm, nameBn: e.target.value })
-                      }
-                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-bold text-primary mb-1">
                       Slug (Optional)
                     </label>
                     <input
@@ -726,7 +665,9 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"
                     />
                   </div>
+                </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-primary mb-1">Status</label>
                     <select
@@ -739,9 +680,24 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       }
                       className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
                     >
-                      <option value="active">Active Now</option>
+                      <option value="active">Active</option>
                       <option value="upcoming">Upcoming (Coming Soon)</option>
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-primary mb-1">
+                      Description (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Brief description..."
+                      value={newSubCategoryForm.description}
+                      onChange={(e) =>
+                        setNewSubCategoryForm({ ...newSubCategoryForm, description: e.target.value })
+                      }
+                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    />
                   </div>
                 </div>
 

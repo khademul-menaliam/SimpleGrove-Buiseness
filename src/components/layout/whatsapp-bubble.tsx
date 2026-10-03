@@ -3,11 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { siteConfig } from "@/config/site";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
-import { useLanguage } from "@/context/language-context";
 
 export function WhatsAppBubble() {
   const isMounted = useIsMounted();
-  const { isEn } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -24,7 +22,6 @@ export function WhatsAppBubble() {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
     }
-    // 350ms buffer prevents abrupt disappearance when cursor moves between button and popup card
     closeTimerRef.current = setTimeout(() => {
       setIsOpen(false);
     }, 350);
@@ -64,9 +61,9 @@ export function WhatsAppBubble() {
     <aside
       ref={containerRef}
       className="fixed bottom-5 right-5 z-50 flex flex-col items-end pointer-events-none select-none"
-      aria-label={isEn ? "Customer Support" : "সরাসরি গ্রাহক সহায়তা"}
+      aria-label="Customer Support"
     >
-      {/* Expanded Interactive Card Container - Clean Light Background */}
+      {/* Expanded Interactive Card Container */}
       <div
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -87,11 +84,11 @@ export function WhatsAppBubble() {
             </div>
             <div>
               <h3 className="font-headline-sm text-sm font-bold text-neutral-900 leading-tight">
-                {isEn ? "Direct Support & Order" : "সরাসরি সহায়তা ও অর্ডার"}
+                Direct Support & Order
               </h3>
               <p className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {isEn ? "Online & Active" : "অনলাইনে সক্রিয় আছেন"}
+                Online & Active
               </p>
             </div>
           </div>
@@ -102,7 +99,7 @@ export function WhatsAppBubble() {
               e.stopPropagation();
               setIsOpen(false);
             }}
-            aria-label={isEn ? "Close" : "বন্ধ করুন"}
+            aria-label="Close"
             className="text-neutral-400 hover:text-neutral-700 p-1 rounded-md transition-colors cursor-pointer hover:bg-neutral-100"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
@@ -110,9 +107,7 @@ export function WhatsAppBubble() {
         </div>
 
         <p className="text-xs text-neutral-600 mb-3 leading-relaxed">
-          {isEn
-            ? "For any inquiries, product questions, or direct orders, reach out to us:"
-            : "যেকোনো প্রশ্ন, পণ্য কাস্টমাইজেশন বা সরাসরি অর্ডারের জন্য আমাদের সাথে যোগাযোগ করুন:"}
+          For any inquiries, product questions, or direct orders, reach out to us:
         </p>
 
         {/* Action Buttons */}
@@ -130,10 +125,10 @@ export function WhatsAppBubble() {
               </span>
               <div className="text-left">
                 <p className="text-xs font-bold text-neutral-900 group-hover/btn:text-[#128C7E] transition-colors">
-                  {isEn ? "Chat on WhatsApp" : "হোয়াটসঅ্যাপে চ্যাট করুন"}
+                  Chat on WhatsApp
                 </p>
                 <p className="text-[10px] text-neutral-500 font-normal">
-                  {isEn ? "Instant response" : "তাৎক্ষণিক উত্তর পাবেন"}
+                  Instant response
                 </p>
               </div>
             </div>
@@ -153,10 +148,10 @@ export function WhatsAppBubble() {
               </span>
               <div className="text-left">
                 <p className="text-xs font-bold text-neutral-900 group-hover/btn:text-[#128C7E] transition-colors">
-                  {isEn ? "Direct Hotline Call" : "হটলাইনে সরাসরি কল"}
+                  Direct Hotline Call
                 </p>
                 <p className="text-[10px] text-neutral-500 font-normal">
-                  {isEn ? siteConfig.hotline : siteConfig.hotlineDisplay}
+                  {siteConfig.hotline}
                 </p>
               </div>
             </div>
@@ -173,14 +168,12 @@ export function WhatsAppBubble() {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isEn ? "Customer Support and WhatsApp" : "কাস্টমার সাপোর্ট ও হোয়াটসঅ্যাপ বাটন"}
+        aria-label="Customer Support and WhatsApp"
         aria-expanded={isOpen}
         className="pointer-events-auto relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-[0_8px_25px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_30px_rgba(37,211,102,0.6)] hover:scale-108 active:scale-95 transition-all duration-300 border-2 border-white ring-2 ring-black/10 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40 cursor-pointer"
       >
-        {/* Subtle Pulse Ring */}
         <span className="absolute -inset-1 rounded-full bg-[#25D366]/40 animate-ping pointer-events-none" />
 
-        {/* Icon Animation */}
         <div className="relative z-10 flex items-center justify-center text-white">
           <span
             className={`material-symbols-outlined text-[26px] sm:text-[28px] text-white transition-transform duration-300 ${
@@ -191,9 +184,9 @@ export function WhatsAppBubble() {
           </span>
         </div>
 
-        {/* Active Online Status Dot */}
         <span className="absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white shadow-xs" />
       </button>
     </aside>
   );
 }
+

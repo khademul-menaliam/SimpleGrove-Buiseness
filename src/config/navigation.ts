@@ -1,77 +1,77 @@
 export interface NavItem {
   title: string;
-  titleBn: string;
+  titleBn?: string;
   href: string;
   badge?: string;
 }
 
 export interface FooterNavItem {
   title: string;
-  titleBn: string;
+  titleBn?: string;
   href: string;
 }
 
 export const mainNavigation: NavItem[] = [
   {
     title: "Home",
-    titleBn: "হোম",
+    titleBn: "Home",
     href: "/",
   },
   {
     title: "Baby Care",
-    titleBn: "বেবি কেয়ার",
+    titleBn: "Baby Care",
     href: "/shop?category=baby-care",
   },
   {
     title: "Drinkware",
-    titleBn: "ড্রিংকওয়্যার",
+    titleBn: "Drinkware",
     href: "/shop?category=drinkware",
   },
   {
     title: "Smart Living",
-    titleBn: "স্মার্ট লিভিং",
+    titleBn: "Smart Living",
     href: "/shop?category=smart-living",
-    badge: "হট ডিল",
+    badge: "HOT",
   },
   {
     title: "Artisan Crafts",
-    titleBn: "হস্তশিল্প",
+    titleBn: "Artisan Crafts",
     href: "/shop?category=artisan-handcraft",
-    badge: "আপকামিং",
+    badge: "SOON",
   },
   {
     title: "Fashion",
-    titleBn: "ফ্যাশন",
+    titleBn: "Fashion",
     href: "/shop?category=fashion",
   },
   {
     title: "Contact",
-    titleBn: "যোগাযোগ",
+    titleBn: "Contact",
     href: "/contact",
   },
 ];
 
 export const footerNavigation = {
   categories: [
-    { title: "Baby Care & Feeding", titleBn: "বেবি কেয়ার ও ফিডিং", href: "/shop?category=baby-care" },
-    { title: "Drinkware & Hydration", titleBn: "ড্রিংকওয়্যার ও বোতল", href: "/shop?category=drinkware" },
-    { title: "Smart Living & Gadgets", titleBn: "স্মার্ট লিভিং ও গ্যাজেটস", href: "/shop?category=smart-living" },
-    { title: "Artisan & Handcrafted", titleBn: "হস্তশিল্প ও ঐতিহ্য", href: "/shop?category=artisan-handcraft" },
-    { title: "Fashion & Lifestyle", titleBn: "ফ্যাশন ও লাইফস্টাইল", href: "/shop?category=fashion" },
+    { title: "Baby Care & Feeding", titleBn: "Baby Care & Feeding", href: "/shop?category=baby-care" },
+    { title: "Drinkware & Hydration", titleBn: "Drinkware & Hydration", href: "/shop?category=drinkware" },
+    { title: "Smart Living & Gadgets", titleBn: "Smart Living & Gadgets", href: "/shop?category=smart-living" },
+    { title: "Artisan & Handcrafted", titleBn: "Artisan & Handcrafted", href: "/shop?category=artisan-handcraft" },
+    { title: "Fashion & Lifestyle", titleBn: "Fashion & Lifestyle", href: "/shop?category=fashion" },
   ] as FooterNavItem[],
   quickLinks: [
-    { title: "Shop All Products", titleBn: "সকল পণ্য ক্যাটালগ", href: "/shop" },
-    { title: "Baby Feeding Sets", titleBn: "বেবি ফিডিং কালেকশন", href: "/shop?category=baby-care" },
-    { title: "Water Bottles & Flasks", titleBn: "ড্রিংকওয়্যার ও বোতল", href: "/shop?category=drinkware" },
-    { title: "Smart Gadgets & Finds", titleBn: "স্মার্ট গ্যাজেট ডিলস", href: "/shop?category=smart-living" },
-    { title: "Track Your Order", titleBn: "অর্ডার ট্র্যাকিং", href: "/account" },
-    { title: "Contact & Support", titleBn: "যোগাযোগ ও সহায়তা", href: "/contact" },
+    { title: "Shop All Products", titleBn: "Shop All Products", href: "/shop" },
+    { title: "Baby Feeding Sets", titleBn: "Baby Feeding Sets", href: "/shop?category=baby-care" },
+    { title: "Water Bottles & Flasks", titleBn: "Water Bottles & Flasks", href: "/shop?category=drinkware" },
+    { title: "Smart Gadgets & Finds", titleBn: "Smart Gadgets & Finds", href: "/shop?category=smart-living" },
+    { title: "Track Your Order", titleBn: "Track Your Order", href: "/account" },
+    { title: "Contact & Support", titleBn: "Contact & Support", href: "/contact" },
   ] as FooterNavItem[],
   customerService: [
-    { title: "Return & Refund Policy", titleBn: "রিটার্ন ও রিফান্ড পলিসি", href: "/return-and-refund" },
-    { title: "Delivery & Payment", titleBn: "ডেলিভারি ও পেমেন্ট তথ্য", href: "/delivery-and-payment" },
-    { title: "Privacy Policy", titleBn: "গোপনীয়তা নীতি (Privacy Policy)", href: "/privacy-policy" },
-    { title: "Terms & Conditions", titleBn: "ব্যবহারের নিয়মাবলী (Terms)", href: "/terms-and-conditions" },
-    { title: "Direct Contact", titleBn: "সরাসরি যোগাযোগ", href: "/contact" },
+    { title: "Return & Refund Policy", titleBn: "Return & Refund Policy", href: "/return-and-refund" },
+    { title: "Delivery & Payment", titleBn: "Delivery & Payment", href: "/delivery-and-payment" },
+    { title: "Privacy Policy", titleBn: "Privacy Policy", href: "/privacy-policy" },
+    { title: "Terms & Conditions", titleBn: "Terms & Conditions", href: "/terms-and-conditions" },
+    { title: "Direct Contact", titleBn: "Direct Contact", href: "/contact" },
   ] as FooterNavItem[],
 };

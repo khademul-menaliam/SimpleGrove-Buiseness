@@ -4,8 +4,8 @@ import { cmsService } from "@/services/cms-service";
 import { PolicyClientView } from "@/components/policies/policy-client-view";
 
 export const metadata: Metadata = {
-  title: "গোপনীয়তা নীতি | SimpleGrove Privacy Policy",
-  description: "SimpleGrove গ্রাহকদের ব্যক্তিগত তথ্য সুরক্ষার প্রতিশ্রুতি ও নীতিমালা।",
+  title: "Privacy Policy | SimpleGrove",
+  description: "SimpleGrove customer privacy policy and data security protection commitment.",
 };
 
 export const revalidate = 0;

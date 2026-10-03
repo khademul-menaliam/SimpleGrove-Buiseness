@@ -17,19 +17,19 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   if (!product) {
     return {
-      title: "পণ্য খুঁজে পাওয়া যায়নি",
+      title: "Product Not Found | SimpleGrove",
     };
   }
 
   return {
-    title: `${product.nameBn} | দাম ${product.price} ৳`,
-    description: product.shortDescriptionBn || product.descriptionBn,
+    title: `${product.name} | ৳${product.price} - SimpleGrove`,
+    description: product.description || product.shortDescriptionBn || product.name,
     alternates: {
       canonical: `/products/${product.slug}`,
     },
     openGraph: {
-      title: product.nameBn,
-      description: product.shortDescriptionBn || product.descriptionBn,
+      title: product.name,
+      description: product.description || product.shortDescriptionBn || product.name,
       images: product.images.map((img) => ({
         url: img.url,
         alt: img.alt,
@@ -60,18 +60,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 font-body-sm text-xs sm:text-sm text-muted-olive">
           <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
             <span className="material-symbols-outlined text-[16px]">home</span>
-            <span>হোম</span>
+            <span>Home</span>
           </Link>
           <span className="opacity-50">/</span>
           <Link
             href={`/shop?category=${product.categorySlug}`}
             className="hover:text-primary transition-colors"
           >
-            {product.categoryNameBn}
+            {product.categoryName || product.categoryNameBn || "Category"}
           </Link>
           <span className="opacity-50">/</span>
           <span className="text-on-surface font-semibold truncate">
-            {product.nameBn}
+            {product.name}
           </span>
         </div>
       </div>
@@ -86,17 +86,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <span className="font-label-sm text-xs text-bamboo-tan font-bold uppercase tracking-wider">
-                  সম্পর্কিত কালেকশন
+                  RELATED COLLECTION
                 </span>
                 <h2 className="font-headline-lg text-2xl font-bold text-primary mt-1">
-                  আরও কিছু পছন্দনীয় হস্তশিল্প
+                  You May Also Like
                 </h2>
               </div>
               <Link
                 href="/shop"
                 className="text-primary font-semibold text-sm hover:text-success-leaf flex items-center gap-1 transition-colors"
               >
-                <span>সবগুলো দেখুন</span>
+                <span>View All</span>
                 <span className="material-symbols-outlined text-[18px]">east</span>
               </Link>
             </div>
@@ -112,3 +112,4 @@ export default async function ProductPage({ params }: ProductPageProps) {
     </div>
   );
 }
+

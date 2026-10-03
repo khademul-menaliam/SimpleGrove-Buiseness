@@ -34,7 +34,6 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
   const [newProductForm, setNewProductForm] = useState({
     name: "",
-    nameBn: "",
     sku: "",
     categorySlug: "baby-care",
     subCategorySlug: "bottles-teats",
@@ -77,12 +76,12 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
       const payload = {
         ...newProductForm,
-        nameBn: newProductForm.nameBn || newProductForm.name,
+        nameBn: newProductForm.name,
         categoryName: catObj?.name || newProductForm.categorySlug,
-        categoryNameBn: catObj?.nameBn || newProductForm.categorySlug,
+        categoryNameBn: catObj?.name || newProductForm.categorySlug,
         subCategorySlug: newProductForm.subCategorySlug || undefined,
         subCategoryName: subObj?.name || undefined,
-        subCategoryNameBn: subObj?.nameBn || undefined,
+        subCategoryNameBn: subObj?.name || undefined,
         images: uploadedImageUrl
           ? [{ id: `img-${Date.now()}`, url: uploadedImageUrl, alt: newProductForm.name, isPrimary: true }]
           : [
@@ -208,7 +207,6 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                       </div>
                       <div>
                         <p className="font-bold text-primary">{p.name}</p>
-                        <p className="text-[11px] text-muted-olive">{p.nameBn}</p>
                       </div>
                     </div>
                   </td>
@@ -282,28 +280,16 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             </div>
 
             <form onSubmit={handleCreateProduct} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-primary mb-1">Product Title (English) *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Silicone Baby Feeding Bowl"
-                    value={newProductForm.name}
-                    onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-primary mb-1">Product Title (বাংলা)</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. সিলিকন বেবি ফিডিং বাটি"
-                    value={newProductForm.nameBn}
-                    onChange={(e) => setNewProductForm({ ...newProductForm, nameBn: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-                  />
-                </div>
+              <div>
+                <label className="block font-bold text-primary mb-1">Product Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Silicone Baby Feeding Bowl Set"
+                  value={newProductForm.name}
+                  onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })}
+                  className="w-full px-3 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                />
               </div>
 
               {/* Category & Subcategory Selectors */}
@@ -317,7 +303,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                   >
                     {categoriesList.map((cat) => (
                       <option key={cat.id} value={cat.slug}>
-                        {cat.name} ({cat.nameBn})
+                        {cat.name}
                       </option>
                     ))}
                   </select>
@@ -335,7 +321,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     <option value="">-- None / Main Only --</option>
                     {availableSubcategories.map((sub) => (
                       <option key={sub.id} value={sub.slug}>
-                        {sub.name} ({sub.nameBn})
+                        {sub.name}
                       </option>
                     ))}
                   </select>

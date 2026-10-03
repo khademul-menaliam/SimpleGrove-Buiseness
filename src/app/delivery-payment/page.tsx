@@ -4,8 +4,8 @@ import { cmsService } from "@/services/cms-service";
 import { DeliveryPaymentClientView } from "@/components/policies/delivery-payment-client-view";
 
 export const metadata: Metadata = {
-  title: "ডেলিভারি ও পেমেন্ট নীতিমালা | SimpleGrove",
-  description: "SimpleGrove এর হোম ডেলিভারি ও ক্যাশ অন ডেলিভারি পেমেন্ট শর্তাবলী।",
+  title: "Delivery & Payment Policy | SimpleGrove",
+  description: "SimpleGrove nationwide doorstep delivery timeline, fees, and secure payment methods.",
 };
 
 export const revalidate = 0;

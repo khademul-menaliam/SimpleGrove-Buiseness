@@ -6,8 +6,6 @@ import Image from "next/image";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 
-import { useLanguage } from "@/context/language-context";
-
 export function CartDrawer() {
   const {
     isCartOpen,
@@ -18,7 +16,6 @@ export function CartDrawer() {
     subtotal,
     itemCount,
   } = useCart();
-  const { isEn, language } = useLanguage();
 
   if (!isCartOpen) return null;
 
@@ -39,13 +36,13 @@ export function CartDrawer() {
                 shopping_bag
               </span>
               <h2 className="font-headline-sm text-lg font-bold text-primary">
-                {isEn ? `Your Shopping Cart (${itemCount})` : `আপনার শপিং কার্ট (${itemCount})`}
+                {`Your Shopping Cart (${itemCount})`}
               </h2>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
               className="p-1.5 rounded-lg text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors"
-              aria-label={isEn ? "Close cart" : "কার্ট বন্ধ করুন"}
+              aria-label="Close cart"
             >
               <span className="material-symbols-outlined text-[22px]">close</span>
             </button>
@@ -61,19 +58,17 @@ export function CartDrawer() {
                   </span>
                 </div>
                 <h3 className="font-headline-sm text-base text-primary font-semibold">
-                  {isEn ? "Your cart is empty" : "কার্ট বর্তমানে খালি"}
+                  Your cart is empty
                 </h3>
                 <p className="text-sm text-muted-olive max-w-xs">
-                  {isEn
-                    ? "Add your favorite baby care sets, hydration bottles, or lifestyle finds."
-                    : "আপনার পছন্দের বেবি কেয়ার সেট, পানির বোতল বা ট্রেন্ডিং আইটেম যোগ করুন।"}
+                  Add your favorite baby care sets, hydration bottles, or lifestyle finds.
                 </p>
                 <Link
                   href="/shop"
                   onClick={() => setIsCartOpen(false)}
                   className="mt-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors"
                 >
-                  {isEn ? "Explore Shop Catalog" : "শপ ক্যাটালগ দেখুন"}
+                  Explore Shop Catalog
                 </Link>
               </div>
             ) : (
@@ -86,7 +81,7 @@ export function CartDrawer() {
                   <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container">
                     <Image
                       src={item.product.images[0]?.url || "/brand/logo.svg"}
-                      alt={isEn ? item.product.name : item.product.nameBn}
+                      alt={item.product.name}
                       fill
                       className="object-cover"
                       sizes="80px"
@@ -102,13 +97,13 @@ export function CartDrawer() {
                           onClick={() => setIsCartOpen(false)}
                           className="font-label-lg text-sm font-semibold text-primary hover:text-success-leaf transition-colors line-clamp-1"
                         >
-                          {isEn ? item.product.name : item.product.nameBn}
+                          {item.product.name}
                         </Link>
                         <button
                           onClick={() => removeItem(item.product.id)}
                           className="text-muted-olive hover:text-error transition-colors"
-                          title={isEn ? "Remove item" : "মুছে ফেলুন"}
-                          aria-label={isEn ? "Remove item" : "মুছে ফেলুন"}
+                          title="Remove item"
+                          aria-label="Remove item"
                         >
                           <span className="material-symbols-outlined text-[18px]">
                             delete
@@ -116,7 +111,7 @@ export function CartDrawer() {
                         </button>
                       </div>
                       <span className="text-xs text-muted-olive">
-                        {isEn ? (item.product.categoryName || item.product.categoryNameBn) : item.product.categoryNameBn}
+                        {item.product.categoryName}
                       </span>
                     </div>
 
@@ -128,7 +123,7 @@ export function CartDrawer() {
                             updateQuantity(item.product.id, item.quantity - 1)
                           }
                           className="w-7 h-7 flex items-center justify-center text-primary hover:bg-surface-container transition-colors"
-                          aria-label={isEn ? "Decrease quantity" : "পরিমাণ কমান"}
+                          aria-label="Decrease quantity"
                         >
                           <span className="material-symbols-outlined text-[16px]">
                             remove
@@ -142,7 +137,7 @@ export function CartDrawer() {
                             updateQuantity(item.product.id, item.quantity + 1)
                           }
                           className="w-7 h-7 flex items-center justify-center text-primary hover:bg-surface-container transition-colors"
-                          aria-label={isEn ? "Increase quantity" : "পরিমাণ বাড়ান"}
+                          aria-label="Increase quantity"
                         >
                           <span className="material-symbols-outlined text-[16px]">
                             add
@@ -153,7 +148,7 @@ export function CartDrawer() {
                       {/* Price */}
                       <div className="text-right">
                         <span className="font-price-md text-sm font-bold text-primary">
-                          {formatPrice(item.product.price * item.quantity, { locale: language })}
+                          {formatPrice(item.product.price * item.quantity, { locale: "en" })}
                         </span>
                       </div>
                     </div>
@@ -167,15 +162,13 @@ export function CartDrawer() {
           {items.length > 0 && (
             <div className="p-4 sm:p-6 bg-surface-card border-t border-border-warm space-y-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-olive font-medium">{isEn ? "Subtotal:" : "মোট সাবটোটাল:"}</span>
+                <span className="text-muted-olive font-medium">Subtotal:</span>
                 <span className="font-price-lg text-lg font-bold text-primary">
-                  {formatPrice(subtotal, { locale: language })}
+                  {formatPrice(subtotal, { locale: "en" })}
                 </span>
               </div>
               <p className="text-xs text-muted-olive">
-                {isEn
-                  ? "* Delivery fees calculated at checkout. Cash on delivery available nationwide."
-                  : "* ডেলিভারি চার্জ চেকআউট ধাপে হিসাব করা হবে। সারা দেশে ক্যাশ অন ডেলিভারি প্রযোজ্য।"}
+                * Delivery fees calculated at checkout. Cash on delivery available nationwide.
               </p>
 
               <div className="flex flex-col gap-2 pt-1">
@@ -187,14 +180,14 @@ export function CartDrawer() {
                   <span className="material-symbols-outlined text-[20px]">
                     shopping_cart_checkout
                   </span>
-                  <span>{isEn ? "Proceed to Checkout" : "সরাসরি চেকআউটে যান"}</span>
+                  <span>Proceed to Checkout</span>
                 </Link>
                 <Link
                   href="/cart"
                   onClick={() => setIsCartOpen(false)}
                   className="w-full py-2.5 px-4 rounded-lg bg-surface-subtle text-primary font-medium text-center text-sm hover:bg-surface-container transition-colors"
                 >
-                  {isEn ? "View Full Cart" : "সম্পূর্ণ কার্ট পেজ দেখুন"}
+                  View Full Cart
                 </Link>
               </div>
             </div>
@@ -204,3 +197,4 @@ export function CartDrawer() {
     </div>
   );
 }
+

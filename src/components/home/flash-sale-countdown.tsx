@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useLanguage } from "@/context/language-context";
 
 export function FlashSaleCountdown() {
-  const { isEn } = useLanguage();
   const [timeLeft, setTimeLeft] = useState({
     hours: 8,
     minutes: 42,
@@ -35,7 +33,7 @@ export function FlashSaleCountdown() {
   return (
     <div className="flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-on-secondary">
       <span className="text-[11px] text-muted-olive hidden sm:inline mr-1 font-semibold">
-        {isEn ? "Ends In:" : "শেষ হতে বাকি:"}
+        Ends In:
       </span>
       <div className="flex items-center gap-1 font-mono">
         <span className="px-2 py-1 rounded-lg bg-neutral-900 text-white shadow-xs">
@@ -56,3 +54,4 @@ export function FlashSaleCountdown() {
     </div>
   );
 }
+

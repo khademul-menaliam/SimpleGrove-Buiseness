@@ -20,19 +20,19 @@ let fallbackOrders: Order[] = [
     orderNumber: "SG-498210",
     userId: "u0000000-0000-0000-0000-000000000001",
     customer: {
-      fullName: "তানভীর হাসান",
+      fullName: "Tanvir Hasan",
       phone: "01712345678",
       email: "tanvir.hasan@gmail.com",
-      fullAddress: "বাসা # ১২, রোড # ৪, ধানমন্ডি, ঢাকা",
+      fullAddress: "House #12, Road #4, Dhanmondi, Dhaka",
       deliveryArea: "inside_dhaka",
-      specialNotes: "বিকালের দিকে ডেলিভারি দিলে ভালো হয়",
+      specialNotes: "Please deliver in the afternoon",
     },
     items: [
       {
         id: "item-1",
         productId: "b0000000-0000-0000-0000-000000000001",
         productName: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
-        productNameBn: "অ্যান্টি-কোলিক থার্মাল গ্লাস বেবি ফিডিং বোতল (২৪০ মিলি)",
+        productNameBn: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
         productImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
         price: 1250,
         quantity: 2,
@@ -54,10 +54,10 @@ let fallbackOrders: Order[] = [
     orderNumber: "SG-498209",
     userId: "u0000000-0000-0000-0000-000000000002",
     customer: {
-      fullName: "সাদিয়া ইসলাম",
+      fullName: "Sadia Islam",
       phone: "01812345678",
       email: "sadia.islam@yahoo.com",
-      fullAddress: "ফ্ল্যাট ৪বি, বনশ্রী ব্লক সি, রামপুরা, ঢাকা",
+      fullAddress: "Flat 4B, Banasree Block C, Rampura, Dhaka",
       deliveryArea: "inside_dhaka",
     },
     items: [
@@ -65,7 +65,7 @@ let fallbackOrders: Order[] = [
         id: "item-2",
         productId: "b0000000-0000-0000-0000-000000000002",
         productName: "Ergonomic Suction Baby Feeding Bowl with Spoon",
-        productNameBn: "অ্যান্টি-স্লিপ সাকশন বেবি ফিডিং বাটি ও নরম সিলিকন চামচ",
+        productNameBn: "Ergonomic Suction Baby Feeding Bowl with Spoon",
         productImage: "https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80",
         price: 890,
         quantity: 1,
@@ -229,7 +229,7 @@ export const orderService = {
       const foundProduct = allProducts.find((p) => p.id === item.productId);
       const price = foundProduct ? foundProduct.price : 990;
       const productName = foundProduct ? foundProduct.name : "SimpleGrove Premium Product";
-      const productNameBn = foundProduct ? foundProduct.nameBn : "সিম্পলগ্রোভ প্রিমিয়াম পণ্য";
+      const productNameBn = foundProduct ? foundProduct.nameBn : "SimpleGrove Premium Product";
       const productImage = foundProduct?.images[0]?.url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80";
 
       return {

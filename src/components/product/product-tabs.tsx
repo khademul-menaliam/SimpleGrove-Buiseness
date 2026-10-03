@@ -2,16 +2,14 @@
 
 import React, { useState } from "react";
 import { Product } from "@/types/product";
-import { useLanguage } from "@/context/language-context";
 
 export function ProductTabs({ product }: { product: Product }) {
   const [activeTab, setActiveTab] = useState<"description" | "care" | "reviews">("description");
-  const { isEn } = useLanguage();
 
-  const productName = isEn ? product.name : product.nameBn;
-  const description = isEn ? (product.description || product.descriptionBn) : product.descriptionBn;
-  const features: string[] = (isEn && product.features ? product.features : product.featuresBn) || [];
-  const careGuide = isEn ? (product.careGuide || product.careGuideBn) : product.careGuideBn;
+  const productName = product.name;
+  const description = product.description;
+  const features: string[] = product.features || [];
+  const careGuide = product.careGuide;
 
   return (
     <div className="w-full mt-10 bg-surface-card rounded-2xl p-4 sm:p-8 shadow-sm border border-border-warm/80">
@@ -25,7 +23,7 @@ export function ProductTabs({ product }: { product: Product }) {
               : "bg-surface-subtle text-on-surface-variant hover:text-primary"
           }`}
         >
-          {isEn ? "Description & Features" : "বিস্তারিত বিবরণ (Description)"}
+          Description & Features
         </button>
 
         <button
@@ -36,7 +34,7 @@ export function ProductTabs({ product }: { product: Product }) {
               : "bg-surface-subtle text-on-surface-variant hover:text-primary"
           }`}
         >
-          {isEn ? "Care & Usage Guide" : "রক্ষণাবেক্ষণ ও যত্ন (Care Guide)"}
+          Care & Usage Guide
         </button>
 
         <button
@@ -47,7 +45,7 @@ export function ProductTabs({ product }: { product: Product }) {
               : "bg-surface-subtle text-on-surface-variant hover:text-primary"
           }`}
         >
-          <span>{isEn ? "Customer Reviews" : "গ্রাহক রিভিউ"}</span>
+          <span>Customer Reviews</span>
           <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full font-bold">
             {product.reviewCount}
           </span>
@@ -66,7 +64,7 @@ export function ProductTabs({ product }: { product: Product }) {
             {features.length > 0 && (
               <div className="pt-2">
                 <h3 className="font-headline-sm text-base text-primary font-semibold mb-3">
-                  {isEn ? "Key Features & Highlights:" : "প্রধান বৈশিষ্ট্য ও স্থায়িত্ব:"}
+                  Key Features & Highlights:
                 </h3>
                 <ul className="space-y-2 list-none text-sm text-on-surface">
                   {features.map((feature: string, idx: number) => (
@@ -89,7 +87,7 @@ export function ProductTabs({ product }: { product: Product }) {
                 <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
                   tune
                 </span>
-                <span>{isEn ? "Specifications" : "কারিগরি স্পেসিফিকেশন"}</span>
+                <span>Specifications</span>
               </h3>
               <div className="divide-y divide-border-warm/70 text-sm">
                 {product.specifications.map((spec, idx) => (
@@ -110,7 +108,7 @@ export function ProductTabs({ product }: { product: Product }) {
       {activeTab === "care" && (
         <div className="pt-6 max-w-3xl space-y-4 text-on-surface-variant leading-relaxed">
           <h2 className="font-headline-md text-xl font-bold text-primary">
-            {isEn ? "Product Care & Cleaning Guidelines" : "সঠিক পরিচর্যা ও ব্যবহার নির্দেশিকা"}
+            Product Care & Cleaning Guidelines
           </h2>
           <p className="text-base">{careGuide}</p>
 
@@ -121,12 +119,10 @@ export function ProductTabs({ product }: { product: Product }) {
               </span>
               <div>
                 <h4 className="font-semibold text-primary text-sm">
-                  {isEn ? "Regular Cleaning" : "নিয়মিত পরিষ্কার"}
+                  Regular Cleaning
                 </h4>
                 <p className="text-xs text-muted-olive mt-1">
-                  {isEn
-                    ? "Wash with warm soapy water or clean soft sponge. Suitable for daily sanitization."
-                    : "নরম সুতি কাপড় বা মৃদু সাবান পানি দিয়ে সহজে ধুয়ে পরিষ্কার করুন।"}
+                  Wash with warm soapy water or clean soft sponge. Suitable for daily sanitization.
                 </p>
               </div>
             </div>
@@ -137,12 +133,10 @@ export function ProductTabs({ product }: { product: Product }) {
               </span>
               <div>
                 <h4 className="font-semibold text-primary text-sm">
-                  {isEn ? "Safe Storage" : "নিরাপদ সংরক্ষণ"}
+                  Safe Storage
                 </h4>
                 <p className="text-xs text-muted-olive mt-1">
-                  {isEn
-                    ? "Store in a dry and clean area away from direct open flames."
-                    : "শুকনো ও পরিষ্কার স্থানে সংরক্ষণ করুন।"}
+                  Store in a dry and clean area away from direct open flames.
                 </p>
               </div>
             </div>
@@ -156,12 +150,10 @@ export function ProductTabs({ product }: { product: Product }) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-warm">
             <div>
               <h2 className="font-headline-md text-xl font-bold text-primary">
-                {isEn ? "Verified Customer Feedback" : "ক্রেতাদের প্রকৃত মতামত ও রেটিং"}
+                Verified Customer Feedback
               </h2>
               <p className="text-sm text-muted-olive">
-                {isEn
-                  ? `Average Rating: ${product.rating.toFixed(1)} / 5.0 (${product.reviewCount} verified reviews)`
-                  : `গড় রেটিং: ${product.rating.toFixed(1)} / ৫.০ (${product.reviewCount}টি ভেরিফায়েড রিভিউ)`}
+                {`Average Rating: ${product.rating.toFixed(1)} / 5.0 (${product.reviewCount} verified reviews)`}
               </p>
             </div>
             <div className="flex items-center text-bamboo-tan text-xl">
@@ -194,7 +186,7 @@ export function ProductTabs({ product }: { product: Product }) {
                           {rev.author}
                         </span>
                         <span className="text-xs text-muted-olive">
-                          {rev.location} {rev.verifiedPurchase && (isEn ? "• Verified Buyer" : "• ভেরিফাইড ক্রেতা")}
+                          {rev.location} {rev.verifiedPurchase && "• Verified Buyer"}
                         </span>
                       </div>
                     </div>
@@ -217,9 +209,7 @@ export function ProductTabs({ product }: { product: Product }) {
               ))
             ) : (
               <p className="text-sm text-muted-olive">
-                {isEn
-                  ? "No written reviews yet for this product. Be the first to share your experience after receiving your order!"
-                  : "এই পণ্যটিতে এখনো কোনো লিখিত রিভিউ জমা হয়নি। আপনার অর্ডার পাওয়ার পর অভিজ্ঞতা শেয়ার করুন!"}
+                No written reviews yet for this product. Be the first to share your experience after receiving your order!
               </p>
             )}
           </div>
@@ -228,3 +218,4 @@ export function ProductTabs({ product }: { product: Product }) {
     </div>
   );
 }
+

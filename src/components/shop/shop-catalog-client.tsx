@@ -6,7 +6,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { ProductCard } from "@/components/product/product-card";
-import { useLanguage } from "@/context/language-context";
 import { ShopSearchAutocomplete } from "./shop-search-autocomplete";
 import { ShopFilterSidebar } from "./shop-filter-sidebar";
 import { ShopMobileFilterDrawer } from "./shop-mobile-filter-drawer";
@@ -23,7 +22,6 @@ export function ShopCatalogClient({
   const urlSearch = searchParams.get("search") || searchParams.get("q") || "";
   const initialCategory = searchParams.get("category") || "all";
   const initialSubCategory = searchParams.get("subCategory") || "all";
-  const { isEn } = useLanguage();
 
   const [searchQuery, setSearchQuery] = useState<string>(urlSearch);
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
@@ -113,14 +111,10 @@ export function ShopCatalogClient({
       const q = searchQuery.trim().toLowerCase();
       result = result.filter(
         (p) =>
-          p.nameBn.toLowerCase().includes(q) ||
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          p.categoryNameBn.toLowerCase().includes(q) ||
           (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
           (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q)) ||
-          (p.subCategoryNameBn && p.subCategoryNameBn.toLowerCase().includes(q)) ||
-          (p.descriptionBn && p.descriptionBn.toLowerCase().includes(q)) ||
           (p.description && p.description.toLowerCase().includes(q))
       );
     }
@@ -189,18 +183,14 @@ export function ShopCatalogClient({
             <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]">
               local_fire_department
             </span>
-            <span>
-              {isEn
-                ? "Limited Time Offer: Free delivery on pre-payment across Bangladesh!"
-                : "লিমিটেড টাইম অফার: প্রি-পেমেন্ট অর্ডারে সারা দেশে ফ্রি ডেলিভারি!"}
-            </span>
+            <span>Limited Time Offer: Free delivery on pre-payment across Bangladesh!</span>
           </div>
           <div className="hidden sm:flex items-center gap-2 mx-auto md:mx-0">
             <span className="bg-surface-card px-2 py-0.5 rounded-full font-bold text-secondary text-[10px] shadow-2xs">
-              {isEn ? "FREE DELIVERY" : "ফ্রি ডেলিভারি"}
+              FREE DELIVERY
             </span>
             <span className="opacity-80">
-              | {isEn ? "100% Safe & Tested Essentials" : "শতভাগ নিরাপদ ও পরীক্ষিত পণ্য"}
+              | 100% Safe & Tested Essentials
             </span>
           </div>
         </div>
@@ -219,7 +209,7 @@ export function ShopCatalogClient({
                 className="hover:text-primary transition-colors flex items-center gap-0.5"
               >
                 <span className="material-symbols-outlined text-[13px] sm:text-[15px]">home</span>
-                <span>{isEn ? "Home" : "হোম"}</span>
+                <span>Home</span>
               </Link>
               <span className="opacity-40">/</span>
               <button
@@ -229,7 +219,7 @@ export function ShopCatalogClient({
                   activeCategory === "all" ? "text-primary font-semibold" : ""
                 }`}
               >
-                {isEn ? "Shop" : "শপ"}
+                Shop
               </button>
               {activeCategory !== "all" && activeCategoryObj && (
                 <>
@@ -241,7 +231,7 @@ export function ShopCatalogClient({
                       activeSubCategory === "all" ? "text-primary font-semibold" : "text-muted-olive"
                     }`}
                   >
-                    {isEn ? activeCategoryObj.name : activeCategoryObj.nameBn}
+                    {activeCategoryObj.name}
                   </button>
                 </>
               )}
@@ -249,7 +239,7 @@ export function ShopCatalogClient({
                 <>
                   <span className="opacity-40">/</span>
                   <span className="text-primary font-semibold truncate max-w-[120px] sm:max-w-none">
-                    {isEn ? activeSubCategoryObj.name : activeSubCategoryObj.nameBn}
+                    {activeSubCategoryObj.name}
                   </span>
                 </>
               )}
@@ -266,39 +256,24 @@ export function ShopCatalogClient({
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
                 {activeSubCategory !== "all" && activeSubCategoryObj
-                  ? isEn
-                    ? activeSubCategoryObj.name
-                    : activeSubCategoryObj.nameBn
+                  ? activeSubCategoryObj.name
                   : activeCategory !== "all" && activeCategoryObj
-                  ? isEn
-                    ? activeCategoryObj.name
-                    : activeCategoryObj.nameBn
-                  : isEn
-                  ? "All Products & Catalog"
-                  : "আমাদের সকল পণ্য সংকলন"}
+                  ? activeCategoryObj.name
+                  : "All Products & Catalog"}
               </h1>
               <span className="px-2 py-0.5 rounded-full bg-surface-card font-label-sm text-[10px] sm:text-xs font-semibold text-on-surface inline-flex items-center gap-1 shadow-2xs border border-border-warm shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-success-leaf animate-pulse" />
-                <span>
-                  {isEn
-                    ? `${filteredProducts.length} items`
-                    : `${filteredProducts.length}টি পণ্য`}
-                </span>
+                <span>{`${filteredProducts.length} items`}</span>
               </span>
               {isUpcomingCategory && (
                 <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
-                  {isEn ? "Upcoming Collection" : "শীঘ্রই আসছে"}
+                  Upcoming Collection
                 </span>
               )}
             </div>
             <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant mt-0.5 line-clamp-1 sm:line-clamp-none">
-              {activeCategoryObj?.description
-                ? isEn
-                  ? activeCategoryObj.description
-                  : activeCategoryObj.descriptionBn
-                : isEn
-                ? "Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products."
-                : "বাচ্চাদের নিরাপদ ফিডিং সেট, প্রিমিয়াম বোতল ও দৈনন্দিন লাইফস্টাইল সমাধান।"}
+              {activeCategoryObj?.description ||
+                "Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products."}
             </p>
           </div>
         </div>
@@ -335,10 +310,10 @@ export function ShopCatalogClient({
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
                 className="xl:hidden flex items-center gap-1.5 py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
-                aria-label={isEn ? "Open filters modal" : "ফিল্টার খুলুন"}
+                aria-label="Open filters modal"
               >
                 <span className="material-symbols-outlined text-[18px]">tune</span>
-                <span className="hidden xs:inline sm:inline">{isEn ? "Filters" : "ফিল্টার"}</span>
+                <span className="hidden xs:inline sm:inline">Filters</span>
                 {totalActiveFilters > 0 && (
                   <span className="w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
                     {totalActiveFilters}
@@ -360,7 +335,7 @@ export function ShopCatalogClient({
               {/* Right: Sorting Select (Visible on sm+ devices; on mobile it is inside the Filters drawer) */}
               <div className="hidden sm:flex items-center gap-2 shrink-0">
                 <span className="hidden md:inline text-xs font-semibold text-muted-olive shrink-0">
-                  {isEn ? "Sort by:" : "বাছাই:"}
+                  Sort by:
                 </span>
                 <div className="relative min-w-[130px] sm:min-w-[150px]">
                   <select
@@ -369,21 +344,11 @@ export function ShopCatalogClient({
                     onChange={(e) => setSortBy(e.target.value)}
                     className="w-full appearance-none bg-surface-card hover:bg-surface-container px-2.5 sm:px-3 py-1.5 sm:py-2 pr-7 sm:pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
                   >
-                    <option value="default">
-                      {isEn ? "Default Sorting" : "ডিফল্ট বাছাই"}
-                    </option>
-                    <option value="popular">
-                      {isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে"}
-                    </option>
-                    <option value="price-asc">
-                      {isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি"}
-                    </option>
-                    <option value="price-desc">
-                      {isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম"}
-                    </option>
-                    <option value="newest">
-                      {isEn ? "New Arrivals" : "নতুন সংকলন"}
-                    </option>
+                    <option value="default">Default Sorting</option>
+                    <option value="popular">Popularity</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="newest">New Arrivals</option>
                   </select>
                   <span className="material-symbols-outlined absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
                     expand_more
@@ -400,25 +365,15 @@ export function ShopCatalogClient({
                 </span>
                 <h3 className="font-headline-sm text-lg font-bold text-primary">
                   {isUpcomingCategory
-                    ? isEn
-                      ? "Upcoming Collection - Launching Soon!"
-                      : "আপকামিং কালেকশন - শীঘ্রই আসছে!"
-                    : isEn
-                    ? "No products found"
-                    : "কোনো পণ্য পাওয়া যায়নি"}
+                    ? "Upcoming Collection - Launching Soon!"
+                    : "No products found"}
                 </h3>
                 <p className="text-sm text-muted-olive max-w-md">
                   {isUpcomingCategory
-                    ? isEn
-                      ? `We are carefully curating products for ${activeCategoryObj?.name}. Stay tuned for the upcoming launch.`
-                      : `আমরা ${activeCategoryObj?.nameBn} ক্যাটাগরির জন্য প্রিমিয়াম পণ্য প্রস্তুত করছি। শীঘ্রই যুক্ত হবে।`
+                    ? `We are carefully curating products for ${activeCategoryObj?.name}. Stay tuned for the upcoming launch.`
                     : searchQuery
-                    ? isEn
-                      ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
-                      : `"${searchQuery}" এর সাথে মিলে এমন কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে বানান পরিবর্তন বা রিসেট করুন।`
-                    : isEn
-                    ? "No products match your selected category or filters. Please adjust or reset."
-                    : "আপনার নির্বাচিত ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি। অনুগ্রহ করে ফিল্টার পরিবর্তন বা রিসেট করুন।"}
+                    ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
+                    : "No products match your selected category or filters. Please adjust or reset."}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
                   {searchQuery && (
@@ -426,14 +381,14 @@ export function ShopCatalogClient({
                       onClick={handleClearSearch}
                       className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors shadow-sm cursor-pointer"
                     >
-                      {isEn ? "Clear Search Query" : "অনুসন্ধান ক্লিয়ার করুন"}
+                      Clear Search Query
                     </button>
                   )}
                   <button
                     onClick={handleResetAllFilters}
                     className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm cursor-pointer"
                   >
-                    {isEn ? "Explore All Products" : "সকল পণ্য দেখুন"}
+                    Explore All Products
                   </button>
                 </div>
               </div>
@@ -449,9 +404,7 @@ export function ShopCatalogClient({
                 {visibleCount < filteredProducts.length && (
                   <div className="mt-10 flex flex-col items-center justify-center gap-2">
                     <p className="text-xs text-muted-olive font-medium">
-                      {isEn
-                        ? `Showing ${Math.min(visibleCount, filteredProducts.length)} of ${filteredProducts.length} products`
-                        : `মোট ${filteredProducts.length}টির মধ্যে ${Math.min(visibleCount, filteredProducts.length)}টি পণ্য দেখাচ্ছে`}
+                      {`Showing ${Math.min(visibleCount, filteredProducts.length)} of ${filteredProducts.length} products`}
                     </p>
                     <button
                       type="button"
@@ -462,12 +415,12 @@ export function ShopCatalogClient({
                       {isLoadingMore ? (
                         <>
                           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          <span>{isEn ? "Loading Products..." : "পণ্য লোড হচ্ছে..."}</span>
+                          <span>Loading Products...</span>
                         </>
                       ) : (
                         <>
                           <span className="material-symbols-outlined text-[18px]">expand_circle_down</span>
-                          <span>{isEn ? "Load More Products" : "আরো পণ্য দেখুন"}</span>
+                          <span>Load More Products</span>
                         </>
                       )}
                     </button>
@@ -500,3 +453,4 @@ export function ShopCatalogClient({
     </div>
   );
 }
+

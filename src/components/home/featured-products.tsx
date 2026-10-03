@@ -9,17 +9,14 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const filterTabs = [
-    { label: "সবগুলো", value: "all" },
-    { label: "সিলিং ল্যাম্প", value: "lampshade" },
-    { label: "কম্বো অফার", value: "combo" },
-    { label: "ঝুড়ি ও ফুলদানি", value: "baskets-vases" },
+    { label: "All Items", value: "all" },
+    { label: "Baby Care", value: "baby-care" },
+    { label: "Drinkware", value: "drinkware" },
+    { label: "Smart Living", value: "smart-living" },
   ];
 
   const filteredProducts = products.filter((p) => {
     if (selectedCategory === "all") return true;
-    if (selectedCategory === "baskets-vases") {
-      return p.categorySlug === "basket" || p.categorySlug === "vase";
-    }
     return p.categorySlug === selectedCategory;
   });
 
@@ -30,10 +27,10 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <span className="font-label-sm text-xs text-bamboo-tan font-bold uppercase tracking-wider">
-              জনপ্রিয় ও হট সেলিং পণ্য
+              POPULAR & BEST SELLERS
             </span>
             <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary mt-1">
-              আমাদের সেরা কালেকশন
+              Our Featured Collection
             </h2>
           </div>
 
@@ -45,7 +42,7 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
                 <button
                   key={tab.value}
                   onClick={() => setSelectedCategory(tab.value)}
-                  className={`px-4 py-2 rounded-lg font-label-md text-sm transition-all ${
+                  className={`px-4 py-2 rounded-lg font-label-md text-sm transition-all cursor-pointer ${
                     isActive
                       ? "bg-primary text-on-primary shadow-sm font-semibold"
                       : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
@@ -71,9 +68,9 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
             href="/shop"
             className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-surface-container text-primary font-semibold text-sm sm:text-base hover:bg-primary hover:text-on-primary shadow-sm transition-all duration-200"
           >
-            <span>সম্পূর্ণ ক্যাটালগ এক্সপ্লোর করুন</span>
+            <span>Explore Entire Catalog</span>
             <span className="material-symbols-outlined text-[20px]">
-              arrow_downward
+              arrow_forward
             </span>
           </Link>
         </div>
@@ -81,3 +78,4 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
     </section>
   );
 }
+

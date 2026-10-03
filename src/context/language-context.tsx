@@ -20,75 +20,75 @@ const LANGUAGE_STORAGE_KEY = "simplegrove_language";
 
 const ROUTE_TITLES: Record<string, { bn: string; en: string }> = {
   "/": {
-    bn: "SimpleGrove | নিরাপদ, সহজ ও প্রিমিয়াম দৈনন্দিন প্রয়োজনীয় লাইফস্টাইল প্রডাক্টস",
+    bn: "SimpleGrove | Safe, Simple & Premium Daily Lifestyle Essentials",
     en: "SimpleGrove | Safe, Simple & Premium Daily Lifestyle Essentials",
   },
   "/shop": {
-    bn: "শপ ক্যাটালগ | সকল পণ্য সংকলন - SimpleGrove",
+    bn: "Shop Catalog | All Products - SimpleGrove",
     en: "Shop Catalog | All Products - SimpleGrove",
   },
   "/cart": {
-    bn: "শপিং কার্ট - SimpleGrove",
+    bn: "Shopping Cart - SimpleGrove",
     en: "Shopping Cart - SimpleGrove",
   },
   "/checkout": {
-    bn: "নিরাপদ চেকআউট - SimpleGrove",
+    bn: "Secure Checkout - SimpleGrove",
     en: "Secure Checkout - SimpleGrove",
   },
   "/contact": {
-    bn: "যোগাযোগ ও কাস্টমার সাপোর্ট - SimpleGrove",
+    bn: "Contact & Customer Support - SimpleGrove",
     en: "Contact & Customer Support - SimpleGrove",
   },
   "/return-and-refund": {
-    bn: "রিটার্ন ও রিফান্ড পলিসি - SimpleGrove",
+    bn: "Return & Refund Policy - SimpleGrove",
     en: "Return & Refund Policy - SimpleGrove",
   },
   "/return-refund-policy": {
-    bn: "রিটার্ন ও রিফান্ড পলিসি - SimpleGrove",
+    bn: "Return & Refund Policy - SimpleGrove",
     en: "Return & Refund Policy - SimpleGrove",
   },
   "/delivery-and-payment": {
-    bn: "ডেলিভারি ও পেমেন্ট পলিসি - SimpleGrove",
+    bn: "Delivery & Payment Policy - SimpleGrove",
     en: "Delivery & Payment Policy - SimpleGrove",
   },
   "/delivery-payment": {
-    bn: "ডেলিভারি ও পেমেন্ট পলিসি - SimpleGrove",
+    bn: "Delivery & Payment Policy - SimpleGrove",
     en: "Delivery & Payment Policy - SimpleGrove",
   },
   "/privacy-policy": {
-    bn: "গোপনীয়তা নীতি (Privacy Policy) - SimpleGrove",
+    bn: "Privacy Policy - SimpleGrove",
     en: "Privacy Policy - SimpleGrove",
   },
   "/terms-and-conditions": {
-    bn: "ব্যবহারের নিয়মাবলী (Terms & Conditions) - SimpleGrove",
+    bn: "Terms & Conditions - SimpleGrove",
     en: "Terms & Conditions - SimpleGrove",
   },
   "/terms": {
-    bn: "ব্যবহারের নিয়মাবলী (Terms & Conditions) - SimpleGrove",
+    bn: "Terms & Conditions - SimpleGrove",
     en: "Terms & Conditions - SimpleGrove",
   },
   "/wishlist": {
-    bn: "আমার প্রিয় তালিকা (উইশলিস্ট) - SimpleGrove",
+    bn: "My Wishlist - SimpleGrove",
     en: "My Wishlist - SimpleGrove",
   },
   "/favorites": {
-    bn: "আমার প্রিয় তালিকা (উইশলিস্ট) - SimpleGrove",
+    bn: "My Wishlist - SimpleGrove",
     en: "My Wishlist - SimpleGrove",
   },
   "/recently-viewed": {
-    bn: "সম্প্রতি দেখা পণ্য - SimpleGrove",
+    bn: "Recently Viewed Items - SimpleGrove",
     en: "Recently Viewed Items - SimpleGrove",
   },
   "/history": {
-    bn: "সম্প্রতি দেখা পণ্য - SimpleGrove",
+    bn: "Recently Viewed Items - SimpleGrove",
     en: "Recently Viewed Items - SimpleGrove",
   },
   "/account": {
-    bn: "আমার অ্যাকাউন্ট ও ড্যাশবোর্ড - SimpleGrove",
+    bn: "My Account & Orders - SimpleGrove",
     en: "My Account & Orders - SimpleGrove",
   },
   "/search": {
-    bn: "পণ্য অনুসন্ধান - SimpleGrove",
+    bn: "Search Products - SimpleGrove",
     en: "Search Products - SimpleGrove",
   },
 };

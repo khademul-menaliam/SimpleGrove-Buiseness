@@ -2,7 +2,6 @@
 
 import React, { useEffect } from "react";
 import { Category } from "@/types/category";
-import { useLanguage } from "@/context/language-context";
 
 interface ShopMobileFilterDrawerProps {
   isOpen: boolean;
@@ -39,8 +38,6 @@ export function ShopMobileFilterDrawer({
   onResetFilters,
   filteredCount,
 }: ShopMobileFilterDrawerProps) {
-  const { isEn } = useLanguage();
-
   // Lock scroll when open
   useEffect(() => {
     if (isOpen) {
@@ -56,18 +53,18 @@ export function ShopMobileFilterDrawer({
   if (!isOpen) return null;
 
   const priceOptions = [
-    { label: isEn ? "All Prices" : "সকল দাম", value: "all" },
-    { label: isEn ? "Under ৳1,000" : "৳১,০০০ এর নিচে", value: "under-1000" },
-    { label: isEn ? "৳1,000 - ৳2,000" : "৳১,০০০ - ৳২,০০০", value: "1000-2000" },
-    { label: isEn ? "৳2,000 and Above" : "৳২,০০০ ও এর বেশি", value: "2000-plus" },
+    { label: "All Prices", value: "all" },
+    { label: "Under ৳1,000", value: "under-1000" },
+    { label: "৳1,000 - ৳2,000", value: "1000-2000" },
+    { label: "৳2,000 and Above", value: "2000-plus" },
   ];
 
   const sortOptions = [
-    { label: isEn ? "Default Sorting" : "ডিফল্ট বাছাই", value: "default" },
-    { label: isEn ? "Popularity" : "জনপ্রিয়তা অনুসারে", value: "popular" },
-    { label: isEn ? "Price: Low to High" : "দাম: কম থেকে বেশি", value: "price-asc" },
-    { label: isEn ? "Price: High to Low" : "দাম: বেশি থেকে কম", value: "price-desc" },
-    { label: isEn ? "New Arrivals" : "নতুন সংকলন", value: "newest" },
+    { label: "Default Sorting", value: "default" },
+    { label: "Popularity", value: "popular" },
+    { label: "Price: Low to High", value: "price-asc" },
+    { label: "Price: High to Low", value: "price-desc" },
+    { label: "New Arrivals", value: "newest" },
   ];
 
   const getCategoryIcon = (cat: Category) => {
@@ -108,7 +105,7 @@ export function ShopMobileFilterDrawer({
                 tune
               </span>
               <h3 className="font-headline-sm text-base font-bold text-primary">
-                {isEn ? "Filter & Sort" : "ফিল্টার ও বাছাই"}
+                Filter & Sort
               </h3>
               {totalActiveFilters > 0 && (
                 <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">
@@ -119,7 +116,7 @@ export function ShopMobileFilterDrawer({
             <button
               type="button"
               onClick={onClose}
-              aria-label={isEn ? "Close filters" : "ফিল্টার বন্ধ করুন"}
+              aria-label="Close filters"
               className="p-1.5 rounded-lg text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[22px]">close</span>
@@ -131,7 +128,7 @@ export function ShopMobileFilterDrawer({
             {/* Sort Options */}
             <div className="space-y-2.5">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                {isEn ? "Sort Order" : "বাছাই পদ্ধতি"}
+                Sort Order
               </span>
               <div className="grid grid-cols-1 gap-1.5">
                 {sortOptions.map((opt) => (
@@ -157,7 +154,7 @@ export function ShopMobileFilterDrawer({
             {/* Categories */}
             <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                {isEn ? "Categories" : "ক্যাটাগরি"}
+                Categories
               </span>
               <div className="space-y-1.5">
                 <button
@@ -171,7 +168,7 @@ export function ShopMobileFilterDrawer({
                 >
                   <div className="flex items-center gap-2">
                     <span className="material-symbols-outlined text-[18px]">apps</span>
-                    <span>{isEn ? "All Products" : "সকল পণ্য"}</span>
+                    <span>All Products</span>
                   </div>
                   <span className="text-[11px] opacity-80">All</span>
                 </button>
@@ -196,12 +193,12 @@ export function ShopMobileFilterDrawer({
                           <span className="material-symbols-outlined text-[18px]">
                             {getCategoryIcon(cat)}
                           </span>
-                          <span className="truncate">{isEn ? cat.name : cat.nameBn}</span>
+                          <span className="truncate">{cat.name}</span>
                           {isUpcoming && (
                             <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
                               isSelected ? "bg-white/25 text-white" : "bg-amber-100 text-amber-800"
                             }`}>
-                              {isEn ? "Soon" : "শীঘ্রই"}
+                              Soon
                             </span>
                           )}
                         </div>
@@ -233,7 +230,7 @@ export function ShopMobileFilterDrawer({
                                 : "text-muted-olive hover:bg-surface-container"
                             }`}
                           >
-                            <span>{isEn ? "All Subcategories" : "সকল সাব-ক্যাটাগরি"}</span>
+                            <span>All Subcategories</span>
                             {activeSubCategory === "all" && (
                               <span className="material-symbols-outlined text-[14px]">check</span>
                             )}
@@ -251,7 +248,7 @@ export function ShopMobileFilterDrawer({
                                     : "text-on-surface-variant hover:bg-surface-container"
                                 }`}
                               >
-                                <span className="truncate">{isEn ? sub.name : sub.nameBn}</span>
+                                <span className="truncate">{sub.name}</span>
                                 {isSubSelected && (
                                   <span className="material-symbols-outlined text-[14px]">check</span>
                                 )}
@@ -269,7 +266,7 @@ export function ShopMobileFilterDrawer({
             {/* In Stock Toggle */}
             <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                {isEn ? "Availability" : "স্টক প্রাপ্যতা"}
+                Availability
               </span>
               <button
                 type="button"
@@ -283,7 +280,7 @@ export function ShopMobileFilterDrawer({
                     inventory_2
                   </span>
                   <span className="text-xs font-semibold text-on-surface">
-                    {isEn ? "In Stock Only" : "স্টকে আছে এমন পণ্য"}
+                    In Stock Only
                   </span>
                 </div>
                 <div
@@ -303,7 +300,7 @@ export function ShopMobileFilterDrawer({
             {/* Price Range */}
             <div className="space-y-2.5 pt-2 border-t border-border-warm/60">
               <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                {isEn ? "Price Range" : "দামের সীমা"}
+                Price Range
               </span>
               <div className="space-y-1">
                 {priceOptions.map((opt) => (
@@ -338,7 +335,7 @@ export function ShopMobileFilterDrawer({
                 onClick={onResetFilters}
                 className="py-2.5 px-3 rounded-xl bg-surface-card hover:bg-surface-container text-muted-olive hover:text-primary text-xs font-semibold border border-border-warm transition-colors"
               >
-                {isEn ? "Reset" : "রিসেট"}
+                Reset
               </button>
             )}
             <button
@@ -346,7 +343,7 @@ export function ShopMobileFilterDrawer({
               onClick={onClose}
               className="flex-1 py-2.5 px-4 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-1.5"
             >
-              <span>{isEn ? `Show ${filteredCount} Products` : `${filteredCount}টি পণ্য দেখুন`}</span>
+              <span>Show {filteredCount} Products</span>
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </button>
           </div>
