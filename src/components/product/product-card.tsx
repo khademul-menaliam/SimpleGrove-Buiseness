@@ -170,14 +170,14 @@ export function ProductCard({ product }: { product: Product }) {
 
           {/* CTAs */}
           {product.inStock ? (
-            <div className="grid grid-cols-5 gap-1">
+            <div className="grid grid-cols-5 gap-1.5">
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="col-span-4 py-1.5 sm:py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98 cursor-pointer"
+                className="col-span-3 py-1.5 sm:py-2 px-1 rounded-lg bg-primary-container text-on-primary font-label-md text-[11px] sm:text-xs font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center gap-1 shadow-2xs active:scale-98 cursor-pointer"
               >
                 <span>Buy Now</span>
-                <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
+                <span className="material-symbols-outlined text-[13px] sm:text-[14px]">
                   bolt
                 </span>
               </button>
@@ -185,14 +185,14 @@ export function ProductCard({ product }: { product: Product }) {
                 type="button"
                 aria-label="Add to cart"
                 onClick={handleQuickAdd}
-                className={`col-span-1 py-1.5 sm:py-2 rounded-lg transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
+                className={`col-span-2 py-1.5 sm:py-2 rounded-lg transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
                   isAdded
-                    ? "bg-success-leaf text-white border-success-leaf shadow-xs scale-105"
+                    ? "bg-success-leaf text-white border-success-leaf shadow-xs scale-102"
                     : "bg-surface-container text-primary hover:bg-surface-container-high border-border-warm/60"
                 }`}
                 title={isAdded ? "Added!" : "Add to cart"}
               >
-                <span className="material-symbols-outlined text-[16px] sm:text-[17px] transition-transform">
+                <span className="material-symbols-outlined text-[17px] sm:text-[18px] transition-transform">
                   {isAdded ? "check" : "add_shopping_cart"}
                 </span>
               </button>
