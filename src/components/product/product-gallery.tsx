@@ -7,11 +7,23 @@ import { ProductImage } from "@/types/product";
 export function ProductGallery({ images }: { images: ProductImage[] }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
+  const thumbContainerRef = React.useRef<HTMLDivElement>(null);
+  const thumbRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   if (!images || images.length === 0) return null;
 
   const activeImage = images[selectedIndex] || images[0];
   const total = images.length;
+
+  React.useEffect(() => {
+    if (thumbRefs.current[selectedIndex]) {
+      thumbRefs.current[selectedIndex]?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest",
+      });
+    }
+  }, [selectedIndex]);
 
   const handlePrev = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -96,15 +108,23 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
 
         {/* Right: Vertical Thumbnails on Mobile (Horizontal row on Desktop) */}
         {total > 1 && (
-          <div className="flex flex-col md:flex-row gap-1.5 sm:gap-2 w-14 xs:w-16 md:w-full overflow-y-auto md:overflow-x-auto max-h-[175px] xs:max-h-[200px] md:max-h-none shrink-0 [scrollbar-width:none]">
+          <div
+            ref={thumbContainerRef}
+            className="flex flex-col md:flex-row gap-1.5 sm:gap-2 w-14 xs:w-16 md:w-full overflow-y-auto md:overflow-x-auto max-h-[175px] xs:max-h-[200px] md:max-h-none shrink-0 [scrollbar-width:none]"
+          >
             {images.map((img, idx) => {
               const isSelected = selectedIndex === idx;
               return (
                 <button
                   key={img.id || idx}
+                  ref={(el) => {
+                    thumbRefs.current[idx] = el;
+                  }}
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  className={`relative flex-1 md:flex-none w-full md:w-14 md:h-14 min-h-0 aspect-square rounded-lg xs:rounded-xl overflow-hidden shrink-0 transition-all cursor-pointer border ${
+                  className={`relative ${
+                    total === 2 ? "flex-1" : "h-[54px] xs:h-[60px]"
+                  } md:flex-none w-full md:w-14 md:h-14 min-h-0 aspect-square rounded-lg xs:rounded-xl overflow-hidden shrink-0 transition-all cursor-pointer border ${
                     isSelected
                       ? "border-primary ring-2 ring-primary/30 shadow-xs"
                       : "border-border-warm hover:border-primary/50 opacity-65 hover:opacity-100 bg-surface-subtle"

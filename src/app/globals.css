@@ -116,7 +116,7 @@
 .text-charcoal-deep { color: #0B1207 !important; }
 .text-error { color: #ba1a1a !important; }
 
-.border-warm { border-color: #E2E0D8 !important; }
+.border-warm, .border-border-warm { border-color: #e8e6df !important; }
 .border-outline-variant { border-color: #c1c8c2 !important; }
 
 .font-headline-lg, .font-headline-md, .font-display-lg {
