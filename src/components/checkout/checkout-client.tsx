@@ -387,86 +387,61 @@ export function CheckoutClient() {
                   );
                 })}
               </div>
-            </div>
 
-            {/* Delivery Destination Choice */}
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/60 shadow-xs space-y-3">
-              <h3 className="text-xs sm:text-sm font-bold text-primary">
-                Delivery Location
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {/* Inside Dhaka */}
-                <label
-                  className={`flex items-center justify-between p-3 rounded-xl cursor-pointer border transition-all ${
-                    deliveryArea === "inside_dhaka"
-                      ? "bg-emerald-50/40 border-emerald-500/40"
-                      : "bg-stone-50/50 border-stone-200/50 hover:bg-stone-100/60"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <input
-                      type="radio"
-                      name="delivery_area_step1"
-                      checked={deliveryArea === "inside_dhaka"}
-                      onChange={() => setDeliveryArea("inside_dhaka")}
-                      className="w-4 h-4 accent-primary cursor-pointer shrink-0"
-                    />
-                    <div>
-                      <p className="text-xs font-bold text-primary leading-tight">Inside Dhaka</p>
-                      <p className="text-[10px] text-stone-500 mt-0.5">{siteConfig.shipping.estimatedDeliveryDhaka}</p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-bold text-primary">
-                    {formatPrice(siteConfig.shipping.insideDhakaFee, { locale: "en" })}
+              {/* Compact Delivery Location & Price Breakdown */}
+              <div className="pt-3.5 border-t border-stone-100 space-y-3">
+                {/* Delivery Area Segmented Buttons */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-stone-600">
+                    Delivery Area:
                   </span>
-                </label>
-
-                {/* Outside Dhaka */}
-                <label
-                  className={`flex items-center justify-between p-3 rounded-xl cursor-pointer border transition-all ${
-                    deliveryArea === "outside_dhaka"
-                      ? "bg-emerald-50/40 border-emerald-500/40"
-                      : "bg-stone-50/50 border-stone-200/50 hover:bg-stone-100/60"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <input
-                      type="radio"
-                      name="delivery_area_step1"
-                      checked={deliveryArea === "outside_dhaka"}
-                      onChange={() => setDeliveryArea("outside_dhaka")}
-                      className="w-4 h-4 accent-primary cursor-pointer shrink-0"
-                    />
-                    <div>
-                      <p className="text-xs font-bold text-primary leading-tight">Outside Dhaka</p>
-                      <p className="text-[10px] text-stone-500 mt-0.5">{siteConfig.shipping.estimatedDeliveryOutside}</p>
-                    </div>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryArea("inside_dhaka")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                        deliveryArea === "inside_dhaka"
+                          ? "bg-primary text-white shadow-xs"
+                          : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
+                      }`}
+                    >
+                      <span>Inside Dhaka</span>
+                      <span className="text-[11px] opacity-80">(৳80)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryArea("outside_dhaka")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                        deliveryArea === "outside_dhaka"
+                          ? "bg-primary text-white shadow-xs"
+                          : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
+                      }`}
+                    >
+                      <span>Outside Dhaka</span>
+                      <span className="text-[11px] opacity-80">(৳150)</span>
+                    </button>
                   </div>
-                  <span className="text-xs font-bold text-primary">
-                    {formatPrice(siteConfig.shipping.outsideDhakaFee, { locale: "en" })}
-                  </span>
-                </label>
-              </div>
-            </div>
+                </div>
 
-            {/* Price Summary Breakdown */}
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/60 shadow-xs space-y-2 text-xs">
-              <div className="flex justify-between items-center text-stone-600">
-                <span>Subtotal ({items.length} items):</span>
-                <span className="font-semibold text-primary">{formatPrice(subtotal, { locale: "en" })}</span>
-              </div>
+                {/* Multi-line Price Breakdown */}
+                <div className="pt-2.5 border-t border-stone-100 space-y-1.5 text-xs">
+                  <div className="flex justify-between items-center text-stone-500">
+                    <span>Subtotal ({items.length} {items.length === 1 ? "item" : "items"}):</span>
+                    <span className="font-semibold text-primary">{formatPrice(subtotal, { locale: "en" })}</span>
+                  </div>
 
-              <div className="flex justify-between items-center text-stone-600">
-                <span>Delivery Charge:</span>
-                <span className="font-semibold text-primary">{formatPrice(deliveryFee, { locale: "en" })}</span>
-              </div>
+                  <div className="flex justify-between items-center text-stone-500">
+                    <span>Delivery Charge ({deliveryArea === "inside_dhaka" ? "Inside Dhaka" : "Outside Dhaka"}):</span>
+                    <span className="font-semibold text-primary">{formatPrice(deliveryFee, { locale: "en" })}</span>
+                  </div>
 
-              <div className="flex justify-between items-center pt-2 border-t border-stone-100 font-bold text-sm sm:text-base text-primary">
-                <span>Total Amount:</span>
-                <span className="font-price-lg text-base sm:text-lg text-primary font-bold">
-                  {formatPrice(total, { locale: "en" })}
-                </span>
+                  <div className="flex justify-between items-center pt-2 border-t border-stone-100/80 font-bold text-sm sm:text-base text-primary">
+                    <span>Total Payable:</span>
+                    <span className="text-base sm:text-lg font-bold text-primary font-price-lg">
+                      {formatPrice(total, { locale: "en" })}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
