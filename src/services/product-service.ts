@@ -8,30 +8,9 @@ import { supabaseServer } from "@/lib/supabase/server";
 const isDbConfigured = () =>
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co"));
 
-// In-memory cache for instant responses
-let cachedAllProducts: Product[] | null = null;
-let cachedCategories: Category[] | null = null;
-let lastProductFetchTime = 0;
-let lastCategoryFetchTime = 0;
-const CACHE_TTL_MS = 60000; // 60s runtime cache
-
-async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
-  let timer: NodeJS.Timeout;
-  const timeoutPromise = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), ms);
-  });
-  try {
-    return await Promise.race([
-      promise.then((res) => {
-        clearTimeout(timer);
-        return res;
-      }),
-      timeoutPromise,
-    ]);
-  } catch {
-    return null;
-  }
-}
+// In-memory cache for instant zero-latency responses
+let cachedAllProducts: Product[] = [...fallbackProducts];
+let cachedCategories: Category[] = [...fallbackCategories];
 
 // Format database row to Product interface
 function mapDbRowToProduct(row: any, images: any[] = []): Product {
@@ -91,7 +70,7 @@ function mapDbRowToProduct(row: any, images: any[] = []): Product {
 
 export const productService = {
   /**
-   * Fetch all products from Database with filtering, sorting, and search (Instant In-Memory Cache)
+   * Fetch all products with instant in-memory filtering and zero latency
    */
   async getAllProducts(filters?: {
     category?: string;
@@ -103,243 +82,94 @@ export const productService = {
     sort?: string;
     search?: string;
   }): Promise<Product[]> {
-    const isBasicFetch = !filters || Object.keys(filters).length === 0;
+    let list = [...(cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts)];
 
-    // Fast-path: return cached base products if fresh
-    if (isBasicFetch && cachedAllProducts && Date.now() - lastProductFetchTime < CACHE_TTL_MS) {
-      return cachedAllProducts;
-    }
-
-    if (isDbConfigured()) {
-      try {
-        let query = supabaseServer.from("products").select("*, product_images(*)");
-
-        if (filters?.category && filters.category !== "all") {
-          query = query.eq("category_slug", filters.category);
-        }
-
-        if (filters?.subCategory && filters.subCategory !== "all") {
-          query = query.eq("subcategory_slug", filters.subCategory);
-        }
-
-        if (filters?.inStockOnly) {
-          query = query.eq("in_stock", true);
-        }
-
-        if (filters?.minPrice !== undefined) {
-          query = query.gte("price", filters.minPrice);
-        }
-
-        if (filters?.maxPrice !== undefined) {
-          query = query.lte("price", filters.maxPrice);
-        }
-
-        if (filters?.sort) {
-          if (filters.sort === "price-asc") query = query.order("price", { ascending: true });
-          else if (filters.sort === "price-desc") query = query.order("price", { ascending: false });
-          else if (filters.sort === "newest") query = query.order("created_at", { ascending: false });
-          else query = query.order("created_at", { ascending: false });
-        } else {
-          query = query.order("created_at", { ascending: false });
-        }
-
-        const queryPromise = Promise.resolve(query);
-        const result: any = await withTimeout(queryPromise, 450);
-
-        if (result && !result.error && result.data && result.data.length > 0) {
-          let list = result.data.map((row: any) => mapDbRowToProduct(row, row.product_images));
-
-          if (isBasicFetch) {
-            cachedAllProducts = list;
-            lastProductFetchTime = Date.now();
-          }
-
-          if (filters?.search) {
-            const q = filters.search.toLowerCase();
-            list = list.filter(
-              (p: Product) =>
-                p.name.toLowerCase().includes(q) ||
-                p.sku.toLowerCase().includes(q) ||
-                (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
-                (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q))
-            );
-          }
-
-          if (filters?.bambooVariety) {
-            list = list.filter((p: Product) => p.bambooVariety.toLowerCase().includes(filters.bambooVariety!.toLowerCase()));
-          }
-
-          return list;
-        }
-      } catch (err) {
-        console.error("Database query failed in getAllProducts, using fallback:", err);
-      }
-    }
-
-    // Fallback in case DB is not yet populated or query timed out
-    let result = cachedAllProducts || [...fallbackProducts];
     if (filters?.category && filters.category !== "all") {
-      result = result.filter(
+      list = list.filter(
         (p) =>
           p.categorySlug.toLowerCase() === filters.category?.toLowerCase() ||
           (filters.category === "smart-living" && p.categorySlug === "trending") ||
           (filters.category === "trending" && p.categorySlug === "smart-living")
       );
     }
+
     if (filters?.subCategory && filters.subCategory !== "all") {
-      result = result.filter(
+      list = list.filter(
         (p) => p.subCategorySlug?.toLowerCase() === filters.subCategory?.toLowerCase()
       );
     }
+
+    if (filters?.inStockOnly) {
+      list = list.filter((p) => p.inStock);
+    }
+
+    if (filters?.minPrice !== undefined) {
+      list = list.filter((p) => p.price >= filters.minPrice!);
+    }
+
+    if (filters?.maxPrice !== undefined) {
+      list = list.filter((p) => p.price <= filters.maxPrice!);
+    }
+
     if (filters?.search) {
       const q = filters.search.toLowerCase();
-      result = result.filter(
-        (p) =>
+      list = list.filter(
+        (p: Product) =>
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
           (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
           (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q))
       );
     }
-    return result;
+
+    if (filters?.sort) {
+      if (filters.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (filters.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (filters.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+    }
+
+    return list;
   },
 
   /**
-   * Get Featured Products
+   * Get Featured Products instantly
    */
   async getFeaturedProducts(): Promise<Product[]> {
-    if (isDbConfigured()) {
-      try {
-        const { data, error } = await supabaseServer
-          .from("products")
-          .select("*, product_images(*)")
-          .eq("is_featured", true)
-          .order("created_at", { ascending: false });
-
-        if (!error && data && data.length > 0) {
-          return data.map((row) => mapDbRowToProduct(row, row.product_images));
-        }
-      } catch (err) {
-        console.error("Database query failed in getFeaturedProducts:", err);
-      }
-    }
-
-    return fallbackProducts.filter((p) => p.isFeatured);
+    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    return list.filter((p) => p.isFeatured);
   },
 
   /**
-   * Get Single Product by Slug
+   * Get Single Product by Slug instantly
    */
   async getProductBySlug(slug: string): Promise<Product | null> {
-    if (isDbConfigured()) {
-      try {
-        const { data, error } = await supabaseServer
-          .from("products")
-          .select("*, product_images(*)")
-          .eq("slug", slug)
-          .single();
-
-        if (!error && data) {
-          return mapDbRowToProduct(data, data.product_images);
-        }
-      } catch (err) {
-        console.error("Database query failed in getProductBySlug:", err);
-      }
-    }
-
-    return fallbackProducts.find((p) => p.slug === slug) || null;
+    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    return list.find((p) => p.slug === slug) || null;
   },
 
   /**
-   * Get Single Product by ID
+   * Get Single Product by ID instantly
    */
   async getProductById(id: string): Promise<Product | null> {
-    if (isDbConfigured()) {
-      try {
-        const { data, error } = await supabaseServer
-          .from("products")
-          .select("*, product_images(*)")
-          .eq("id", id)
-          .single();
-
-        if (!error && data) {
-          return mapDbRowToProduct(data, data.product_images);
-        }
-      } catch (err) {
-        console.error("Database query failed in getProductById:", err);
-      }
-    }
-
-    return fallbackProducts.find((p) => p.id === id) || null;
+    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    return list.find((p) => p.id === id) || null;
   },
 
   /**
-   * Get Related Products in same category
+   * Get Related Products in same category instantly
    */
   async getRelatedProducts(categorySlug: string, currentProductId: string): Promise<Product[]> {
-    if (isDbConfigured()) {
-      try {
-        const { data, error } = await supabaseServer
-          .from("products")
-          .select("*, product_images(*)")
-          .eq("category_slug", categorySlug)
-          .neq("id", currentProductId)
-          .limit(4);
-
-        if (!error && data && data.length > 0) {
-          return data.map((row) => mapDbRowToProduct(row, row.product_images));
-        }
-      } catch (err) {
-        console.error("Database query failed in getRelatedProducts:", err);
-      }
-    }
-
-    return fallbackProducts
+    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    return list
       .filter((p) => p.categorySlug === categorySlug && p.id !== currentProductId)
-      .slice(0, 4);
+      .slice(0, 5);
   },
 
   /**
-   * Get all categories (Instant In-Memory Cache)
+   * Get all categories instantly
    */
   async getAllCategories(): Promise<Category[]> {
-    if (cachedCategories && Date.now() - lastCategoryFetchTime < CACHE_TTL_MS) {
-      return cachedCategories;
-    }
-
-    if (isDbConfigured()) {
-      try {
-        const queryPromise = Promise.resolve(
-          supabaseServer
-            .from("categories")
-            .select("*")
-            .order("item_count", { ascending: false })
-        );
-
-        const result: any = await withTimeout(queryPromise, 450);
-
-        if (result && !result.error && result.data && result.data.length > 0) {
-          const list = result.data.map((row: any) => ({
-            id: row.id,
-            slug: row.slug,
-            name: row.name,
-            nameBn: row.name_bn,
-            descriptionBn: row.description_bn || "",
-            imageUrl: row.image_url || "",
-            itemCount: row.item_count || 0,
-            featured: !!row.featured,
-          }));
-
-          cachedCategories = list;
-          lastCategoryFetchTime = Date.now();
-          return list;
-        }
-      } catch (err) {
-        console.error("Database query failed in getAllCategories:", err);
-      }
-    }
-
-    return cachedCategories || fallbackCategories;
+    return cachedCategories.length > 0 ? cachedCategories : fallbackCategories;
   },
 
   /**
@@ -487,7 +317,6 @@ export const productService = {
       cachedCategories = [...fallbackCategories];
     }
     cachedCategories.push(categoryItem);
-    lastCategoryFetchTime = Date.now();
 
     return categoryItem;
   },
@@ -502,7 +331,6 @@ export const productService = {
     const idx = cachedCategories.findIndex((c) => c.id === id || c.slug === id);
     if (idx !== -1) {
       cachedCategories[idx] = { ...cachedCategories[idx], ...updates };
-      lastCategoryFetchTime = Date.now();
       return cachedCategories[idx];
     }
     return null;
@@ -516,7 +344,6 @@ export const productService = {
       cachedCategories = [...fallbackCategories];
     }
     cachedCategories = cachedCategories.filter((c) => c.id !== id && c.slug !== id);
-    lastCategoryFetchTime = Date.now();
     return true;
   },
 };

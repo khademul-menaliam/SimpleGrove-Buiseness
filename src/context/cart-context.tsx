@@ -245,36 +245,40 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const clearCart = () => {
+  const clearCart = React.useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
-  const toggleWishlist = (productId: string) => {
+  const toggleWishlist = React.useCallback((productId: string) => {
     setWishlist((prev) =>
       prev.includes(productId)
         ? prev.filter((id) => id !== productId)
         : [...prev, productId]
     );
-  };
+  }, []);
 
-  const isInWishlist = (productId: string) => wishlist.includes(productId);
+  const isInWishlist = React.useCallback(
+    (productId: string) => wishlist.includes(productId),
+    [wishlist]
+  );
 
-  const clearWishlist = () => {
+  const clearWishlist = React.useCallback(() => {
     setWishlist([]);
-  };
+  }, []);
 
-  const addRecentlyViewed = (productId: string) => {
+  const addRecentlyViewed = React.useCallback((productId: string) => {
     if (!productId) return;
     setRecentlyViewed((prev) => {
+      if (prev[0] === productId) return prev; // Avoid unnecessary re-render if already top
       const filtered = prev.filter((id) => id !== productId);
       // Keep up to 12 most recent items
       return [productId, ...filtered].slice(0, 12);
     });
-  };
+  }, []);
 
-  const clearRecentlyViewed = () => {
+  const clearRecentlyViewed = React.useCallback(() => {
     setRecentlyViewed([]);
-  };
+  }, []);
 
   const itemCount = items.reduce((acc, curr) => acc + curr.quantity, 0);
   const subtotal = items.reduce((acc, curr) => acc + curr.product.price * curr.quantity, 0);

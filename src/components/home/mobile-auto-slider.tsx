@@ -49,7 +49,7 @@ export function MobileAutoSlider({
         // Resume auto-slide 4 seconds after user stops dragging
         setTimeout(() => setIsPaused(false), 4000);
       }}
-      className={`flex items-stretch overflow-x-auto snap-x snap-mandatory pb-1 -mx-3 px-3 sm:-mx-4 sm:px-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${className}`}
+      className={`flex items-stretch overflow-x-auto snap-x snap-mandatory pb-1.5 pt-0.5 gap-2.5 sm:gap-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${className}`}
       style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
     >
       {children}

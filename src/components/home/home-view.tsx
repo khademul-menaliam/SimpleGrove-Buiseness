@@ -273,7 +273,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                   <Link
                     key={cat.id}
                     href={`/shop?category=${cat.slug}`}
-                    className="w-[150px] sm:w-[170px] shrink-0 snap-start mr-2.5 group flex flex-col rounded-2xl bg-surface-card border border-border-warm/80 shadow-2xs overflow-hidden"
+                    className="w-[150px] sm:w-[170px] shrink-0 snap-start group flex flex-col rounded-2xl bg-surface-card border border-border-warm/80 shadow-2xs overflow-hidden"
                   >
                     <div className="relative aspect-[4/3] bg-surface-subtle overflow-hidden">
                       <Image
@@ -371,7 +371,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             <div className="block md:hidden">
               <MobileAutoSlider intervalMs={3600}>
                 {flashSaleProducts.slice(0, 6).map((product) => (
-                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start mr-2.5">
+                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start">
                     <ProductCard product={product} />
                   </div>
                 ))}
@@ -499,7 +499,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             <div className="block md:hidden">
               <MobileAutoSlider intervalMs={3800}>
                 {comboProducts.map((product) => (
-                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start mr-2.5">
+                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start">
                     <ProductCard product={product} />
                   </div>
                 ))}
@@ -564,7 +564,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             <div className="block md:hidden">
               <MobileAutoSlider intervalMs={3400}>
                 {trendingProducts.slice(0, 6).map((product) => (
-                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start mr-2.5">
+                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start">
                     <ProductCard product={product} />
                   </div>
                 ))}

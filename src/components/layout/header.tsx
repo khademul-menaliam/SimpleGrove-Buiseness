@@ -498,6 +498,7 @@ function HeaderContent() {
                       <Link
                         key={cat.id}
                         href={`/shop?category=${cat.slug}`}
+                        prefetch={true}
                         onClick={closeAllMenus}
                         className="flex items-center gap-3 p-2 rounded-xl hover:bg-surface-subtle transition-colors group/cat"
                       >
@@ -529,6 +530,7 @@ function HeaderContent() {
                   <div className="mt-2 pt-2 border-t border-border-warm/60">
                     <Link
                       href="/shop"
+                      prefetch={true}
                       onClick={closeAllMenus}
                       className="flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-success-leaf transition-colors"
                     >
@@ -549,6 +551,7 @@ function HeaderContent() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={true}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1 ${
                     active
                       ? "bg-primary-container text-on-primary shadow-2xs"
@@ -576,7 +579,7 @@ function HeaderContent() {
 
           {/* Right: Direct Quick Help */}
           <div className="flex items-center gap-3 text-xs text-muted-olive font-medium">
-            <Link href="/contact" className="hover:text-primary transition-colors flex items-center gap-1">
+            <Link href="/contact" prefetch={true} className="hover:text-primary transition-colors flex items-center gap-1">
               <span className="material-symbols-outlined text-[14px]">help_outline</span>
               <span>Need Help?</span>
             </Link>

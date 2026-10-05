@@ -23,7 +23,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
     router.prefetch("/checkout");
     analytics.viewContent(product);
     addRecentlyViewed(product.id);
-  }, [router, product, addRecentlyViewed]);
+  }, [product.id, router, addRecentlyViewed]);
 
   const productName = product.name;
   const categoryName = product.categoryName || "Collection";
@@ -55,7 +55,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
       {/* Top Section: Gallery + Clean Informative Product Details */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-start">
         {/* Left: Gallery Column (6 cols on md, 5 cols on lg) */}
-        <div className="md:col-span-6 lg:col-span-5 w-full flex justify-center md:justify-start">
+        <div className="md:col-span-6 lg:col-span-5 w-full">
           <ProductGallery images={product.images} />
         </div>
 
