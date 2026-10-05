@@ -26,6 +26,21 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
   // Catalog Section States
   const [catalogCategory, setCatalogCategory] = useState<string>("all");
+  const [catalogVisibleCount, setCatalogVisibleCount] = useState<number>(8);
+  const [isLoadingMoreCatalog, setIsLoadingMoreCatalog] = useState<boolean>(false);
+
+  const handleSelectCatalogCategory = (catSlug: string) => {
+    setCatalogCategory(catSlug);
+    setCatalogVisibleCount(8);
+  };
+
+  const handleLoadMoreCatalog = () => {
+    setIsLoadingMoreCatalog(true);
+    setTimeout(() => {
+      setCatalogVisibleCount((prev) => prev + 8);
+      setIsLoadingMoreCatalog(false);
+    }, 150);
+  };
 
   // Grouped Product Collections for High-Converting Showcases
   const flashSaleProducts = useMemo(() => {
@@ -42,7 +57,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
     return products.filter((p) => p.isFeatured || p.isBestSeller || p.rating >= 4.8);
   }, [products]);
 
-  // Filtered list for "All Products" section (curated 10 items with 'See More in Shop' redirect)
+  // Filtered list for "All Products" section
   const filteredCatalogProducts = useMemo(() => {
     if (catalogCategory === "all") return products;
     return products.filter((p) => p.categorySlug === catalogCategory);
@@ -596,7 +611,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           <div className="flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 mb-5 [scrollbar-width:none]">
             <button
               type="button"
-              onClick={() => setCatalogCategory("all")}
+              onClick={() => handleSelectCatalogCategory("all")}
               className={`px-3 py-1 rounded-full font-label-md text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 catalogCategory === "all"
                   ? "bg-primary text-on-primary shadow-2xs"
@@ -612,7 +627,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setCatalogCategory(cat.slug)}
+                  onClick={() => handleSelectCatalogCategory(cat.slug)}
                   className={`px-3 py-1 rounded-full font-label-md text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     isSelected
                       ? "bg-primary text-on-primary shadow-2xs"
@@ -625,27 +640,45 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             })}
           </div>
 
-          {/* Catalog Products Grid (Curated 10 items) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5 md:gap-4">
-            {filteredCatalogProducts.slice(0, 10).map((product) => (
+          {/* Catalog Products Grid (Responsive: 2 mobile, 3 sm, 4 md/lg, 5 xl) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
+            {filteredCatalogProducts.slice(0, catalogVisibleCount).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
 
-          {/* "See More in Shop" Button (Redirects to shop page) */}
-          <div className="mt-8 flex flex-col items-center justify-center gap-2">
+          {/* Action Buttons: Simple & Clean Load More + See All */}
+          <div className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            {catalogVisibleCount < filteredCatalogProducts.length && (
+              <button
+                type="button"
+                onClick={handleLoadMoreCatalog}
+                disabled={isLoadingMoreCatalog}
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-[13px] shadow-2xs transition-all active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-85"
+              >
+                {isLoadingMoreCatalog ? (
+                  <>
+                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Loading...</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[16px]">expand_circle_down</span>
+                    <span>Load More</span>
+                  </>
+                )}
+              </button>
+            )}
+
             <Link
               href={catalogCategory === "all" ? "/shop" : `/shop?category=${catalogCategory}`}
-              className="px-6 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer group"
+              className="px-5 py-2.5 rounded-xl bg-surface-card hover:bg-surface-container text-primary border border-border-warm hover:border-primary/40 font-bold text-xs sm:text-[13px] shadow-2xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer group"
             >
-              <span>See More in Shop ({filteredCatalogProducts.length} Items)</span>
-              <span className="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">
+              <span>See All</span>
+              <span className="material-symbols-outlined text-[15px] group-hover:translate-x-0.5 transition-transform">
                 arrow_forward
               </span>
             </Link>
-            <p className="text-[10px] text-muted-olive font-medium">
-              Filter by price, in-stock status & subcategories on our dedicated Shop page
-            </p>
           </div>
         </div>
       </section>
