@@ -371,17 +371,17 @@ export function ShopCatalogClient({
           <div className="flex-1 min-w-0 w-full space-y-3 sm:space-y-4">
             {/* Top Controls Row: Filters on Left (Mobile/Tablet < lg) + Sort Dropdown on Right */}
             <div className="flex items-center justify-between gap-3 w-full pb-1">
-              {/* Left: Mobile/Tablet Filters Button in Top Row */}
+              {/* Left: Mobile/Tablet Filters Button in Top Row (Icon only) */}
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-xl bg-surface-card hover:bg-surface-container text-primary font-bold text-xs shadow-2xs border border-border-warm transition-all cursor-pointer active:scale-95"
+                className="lg:hidden relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F4F9F6] text-[#18392B] shadow-2xs hover:bg-[#EAF3EC] transition-all cursor-pointer active:scale-95 border border-[#DCE8DE]"
                 aria-label="Open filter drawer"
+                title="Filters"
               >
-                <span className="material-symbols-outlined text-[17px] text-primary">tune</span>
-                <span>Filters</span>
+                <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
                 {totalActiveFilters > 0 && (
-                  <span className="w-4.5 h-4.5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                     {totalActiveFilters}
                   </span>
                 )}
@@ -411,19 +411,19 @@ export function ShopCatalogClient({
               </div>
             </div>
 
-            {/* Floating Sticky Filter Pill on Mobile/Tablet (< lg) when scrolled down */}
+            {/* Floating Sticky Filter Pill on Mobile/Tablet (< lg) when scrolled down (Icon only) */}
             {showScrollFilter && (
-              <div className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 animate-fade-in pointer-events-auto">
+              <div className="lg:hidden fixed top-[98px] sm:top-[106px] left-3 sm:left-4 z-40 animate-fade-in pointer-events-auto">
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="inline-flex items-center gap-2 py-2 px-4.5 rounded-full bg-surface-card/95 backdrop-blur-md text-primary font-bold text-xs shadow-lg hover:bg-white transition-all cursor-pointer active:scale-95 border border-border-warm"
+                  className="relative inline-flex items-center justify-center w-8.5 h-8.5 rounded-full bg-[#F4F9F6]/95 backdrop-blur-md text-[#18392B] shadow-md hover:bg-[#EAF3EC] transition-all cursor-pointer active:scale-95 border border-[#DCE8DE]"
                   aria-label="Open filter drawer"
+                  title="Filters"
                 >
-                  <span className="material-symbols-outlined text-[17px] text-emerald-700">tune</span>
-                  <span>Filters</span>
+                  <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
                   {totalActiveFilters > 0 && (
-                    <span className="w-4.5 h-4.5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                       {totalActiveFilters}
                     </span>
                   )}
