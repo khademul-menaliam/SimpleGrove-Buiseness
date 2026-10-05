@@ -225,9 +225,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const clearNotification = () => {
+  const clearNotification = React.useCallback(() => {
     setCartNotification(null);
-  };
+  }, []);
 
   const removeItem = (productId: string) => {
     setItems((prev) => prev.filter((item) => item.product.id !== productId));

@@ -12,41 +12,49 @@ export function ProductTabs({ product }: { product: Product }) {
   const careGuide = product.careGuide;
 
   return (
-    <div className="w-full bg-surface-card rounded-2xl p-4 sm:p-6 border border-border-warm/80 shadow-2xs">
-      {/* Tab Buttons Header */}
-      <div className="flex items-center gap-1.5 pb-3 border-b border-border-warm overflow-x-auto [scrollbar-width:none]">
+    <div className="w-full bg-surface-card rounded-xl sm:rounded-2xl p-3.5 sm:p-6 border border-border-warm/80 shadow-2xs">
+      {/* Tab Buttons Header (Grid on mobile to fit 100% without overflowing/clipping) */}
+      <div className="grid grid-cols-3 gap-1 sm:gap-2 pb-3 border-b border-border-warm">
         <button
           onClick={() => setActiveTab("description")}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`py-2 px-1.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold transition-all text-center truncate cursor-pointer ${
             activeTab === "description"
               ? "bg-primary text-on-primary shadow-xs"
               : "text-muted-olive hover:text-primary hover:bg-surface-subtle"
           }`}
         >
-          Description & Highlights
+          <span className="sm:hidden">Details</span>
+          <span className="hidden sm:inline">Description & Specs</span>
         </button>
 
         <button
           onClick={() => setActiveTab("care")}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`py-2 px-1.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold transition-all text-center truncate cursor-pointer ${
             activeTab === "care"
               ? "bg-primary text-on-primary shadow-xs"
               : "text-muted-olive hover:text-primary hover:bg-surface-subtle"
           }`}
         >
-          Care & Usage
+          <span className="sm:hidden">Care</span>
+          <span className="hidden sm:inline">Care & Usage</span>
         </button>
 
         <button
           onClick={() => setActiveTab("reviews")}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+          className={`py-2 px-1.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 truncate cursor-pointer ${
             activeTab === "reviews"
               ? "bg-primary text-on-primary shadow-xs"
               : "text-muted-olive hover:text-primary hover:bg-surface-subtle"
           }`}
         >
           <span>Reviews</span>
-          <span className="bg-primary/10 text-primary text-[10px] px-1.5 py-0.2 rounded-full font-bold">
+          <span
+            className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+              activeTab === "reviews"
+                ? "bg-white/20 text-white"
+                : "bg-primary/10 text-primary"
+            }`}
+          >
             {product.reviewCount}
           </span>
         </button>
