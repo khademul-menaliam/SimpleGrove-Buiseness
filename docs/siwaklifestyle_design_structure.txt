@@ -1,0 +1,137 @@
+================================================================================
+SIWAK LIFESTYLE (https://www.siwaklifestyle.com/) - DESIGN & STRUCTURE SPECIFICATION
+================================================================================
+
+1. BRAND & DESIGN OVERVIEW
+--------------------------------------------------------------------------------
+- Niche: Contemporary Men's Fashion, Panjabi, Jubba, Formal/Casual Shirts, Polos & Accessories
+- Aesthetic: Minimalist, Refined, Premium Fashion Lookbook, Clean High-Key Photography
+- Primary Colors:
+  * Primary Canvas: #FFFFFF / #FBFBFB (Clean white / ivory)
+  * Text Primary: #111827 / #1E293B (Deep slate / charcoal)
+  * Accent / Sale Red: #C92A2A / #DC2626 (Sale red for promotional badges)
+  * Brand Neutral Accent: #1E3A8A (Navy) / #846358 (Earthy Tan/Gold luxury accent)
+- Typography: Elegant Serif/Sans-serif hybrid (e.g. Playfair Display or Cormorant for headings + Inter/Outfit for body and UI elements)
+- Platform Type: WooCommerce / Custom Modern Fashion Storefront
+
+2. NAVBAR & HEADER STRUCTURE
+--------------------------------------------------------------------------------
+- Top Announcement Bar:
+  * Slim dark or warm-toned banner at the top:
+    - Left/Center: "SALE | UP TO 50% OFF" / "Free Shipping on orders above ৳ 3,000" / "Eid Collection Live"
+    - Right: Store locator ("Display Centers") / Track Your Order link.
+- Main Header (Desktop):
+  * Left / Center: Sleek SIWAK wordmark logo with clean letter-spacing ("S I W A K").
+  * Center Navigation Menu:
+    - "SALE | UP TO 50%" (Highlighted in red)
+    - "Panjabi" (Dropdown: All, Classic, Premium, Platinum, Embroidery, Kabli, Short Kurta)
+    - "Shirts" (Dropdown: Formal, Check, Printed, Katua, Cuban, Stripe, Band Collar, Flannel, Oxford)
+    - "T-Shirt" (Dropdown: Mercerized Cotton, PK Polo, Old Money Polo, Drop Shoulder, Solid)
+    - "Bottoms" (Trouser, Joggers, Pajama)
+    - "Essentials" (Premium Jubba, Waistcoats, Wallet, Belt)
+    - "Info" (Display Centers, Track Order, About Us, Contact Us, Exchange Policy)
+  * Right Header Actions:
+    - Search Trigger (Magnifying glass modal/drawer)
+    - User Account / Profile icon
+    - Wishlist icon (Heart)
+    - Slide-out Cart Drawer trigger with total item badge.
+- Sticky Header:
+  * Navbar smoothly locks to the top with a subtle backdrop blur (glassmorphism: `backdrop-filter: blur(8px)`) on downward scroll.
+
+3. HOMEPAGE SECTION FLOW
+--------------------------------------------------------------------------------
+1. Full-Bleed Hero Slider:
+   * High-resolution fashion editorial photography showcasing new seasonal collection (Panjabi & Shirt collections).
+   * Centered/Left-aligned elegant typography with minimal CTA pill button: "EXPLORE COLLECTION" / "SHOP NEW ARRIVALS".
+2. Category Grid / Lookbook Cards:
+   * Visual 3-column or 4-column banner grid for main collections:
+     - [Panjabi Collection] | [Formal Shirts] | [Polo & Casual] | [Accessories & Jubba].
+3. Curated Product Sections (Row by Row):
+   * Section Header: Centered uppercase title with subtle subline (e.g. "NEW ARRIVAL PANJABI" / "FORMAL SHIRT COLLECTION").
+   * Product Carousel / Grid (4 items per row on desktop).
+   * Bottom CTA link: "More collection →" with underline animation.
+4. Promotional Split Banner:
+   * Dual promotional banners highlighting flash discounts or specific lines (e.g. "Solid Katua for Men - 40% Off").
+5. Quality Craftsmanship / Brand Values Strip:
+   * 4 clean minimalist icon features:
+     - 100% Combed & Mercerized Fabrics
+     - Nationwide Cash on Delivery
+     - 7 Days Hassle-Free Size Exchange
+     - Premium In-Store Experience across Outlets
+6. Instagram / Social Lookbook Feed:
+   * Curated grid of lifestyle influencer photos tagged with #SiwakLifestyle.
+
+4. ADVERTISEMENT & PROMOTIONAL BANNER FORMATS
+--------------------------------------------------------------------------------
+- Full-Screen Editorial Hero: High-fashion campaign banner (1920px x 800px).
+- Two-Column Promo Split: 2 portrait/landscape banners (e.g. "Casual Shirts" vs "Premium Panjabi").
+- Discount Ribbon & Pill Badges:
+  * "Sale" / "Up to 50% Off" positioned as a floating tag on top-left of discounted product cards.
+  * Strikethrough pricing ("৳ 1,290 ৳ 770") showing immediate savings value.
+
+5. PRODUCT CARD STYLE, SIZING & GRID LAYOUT
+--------------------------------------------------------------------------------
+- Card Construction & Aspect Ratio:
+  * Aspect Ratio: 3:4 Portrait Ratio (e.g. 600px width x 800px height source) - essential for full-length garments, panjabis, and shirts.
+  * Border: Frameless / clean white background (border-less or ultra-fine 1px border `rgba(0,0,0,0.04)`).
+  * Hover Transition:
+    - Secondary Image Swap (Front pose changes instantly to back or side angle pose on mouse hover).
+    - Smooth zoom effect on garment texture (`transform: scale(1.04)`).
+    - Floating action button / "Select options" pill transitions upward.
+- Card Elements:
+  * Top-Left: "Sale" pill badge (Red background #C92A2A with white bold text).
+  * Product Title: Refined 14px-15px font, charcoal gray, single or 2 lines (e.g., "Classic Printed Panjabi for Men - SPP3054").
+  * Pricing:
+    - Current Price: Bold dark text (e.g. "৳ 1,790" or "৳ 770").
+    - Strikethrough Price: Muted gray line (e.g. "৳ 1,290").
+  * Button Action:
+    - "Select options" / "Add to Cart" pill button with dark background on hover.
+- Desktop Grid: 4 columns per row with 20px - 24px gap.
+- Tablet Grid: 3 columns per row with 16px gap.
+- Mobile Grid: 2 columns per row with 10px gap.
+
+6. FOOTER STRUCTURE
+--------------------------------------------------------------------------------
+- Newsletter Subscription:
+  * "Subscribe to get exclusive early access to Eid Collections and special discounts."
+  * Clean single-line input field with arrow submit button.
+- 4-Column Layout:
+  * Col 1: About SIWAK (Brand essence, commitment to contemporary menswear and premium tailoring).
+  * Col 2: Shop Categories (Panjabi, Formal Shirts, Casual Shirts, T-Shirts, Polo, Jubba, Bottoms).
+  * Col 3: Customer Care (Track Order, Exchange & Return Policy, Size Guide, Terms & Conditions, FAQs).
+  * Col 4: Outlets & Contact (Hotline number, display center addresses in Dhaka, Chittagong, Sylhet, customer email).
+- Social Media Links: Facebook, Instagram, YouTube, TikTok.
+- Payment Strip & Copyright:
+  * Supported payment badges (bKash, Nagad, Visa, Mastercard, AMEX, Cash on Delivery).
+  * Copyright notice: "© 2026 SIWAK Lifestyle. All Rights Reserved."
+
+7. CONTACT & OUTLETS / SUPPORT SYSTEM
+--------------------------------------------------------------------------------
+- Display Centers Directory:
+  * Dedicated "SIWAK Outlets" page listing all physical stores with full address, phone contact, and opening hours.
+- Exchange & Return Policy Page:
+  * Clear, transparent rules on garment size replacement within 7 days.
+- Customer Hotline & WhatsApp:
+  * Instant floating WhatsApp button for size inquiry and direct assistance.
+
+8. MOBILE RESPONSIVENESS & TOUCH UX
+--------------------------------------------------------------------------------
+- Header: Minimal clean mobile bar:
+  * Left: Hamburger toggle button.
+  * Center: SIWAK logo.
+  * Right: Search icon & Cart bag icon with badge count.
+- Mobile Drawer Menu:
+  * Smooth slide-in drawer with expandable accordion submenus for Panjabi, Shirts, and T-Shirts.
+  * Prominent red "SALE" highlight button.
+- Mobile Product Grid:
+  * 2 items per row with 3:4 portrait cards.
+  * Clean, non-cluttered card text with quick "Select options" tap target.
+- Quick Mobile Checkout:
+  * Fast checkout sheet / drawer for frictionless mobile purchases.
+
+9. RECOMMENDATIONS TO ADAPT IN YOUR APP
+--------------------------------------------------------------------------------
+1. Use 3:4 portrait image cards for clothing, apparel, and lifestyle products.
+2. Implement secondary image swap on hover to show alternate clothing angles without clicking into the product.
+3. Keep the layout airy, high-contrast, and minimalist to let product photos stand out.
+4. Provide a clear "Track Order" and "Outlet Locations" navigation item.

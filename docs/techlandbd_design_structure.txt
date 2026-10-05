@@ -1,0 +1,129 @@
+================================================================================
+TECHLAND BD (https://www.techlandbd.com/) - DESIGN & STRUCTURE SPECIFICATION
+================================================================================
+
+1. BRAND & DESIGN OVERVIEW
+--------------------------------------------------------------------------------
+- Niche: Computers, Laptops, PC Components, Gaming Gear, Monitors, Gadgets & Security
+- Aesthetic: High-density, Tech-centric, Informative, Modern Gray/White with Vibrant Orange/Red Brand Highlights
+- Primary Colors:
+  * Brand Primary: #EF4A23 / #E63946 (Vibrant Tech Orange-Red)
+  * Secondary Dark: #081621 / #111827 (Deep Navy / Charcoal Header & Footer)
+  * Body Background: #F2F4F8 / #FFFFFF (Light gray content background for high contrast)
+  * Accent Colors: #3B82F6 (Blue for tech specs), #10B981 (Green for "In Stock"), #EF4444 (Red for "Out of Stock")
+- Typography: Inter, Roboto, or Segoe UI (highly readable for dense tabular specifications and model numbers)
+- Platform Type: High-SKU, Multi-Category E-commerce with PC Builder, Compare, and Wishlist tools
+
+2. NAVBAR & HEADER STRUCTURE
+--------------------------------------------------------------------------------
+- Top Utility Header:
+  * Left: Quick contact numbers, outlet locations link ("Our Outlets"), working hours (10:00 AM - 8:00 PM).
+  * Right: "PC Builder", "Compare", "Wishlist", "Login / Register".
+- Main Header (Desktop):
+  * Left: TechLand bold high-contrast logo (Orange + White text on dark navy background).
+  * Center: Wide Search Bar with category dropdown selector, clear input ("Search entire store here..."), and autocomplete live dropdown displaying matching product names, categories, and thumbnail images.
+  * Right:
+    - Offers / Hot Deals icon button.
+    - Cart Button: Displays cart icon, total count badge, and subtotal (e.g., "৳ 45,000 | 2 Items").
+- Main Navigation / Mega Menu Bar:
+  * Full-width dark bar featuring comprehensive category dropdowns:
+    - "Laptop", "Desktop & PC", "Component", "Monitor", "Gaming", "Peripheral", "Networking", "Office Equipment", "Security", "TV & Audio", "Offers".
+  * Mega Menu Layout:
+    - Multi-column dropdown panel (up to 4-5 subcategory columns) categorized by brand (Asus, MSI, Gigabyte, Lenovo, HP, Dell, etc.) and type (Gaming, Ultrabook, Budget).
+- Sticky Header:
+  * Slimmed-down sticky navbar follows down on scroll with Logo, Mega Menu trigger, Compact Search Bar, and Cart Trigger.
+
+3. HOMEPAGE SECTION FLOW
+--------------------------------------------------------------------------------
+1. Top Banner Grid:
+   * Left side: Vertical Quick Category Sidebar (accordion list).
+   * Center: Main Carousel Slider showing current hardware launches (e.g. RTX 40/50 series GPUs, Intel/AMD CPUs, Laptop Offers).
+   * Right side: 2 stacked fixed promo banners (e.g., "Gaming Chairs Discount", "Special Ramadan Laptop Offer").
+2. Quick Action Bar:
+   * 4-pill feature bar: [PC Builder Tool] | [Laptop Finder] | [EMI / Installment Info] | [Exclusive Offers].
+3. Category Feature Grid:
+   * Grid of tech category boxes with icons/cutout images (Processor, Motherboard, RAM, Graphics Card, SSD, Power Supply, Casing).
+4. Flash Deals / Daily Offers:
+   * Horizontal slider with countdown timer clock (Hours:Minutes:Seconds) and high percentage discount tags.
+5. Featured Products / Best Sellers Tabs:
+   * Tabs: [Latest Products] [Best Sellers] [Top Rated] [Special Deals].
+   * Dense product card grid (5 columns).
+6. Brand Showcase Carousel:
+   * Logos of global partners: Intel, AMD, Nvidia, Asus, Corsair, Razer, Logitech, TP-Link, Samsung, etc.
+7. SEO & Informative Description Content:
+   * Structured Rich Text section at the bottom explaining purchasing guide, authentic warranty policies, and tech support in Bangladesh.
+
+4. ADVERTISEMENT & PROMOTIONAL BANNER FORMATS
+--------------------------------------------------------------------------------
+- Hero Split Ad Banners: Stacked rectangular banners (approx. 380px x 210px) alongside main slider.
+- Mid-Page Full Width Promo Strip: 1200px x 200px hardware campaign banner.
+- 3-Column Triple Ad Grid: 3 equal width promo boxes highlighting category specific deals (e.g. Mechanical Keyboards, Gaming Monitors, Router Offers).
+- Badge Labels on Cards:
+  * "Earn Points", "Gift Included", "Special Price", "EMI Available", "Free Delivery".
+
+5. PRODUCT CARD STYLE, SIZING & GRID LAYOUT
+--------------------------------------------------------------------------------
+- Card Construction:
+  * Background: #FFFFFF
+  * Border: 1px solid #E2E8F0; slight border-radius (6px to 8px).
+  * Hover Effect: Border color turns to Brand Orange (#EF4A23), subtle lift shadow, and action buttons appear.
+- Card Elements & Structure:
+  * Top Row Badges: "In Stock" (green pill) / "Out of Stock" (red pill), "Save ৳ 2,500" badge.
+  * Image Container: 1:1 square ratio (clean white background, product cutout, approx 200x200px).
+  * Key Specifications Bullet Points (Unique Tech Feature!):
+    - 3-4 bullet points displaying critical technical specs (e.g. "Screen: 15.6 Inch FHD", "CPU: Core i5 13th Gen", "RAM: 16GB DDR5", "Storage: 512GB SSD").
+  * Title: 14px-15px font, bold, 2-line clamp, links to product page.
+  * Pricing:
+    - Special / Offer Price: 16px bold #EF4A23 font (e.g. "৳ 78,500").
+    - Regular Price: 13px strikethrough gray font (e.g. "৳ 84,000").
+  * Action Buttons:
+    - "Buy Now" (Orange solid button) / "Add to Cart" (Cart icon button).
+    - "Add to Compare" (Scale icon) & "Add to Wishlist" (Heart icon).
+- Desktop Grid: 5 columns per row with 15px gap.
+- Tablet Grid: 3-4 columns per row.
+- Mobile Grid: 2 columns per row with compact key specs or price-first view.
+
+6. FOOTER STRUCTURE
+--------------------------------------------------------------------------------
+- Support & Newsletter Bar:
+  * Call Center hotline: "09678-002003" / "01972-224400"
+  * Email subscription box for tech deals and weekly price-list drops.
+- 5-Column Navigation:
+  * Col 1: About TechLand (Company profile, e-commerce mission, corporate sales info).
+  * Col 2: Help & Support (Warranty Policy, Order Tracking, EMI System, Online Delivery Terms, Return & Refund).
+  * Col 3: Quick Links (PC Builder, Brand List, Price List PDF, Contact Us, About Us).
+  * Col 4: Branch / Outlet Locations (Dhaka Multiplan, Uttara, Dhanmondi, Chittagong branches with phone numbers).
+  * Col 5: Download App / Social Community (Facebook group, YouTube channel, Instagram, LinkedIn).
+- Bottom Strip:
+  * SSLCommerz / All payment gateways (bKash, Nagad, Visa, Mastercard, AMEX, NexusPay, POS on Delivery).
+  * Trade license info, DBID number, and copyright notice.
+
+7. CONTACT & OUTLETS / SUPPORT SYSTEM
+--------------------------------------------------------------------------------
+- Physical Store Locator:
+  * Detailed listing of all physical branches with direct manager contact numbers, open hours, and embedded Google Maps.
+- Corporate / Bulk B2B Quotation Form:
+  * Dedicated contact form for office/institution computer lab equipment orders.
+- Warranty Claim / Service Portal:
+  * Serial number verification / RMA status check.
+- Live Chat & Messenger: Intercom/Tawk.to or Facebook Messenger chat integration.
+
+8. MOBILE RESPONSIVENESS & TOUCH UX
+--------------------------------------------------------------------------------
+- Mobile Header:
+  * Top bar: Hamburger menu, Logo, Search bar toggle, Cart button with item count.
+  * Search Bar: Full-width responsive search bar directly under header for fast hardware lookup.
+- Mobile Off-Canvas Menu:
+  * Multi-level collapsible tree menu (Laptops > Gaming Laptops > Asus ROG / Lenovo Legion).
+  * Quick links to PC Builder, Wishlist, Compare, and Outlet finder.
+- Mobile Card Layout:
+  * 2-column grid. Compact spec tags with highlighted price and 1-tap "Buy Now" button.
+- Sticky Bottom Mobile Action Bar:
+  * [Home] | [PC Builder] | [Compare] | [Account] | [Cart (with badge)].
+
+9. RECOMMENDATIONS TO ADAPT IN YOUR APP
+--------------------------------------------------------------------------------
+1. Add quick specification bullet points inside product cards for high-tech or feature-heavy items.
+2. Build an advanced mega-menu structure for complex multi-level category hierarchies.
+3. Include comparison ("Compare") and custom configuration ("Builder") widgets.
+4. Implement a sticky mobile bottom bar with high-utility shortcuts.

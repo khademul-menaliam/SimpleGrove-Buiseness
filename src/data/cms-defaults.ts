@@ -23,12 +23,12 @@ export const defaultCmsData: FullCmsData = {
       bn: "100% Authentic & Trusted • Free Delivery on Pre-Payment",
     },
     headline: {
-      en: "Daily Essentials Made Safe, Simple & Stylish.",
-      bn: "Daily Essentials Made Safe, Simple & Stylish.",
+      en: "Daily Essentials, Simple & Safe",
+      bn: "Daily Essentials, Simple & Safe",
     },
     subHeadline: {
-      en: "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered directly to your doorstep.",
-      bn: "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered directly to your doorstep.",
+      en: "Curated baby feeding sets, hydration gear & lifestyle essentials with fast nationwide delivery.",
+      bn: "Curated baby feeding sets, hydration gear & lifestyle essentials with fast nationwide delivery.",
     },
     primaryCtaText: {
       en: "Shop Baby Feeding",

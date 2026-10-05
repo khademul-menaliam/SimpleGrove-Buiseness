@@ -1,0 +1,141 @@
+================================================================================
+GOODYBRO (https://goodybro.com/) - DESIGN & STRUCTURE SPECIFICATION
+================================================================================
+
+1. BRAND & DESIGN OVERVIEW
+--------------------------------------------------------------------------------
+- Niche: Solid Colored Everyday Fashion, 100% Combed Cotton T-Shirts, Drop Shoulder, Heavyweight Polos & Minimalist Essentials
+- Aesthetic: Ultra-Modern D2C Brand, Bold Minimalist, Editorial Streetwear Style
+- Primary Colors:
+  * Canvas Background: #FFFFFF / #F3F3F3 (Off-white / Light stone gray)
+  * Dark Contrasts: #121212 (Deep Onyx / Matte Black for typography & buttons)
+  * Brand Primary Accent: #C45243 (Terracotta / Brick Red for primary CTA buttons & tags)
+  * Secondary Brand Accent: #B2BF3A / #33B440 (Lime / Olive green for special badges & contrast)
+- Typography: Host Grotesk (Weights 300, 400, 700) - Geometric, clean, modern grotesque sans-serif with tight tracking
+- Platform Type: High-performance Shopify Storefront (Dawn framework customized for D2C fashion)
+
+2. NAVBAR & HEADER STRUCTURE
+--------------------------------------------------------------------------------
+- Top Announcement Marquee / Bar:
+  * Slim top bar with auto-scrolling or rotating promotional text:
+    - "Free nationwide shipping on orders over BDT 2,500" / "Exclusive Solid Color Drops Live" / "Cash on Delivery Available"
+- Main Header (Desktop):
+  * Left: GoodyBro Minimalist Wordmark Logo (Black bold geometric typography).
+  * Center Navigation Menu:
+    - "New Drops"
+    - "T-Shirts" (Solid Crewneck, Drop Shoulder, Oversized, Heavyweight 220 GSM)
+    - "Polo Shirts" (Classic Pique, Modern Knit Polo)
+    - "Bottoms" (Chinos, Cargo Pants, Sweatpants)
+    - "Winter / Outerwear" (Hoodies, Sweatshirts, Jackets)
+    - "Bundles / Combo Packs" (Save with 3-Pack & 5-Pack essentials)
+    - "Sale" (Special clearance offers)
+  * Right Action Icons:
+    - Search Trigger (opens predictive search overlay with instant product thumbnails)
+    - User Account / Login
+    - Dynamic Cart Drawer Trigger (shows live item count bubble and opening slide-out drawer)
+- Cart Drawer Experience:
+  * Slide-out right panel showing:
+    - Free Shipping Progress Bar (e.g. "Add BDT 500 more for Free Delivery!")
+    - Product list with thumbnail, selected color/size, and quantity controls
+    - Upsell / Cross-sell carousel ("Frequently bought together")
+    - Subtotal and prominent "Checkout" button.
+- Sticky Header:
+  * Smooth sticky transition with white background and subtle drop shadow on scroll.
+
+3. HOMEPAGE SECTION FLOW
+--------------------------------------------------------------------------------
+1. Hero Campaign Banner / Video:
+   * Full-width editorial lifestyle photoshoot showcasing solid minimalist tees.
+   * Large bold headline: "WEAR THE SOLID LIFESTYLE" with dual CTA buttons: [SHOP T-SHIRTS] [EXPLORE POLOS].
+2. Shop by Category / Visual Color Wheel:
+   * Horizontal slider or grid featuring category tiles with clean model cutouts.
+3. Featured Best Sellers Grid:
+   * High-converting 4-column product grid featuring signature drop-shoulder and solid tees.
+   * Live interactive color swatches directly on each card.
+4. "The Fabric Difference" / USP Showcase:
+   * Visual feature section highlighting fabric technical specifications:
+     - 100% Organic Combed Compact Cotton
+     - 200-240 GSM Pre-Shrunk Fabric
+     - Anti-Pilling & Color Fastness Guaranteed
+     - Breathable All-Day Comfort
+5. Bundles & Value Multi-Packs:
+   * 2-column or 3-column banner section promoting combo savings (e.g. "Any 3 T-Shirts for BDT 1,990").
+6. Customer Reviews & UGC Community Carousel:
+   * Real customer photos and verified star ratings (e.g. 4.9/5 from 10,000+ happy customers).
+7. Brand Story & Sustainability Statement:
+   * Minimalist typography section stating GoodyBro's design philosophy of timeless solid basics.
+
+4. ADVERTISEMENT & PROMOTIONAL BANNER FORMATS
+--------------------------------------------------------------------------------
+- Hero Carousel: 16:9 or 21:9 ultra-wide high-definition campaign slides.
+- Grid Promo Blocks: Split 50/50 promo banners featuring seasonal launches (e.g. "Summer Knits" vs "Signature Drop Shoulder").
+- Interactive Combo Banner: Highlighting "Build Your Own Pack" discounts.
+- Floating Offer Badges:
+  * "BEST SELLER" (Black badge)
+  * "SALE 25% OFF" (Terracotta Red badge #C45243)
+  * "NEW DROP" (Lime Green badge)
+
+5. PRODUCT CARD STYLE, SIZING & GRID LAYOUT
+--------------------------------------------------------------------------------
+- Card Box Model:
+  * Background: #FFFFFF / #F8F8F8
+  * Aspect Ratio: 3:4 or 4:5 Portrait Ratio (e.g. 800px x 1000px).
+  * Border: Borderless clean design with generous 16px padding around text.
+  * Border Radius: Modern soft curves (8px to 12px) or clean square edges.
+- Interactive Color Swatches (Core D2C Feature!):
+  * Circular color swatch pills below or on the image (e.g. Jet Black, Olive, Terracotta, Navy, Maroon, Sand).
+  * Hovering/clicking a color swatch instantly updates the product image to that colorway without leaving the page.
+- Hover Dynamics:
+  * Primary image flips to alternate model angle or fabric close-up.
+  * Quick "Quick Add" or "Choose Size" (S | M | L | XL | XXL) bar slides up from the bottom of the card.
+- Card Typography & Pricing:
+  * Category Subtitle: 12px uppercase muted gray (e.g. "HEAVYWEIGHT COTTON").
+  * Product Title: 15px-16px bold Host Grotesk font (e.g. "Solid Drop Shoulder T-Shirt - Forest Green").
+  * Pricing:
+    - Current Price: Bold dark text (e.g. "BDT 890").
+    - Compare Price: Strikethrough gray (e.g. "BDT 1,150").
+- Desktop Grid: 4 columns per row with 24px gap.
+- Tablet Grid: 3 columns per row.
+- Mobile Grid: 2 columns per row with 12px gap.
+
+6. FOOTER STRUCTURE
+--------------------------------------------------------------------------------
+- Newsletter Signup Strip:
+  * "Join the GoodyBro Community - Get 10% off your first order."
+  * Dark background with high-contrast input field and white submit button.
+- 4-Column Minimalist Footer:
+  * Col 1: Brand mission & contact details (Email: support@goodybro.com, Hotline, WhatsApp).
+  * Col 2: Shop Links (All Products, Drop Shoulder, Polos, Hoodies, Combos, Clearance).
+  * Col 3: Customer Care (Track My Order, Size & Fit Guide, Return & Exchange Policy, FAQs).
+  * Col 4: Legal & Policies (Terms of Service, Privacy Policy, Shipping Policy).
+- Social Links: Instagram (@goodybro), Facebook, TikTok, YouTube.
+- Payment Strip: bKash, Nagad, Visa, Mastercard, AMEX, Cash on Delivery badges.
+- Copyright: "© 2026 GoodyBro. All Rights Reserved."
+
+7. CONTACT & SUPPORT CHANNELS
+--------------------------------------------------------------------------------
+- WhatsApp Direct Assistance: Floating widget for instant size recommendations and order status inquiries.
+- Order Tracking Portal: Dedicated lookup page with Phone / Order ID.
+- Size Guide Modal: Detailed measurement chart (Chest, Length, Sleeve) with interactive size recommender.
+- Return/Exchange Portal: Self-service exchange form for hassle-free size replacements within 7 days.
+
+8. MOBILE RESPONSIVENESS & TOUCH UX
+--------------------------------------------------------------------------------
+- Mobile Header:
+  * Left: Hamburger drawer trigger.
+  * Center: GoodyBro logo.
+  * Right: Search icon & Cart trigger with counter.
+- Mobile Navigation Drawer:
+  * Modern vertical slide-in sheet with large clean typography and social media links at the bottom.
+- Mobile Product Grid:
+  * 2-column grid with swipeable image carousel directly on the card.
+  * Tappable color swatch pills and single-tap "Quick Size Select".
+- Mobile Sticky Add to Cart (Product Detail Page):
+  * Fixed bottom bar containing size selector and "Add to Cart" button for zero-scroll conversions.
+
+9. RECOMMENDATIONS TO ADAPT IN YOUR APP
+--------------------------------------------------------------------------------
+1. Adopt color swatch selectors directly on product cards to let users browse variations without leaving the catalog.
+2. Implement a slide-out Cart Drawer with a Free Shipping Progress Goal bar to boost Average Order Value (AOV).
+3. Use modern geometric grotesque typography (e.g. Host Grotesk / Inter) with generous whitespace.
+4. Add a quick size-selection drawer or modal for instant mobile purchasing.

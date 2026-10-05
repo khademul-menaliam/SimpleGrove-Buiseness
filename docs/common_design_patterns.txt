@@ -1,0 +1,132 @@
+================================================================================
+COMMON DESIGN & STRUCTURAL PATTERNS ACROSS ALL 4 WEBSITES
+(Ghorer Bazar, TechLand BD, Siwak Lifestyle, GoodyBro)
+================================================================================
+
+1. NAVBAR & HEADER PATTERNS (SHARED ARCHITECTURE)
+--------------------------------------------------------------------------------
+Every single site uses a 3-tier header structure:
+
+1. Top Announcement Bar (Utility Bar):
+   - Full-width slim strip at the very top.
+   - Purpose: Direct promotion ("Free Delivery over X amount", "Current Campaign", or Hotline Number).
+   - Right side utility links: Track Order, Store Outlets, or Support Hotline.
+
+2. Main Brand & Action Bar:
+   - Left: Clear Brand Logo.
+   - Center / Prominent: Instant Search Bar (or quick-search trigger modal) with live predictive results.
+   - Right: Account / Profile Login Icon, Wishlist Icon, and Shopping Cart Trigger with live item count badge (e.g. "3").
+
+3. Category Navigation Menu (Mega Menu / Multi-Dropdown):
+   - Horizontal category list with hover-activated dropdown menus.
+   - Dedicated "SALE / OFFERS" highlighted item always placed first or last.
+
+4. Sticky Header Behavior:
+   - On scrolling down, the header stays fixed at the top (often slimmed down with subtle shadow/glassmorphism blur) so the user never loses access to Search and the Cart.
+
+
+2. HOMEPAGE SECTION FLOW (THE COMMON FORMULA)
+--------------------------------------------------------------------------------
+All 4 websites follow this exact conversion-focused section order:
+
+1. Hero Banner Area (Top of Fold):
+   - Full-width or 70/30 split image slider showcasing new launches, seasonal collections, or main promotions.
+   - Clear bold headline + direct action button ("Shop Now", "Order Now", "Explore").
+
+2. Quick Category Tiles / Visual Navigation:
+   - Visual category boxes or circular icons (e.g. Honey, Ghee, Shirts, Laptops, T-Shirts) allowing users to jump directly to collections without opening menus.
+
+3. Flash Deals / Time-Limited Offers:
+   - Horizontal product carousel or highlight section with discount tags and urgency triggers.
+
+4. Categorized Product Grids (Curated Sections):
+   - Section Header (Title + "View All / More Collection →" link).
+   - Product grid (4 to 5 cards per row on desktop).
+
+5. Advertisement / Promo Split Banners:
+   - Mid-page 2-column or 3-column graphic banners highlighting special bundles or sub-brands.
+
+6. Trust & Value Proposition Strip (4-Item Guarantee Bar):
+   - Icon 1: 100% Authentic / Quality Guaranteed
+   - Icon 2: Nationwide Delivery / Cash on Delivery (COD)
+   - Icon 3: 7-Day Easy Return or Exchange Policy
+   - Icon 4: Dedicated Customer Support / Helpline
+
+7. Social Proof & Customer Reviews:
+   - Customer feedback cards, star ratings, or community photos/videos.
+
+
+3. ADVERTISEMENT & PROMOTIONAL BANNER FORMATS
+--------------------------------------------------------------------------------
+1. Dual Split Banners (50% / 50% width):
+   - Two side-by-side banners placed between product sections.
+   - Hover zoom effect (`transform: scale(1.03)` with rounded corners).
+2. Full-Width Campaign Strip:
+   - A single horizontal banner placed midway down the homepage to break up long product grids.
+3. Card Badges (Micro-Ads):
+   - Floating corner badges on individual products: "SALE", "% OFF", "NEW", "BEST SELLER".
+
+
+4. PRODUCT CARD STRUCTURE & FORMAT (THE UNIVERSAL CARD BLUEPRINT)
+--------------------------------------------------------------------------------
+Regardless of the niche, every card contains these exact layers:
+
+1. Image Container (Top):
+   - Fixed aspect ratio (Square 1:1 for tech/grocery, Portrait 3:4 for fashion/lifestyle).
+   - Clean background (white/off-white) to make the product pop.
+   - Top-Left Badge: Discount tag (e.g. "20% OFF", "SALE", "SAVE ৳200").
+   - Top-Right Badge/Icon: Wishlist (Heart icon) or Stock Status ("In Stock").
+   - Hover Action: Image flips to secondary angle OR subtle zoom.
+
+2. Information Body (Middle):
+   - Category / Subtitle tag: Small uppercase text (e.g. "500 GM", "16GB RAM", "COTTON").
+   - Product Title: Bold, 14px-16px, locked to maximum 2 lines (using `line-clamp: 2`) so all card heights remain perfectly identical.
+   - Rating Stars (Optional): 5-star visual indicator with review count.
+
+3. Pricing Area:
+   - Current Selling Price: Bold, prominent, larger font.
+   - Original / Regular Price: Strikethrough, lighter text right next to or above it (shows clear savings).
+
+4. Conversion Action (Bottom):
+   - Desktop: "Add to Cart" or "Select Options" or "Order Now" button.
+   - On hover, buttons often slide up or highlight to encourage clicking.
+
+
+5. MOBILE RESPONSIVE ADAPTATION (COMMON MOBILE PATTERNS)
+--------------------------------------------------------------------------------
+1. Mobile Header:
+   - [Hamburger Menu Icon] --- [Centered Brand Logo] --- [Search & Cart Icon with Badge].
+2. Mobile Product Grid:
+   - Universally **2 columns per row** (50% width each with 8px-12px gap).
+   - Single-column is only used for special full-width featured banners.
+3. Mobile Navigation Drawer (Off-Canvas Menu):
+   - Smooth slide-out menu with expandable (+ / -) accordions for subcategories.
+4. Mobile Sticky Bottom Bar (or Sticky Quick Buy):
+   - Fixed bar at bottom of screen with shortcuts: [Home] [Categories] [Track Order] [Cart].
+
+
+6. FOOTER STRUCTURE (THE STANDARD 4-COLUMN BLUEPRINT)
+--------------------------------------------------------------------------------
+All 4 websites structure their footer into 4 distinct pillars:
+
+1. Column 1: Brand Identity & Mission:
+   - Logo, short 2-3 sentence brand bio, Trade License / registration info.
+2. Column 2: Quick Shop Links:
+   - Top categories, bestsellers, new arrivals, sale items.
+3. Column 3: Customer Care & Policies:
+   - Track Order, Return & Exchange Policy, Size Guide / Warranty, Privacy Policy, Terms & Conditions.
+4. Column 4: Contact & Direct Channels:
+   - Hotline phone number, Email address, Physical office/store address, Operating hours.
+5. Bottom Strip:
+   - Payment Gateway Icons (bKash, Nagad, Visa, Mastercard, Cash on Delivery).
+   - Social Media Icons (Facebook, Instagram, YouTube, WhatsApp).
+   - Copyright notice.
+
+
+7. CONTACT & CUSTOMER SUPPORT CHANNELS (LOCAL E-COMMERCE MUST-HAVES)
+--------------------------------------------------------------------------------
+1. Direct Phone Hotline (prominently displayed in header and footer).
+2. Floating WhatsApp Chat Widget (fixed at bottom-right corner for 1-tap live chat).
+3. Order Tracking System (Input Order ID + Phone Number for live status).
+4. Physical Store / Display Center Locator (List of branches with map links and phone numbers).
+5. 7-Day Exchange / Return Portal.

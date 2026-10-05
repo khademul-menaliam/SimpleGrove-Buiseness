@@ -1,0 +1,134 @@
+================================================================================
+GHORER BAZAR (https://ghorerbazar.com/) - DESIGN & STRUCTURE SPECIFICATION
+================================================================================
+
+1. BRAND & DESIGN OVERVIEW
+--------------------------------------------------------------------------------
+- Niche: Premium Organic & Natural Grocery, Honey, Ghee, Dry Fruits, Oils & Superfoods
+- Aesthetic: Fresh, Trust-focused, Clean White background with Emerald/Forest Green accents
+- Primary Colors: 
+  * Brand Primary: #16743A / #198754 (Forest Green / Organic Green)
+  * Accent / Alert / Badges: #FF6B00 / #E53E3E (Warm Orange / Red for Discounts & Offers)
+  * Background: #FFFFFF / #F8F9FA (Off-white / light slate tint)
+  * Text Colors: #1A1A1A (Primary Dark Gray), #6B7280 (Muted Secondary Gray)
+- Typography: Clean modern Sans-serif (Inter / Hind Siliguri for bilingual English + Bengali support)
+- Platform Type: High-conversion E-commerce with instant Direct-Checkout focus
+
+2. NAVBAR & HEADER STRUCTURE
+--------------------------------------------------------------------------------
+- Top Announcement Bar:
+  * Full-width dark green bar with hotline & customer support numbers.
+  * Hotline: "09612-007007" / delivery updates & delivery guarantee notices.
+- Main Header (Desktop):
+  * Left: Brand Logo (Ghorer Bazar typography with organic leaf motif).
+  * Center: Prominent, wide search bar with clear placeholder ("সার্চ করুন..." / "Search products..."), search icon, and real-time live search suggestion dropdown.
+  * Right:
+    - Hotline / Call support badge with phone icon.
+    - User Account / Login button.
+    - Floating / Persistent Shopping Cart trigger with item count and real-time total amount (e.g., "৳ 1,250 | 2 Items").
+- Category Navigation Bar:
+  * Horizontal multi-category bar below search:
+    - "মধু (Honey)", "ঘি (Ghee)", "সরিষার তেল (Mustard Oil)", "বাদাম ও খেজুর (Nuts & Dates)", "মসলা (Spices)", "অর্গানিক ফুড (Organic Food)", "অফার (Offers)".
+  * Dropdown hover menus showing sub-categories with clean borders and subtle shadows.
+- Sticky Behavior:
+  * Main header sticks on scroll with a slight backdrop shadow for continuous quick searching and cart access.
+
+3. HOMEPAGE SECTION FLOW
+--------------------------------------------------------------------------------
+1. Hero Section:
+   * Dynamic full-width image slider / carousel highlighting top seasonal products (e.g. Sundarbans Honey, Premium Deshi Ghee, Kalojeera Oil, Cold Pressed Mustard Oil).
+   * High-contrast text overlays, offer tags ("100% Pure", "Cash on Delivery Available"), and direct "অর্ডার করুন (Order Now)" CTA buttons.
+2. Quick Category Circles / Grid:
+   * Horizontal circular or square category cards with authentic food photography and category titles underneath.
+3. Flash Sales / Hot Deals Section:
+   * Urgency banner with countdown timer, highlighted discount badges, and quick-add buttons.
+4. Featured Product Grids by Category:
+   * Tabbed or dedicated section per category (Honey & Sweeteners, Pure Oils, Dry Fruits & Seeds, Spices).
+   * Clean section titles with green border accents and "সব দেখুন (View All)" links.
+5. Trust & Quality Assurance Grid:
+   * 4-card value proposition strip:
+     - 100% Pure & Organic Certified
+     - Cash on Delivery all across Bangladesh
+     - 7 Days Easy Return & Refund Guarantee
+     - 24/7 Dedicated Customer Hotline
+6. Customer Video Reviews & Testimonials:
+   * Embedded customer feedback cards / video reels and verified buyer reviews with star ratings.
+7. Informative Video / Sourcing Story Block:
+   * Brand video showing raw farm collection, lab testing, and hygienic packaging.
+
+4. ADVERTISEMENT & PROMOTIONAL BANNER FORMATS
+--------------------------------------------------------------------------------
+- Top Promo Strip: Compact 40px alert banner for free shipping on minimum order thresholds.
+- Dual Split Banners (2-Column Grid):
+  * Dimensions: 600px x 300px each.
+  * Features combo packages (e.g., "Honey + Ghee Immunity Combo" / "Ramadan Special Pack").
+  * Hover zoom effect with rounded corners (border-radius: 12px) and high-contrast CTA pills.
+- Full-Width Mid-Page Promotional Banner:
+  * Highlighting lab tests, BSTI certifications, and organic authenticity assurance.
+- Sticky Bottom CTA (Mobile):
+  * "অর্ডার করতে কল করুন (Call to Order)" quick phone button.
+
+5. PRODUCT CARD STYLE, SIZING & GRID LAYOUT
+--------------------------------------------------------------------------------
+- Card Box Model:
+  * Background: #FFFFFF
+  * Border: 1px solid #E5E7EB with subtle border-radius (8px to 12px).
+  * Hover Effect: Soft box-shadow elevation (`0 10px 25px rgba(0,0,0,0.08)`) and slight card lift.
+- Image Presentation:
+  * 1:1 Aspect Ratio (Square format, typically 400x400px source), crisp white or transparent background showing packaging jars/bottles.
+  * Weight / Variant Badges: Overlaid top-left (e.g. "500 gm", "1 Kg", "250 ml").
+  * Discount Badges: Overlaid top-right in red/orange pill (e.g. "৳ 100 OFF" / "15% OFF").
+- Typography & Pricing:
+  * Title: Bold 15px-16px, 2-line clamp to keep heights consistent across cards.
+  * Pricing:
+    - Current Selling Price: Bold green font (e.g. "৳ 850").
+    - Regular / Strike-through Price: Muted gray text (e.g. "৳ 950").
+- Conversion Actions:
+  * Dual Buttons or Direct Action:
+    - Primary Button: "অর্ডার করুন (Order Now)" - Full width, solid green background (#198754), triggers instant checkout modal / direct checkout page.
+    - Secondary Action: "কার্ট-এ যোগ করুন (Add to Cart)" icon or button.
+- Desktop Grid: 4 to 5 columns per row with 16px - 24px gap.
+- Tablet Grid: 3 columns per row.
+- Mobile Grid: 2 columns per row with 10px - 12px gap.
+
+6. FOOTER STRUCTURE
+--------------------------------------------------------------------------------
+- Newsletter & Community:
+  * Input field with green submit button: "নতুন অফারের জন্য সাবস্ক্রাইব করুন (Subscribe for offers)".
+- 4-Column Layout:
+  * Col 1: Brand story, trade license number, customer service commitment.
+  * Col 2: Quick Links (All Products, Best Sellers, Honey, Ghee, Mustard Oil, Combos).
+  * Col 3: Customer Care & Policies (Privacy Policy, Return & Refund Policy, Terms & Conditions, Shipping Info).
+  * Col 4: Contact Information (Hotline numbers, Office & Warehouse Address, Email, Facebook Page, YouTube, WhatsApp).
+- Payment Partner Strip:
+  * SSLCommerz badge, bKash, Nagad, Rocket, VISA, Mastercard, Amex, Cash on Delivery.
+- Copyright Line: "© 2026 Ghorer Bazar. All Rights Reserved."
+
+7. CONTACT & SUPPORT CHANNELS
+--------------------------------------------------------------------------------
+- Direct Hotline: 09612-007007
+- WhatsApp Support: Floating WhatsApp widget on bottom-right corner for 1-click live chat.
+- Order Tracking Page: Simple form with Invoice/Order ID + Phone Number to check live courier delivery status.
+- Return & Replacement: Dedicated phone line & simplified request form for damaged/leaked grocery items.
+
+8. MOBILE RESPONSIVENESS & TOUCH UX
+--------------------------------------------------------------------------------
+- Header:
+  * Left: Hamburger drawer trigger menu.
+  * Center: Brand Logo.
+  * Right: Search icon & Cart icon with quantity badge.
+- Navigation Drawer:
+  * Clean accordion menu categorized by food groups, hotline quick call button, and order tracking link.
+- Mobile Product Grid:
+  * 2 equal-width cards per row (50% - gap).
+  * Compact card heights with prominent "অর্ডার করুন" green button designed for single-thumb tap.
+- Sticky Bottom Navigation Bar:
+  * 4 items: [হোম (Home)], [ক্যাটাগরি (Categories)], [অর্ডার ট্র্যাক (Track Order)], [কার্ট (Cart)].
+- Fast Checkout Flow: Single-page checkout with minimal form fields (Name, Mobile, Full Address, Delivery Zone).
+
+9. RECOMMENDATIONS TO ADAPT IN YOUR APP
+--------------------------------------------------------------------------------
+1. Implement single-click Direct Checkout ("Order Now") alongside standard Cart drawer for Bangladeshi consumers.
+2. Use square 1:1 product card images with visible weight/variant labels (500g, 1L, etc.).
+3. Ensure bilingual support (Bangla typography using Hind Siliguri or Noto Sans Bengali).
+4. Integrate a sticky mobile bottom bar with quick Cart and WhatsApp ordering triggers.

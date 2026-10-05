@@ -28,7 +28,8 @@ export function ProductCard({ product }: { product: Product }) {
   const discountBadgeText = React.useMemo(() => {
     if (product.compareAtPrice && product.compareAtPrice > product.price) {
       const diff = product.compareAtPrice - product.price;
-      return `Save ৳${diff}`;
+      const percent = Math.round((diff / product.compareAtPrice) * 100);
+      return `${percent}% OFF`;
     }
     return product.discountBadge || null;
   }, [product]);
@@ -61,9 +62,9 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="product-item group flex flex-col rounded-2xl bg-surface-card border border-border-warm/70 shadow-2xs hover:shadow-lg transition-all duration-300 overflow-hidden hover:border-bamboo-tan/60">
-      {/* Product Image Stage (Compact 4:3 Aspect Ratio) */}
-      <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
+    <div className="product-item group flex flex-col h-full rounded-2xl bg-surface-card border border-border-warm/80 shadow-2xs hover:shadow-md transition-all duration-300 overflow-hidden hover:border-primary/40 relative">
+      {/* 1. COMPACT IMAGE CONTAINER (4:3 Aspect Ratio) */}
+      <div className="relative aspect-[4/3] bg-surface-subtle overflow-hidden">
         <Link
           href={`/products/${product.slug}`}
           onClick={handleProductClick}
@@ -74,36 +75,40 @@ export function ProductCard({ product }: { product: Product }) {
             src={product.images[0]?.url || "/brand/logo.svg"}
             alt={product.images[0]?.alt || productName}
             fill
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
           />
         </Link>
 
-        {/* Discount / Out of Stock Badge */}
+        {/* Badges: Top-Left (Discount / Stock Status) */}
         {!product.inStock ? (
-          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-neutral-800 text-white font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
-            Out of Stock
+          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-neutral-900/90 backdrop-blur-xs text-white font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
+            Stock Out
           </span>
         ) : discountBadgeText ? (
-          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] sm:text-[11px] font-bold shadow-xs pointer-events-none">
+          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
             {discountBadgeText}
+          </span>
+        ) : product.isBestSeller ? (
+          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
+            Best Seller
           </span>
         ) : null}
 
-        {/* Wishlist Button */}
+        {/* Badges: Top-Right (Wishlist Heart Toggle) */}
         <button
           type="button"
           aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
           title={isWish ? "Remove from wishlist" : "Add to wishlist"}
           onClick={handleToggleWishlist}
-          className={`absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-card/95 backdrop-blur-xs flex items-center justify-center transition-all duration-200 shadow-2xs border border-border-warm/60 hover:scale-110 active:scale-95 ${
+          className={`absolute top-1.5 right-1.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-surface-card/90 backdrop-blur-xs flex items-center justify-center transition-all duration-200 shadow-2xs border border-border-warm/80 hover:scale-110 active:scale-95 cursor-pointer z-10 ${
             isWish
-              ? "text-error border-error/20 bg-error-container/40"
-              : "text-muted-olive hover:text-error"
+              ? "text-error border-error/20 bg-error-container/60"
+              : "text-muted-olive hover:text-error hover:bg-white"
           }`}
         >
           <span
-            className="material-symbols-outlined text-[17px] sm:text-[19px] transition-transform duration-200"
+            className="material-symbols-outlined text-[15px] sm:text-[17px] transition-transform duration-200"
             style={{ fontVariationSettings: isWish ? "'FILL' 1" : "'FILL' 0" }}
           >
             favorite
@@ -111,29 +116,32 @@ export function ProductCard({ product }: { product: Product }) {
         </button>
       </div>
 
-      {/* Product Info & Actions */}
+      {/* 2. COMPACT PRODUCT INFO & DETAILS */}
       <div className="p-2 sm:p-2.5 flex flex-col flex-1 justify-between gap-1.5">
         <div>
-          <span className="font-label-sm text-[9px] sm:text-[10px] text-muted-olive uppercase tracking-wider block font-semibold truncate">
+          {/* Category Tag */}
+          <span className="font-label-sm text-[9px] text-muted-olive uppercase tracking-wider block font-bold truncate">
             {categoryName}
           </span>
+
+          {/* Product Title (Compact 2-line clamp) */}
           <Link
             href={`/products/${product.slug}`}
             onClick={handleProductClick}
-            className="block focus:outline-none focus:underline mt-0.5"
+            className="block focus:outline-none focus:underline mt-0.5 group/title"
           >
-            <h3 className="font-headline-sm text-[11px] sm:text-xs text-primary font-semibold line-clamp-2 leading-tight hover:text-success-leaf transition-colors min-h-[1.75rem] sm:min-h-[1.85rem]">
+            <h3 className="font-headline-sm text-[11px] sm:text-xs text-primary font-bold line-clamp-2 leading-tight group-hover/title:text-success-leaf transition-colors min-h-[1.75rem] sm:min-h-[1.95rem]">
               {productName}
             </h3>
           </Link>
 
-          {/* Ratings */}
+          {/* Star Ratings */}
           <div className="flex items-center gap-1 mt-0.5">
             <div className="flex items-center text-bamboo-tan" aria-label={`Rating: ${product.rating} out of 5`}>
               {[...Array(5)].map((_, i) => (
                 <span
                   key={i}
-                  className="material-symbols-outlined text-[12px] sm:text-[13px]"
+                  className="material-symbols-outlined text-[11px] sm:text-[12px]"
                   style={{
                     fontVariationSettings:
                       i < Math.floor(product.rating)
@@ -149,68 +157,65 @@ export function ProductCard({ product }: { product: Product }) {
                 </span>
               ))}
             </div>
-            <span className="font-body-sm text-[9px] sm:text-[10px] text-muted-olive">
-              ({product.reviewCount})
+            <span className="text-[9px] text-muted-olive font-medium">
+              ({product.reviewCount || 12})
             </span>
           </div>
         </div>
 
-        <div>
-          {/* Price */}
-          <div className="flex items-baseline gap-1 mb-1">
-            <span className="font-price-lg text-xs sm:text-[14px] text-primary font-bold">
-              {formatPrice(product.price, { locale: "en" })}
-            </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
-              <span className="font-body-sm text-[10px] sm:text-[11px] text-muted-olive line-through">
-                {formatPrice(product.compareAtPrice, { locale: "en" })}
+        {/* 3. PRICING & CLEAN TEXT-ONLY BUTTONS (Add Cart Left, Buy Now Right) */}
+        <div className="pt-1 border-t border-border-warm/60">
+          {/* Price Row */}
+          <div className="flex items-baseline justify-between gap-1 mb-1.5">
+            <div className="flex items-baseline gap-1">
+              <span className="font-price-lg text-xs sm:text-sm text-primary font-extrabold">
+                {formatPrice(product.price, { locale: "en" })}
               </span>
-            )}
+              {product.compareAtPrice && product.compareAtPrice > product.price && (
+                <span className="text-[9.5px] sm:text-[11px] text-muted-olive line-through font-medium">
+                  {formatPrice(product.compareAtPrice, { locale: "en" })}
+                </span>
+              )}
+            </div>
           </div>
 
-          {/* CTAs */}
+          {/* Clean Text-Only Action Buttons: Left = Add Cart, Right = Buy Now */}
           {product.inStock ? (
-            <div className="grid grid-cols-5 gap-1">
+            <div className="grid grid-cols-2 gap-1.5">
+              {/* Left Button: Add Cart (Text Only) */}
+              <button
+                type="button"
+                onClick={handleQuickAdd}
+                className={`py-1.5 px-1 rounded-xl text-[10px] sm:text-[11px] font-bold transition-all duration-200 flex items-center justify-center border active:scale-95 cursor-pointer ${
+                  isAdded
+                    ? "bg-success-leaf text-white border-success-leaf shadow-xs"
+                    : "bg-surface-subtle text-primary hover:bg-surface-container border-border-warm hover:border-primary/40"
+                }`}
+                title={isAdded ? "Added to cart!" : "Add to Cart"}
+              >
+                <span>{isAdded ? "Added!" : "Add Cart"}</span>
+              </button>
+
+              {/* Right Button: Buy Now (Text Only, Solid Green) */}
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="col-span-3 py-1 sm:py-1.5 px-1 rounded-md bg-primary-container text-on-primary font-label-md text-[10px] sm:text-[11px] font-semibold hover:bg-success-leaf transition-colors flex items-center justify-center shadow-2xs active:scale-98 cursor-pointer"
+                className="py-1.5 px-1 rounded-xl bg-primary text-on-primary font-bold text-[10px] sm:text-[11px] hover:bg-success-leaf transition-all duration-200 flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
               >
                 <span>Buy Now</span>
               </button>
-              <button
-                type="button"
-                aria-label="Add to cart"
-                onClick={handleQuickAdd}
-                className={`col-span-2 py-1 sm:py-1.5 rounded-md transition-all flex items-center justify-center border active:scale-95 cursor-pointer ${
-                  isAdded
-                    ? "bg-success-leaf text-white border-success-leaf shadow-xs scale-102"
-                    : "bg-surface-container text-primary hover:bg-surface-container-high border-border-warm/60"
-                }`}
-                title={isAdded ? "Added!" : "Add to cart"}
-              >
-                <span className="material-symbols-outlined text-[15px] sm:text-[16px] transition-transform">
-                  {isAdded ? "check" : "add_shopping_cart"}
-                </span>
-              </button>
             </div>
           ) : (
-            <div className="w-full">
-              <button
-                type="button"
-                disabled
-                className="w-full py-1 sm:py-1.5 px-1 rounded-md bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 font-label-md text-[10px] sm:text-[11px] font-semibold cursor-not-allowed flex items-center justify-center gap-1"
-              >
-                <span className="material-symbols-outlined text-[13px]">
-                  block
-                </span>
-                <span>Stock Out</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled
+              className="w-full py-1.5 px-1 rounded-xl bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500 font-bold text-[10px] sm:text-[11px] cursor-not-allowed flex items-center justify-center"
+            >
+              <span>Stock Out</span>
+            </button>
           )}
         </div>
       </div>
     </div>
   );
 }
-

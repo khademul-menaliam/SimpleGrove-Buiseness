@@ -24,7 +24,7 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
   return (
     <>
       <Header />
-      <main className="flex-1 pt-28">{children}</main>
+      <main className="flex-1 pt-24 sm:pt-28 lg:pt-32">{children}</main>
       <CartDrawer />
       <CartToast />
       <AuthModal />
