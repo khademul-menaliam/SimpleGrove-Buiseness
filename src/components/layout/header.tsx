@@ -201,17 +201,17 @@ function HeaderContent() {
             <Link
               href="/"
               onClick={closeAllMenus}
-              className="flex items-center gap-2 group focus:outline-none focus:ring-2 focus:ring-primary rounded-lg"
+              className="flex items-center group outline-none focus:outline-none focus:ring-0 focus-visible:outline-none ring-0 select-none cursor-pointer"
               aria-label={`${siteConfig.name} Home`}
             >
-              <div className="relative h-8 w-26 sm:h-9 sm:w-32 md:h-9.5 md:w-36 flex items-center">
+              <div className="relative h-8 sm:h-9 w-28 sm:w-32 flex items-center">
                 <Image
                   src={siteConfig.logo.src}
                   alt={siteConfig.logo.alt}
                   fill
                   priority
-                  className="object-contain object-left group-hover:scale-105 transition-transform"
-                  sizes="(max-width: 640px) 110px, 145px"
+                  className="object-contain object-left group-hover:opacity-90 transition-opacity"
+                  sizes="(max-width: 640px) 112px, 128px"
                 />
               </div>
             </Link>

@@ -70,122 +70,62 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       {/* ========================================================
           1. CLEAN & COMPACT HERO SECTION
           ======================================================== */}
-      <section className="relative w-full pt-3 sm:pt-5 pb-4 sm:pb-6 overflow-hidden bg-surface-subtle border-b border-border-warm/70">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-center">
-            {/* Left Column: Headline & Action Triggers */}
-            <div className="md:col-span-7 flex flex-col gap-2 sm:gap-2.5">
-              {/* Trust Badge Pill */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-card w-fit shadow-2xs border border-border-warm text-[10px] sm:text-[11px] font-bold text-primary">
-                <span className="w-1.5 h-1.5 rounded-full bg-success-leaf animate-pulse" />
-                <span>100% Authentic • Cash on Delivery</span>
-              </div>
+      {/* ========================================================
+          1. CLEAN & SIMPLE HERO SECTION
+          ======================================================== */}
+      <section className="relative w-full pt-6 sm:pt-10 pb-7 sm:pb-12 overflow-hidden bg-surface-subtle border-b border-border-warm">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center flex flex-col items-center gap-3 sm:gap-4">
+          {/* Trust Badge Pill */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white shadow-2xs border border-stone-200/60 text-[11px] sm:text-xs font-bold text-primary">
+            <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
+            <span>100% Authentic • Cash on Delivery Nationwide</span>
+          </div>
 
-              {/* Main Headline */}
-              <h1 className="font-headline-lg text-lg sm:text-2xl md:text-3xl font-extrabold text-primary tracking-tight leading-tight">
-                {hero.headline.en}
-              </h1>
+          {/* Main Headline */}
+          <h1 className="font-headline-lg text-2xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tight leading-tight max-w-2xl">
+            {hero.headline.en}
+          </h1>
 
-              {/* Sub-headline */}
-              <p className="font-body-md text-[11px] sm:text-xs text-neutral-600 max-w-lg leading-relaxed">
-                {hero.subHeadline.en}
-              </p>
+          {/* Sub-headline */}
+          <p className="font-body-md text-xs sm:text-sm text-neutral-600 max-w-xl leading-relaxed">
+            {hero.subHeadline.en}
+          </p>
 
-              {/* Action Buttons (Compact & Minimal) */}
-              <div className="flex items-center gap-2 pt-0.5">
-                <Link
-                  href="/shop"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary font-bold text-[11px] sm:text-xs shadow-2xs hover:bg-success-leaf transition-all duration-200 active:scale-95 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[14px]">shopping_bag</span>
-                  <span>Shop All</span>
-                </Link>
+          {/* Action Buttons */}
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            <Link
+              href="/shop"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-success-leaf transition-all duration-200 active:scale-95 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
+              <span>Shop All Products</span>
+            </Link>
 
-                <a
-                  href="#flash-sale"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary text-on-secondary font-bold text-[11px] sm:text-xs shadow-2xs hover:bg-wood-brown transition-all duration-200 active:scale-95 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[14px]">local_fire_department</span>
-                  <span>Flash Deals</span>
-                </a>
-              </div>
+            <a
+              href="#flash-sale"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-secondary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-wood-brown transition-all duration-200 active:scale-95 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">local_fire_department</span>
+              <span>Flash Deals</span>
+            </a>
+          </div>
 
-              {/* Ultra-Compact 1-Row Trust Strip */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5 pt-0.5 text-[9px] sm:text-[10.5px] text-muted-olive font-medium whitespace-nowrap overflow-hidden">
-                <span className="inline-flex items-center gap-0.5 shrink-0">
-                  <span className="material-symbols-outlined text-[12px] sm:text-[13px] text-success-leaf">check_circle</span>
-                  <span>100% Safe</span>
-                </span>
-                <span className="opacity-30 shrink-0">•</span>
-                <span className="inline-flex items-center gap-0.5 shrink-0">
-                  <span className="material-symbols-outlined text-[12px] sm:text-[13px] text-success-leaf">local_shipping</span>
-                  <span>Fast COD</span>
-                </span>
-                <span className="opacity-30 shrink-0">•</span>
-                <span className="inline-flex items-center gap-0.5 shrink-0">
-                  <span className="material-symbols-outlined text-[12px] sm:text-[13px] text-success-leaf">published_with_changes</span>
-                  <span>7-Day Return</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Right Column: Clean, Frameless Hero Visual Banner */}
-            <div className="md:col-span-5 relative">
-              {heroFeaturedProduct ? (
-                <Link
-                  href={`/products/${heroFeaturedProduct.slug}`}
-                  className="group relative block w-full aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border border-border-warm/80 shadow-xs hover:shadow-md transition-all duration-300"
-                  aria-label={heroFeaturedProduct.name}
-                >
-                  <Image
-                    src={heroFeaturedProduct.images[0]?.url || hero.imageUrl || "/brand/logo.svg"}
-                    alt={heroFeaturedProduct.name}
-                    fill
-                    priority
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                  />
-
-                  {/* Gradient Overlay & Floating Pill */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent flex flex-col justify-between p-3 sm:p-3.5">
-                    {/* Top Tag */}
-                    <div className="flex items-center justify-between">
-                      {heroFeaturedProduct.discountBadge ? (
-                        <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-bold text-[10px] shadow-xs">
-                          {heroFeaturedProduct.discountBadge}
-                        </span>
-                      ) : <span />}
-                      <span className="px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-white text-[9px] font-semibold">
-                        Featured
-                      </span>
-                    </div>
-
-                    {/* Bottom Info Bar */}
-                    <div className="flex items-end justify-between gap-2 text-white">
-                      <div className="min-w-0">
-                        <p className="text-[11px] sm:text-xs font-bold line-clamp-1 group-hover:text-bamboo-tan transition-colors">
-                          {heroFeaturedProduct.name}
-                        </p>
-                        <div className="flex items-baseline gap-1.5 mt-0.5">
-                          <span className="text-xs sm:text-sm font-extrabold text-white">
-                            {formatPrice(heroFeaturedProduct.price, { locale: "en" })}
-                          </span>
-                          {heroFeaturedProduct.compareAtPrice && heroFeaturedProduct.compareAtPrice > heroFeaturedProduct.price && (
-                            <span className="text-[10px] text-white/70 line-through">
-                              {formatPrice(heroFeaturedProduct.compareAtPrice, { locale: "en" })}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <span className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 group-hover:bg-primary group-hover:scale-110 transition-all">
-                        <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ) : null}
-            </div>
+          {/* Trust Strip */}
+          <div className="flex items-center justify-center gap-2.5 sm:gap-4 pt-2 text-[10.5px] sm:text-xs text-muted-olive font-medium">
+            <span className="inline-flex items-center gap-1">
+              <span className="material-symbols-outlined text-[14px] text-success-leaf">check_circle</span>
+              <span>100% Verified Quality</span>
+            </span>
+            <span className="opacity-40">•</span>
+            <span className="inline-flex items-center gap-1">
+              <span className="material-symbols-outlined text-[14px] text-success-leaf">local_shipping</span>
+              <span>Fast Express COD</span>
+            </span>
+            <span className="opacity-40">•</span>
+            <span className="inline-flex items-center gap-1">
+              <span className="material-symbols-outlined text-[14px] text-success-leaf">published_with_changes</span>
+              <span>7-Day Easy Return</span>
+            </span>
           </div>
         </div>
       </section>
