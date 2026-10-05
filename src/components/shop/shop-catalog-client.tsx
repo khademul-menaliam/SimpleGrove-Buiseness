@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { ProductCard } from "@/components/product/product-card";
-import { ShopSearchAutocomplete } from "./shop-search-autocomplete";
 import { ShopFilterSidebar } from "./shop-filter-sidebar";
 import { ShopMobileFilterDrawer } from "./shop-mobile-filter-drawer";
 
@@ -42,6 +41,26 @@ export function ShopCatalogClient({
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(12);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+
+  // Scroll detection for showing floating filter button when scrolling up / down
+  const [showScrollFilter, setShowScrollFilter] = useState<boolean>(false);
+  const lastScrollY = useRef<number>(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      // When scrolled past hero (200px), show when scrolling up or scrolling down
+      if (currentY > 220) {
+        setShowScrollFilter(true);
+      } else {
+        setShowScrollFilter(false);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Compute 100% accurate product counts dynamically for every category and subcategory
   const categoriesWithCounts = useMemo(() => {
@@ -198,14 +217,13 @@ export function ShopCatalogClient({
 
     // Search query filter
     if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
+      const q = searchQuery.toLowerCase().trim();
       result = result.filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
           (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
-          (p.subCategoryName && p.subCategoryName.toLowerCase().includes(q)) ||
-          (p.description && p.description.toLowerCase().includes(q))
+          (p.descriptionBn && p.descriptionBn.toLowerCase().includes(q))
       );
     }
 
@@ -261,43 +279,23 @@ export function ShopCatalogClient({
     count += selectedSubCategories.length;
     if (inStockOnly) count += 1;
     if (priceRange !== "all") count += 1;
-    if (searchQuery.trim()) count += 1;
     return count;
-  }, [selectedCategories, selectedSubCategories, inStockOnly, priceRange, searchQuery]);
+  }, [selectedCategories, selectedSubCategories, inStockOnly, priceRange]);
 
+  // Active Category title for page header
   const activeCategoryTitles = useMemo(() => {
-    if (selectedCategories.length === 0) return "All Products & Catalog";
+    if (selectedCategories.length === 0) return "All Store Products";
     if (selectedCategories.length === 1) {
-      const found = categories.find((c) => c.slug === selectedCategories[0]);
-      return found?.name || "Products";
+      const cat = categories.find((c) => c.slug === selectedCategories[0]);
+      return cat ? cat.name : "Category Products";
     }
-    return `${selectedCategories.length} Categories Selected`;
+    return `Multiple Categories (${selectedCategories.length})`;
   }, [selectedCategories, categories]);
 
   return (
-    <div className="flex flex-col w-full pb-16">
-      {/* Top Highlight Banner */}
-      <section className="w-full bg-secondary-fixed text-on-secondary-fixed py-1.5 sm:py-2 px-3 sm:px-4 shadow-2xs">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 text-center md:text-left text-[11px] sm:text-xs">
-          <div className="flex items-center gap-1.5 mx-auto md:mx-0 font-semibold">
-            <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]">
-              local_fire_department
-            </span>
-            <span>Limited Time Offer: Free delivery on pre-payment across Bangladesh!</span>
-          </div>
-          <div className="hidden sm:flex items-center gap-2 mx-auto md:mx-0">
-            <span className="bg-surface-card px-2 py-0.5 rounded-full font-bold text-secondary text-[10px] shadow-2xs">
-              FREE DELIVERY
-            </span>
-            <span className="opacity-80">
-              | 100% Safe & Tested Essentials
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Breadcrumb & Header Showcase */}
-      <section className="w-full bg-surface-subtle py-2 sm:py-3.5 px-3 sm:px-6 border-b border-border-warm/60">
+    <div className="w-full bg-surface">
+      {/* Category Hero & Breadcrumbs Header */}
+      <section className="w-full bg-surface-subtle py-2.5 sm:py-4 px-3 sm:px-6 border-b border-border-warm/60">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col gap-1">
             {/* Breadcrumb Line */}
@@ -337,10 +335,6 @@ export function ShopCatalogClient({
               <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
                 {activeCategoryTitles}
               </h1>
-              <span className="px-2 py-0.5 rounded-full bg-surface-card font-label-sm text-[10px] sm:text-xs font-semibold text-on-surface inline-flex items-center gap-1 shadow-2xs border border-border-warm shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-success-leaf animate-pulse" />
-                <span>{`${filteredProducts.length} items`}</span>
-              </span>
             </div>
             <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant mt-0.5 line-clamp-1 sm:line-clamp-none">
               Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products.
@@ -349,11 +343,11 @@ export function ShopCatalogClient({
         </div>
       </section>
 
-      {/* Main Catalog Section: Left Sidebar (Laptop/Desktop) + 4-Column Product Grid */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5">
-        <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-start">
-          {/* Desktop Left Sidebar: Always open on laptop and large screens (lg+) */}
-          <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-20">
+      {/* Main Catalog Section: Left Sidebar (Desktop) + Product Grid */}
+      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3.5 sm:py-5">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
+          {/* Desktop Left Sidebar: Always open on large screens (lg+) */}
+          <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-36">
             <div className="bg-surface-card p-3.5 sm:p-4 rounded-xl border border-border-warm shadow-2xs">
               <ShopFilterSidebar
                 categories={categoriesWithCounts}
@@ -373,66 +367,87 @@ export function ShopCatalogClient({
             </div>
           </aside>
 
-          {/* Right Area: Toolbar + 4-Column Products Grid */}
-          <div className="flex-1 min-w-0 w-full space-y-4">
-            {/* Catalog Toolbar: Filters Button (< lg) + Search Autocomplete + Sort by */}
-            <div className="flex items-center gap-2 sm:gap-3.5 w-full">
-              {/* Filter Trigger Button (Visible on mobile & tablet < lg) */}
+          {/* Right Area: Controls Bar (Filter + Sort) + Product Grid */}
+          <div className="flex-1 min-w-0 w-full space-y-3 sm:space-y-4">
+            {/* Top Controls Row: Filters on Left (Mobile/Tablet < lg) + Sort Dropdown on Right */}
+            <div className="flex items-center justify-between gap-3 w-full pb-1">
+              {/* Left: Mobile/Tablet Filters Button in Top Row */}
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
-                aria-label="Open filters modal"
+                className="lg:hidden inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-primary text-on-primary font-bold text-xs shadow-md hover:bg-success-leaf transition-all cursor-pointer active:scale-95 border border-white/20"
+                aria-label="Open filter drawer"
               >
-                <span className="material-symbols-outlined text-[18px]">tune</span>
+                <span className="material-symbols-outlined text-[17px]">tune</span>
                 <span>Filters</span>
                 {totalActiveFilters > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                  <span className="w-4.5 h-4.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
                     {totalActiveFilters}
                   </span>
                 )}
               </button>
 
-              {/* Center: Search Bar filling all available space */}
-              <div className="flex-1 min-w-0">
-                <ShopSearchAutocomplete
-                  products={initialProducts}
-                  categories={categoriesWithCounts}
-                  searchQuery={searchQuery}
-                  onSearchChange={setSearchQuery}
-                  onSearchSubmit={handleSearchSubmit}
-                />
-              </div>
-
-              {/* Right: Sorting Select (Visible on sm+ devices; on mobile it is inside the Filters drawer) */}
-              <div className="hidden sm:flex items-center gap-2 shrink-0">
-                <span className="hidden md:inline text-xs font-semibold text-muted-olive shrink-0">
-                  Sort by:
-                </span>
-                <div className="relative min-w-[130px] sm:min-w-[150px]">
+              {/* Right: In-Page Sort Dropdown (Visible on all devices, perfectly aligned) */}
+              <div className="flex items-center gap-2 shrink-0 ml-auto">
+                <span className="text-xs font-medium text-muted-olive">Sort by:</span>
+                <div className="relative min-w-[125px] sm:min-w-[145px]">
                   <select
                     id="sortProducts"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full appearance-none bg-surface-card hover:bg-surface-container px-2.5 sm:px-3 py-1.5 sm:py-2 pr-7 sm:pr-8 rounded-xl font-label-md text-xs sm:text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-xs border border-border-warm transition-colors"
+                    className="w-full appearance-none bg-surface-card hover:bg-surface-container pl-3 pr-8 py-1.5 rounded-lg font-label-md text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs border border-border-warm transition-colors"
+                    aria-label="Sort products"
                   >
-                    <option value="default">Default Sorting</option>
+                    <option value="default">Default</option>
                     <option value="popular">Popularity</option>
                     <option value="price-asc">Price: Low to High</option>
                     <option value="price-desc">Price: High to Low</option>
                     <option value="newest">New Arrivals</option>
                   </select>
-                  <span className="material-symbols-outlined absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
+                  <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-muted-olive pointer-events-none">
                     expand_more
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Active Filters Summary Chips (Removable tags) */}
-            {(selectedCategories.length > 0 || selectedSubCategories.length > 0 || inStockOnly || priceRange !== "all") && (
-              <div className="flex items-center gap-1.5 flex-wrap py-1">
-                <span className="text-[11px] font-semibold text-muted-olive mr-1">Active:</span>
+            {/* Floating Sticky Filter Button on Mobile/Tablet (< lg) when scrolled down */}
+            {showScrollFilter && (
+              <div className="lg:hidden fixed top-[88px] sm:top-[102px] left-3 sm:left-6 z-40 animate-fade-in">
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterOpen(true)}
+                  className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-primary text-on-primary font-bold text-xs shadow-xl hover:bg-success-leaf transition-all cursor-pointer active:scale-95 border-2 border-white/40 backdrop-blur-md"
+                  aria-label="Open filter drawer"
+                >
+                  <span className="material-symbols-outlined text-[17px]">tune</span>
+                  <span>Filters</span>
+                  {totalActiveFilters > 0 && (
+                    <span className="w-4.5 h-4.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                      {totalActiveFilters}
+                    </span>
+                  )}
+                </button>
+              </div>
+            )}
+
+            {/* Active Filter Chips (shown directly underneath if any filters are active) */}
+            {(searchQuery || selectedCategories.length > 0 || selectedSubCategories.length > 0 || inStockOnly || priceRange !== "all") && (
+              <div className="flex items-center gap-1.5 flex-wrap pb-1">
+                <span className="text-[10px] font-bold text-muted-olive mr-0.5 uppercase tracking-wider">Active:</span>
+
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10.5px] font-bold hover:bg-primary/20 transition-colors cursor-pointer"
+                    title="Clear search keyword"
+                  >
+                    <span>Search: &quot;{searchQuery}&quot;</span>
+                    <span className="material-symbols-outlined text-[13px]">close</span>
+                  </button>
+                )}
+
                 {selectedCategories.map((slug) => {
                   const cat = categories.find((c) => c.slug === slug);
                   return (
@@ -440,7 +455,8 @@ export function ShopCatalogClient({
                       key={slug}
                       type="button"
                       onClick={() => handleToggleCategory(slug)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold hover:bg-primary/20 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10.5px] font-bold hover:bg-primary/20 transition-colors cursor-pointer"
+                      title={`Remove ${cat?.name || slug}`}
                     >
                       <span>{cat?.name || slug}</span>
                       <span className="material-symbols-outlined text-[13px]">close</span>
@@ -452,7 +468,8 @@ export function ShopCatalogClient({
                     key={slug}
                     type="button"
                     onClick={() => handleToggleSubCategory(slug)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary/10 text-secondary text-[11px] font-bold hover:bg-secondary/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary text-[10.5px] font-bold hover:bg-secondary/20 transition-colors cursor-pointer"
+                    title={`Remove subcategory ${slug}`}
                   >
                     <span>{slug.replace(/-/g, " ")}</span>
                     <span className="material-symbols-outlined text-[13px]">close</span>
@@ -462,16 +479,28 @@ export function ShopCatalogClient({
                   <button
                     type="button"
                     onClick={() => setInStockOnly(false)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-leaf/10 text-success-leaf text-[11px] font-bold hover:bg-success-leaf/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-leaf/10 text-success-leaf text-[10.5px] font-bold hover:bg-success-leaf/20 transition-colors cursor-pointer"
+                    title="Clear In-Stock filter"
                   >
                     <span>In Stock Only</span>
+                    <span className="material-symbols-outlined text-[13px]">close</span>
+                  </button>
+                )}
+                {priceRange !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setPriceRange("all")}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-800 text-[10.5px] font-bold hover:bg-amber-500/20 transition-colors cursor-pointer"
+                    title="Clear Price filter"
+                  >
+                    <span>Price: {priceRange}</span>
                     <span className="material-symbols-outlined text-[13px]">close</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handleResetAllFilters}
-                  className="text-[11px] font-bold text-secondary hover:underline ml-1 cursor-pointer"
+                  className="text-[10.5px] font-bold text-secondary hover:underline ml-1 cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -484,26 +513,26 @@ export function ShopCatalogClient({
                 <span className="material-symbols-outlined text-[48px] text-muted-olive">
                   search_off
                 </span>
-                <h3 className="font-headline-sm text-lg font-bold text-primary">
+                <h3 className="font-headline-sm text-base font-bold text-primary">
                   No products found
                 </h3>
-                <p className="text-sm text-muted-olive max-w-md">
+                <p className="text-xs text-muted-olive max-w-md">
                   {searchQuery
                     ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
                     : "No products match your selected category or filters. Please adjust or reset."}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 mt-1">
                   {searchQuery && (
                     <button
                       onClick={handleClearSearch}
-                      className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors shadow-sm cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-success-leaf transition-colors shadow-2xs cursor-pointer"
                     >
                       Clear Search Query
                     </button>
                   )}
                   <button
                     onClick={handleResetAllFilters}
-                    className="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-colors border border-border-warm cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-surface-subtle text-primary text-xs font-bold hover:bg-surface-container transition-colors border border-border-warm cursor-pointer"
                   >
                     Explore All Products
                   </button>
@@ -511,8 +540,8 @@ export function ShopCatalogClient({
               </div>
             ) : (
               <>
-                {/* 4-Column Grid on Laptop/Desktop (lg+) / 3 on Tablet / 2 on Mobile */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 gap-2.5 sm:gap-3.5">
+                {/* Optimized Responsive Grid: 2 on Mobile, 3 on Tablet/Medium (md:), 3-4 on Desktop (lg/xl:) */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
                   {filteredProducts.slice(0, visibleCount).map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}
@@ -520,24 +549,24 @@ export function ShopCatalogClient({
 
                 {/* Load More Button for large catalog sets */}
                 {visibleCount < filteredProducts.length && (
-                  <div className="mt-10 flex flex-col items-center justify-center gap-2">
-                    <p className="text-xs text-muted-olive font-medium">
+                  <div className="mt-8 flex flex-col items-center justify-center gap-2">
+                    <p className="text-[11px] text-muted-olive font-medium">
                       {`Showing ${Math.min(visibleCount, filteredProducts.length)} of ${filteredProducts.length} products`}
                     </p>
                     <button
                       type="button"
                       onClick={handleLoadMore}
                       disabled={isLoadingMore}
-                      className="px-8 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                      className="px-6 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                     >
                       {isLoadingMore ? (
                         <>
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                           <span>Loading Products...</span>
                         </>
                       ) : (
                         <>
-                          <span className="material-symbols-outlined text-[18px]">expand_circle_down</span>
+                          <span className="material-symbols-outlined text-[16px]">expand_circle_down</span>
                           <span>Load More Products</span>
                         </>
                       )}
