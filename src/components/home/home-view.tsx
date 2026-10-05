@@ -114,61 +114,61 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               </div>
             </div>
 
-            {/* Right Column: Hero Spotlight Product Card */}
+            {/* Right Column: Clean, Frameless Hero Visual Banner */}
             <div className="md:col-span-5 relative">
               {heroFeaturedProduct ? (
-                <div className="relative rounded-2xl overflow-hidden bg-surface-card border border-border-warm shadow-xs p-2.5 sm:p-3 flex flex-col gap-2 group">
-                  <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full rounded-xl overflow-hidden bg-surface-subtle">
-                    <Image
-                      src={heroFeaturedProduct.images[0]?.url || hero.imageUrl || "/brand/logo.svg"}
-                      alt={heroFeaturedProduct.name}
-                      fill
-                      priority
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 1024px) 100vw, 40vw"
-                    />
-                    {heroFeaturedProduct.discountBadge && (
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-bold text-[10px] shadow-xs">
-                        {heroFeaturedProduct.discountBadge}
-                      </span>
-                    )}
-                    <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[9px] font-semibold">
-                      Spotlight
-                    </span>
-                  </div>
+                <Link
+                  href={`/products/${heroFeaturedProduct.slug}`}
+                  className="group relative block w-full aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border border-border-warm/80 shadow-xs hover:shadow-md transition-all duration-300"
+                  aria-label={heroFeaturedProduct.name}
+                >
+                  <Image
+                    src={heroFeaturedProduct.images[0]?.url || hero.imageUrl || "/brand/logo.svg"}
+                    alt={heroFeaturedProduct.name}
+                    fill
+                    priority
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                  />
 
-                  <div className="flex flex-col gap-1.5 px-0.5">
+                  {/* Gradient Overlay & Floating Pill */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent flex flex-col justify-between p-3 sm:p-3.5">
+                    {/* Top Tag */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-bold text-muted-olive uppercase tracking-wider truncate">
-                        {heroFeaturedProduct.categoryName || "Essentials"}
+                      {heroFeaturedProduct.discountBadge ? (
+                        <span className="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-bold text-[10px] shadow-xs">
+                          {heroFeaturedProduct.discountBadge}
+                        </span>
+                      ) : <span />}
+                      <span className="px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-white text-[9px] font-semibold">
+                        Featured
                       </span>
                     </div>
 
-                    <h3 className="font-headline-sm text-xs sm:text-sm font-bold text-primary line-clamp-1">
-                      {heroFeaturedProduct.name}
-                    </h3>
-
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-border-warm/60">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-bold text-sm sm:text-base text-primary">
-                          {formatPrice(heroFeaturedProduct.price, { locale: "en" })}
-                        </span>
-                        {heroFeaturedProduct.compareAtPrice && heroFeaturedProduct.compareAtPrice > heroFeaturedProduct.price && (
-                          <span className="text-[10px] sm:text-xs text-muted-olive line-through">
-                            {formatPrice(heroFeaturedProduct.compareAtPrice, { locale: "en" })}
+                    {/* Bottom Info Bar */}
+                    <div className="flex items-end justify-between gap-2 text-white">
+                      <div className="min-w-0">
+                        <p className="text-[11px] sm:text-xs font-bold line-clamp-1 group-hover:text-bamboo-tan transition-colors">
+                          {heroFeaturedProduct.name}
+                        </p>
+                        <div className="flex items-baseline gap-1.5 mt-0.5">
+                          <span className="text-xs sm:text-sm font-extrabold text-white">
+                            {formatPrice(heroFeaturedProduct.price, { locale: "en" })}
                           </span>
-                        )}
+                          {heroFeaturedProduct.compareAtPrice && heroFeaturedProduct.compareAtPrice > heroFeaturedProduct.price && (
+                            <span className="text-[10px] text-white/70 line-through">
+                              {formatPrice(heroFeaturedProduct.compareAtPrice, { locale: "en" })}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <Link
-                        href={`/products/${heroFeaturedProduct.slug}`}
-                        className="px-3 py-1.5 rounded-xl bg-primary text-on-primary font-bold text-[11px] hover:bg-success-leaf transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
-                      >
-                        <span>View</span>
-                        <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
-                      </Link>
+
+                      <span className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 group-hover:bg-primary group-hover:scale-110 transition-all">
+                        <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                      </span>
                     </div>
                   </div>
-                </div>
+                </Link>
               ) : null}
             </div>
           </div>

@@ -15,17 +15,20 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
   const [qty, setQty] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
+  const [isDirectOrdering, setIsDirectOrdering] = useState(false);
   const isWish = isInWishlist(product.id);
 
   useEffect(() => {
+    router.prefetch("/checkout");
     analytics.viewContent(product);
     addRecentlyViewed(product.id);
-  }, [product, addRecentlyViewed]);
+  }, [router, product, addRecentlyViewed]);
 
   const productName = product.name;
   const categoryName = product.categoryName || "Collection";
 
   const handleDirectOrder = () => {
+    setIsDirectOrdering(true);
     addItem(product, qty);
     router.push("/checkout");
   };
@@ -187,15 +190,23 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="flex-1 py-3.5 px-4 rounded-xl bg-primary-container text-on-primary font-semibold text-sm sm:text-base flex items-center justify-center hover:bg-success-leaf transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                disabled={isDirectOrdering}
+                className="flex-1 py-3.5 px-4 rounded-xl bg-primary text-on-primary font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-success-leaf transition-all shadow-md active:scale-98 cursor-pointer disabled:opacity-85"
               >
-                <span>Buy Now</span>
+                {isDirectOrdering ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Redirecting to Checkout...</span>
+                  </>
+                ) : (
+                  <span>Buy Now</span>
+                )}
               </button>
 
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className={`flex-1 py-3.5 px-4 rounded-xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition-all border shadow-sm active:scale-95 cursor-pointer ${
+                className={`flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all border shadow-xs active:scale-95 cursor-pointer ${
                   isAdded
                     ? "bg-success-leaf text-white border-success-leaf shadow-md scale-[1.02]"
                     : "bg-surface-subtle text-primary hover:bg-surface-container-high border-border-warm"

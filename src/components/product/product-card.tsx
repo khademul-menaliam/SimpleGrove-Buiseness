@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useMemo, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -11,8 +11,18 @@ import { formatPrice } from "@/lib/utils";
 export function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
-  const [isAdded, setIsAdded] = React.useState(false);
+  const [isAdded, setIsAdded] = useState(false);
+  const [isBuying, setIsBuying] = useState(false);
+  const [, startTransition] = useTransition();
   const isWish = isInWishlist(product.id);
+
+  // Preload checkout and product detail page for instant 0ms routing
+  useEffect(() => {
+    router.prefetch("/checkout");
+    if (product.slug) {
+      router.prefetch(`/products/${product.slug}`);
+    }
+  }, [router, product.slug]);
 
   const productName = product.name;
   const categoryName =
@@ -25,7 +35,7 @@ export function ProductCard({ product }: { product: Product }) {
       ? "Trending Gadgets"
       : "Lifestyle & Home");
 
-  const discountBadgeText = React.useMemo(() => {
+  const discountBadgeText = useMemo(() => {
     if (product.compareAtPrice && product.compareAtPrice > product.price) {
       const diff = product.compareAtPrice - product.price;
       const percent = Math.round((diff / product.compareAtPrice) * 100);
@@ -37,9 +47,12 @@ export function ProductCard({ product }: { product: Product }) {
   const handleDirectOrder = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setIsBuying(true);
     addRecentlyViewed(product.id);
     addItem(product, 1);
-    router.push("/checkout");
+    startTransition(() => {
+      router.push("/checkout");
+    });
   };
 
   const handleQuickAdd = (e: React.MouseEvent) => {
@@ -68,6 +81,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Link
           href={`/products/${product.slug}`}
           onClick={handleProductClick}
+          onMouseEnter={() => router.prefetch(`/products/${product.slug}`)}
           className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
           aria-label={productName}
         >
@@ -128,6 +142,7 @@ export function ProductCard({ product }: { product: Product }) {
           <Link
             href={`/products/${product.slug}`}
             onClick={handleProductClick}
+            onMouseEnter={() => router.prefetch(`/products/${product.slug}`)}
             className="block focus:outline-none focus:underline mt-0.5 group/title"
           >
             <h3 className="font-headline-sm text-[11px] sm:text-xs text-primary font-bold line-clamp-2 leading-tight group-hover/title:text-success-leaf transition-colors min-h-[1.75rem] sm:min-h-[1.95rem]">
@@ -188,21 +203,29 @@ export function ProductCard({ product }: { product: Product }) {
                 onClick={handleQuickAdd}
                 className={`py-1.5 px-1 rounded-xl text-[10px] sm:text-[11px] font-bold transition-all duration-200 flex items-center justify-center border active:scale-95 cursor-pointer ${
                   isAdded
-                    ? "bg-success-leaf text-white border-success-leaf shadow-xs"
+                    ? "bg-success-leaf text-white border-success-leaf shadow-xs scale-102"
                     : "bg-surface-subtle text-primary hover:bg-surface-container border-border-warm hover:border-primary/40"
                 }`}
                 title={isAdded ? "Added to cart!" : "Add to Cart"}
               >
-                <span>{isAdded ? "Added!" : "Add Cart"}</span>
+                <span>{isAdded ? "✓ Added!" : "Add Cart"}</span>
               </button>
 
-              {/* Right Button: Buy Now (Text Only, Solid Green) */}
+              {/* Right Button: Buy Now (Instant spinner on click) */}
               <button
                 type="button"
                 onClick={handleDirectOrder}
-                className="py-1.5 px-1 rounded-xl bg-primary text-on-primary font-bold text-[10px] sm:text-[11px] hover:bg-success-leaf transition-all duration-200 flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+                disabled={isBuying}
+                className="py-1.5 px-1 rounded-xl bg-primary text-on-primary font-bold text-[10px] sm:text-[11px] hover:bg-success-leaf transition-all duration-200 flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-85"
               >
-                <span>Buy Now</span>
+                {isBuying ? (
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Loading...</span>
+                  </div>
+                ) : (
+                  <span>Buy Now</span>
+                )}
               </button>
             </div>
           ) : (
