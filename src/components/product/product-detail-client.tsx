@@ -200,7 +200,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               className={`py-2 xs:py-2.5 sm:py-3 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all border active:scale-95 cursor-pointer disabled:opacity-85 ${
                 isAdded
                   ? "bg-success-leaf text-white border-success-leaf shadow-xs"
-                  : "bg-surface-subtle text-primary hover:bg-surface-container border-border-warm hover:border-primary/40"
+                  : "bg-surface-subtle text-primary hover:bg-surface-container border-border-warm hover:border-stone-300"
               }`}
             >
               {isAdding ? (

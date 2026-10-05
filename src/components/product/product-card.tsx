@@ -75,7 +75,7 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="product-item group flex flex-col h-full rounded-2xl bg-surface-card border border-border-warm/80 shadow-2xs hover:shadow-md transition-all duration-300 overflow-hidden hover:border-primary/40 relative">
+    <div className="product-item group flex flex-col h-full rounded-2xl bg-surface-card border border-stone-200/50 shadow-2xs hover:shadow-md transition-all duration-300 overflow-hidden relative">
       {/* 1. COMPACT IMAGE CONTAINER (4:3 Aspect Ratio) */}
       <div className="relative aspect-[4/3] bg-surface-subtle overflow-hidden">
         <Link

@@ -30,11 +30,17 @@
     --surface-container-highest: #dfe4df;
     --on-surface: #181d1a;
     --on-surface-variant: #414844;
-    --border-warm: #E2E0D8;
+    --border-warm: #edebe4;
     --outline: #717973;
-    --outline-variant: #c1c8c2;
+    --outline-variant: #e5e3db;
     --error: #ba1a1a;
     --error-container: #ffdad6;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: #edebe4;
   }
 
   html,
@@ -116,8 +122,8 @@
 .text-charcoal-deep { color: #0B1207 !important; }
 .text-error { color: #ba1a1a !important; }
 
-.border-warm, .border-border-warm { border-color: #e8e6df !important; }
-.border-outline-variant { border-color: #c1c8c2 !important; }
+.border-warm, .border-border-warm { border-color: #edebe4 !important; }
+.border-outline-variant { border-color: #edebe4 !important; }
 
 .font-headline-lg, .font-headline-md, .font-display-lg {
   font-family: 'Playfair Display', serif;
