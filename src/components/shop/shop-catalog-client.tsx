@@ -375,13 +375,13 @@ export function ShopCatalogClient({
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-primary text-on-primary font-bold text-xs shadow-md hover:bg-success-leaf transition-all cursor-pointer active:scale-95 border border-white/20"
+                className="lg:hidden inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-xl bg-surface-card hover:bg-surface-container text-primary font-bold text-xs shadow-2xs border border-border-warm transition-all cursor-pointer active:scale-95"
                 aria-label="Open filter drawer"
               >
-                <span className="material-symbols-outlined text-[17px]">tune</span>
+                <span className="material-symbols-outlined text-[17px] text-primary">tune</span>
                 <span>Filters</span>
                 {totalActiveFilters > 0 && (
-                  <span className="w-4.5 h-4.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                  <span className="w-4.5 h-4.5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
                     {totalActiveFilters}
                   </span>
                 )}
@@ -411,19 +411,19 @@ export function ShopCatalogClient({
               </div>
             </div>
 
-            {/* Floating Sticky Filter Button on Mobile/Tablet (< lg) when scrolled down */}
+            {/* Floating Sticky Filter Pill on Mobile/Tablet (< lg) when scrolled down */}
             {showScrollFilter && (
-              <div className="lg:hidden fixed top-[88px] sm:top-[102px] left-3 sm:left-6 z-40 animate-fade-in">
+              <div className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 animate-fade-in pointer-events-auto">
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-primary text-on-primary font-bold text-xs shadow-xl hover:bg-success-leaf transition-all cursor-pointer active:scale-95 border-2 border-white/40 backdrop-blur-md"
+                  className="inline-flex items-center gap-2 py-2 px-4.5 rounded-full bg-surface-card/95 backdrop-blur-md text-primary font-bold text-xs shadow-lg hover:bg-white transition-all cursor-pointer active:scale-95 border border-border-warm"
                   aria-label="Open filter drawer"
                 >
-                  <span className="material-symbols-outlined text-[17px]">tune</span>
+                  <span className="material-symbols-outlined text-[17px] text-emerald-700">tune</span>
                   <span>Filters</span>
                   {totalActiveFilters > 0 && (
-                    <span className="w-4.5 h-4.5 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">
+                    <span className="w-4.5 h-4.5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
                       {totalActiveFilters}
                     </span>
                   )}
