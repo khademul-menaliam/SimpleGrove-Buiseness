@@ -1,12 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 
 export function CartDrawer() {
+  const router = useRouter();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const {
     isCartOpen,
     setIsCartOpen,
@@ -172,20 +175,34 @@ export function CartDrawer() {
               </p>
 
               <div className="flex flex-col gap-2 pt-1">
-                <Link
-                  href="/checkout"
-                  onClick={() => setIsCartOpen(false)}
-                  className="w-full py-3.5 px-4 rounded-lg bg-primary text-on-primary font-semibold text-center hover:bg-success-leaf transition-colors flex items-center justify-center gap-2 shadow-md"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCheckingOut(true);
+                    setIsCartOpen(false);
+                    router.push("/checkout");
+                  }}
+                  disabled={isCheckingOut}
+                  className="w-full py-3.5 px-4 rounded-xl bg-primary text-on-primary font-bold text-center hover:bg-success-leaf transition-all flex items-center justify-center gap-2 shadow-md active:scale-98 cursor-pointer disabled:opacity-85"
                 >
-                  <span className="material-symbols-outlined text-[20px]">
-                    shopping_cart_checkout
-                  </span>
-                  <span>Proceed to Checkout</span>
-                </Link>
+                  {isCheckingOut ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>Loading Checkout...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-[20px]">
+                        shopping_cart_checkout
+                      </span>
+                      <span>Proceed to Checkout</span>
+                    </>
+                  )}
+                </button>
                 <Link
                   href="/cart"
                   onClick={() => setIsCartOpen(false)}
-                  className="w-full py-2.5 px-4 rounded-lg bg-surface-subtle text-primary font-medium text-center text-sm hover:bg-surface-container transition-colors"
+                  className="w-full py-2.5 px-4 rounded-xl bg-surface-subtle text-primary font-semibold text-center text-xs sm:text-sm hover:bg-surface-container transition-colors border border-border-warm"
                 >
                   View Full Cart
                 </Link>

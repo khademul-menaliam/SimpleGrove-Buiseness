@@ -183,14 +183,14 @@ function HeaderContent() {
           TIER 2: MAIN BRAND, CENTRAL SEARCH & USER ACTIONS BAR
           ========================================================================= */}
       <div className="h-15 sm:h-17 bg-surface-card border-b border-border-warm/70">
-        <div className="h-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex items-center justify-between gap-3 md:gap-6">
+        <div className="h-full max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
           {/* Left: Mobile Menu Toggle & Brand Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               type="button"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden p-2 rounded-xl text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              className="lg:hidden p-1.5 sm:p-2 rounded-xl text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <span className="material-symbols-outlined text-[22px] sm:text-[24px]">
@@ -343,15 +343,15 @@ function HeaderContent() {
           </div>
 
           {/* Right: User Actions (Mobile Search Trigger, Wishlist, Account, Cart) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 md:gap-2.5 shrink-0">
             {/* Mobile Search Trigger */}
             <button
               type="button"
               aria-label="Open mobile search"
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
-              className="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              className="lg:hidden w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px] sm:text-[22px]">
+              <span className="material-symbols-outlined text-[19px] sm:text-[22px]">
                 {mobileSearchOpen ? "close" : "search"}
               </span>
             </button>
@@ -361,12 +361,12 @@ function HeaderContent() {
               aria-label="Wishlist"
               href="/wishlist"
               onClick={closeAllMenus}
-              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary border border-border-warm/60 shadow-2xs"
+              className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary border border-border-warm/60 shadow-2xs shrink-0"
               title="Wishlist"
             >
-              <span className="material-symbols-outlined text-[20px] sm:text-[22px]">favorite</span>
+              <span className="material-symbols-outlined text-[19px] sm:text-[22px]">favorite</span>
               {wishlist.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] flex items-center justify-center font-bold shadow-xs">
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] sm:text-[10px] flex items-center justify-center font-bold shadow-xs">
                   {wishlist.length}
                 </span>
               )}
@@ -379,9 +379,9 @@ function HeaderContent() {
                 title={`Account: ${user.name}`}
                 aria-label="My Account"
                 onClick={closeAllMenus}
-                className="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary shrink-0"
+                className="relative w-8.5 h-8.5 sm:w-auto sm:h-9 md:h-10 sm:px-2.5 md:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary shrink-0"
               >
-                <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
+                <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary shrink-0">
                   account_circle
                 </span>
                 <span className="hidden md:inline text-xs max-w-[80px] truncate">
@@ -394,9 +394,9 @@ function HeaderContent() {
                 onClick={() => openAuthModal("login")}
                 title="Login or Register"
                 aria-label="Login or Register"
-                className="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-2xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
+                className="relative w-8.5 h-8.5 sm:w-auto sm:h-9 md:h-10 sm:px-2.5 md:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-2xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
               >
-                <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
+                <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary shrink-0">
                   person
                 </span>
                 <span className="hidden md:inline text-xs whitespace-nowrap">
@@ -410,14 +410,19 @@ function HeaderContent() {
               type="button"
               aria-label="Open shopping cart"
               onClick={() => setIsCartOpen(true)}
-              className="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-primary text-on-primary hover:bg-success-leaf transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+              className="relative w-8.5 h-8.5 sm:w-auto sm:h-9 md:h-10 sm:px-2.5 md:px-3 rounded-xl bg-primary text-on-primary hover:bg-success-leaf transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px] text-on-primary">
+              <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-on-primary">
                 shopping_bag
               </span>
-              <span className="font-bold text-xs whitespace-nowrap">
+              <span className="hidden sm:inline font-bold text-xs whitespace-nowrap">
                 Cart {itemCount > 0 ? `(${itemCount})` : ""}
               </span>
+              {itemCount > 0 && (
+                <span className="sm:hidden absolute -top-1 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-secondary text-on-secondary font-label-sm text-[9.5px] flex items-center justify-center font-bold shadow-xs">
+                  {itemCount}
+                </span>
+              )}
               <span className="hidden xl:inline text-xs opacity-90">
                 • {formatPrice(subtotal)}
               </span>

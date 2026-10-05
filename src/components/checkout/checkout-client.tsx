@@ -58,6 +58,8 @@ export function CheckoutClient() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
 
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+
   useEffect(() => {
     if (items.length > 0) {
       analytics.initiateCheckout(items, total);
@@ -75,20 +77,24 @@ export function CheckoutClient() {
       return;
     }
 
-    const matched = siteConfig.coupons.find((c) => c.code.toUpperCase() === code);
+    setIsApplyingCoupon(true);
+    setTimeout(() => {
+      const matched = siteConfig.coupons.find((c) => c.code.toUpperCase() === code);
 
-    if (matched) {
-      setAppliedCoupon(code);
-      setCouponMessage({
-        text: `'${code}' discount applied (-${formatPrice(matched.discountValue, { locale: "en" })})`,
-        isError: false,
-      });
-    } else {
-      setCouponMessage({
-        text: "Invalid or expired coupon code.",
-        isError: true,
-      });
-    }
+      if (matched) {
+        setAppliedCoupon(code);
+        setCouponMessage({
+          text: `'${code}' discount applied (-${formatPrice(matched.discountValue, { locale: "en" })})`,
+          isError: false,
+        });
+      } else {
+        setCouponMessage({
+          text: "Invalid or expired coupon code.",
+          isError: true,
+        });
+      }
+      setIsApplyingCoupon(false);
+    }, 250);
   };
 
   const handleRemoveCoupon = () => {
@@ -671,9 +677,14 @@ export function CheckoutClient() {
                     <button
                       type="button"
                       onClick={() => handleApplyCoupon()}
-                      className="px-2.5 py-1.5 bg-primary text-on-primary text-xs font-semibold rounded-lg hover:bg-success-leaf transition-colors cursor-pointer shrink-0"
+                      disabled={isApplyingCoupon}
+                      className="px-3 py-1.5 bg-primary text-on-primary text-xs font-semibold rounded-lg hover:bg-success-leaf transition-colors cursor-pointer shrink-0 disabled:opacity-85 flex items-center justify-center min-w-[56px]"
                     >
-                      Apply
+                      {isApplyingCoupon ? (
+                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <span>Apply</span>
+                      )}
                     </button>
                   </div>
 

@@ -14,6 +14,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
   const [qty, setQty] = useState(1);
+  const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [isDirectOrdering, setIsDirectOrdering] = useState(false);
   const isWish = isInWishlist(product.id);
@@ -34,9 +35,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   const handleAddToCart = () => {
-    addItem(product, qty);
-    setIsAdded(true);
-    setTimeout(() => setIsAdded(false), 1600);
+    setIsAdding(true);
+    setTimeout(() => {
+      addItem(product, qty);
+      setIsAdding(false);
+      setIsAdded(true);
+      setTimeout(() => setIsAdded(false), 1600);
+    }, 120);
   };
 
   const savingsAmount =
@@ -206,21 +211,33 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className={`flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all border shadow-xs active:scale-95 cursor-pointer ${
+                disabled={isAdding}
+                className={`flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all border shadow-xs active:scale-95 cursor-pointer disabled:opacity-85 ${
                   isAdded
                     ? "bg-success-leaf text-white border-success-leaf shadow-md scale-[1.02]"
                     : "bg-surface-subtle text-primary hover:bg-surface-container-high border-border-warm"
                 }`}
               >
-                <span
-                  className="material-symbols-outlined text-[20px] transition-transform"
-                  style={{ color: isAdded ? "white" : undefined }}
-                >
-                  {isAdded ? "check_circle" : "shopping_basket"}
-                </span>
-                <span>
-                  {isAdded ? "Added to Cart!" : "Add to Cart"}
-                </span>
+                {isAdding ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <span>Adding to Cart...</span>
+                  </>
+                ) : isAdded ? (
+                  <>
+                    <span className="material-symbols-outlined text-[20px] text-white">
+                      check_circle
+                    </span>
+                    <span>Added to Cart!</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[20px]">
+                      shopping_basket
+                    </span>
+                    <span>Add to Cart</span>
+                  </>
+                )}
               </button>
             </div>
 

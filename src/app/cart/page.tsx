@@ -1,12 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 
 export default function CartPage() {
+  const router = useRouter();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const {
     items,
     removeItem,
@@ -165,12 +168,24 @@ export default function CartPage() {
               </div>
             </div>
 
-            <Link
-              href="/checkout"
-              className="w-full py-4 rounded-xl bg-primary text-on-primary font-bold text-center block hover:bg-success-leaf transition-colors shadow-md"
+            <button
+              type="button"
+              onClick={() => {
+                setIsCheckingOut(true);
+                router.push("/checkout");
+              }}
+              disabled={isCheckingOut}
+              className="w-full py-4 rounded-xl bg-primary text-on-primary font-bold text-center hover:bg-success-leaf transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-85"
             >
-              Proceed to Checkout
-            </Link>
+              {isCheckingOut ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Loading Checkout...</span>
+                </div>
+              ) : (
+                <span>Proceed to Checkout</span>
+              )}
+            </button>
 
             <Link
               href="/shop"

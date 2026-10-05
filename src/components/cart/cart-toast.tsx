@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/utils";
 
 export function CartToast() {
   const router = useRouter();
+  const [isNavigating, setIsNavigating] = useState(false);
   const { cartNotification, clearNotification, setIsCartOpen } = useCart();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -41,6 +42,7 @@ export function CartToast() {
   };
 
   const handleGoToCheckout = () => {
+    setIsNavigating(true);
     clearNotification();
     router.push("/checkout");
   };
@@ -77,7 +79,7 @@ export function CartToast() {
           type="button"
           onClick={clearNotification}
           aria-label="Dismiss notification"
-          className="w-6 h-6 rounded-full flex items-center justify-center text-muted-olive hover:text-primary hover:bg-surface-container transition-colors"
+          className="w-6 h-6 rounded-full flex items-center justify-center text-muted-olive hover:text-primary hover:bg-surface-container transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-[18px]">close</span>
         </button>
@@ -118,9 +120,14 @@ export function CartToast() {
         <button
           type="button"
           onClick={handleGoToCheckout}
-          className="w-full py-2 px-3 rounded-xl bg-primary-container text-on-primary font-semibold text-xs hover:bg-success-leaf transition-colors flex items-center justify-center shadow-xs active:scale-95 cursor-pointer"
+          disabled={isNavigating}
+          className="w-full py-2 px-3 rounded-xl bg-primary text-on-primary font-semibold text-xs hover:bg-success-leaf transition-colors flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer disabled:opacity-85"
         >
-          <span>Buy Now</span>
+          {isNavigating ? (
+            <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <span>Buy Now</span>
+          )}
         </button>
       </div>
     </aside>
