@@ -39,7 +39,7 @@ export function ShopCatalogClient({
   const [priceRange, setPriceRange] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
-  const [visibleCount, setVisibleCount] = useState<number>(12);
+  const [visibleCount, setVisibleCount] = useState<number>(16);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
 
   // Scroll detection for showing floating filter button when scrolling up / down
@@ -121,7 +121,7 @@ export function ShopCatalogClient({
 
   const handleSearchSubmit = (val: string) => {
     setSearchQuery(val);
-    setVisibleCount(12);
+    setVisibleCount(16);
     updateUrl(val, selectedCategories, selectedSubCategories);
   };
 
@@ -147,7 +147,7 @@ export function ShopCatalogClient({
 
     setSelectedCategories(nextCats);
     setSelectedSubCategories(nextSubs);
-    setVisibleCount(12);
+    setVisibleCount(16);
     updateUrl(searchQuery, nextCats, nextSubs);
   };
 
@@ -175,20 +175,20 @@ export function ShopCatalogClient({
 
     setSelectedCategories(nextCats);
     setSelectedSubCategories(nextSubs);
-    setVisibleCount(12);
+    setVisibleCount(16);
     updateUrl(searchQuery, nextCats, nextSubs);
   };
 
   const handleSelectAllCategories = () => {
     setSelectedCategories([]);
     setSelectedSubCategories([]);
-    setVisibleCount(12);
+    setVisibleCount(16);
     updateUrl(searchQuery, [], []);
   };
 
   const handleClearSearch = () => {
     setSearchQuery("");
-    setVisibleCount(12);
+    setVisibleCount(16);
     updateUrl("", selectedCategories, selectedSubCategories);
   };
 
@@ -199,14 +199,14 @@ export function ShopCatalogClient({
     setInStockOnly(false);
     setPriceRange("all");
     setSortBy("default");
-    setVisibleCount(12);
+    setVisibleCount(16);
     router.replace("/shop", { scroll: false });
   };
 
   const handleLoadMore = () => {
     setIsLoadingMore(true);
     setTimeout(() => {
-      setVisibleCount((prev) => prev + 12);
+      setVisibleCount((prev) => prev + 16);
       setIsLoadingMore(false);
     }, 150);
   };
@@ -540,8 +540,8 @@ export function ShopCatalogClient({
               </div>
             ) : (
               <>
-                {/* Optimized Responsive Grid: 2 on Mobile, 3 on Tablet/Medium (md:), 3-4 on Desktop (lg/xl:) */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
+                {/* Responsive Grid: 2 on Mobile, 3 on sm, 4 on Medium/Tablet (md:), 4 on Desktop (lg/xl:), 5 on wide screens */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
                   {filteredProducts.slice(0, visibleCount).map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}

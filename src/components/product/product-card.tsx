@@ -90,7 +90,7 @@ export function ProductCard({ product }: { product: Product }) {
             alt={product.images[0]?.alt || productName}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
           />
         </Link>
 
