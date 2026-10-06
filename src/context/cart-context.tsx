@@ -43,83 +43,10 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const initialDefaultItems: CartItem[] = [
-  {
-    id: "init-1",
-    product: {
-      id: "b0000000-0000-0000-0000-000000000001",
-      slug: "anti-colic-glass-baby-feeding-bottle-240ml",
-      sku: "SG-BB-101",
-      name: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
-      nameBn: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
-      categorySlug: "baby-care",
-      categoryNameBn: "Baby Care & Feeding",
-      shortDescriptionBn: "BPA-free thermal borosilicate glass feeding bottle with anti-colic teat valve.",
-      descriptionBn: "",
-      price: 1250,
-      compareAtPrice: 1650,
-      discountBadge: "Save ৳400!",
-      rating: 4.9,
-      reviewCount: 38,
-      inStock: true,
-      stockQuantity: 25,
-      bambooVariety: "Medical Grade Glass & Food Silicone",
-      images: [
-        {
-          id: "img-1-1",
-          url: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
-          alt: "Anti-Colic Thermal Glass Baby Feeding Bottle",
-          isPrimary: true,
-        },
-      ],
-      specifications: [],
-      featuresBn: [],
-      createdAt: "",
-      updatedAt: "",
-    },
-    quantity: 1,
-  },
-  {
-    id: "init-2",
-    product: {
-      id: "b0000000-0000-0000-0000-000000000002",
-      slug: "ergonomic-suction-baby-feeding-bowl-spoon",
-      sku: "SG-BB-102",
-      name: "Ergonomic Suction Baby Feeding Bowl with Spoon",
-      nameBn: "Ergonomic Suction Baby Feeding Bowl with Spoon",
-      categorySlug: "baby-care",
-      categoryNameBn: "Baby Care & Feeding",
-      shortDescriptionBn: "Non-slip suction silicone bowl prevents accidental tip-overs with soft gentle spoon.",
-      descriptionBn: "",
-      price: 890,
-      compareAtPrice: 1290,
-      discountBadge: "Save ৳400!",
-      rating: 5.0,
-      reviewCount: 45,
-      inStock: true,
-      stockQuantity: 30,
-      bambooVariety: "100% Food-Grade Silicone",
-      images: [
-        {
-          id: "img-5-1",
-          url: "https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80",
-          alt: "Ergonomic Suction Baby Feeding Bowl with Spoon",
-          isPrimary: true,
-        },
-      ],
-      specifications: [],
-      featuresBn: [],
-      createdAt: "",
-      updatedAt: "",
-    },
-    quantity: 1,
-  },
-];
-
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(initialDefaultItems);
+  const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [appliedCoupon, setAppliedCoupon] = useState("BAMBOO50");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
   const [deliveryArea, setDeliveryArea] = useState<"inside_dhaka" | "outside_dhaka">("inside_dhaka");
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
@@ -139,7 +66,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const initialRecent = savedRecent ? JSON.parse(savedRecent) : null;
 
         if (initialCart && Array.isArray(initialCart)) {
-          setItems(initialCart);
+          // Filter out any legacy demo/mock placeholder items
+          const realItems = initialCart.filter(
+            (item: CartItem) => item?.id && !item.id.startsWith("init-")
+          );
+          setItems(realItems);
         }
         if (initialWishlist && Array.isArray(initialWishlist)) {
           setWishlist(initialWishlist);
@@ -147,7 +78,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (initialRecent && Array.isArray(initialRecent)) {
           setRecentlyViewed(initialRecent);
         }
-        if (savedCoupon !== null) {
+        if (savedCoupon !== null && savedCoupon !== "BAMBOO50") {
           setAppliedCoupon(savedCoupon);
         }
       } catch {
