@@ -9,7 +9,6 @@ import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { FullCmsData } from "@/types/cms";
 import { defaultCmsData } from "@/data/cms-defaults";
-import { formatPrice } from "@/lib/utils";
 import { FlashSaleCountdown } from "./flash-sale-countdown";
 import { MobileAutoSlider } from "./mobile-auto-slider";
 
@@ -29,9 +28,16 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
   const [catalogVisibleCount, setCatalogVisibleCount] = useState<number>(8);
   const [isLoadingMoreCatalog, setIsLoadingMoreCatalog] = useState<boolean>(false);
 
-  const handleSelectCatalogCategory = (catSlug: string) => {
+  const handleSelectCatalogCategory = (catSlug: string, e?: React.MouseEvent<HTMLButtonElement>) => {
     setCatalogCategory(catSlug);
     setCatalogVisibleCount(8);
+    if (e?.currentTarget) {
+      e.currentTarget.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
   };
 
   const handleLoadMoreCatalog = () => {
@@ -44,17 +50,17 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
   // Grouped Product Collections for High-Converting Showcases
   const flashSaleProducts = useMemo(() => {
-    return products.filter((p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge);
+    return products.filter((p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge || p.isFlashSale);
   }, [products]);
 
   const comboProducts = useMemo(() => {
     return products
-      .filter((p) => (p.compareAtPrice && p.compareAtPrice - p.price >= 400) || p.isBestSeller)
+      .filter((p) => p.isCombo || (p.compareAtPrice && p.compareAtPrice - p.price >= 400) || p.isBestSeller)
       .slice(0, 5);
   }, [products]);
 
   const trendingProducts = useMemo(() => {
-    return products.filter((p) => p.isFeatured || p.isBestSeller || p.rating >= 4.8);
+    return products.filter((p) => p.categorySlug === "trending" || p.categorySlug === "smart-living" || p.isFeatured || p.isBestSeller || p.rating >= 4.8);
   }, [products]);
 
   // Filtered list for "All Products" section
@@ -63,67 +69,62 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
     return products.filter((p) => p.categorySlug === catalogCategory);
   }, [products, catalogCategory]);
 
-  const heroFeaturedProduct = products[0] || null;
-
   return (
     <div className="flex flex-col w-full pb-10 sm:pb-16">
       {/* ========================================================
-          1. CLEAN & COMPACT HERO SECTION
+          1. OPTIMIZED & COMPACT HERO SECTION (NO WASTED SPACE)
           ======================================================== */}
-      {/* ========================================================
-          1. CLEAN & SIMPLE HERO SECTION
-          ======================================================== */}
-      <section className="relative w-full pt-6 sm:pt-10 pb-7 sm:pb-12 overflow-hidden bg-surface-subtle border-b border-border-warm">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center flex flex-col items-center gap-3 sm:gap-4">
+      <section className="relative w-full py-4 sm:py-6 md:py-8 overflow-hidden bg-surface-subtle border-b border-border-warm">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center flex flex-col items-center gap-2 sm:gap-3">
           {/* Trust Badge Pill */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white shadow-2xs border border-stone-200/60 text-[11px] sm:text-xs font-bold text-primary">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white shadow-2xs border border-stone-200/60 text-[10.5px] sm:text-xs font-bold text-primary">
             <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
             <span>100% Authentic • Cash on Delivery Nationwide</span>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="font-headline-lg text-2xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tight leading-tight max-w-2xl">
+          {/* Main Headline (Modern clean sans-serif typography) */}
+          <h1 className="font-sans text-2xl sm:text-4xl md:text-[42px] font-black text-primary tracking-tight leading-tight max-w-3xl">
             {hero.headline.en}
           </h1>
 
-          {/* Sub-headline */}
-          <p className="font-body-md text-xs sm:text-sm text-neutral-600 max-w-xl leading-relaxed">
+          {/* Sub-headline in a single clean row on medium/large screens */}
+          <p className="font-body-md text-[11px] sm:text-xs md:text-sm text-neutral-600 max-w-3xl md:max-w-none md:whitespace-nowrap leading-relaxed">
             {hero.subHeadline.en}
           </p>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-center gap-2.5 pt-1">
+          <div className="flex items-center justify-center gap-2 pt-0.5">
             <Link
               href="/shop"
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-success-leaf transition-all duration-200 active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-success-leaf transition-all duration-200 active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
+              <span className="material-symbols-outlined text-[15px]">shopping_bag</span>
               <span>Shop All Products</span>
             </Link>
 
-            <a
-              href="#flash-sale"
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-secondary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-wood-brown transition-all duration-200 active:scale-95 cursor-pointer"
+            <Link
+              href="/flash-sale"
+              className="flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-secondary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-wood-brown transition-all duration-200 active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]">local_fire_department</span>
+              <span className="material-symbols-outlined text-[15px]">local_fire_department</span>
               <span>Flash Deals</span>
-            </a>
+            </Link>
           </div>
 
-          {/* Trust Strip */}
-          <div className="flex items-center justify-center gap-2.5 sm:gap-4 pt-2 text-[10.5px] sm:text-xs text-muted-olive font-medium">
+          {/* Compact Trust Strip */}
+          <div className="flex items-center justify-center gap-2 sm:gap-4 pt-1 text-[10px] sm:text-xs text-muted-olive font-medium flex-wrap">
             <span className="inline-flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-success-leaf">check_circle</span>
+              <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-success-leaf">check_circle</span>
               <span>100% Verified Quality</span>
             </span>
             <span className="opacity-40">•</span>
             <span className="inline-flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-success-leaf">local_shipping</span>
+              <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-success-leaf">local_shipping</span>
               <span>Fast Express COD</span>
             </span>
             <span className="opacity-40">•</span>
             <span className="inline-flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-success-leaf">published_with_changes</span>
+              <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-success-leaf">published_with_changes</span>
               <span>7-Day Easy Return</span>
             </span>
           </div>
@@ -133,20 +134,20 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       {/* ========================================================
           2. QUICK CATEGORY TILES (5 IN A ROW ON MD+, AUTO SLIDER ON MOBILE)
           ======================================================== */}
-      <section id="categories" className="py-5 sm:py-7 bg-surface border-b border-border-warm/70">
+      <section id="categories" className="py-4 sm:py-6 bg-surface border-b border-border-warm/70">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-          <div className="flex items-end justify-between mb-3.5 sm:mb-5">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div>
               <span className="text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest block">
                 EXPLORE CATALOG
               </span>
-              <h2 className="font-headline-lg text-base sm:text-xl font-bold text-primary tracking-tight mt-0.5">
+              <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-bold text-primary tracking-tight mt-0.5">
                 Shop by Category
               </h2>
             </div>
             <Link
               href="/shop"
-              className="text-xs font-bold text-primary hover:text-success-leaf transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
               <span>View All</span>
               <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
@@ -278,15 +279,15 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           3. ⚡ FLASH SALE / HOT DEALS (AUTO SLIDER ON MOBILE, 5-GRID ON DESKTOP)
           ======================================================== */}
       {flashSaleProducts.length > 0 && (
-        <section id="flash-sale" className="py-5 sm:py-8 bg-surface-card border-b border-border-warm/70">
+        <section id="flash-sale" className="py-5 sm:py-7 bg-surface-card border-b border-border-warm/70">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 mb-4 sm:mb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5 sm:mb-5">
               <div>
                 <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-secondary uppercase tracking-widest inline-flex items-center gap-1">
                   <span className="material-symbols-outlined text-[14px]">local_fire_department</span>
                   LIMITED TIME CAMPAIGN
                 </span>
-                <h2 className="font-headline-lg text-base sm:text-xl font-extrabold text-primary tracking-tight mt-0.5">
+                <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
                   Flash Sale & Mega Deals
                 </h2>
                 <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
@@ -294,9 +295,16 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </p>
               </div>
 
-              {/* Countdown Timer */}
-              <div className="shrink-0">
+              {/* Right Side: Timer & Desktop View All Button */}
+              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                 <FlashSaleCountdown />
+                <Link
+                  href="/flash-sale"
+                  className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <span>View All</span>
+                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </Link>
               </div>
             </div>
 
@@ -317,7 +325,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 ))}
                 {/* Mobile "See All Flash Deals" Card */}
                 <Link
-                  href="/shop"
+                  href="/flash-sale"
                   className="w-[140px] sm:w-[160px] shrink-0 snap-start rounded-2xl bg-secondary/5 border-2 border-dashed border-secondary/30 p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-secondary/10 transition-colors group cursor-pointer"
                 >
                   <div className="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
@@ -404,15 +412,15 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           5. 🎁 COMBO OFFERS & SAVINGS BUNDLES
           ======================================================== */}
       {comboProducts.length > 0 && (
-        <section id="combo-offers" className="py-5 sm:py-8 bg-surface border-b border-border-warm/70">
+        <section id="combo-offers" className="py-5 sm:py-7 bg-surface border-b border-border-warm/70">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="flex items-end justify-between mb-3.5 sm:mb-5">
+            <div className="flex items-center justify-between mb-3.5 sm:mb-5">
               <div>
                 <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
                   <span className="material-symbols-outlined text-[14px]">redeem</span>
                   VALUE PACKS
                 </span>
-                <h2 className="font-headline-lg text-base sm:text-xl font-extrabold text-primary tracking-tight mt-0.5">
+                <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
                   Combo Offers & Savings Sets
                 </h2>
                 <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
@@ -420,10 +428,10 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </p>
               </div>
               <Link
-                href="/shop?category=combo"
-                className="text-xs font-bold text-primary hover:text-success-leaf transition-colors hidden sm:flex items-center gap-1"
+                href="/combo-offers"
+                className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
-                <span>View All Combos</span>
+                <span>View All</span>
                 <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
               </Link>
             </div>
@@ -445,7 +453,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 ))}
                 {/* Mobile "See All Combos" Card */}
                 <Link
-                  href="/shop?category=combo"
+                  href="/combo-offers"
                   className="w-[140px] sm:w-[160px] shrink-0 snap-start rounded-2xl bg-primary/5 border-2 border-dashed border-primary/30 p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-primary/10 transition-colors group cursor-pointer"
                 >
                   <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
@@ -469,15 +477,15 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           6. 🔥 TRENDING & BEST SELLERS SECTION
           ======================================================== */}
       {trendingProducts.length > 0 && (
-        <section className="py-5 sm:py-8 bg-surface-card border-b border-border-warm/70">
+        <section className="py-5 sm:py-7 bg-surface-card border-b border-border-warm/70">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="flex items-end justify-between mb-3.5 sm:mb-5">
+            <div className="flex items-center justify-between mb-3.5 sm:mb-5">
               <div>
                 <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
                   <span className="material-symbols-outlined text-[14px]">trending_up</span>
                   MOST POPULAR PICKS
                 </span>
-                <h2 className="font-headline-lg text-base sm:text-xl font-extrabold text-primary tracking-tight mt-0.5">
+                <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
                   Trending & Best Sellers
                 </h2>
                 <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
@@ -485,10 +493,10 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </p>
               </div>
               <Link
-                href="/shop?category=trending"
-                className="text-xs font-bold text-primary hover:text-success-leaf transition-colors hidden sm:flex items-center gap-1"
+                href="/trending"
+                className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
-                <span>View Trending</span>
+                <span>View All</span>
                 <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
               </Link>
             </div>
@@ -510,7 +518,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 ))}
                 {/* Mobile "See All Trending" Card */}
                 <Link
-                  href="/shop?category=trending"
+                  href="/trending"
                   className="w-[140px] sm:w-[160px] shrink-0 snap-start rounded-2xl bg-bamboo-tan/10 border-2 border-dashed border-bamboo-tan/40 p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-bamboo-tan/20 transition-colors group cursor-pointer"
                 >
                   <div className="w-9 h-9 rounded-full bg-bamboo-tan text-primary flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
@@ -531,15 +539,15 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       )}
 
       {/* ========================================================
-          7. 🛍️ ALL PRODUCTS CATALOG (CURATED DISPLAY + SEE MORE REDIRECT)
+          7. 🛍️ ALL PRODUCTS CATALOG (OPTIMIZED MOBILE PILLS + GRID)
           ======================================================== */}
-      <section id="all-products" className="py-6 sm:py-9 bg-surface-subtle border-b border-border-warm/70">
+      <section id="all-products" className="py-5 sm:py-8 bg-surface-subtle border-b border-border-warm/70">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-          <div className="text-center max-w-2xl mx-auto mb-4 sm:mb-6">
+          <div className="text-center max-w-2xl mx-auto mb-3.5 sm:mb-5">
             <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest">
               DISCOVER EVERYTHING
             </span>
-            <h2 className="font-headline-lg text-base sm:text-xl font-extrabold text-primary tracking-tight mt-0.5">
+            <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
               Explore All Store Products
             </h2>
             <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
@@ -547,37 +555,39 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             </p>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 mb-5 [scrollbar-width:none]">
-            <button
-              type="button"
-              onClick={() => handleSelectCatalogCategory("all")}
-              className={`px-3 py-1 rounded-full font-label-md text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                catalogCategory === "all"
-                  ? "bg-primary text-on-primary shadow-2xs"
-                  : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
-              }`}
-            >
-              All Items ({products.length})
-            </button>
+          {/* Clean Scrollable Filter Pills Container on Mobile & Desktop */}
+          <div className="w-full overflow-x-auto no-scrollbar scroll-smooth py-1 mb-4 sm:mb-5 px-3 sm:px-4 [scrollbar-width:none]">
+            <div className="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2 px-1 min-w-max mx-auto">
+              <button
+                type="button"
+                onClick={(e) => handleSelectCatalogCategory("all", e)}
+                className={`px-3.5 py-1.5 rounded-full font-label-md text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  catalogCategory === "all"
+                    ? "bg-primary text-on-primary shadow-2xs"
+                    : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
+                }`}
+              >
+                All Items ({products.length})
+              </button>
 
-            {categories.map((cat) => {
-              const isSelected = catalogCategory === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleSelectCatalogCategory(cat.slug)}
-                  className={`px-3 py-1 rounded-full font-label-md text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-primary text-on-primary shadow-2xs"
-                      : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
+              {categories.map((cat) => {
+                const isSelected = catalogCategory === cat.slug;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={(e) => handleSelectCatalogCategory(cat.slug, e)}
+                    className={`px-3.5 py-1.5 rounded-full font-label-md text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-primary text-on-primary shadow-2xs"
+                        : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Catalog Products Grid (Responsive: 2 mobile, 3 sm, 4 md/lg, 5 xl) */}
@@ -588,7 +598,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           </div>
 
           {/* Action Buttons: Simple & Clean Load More + See All */}
-          <div className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             {catalogVisibleCount < filteredCatalogProducts.length && (
               <button
                 type="button"
@@ -627,7 +637,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           8. 4-POINT TRUST & GUARANTEE STRIP
           ======================================================== */}
       {trustBadges && trustBadges.length > 0 && (
-        <section className="w-full bg-surface-card py-6 sm:py-8 border-b border-border-warm/70">
+        <section className="w-full bg-surface-card py-5 sm:py-7 border-b border-border-warm/70">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {trustBadges.map((badge, idx) => {
@@ -664,13 +674,13 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           9. VERIFIED CUSTOMER REVIEWS
           ======================================================== */}
       {reviews && reviews.length > 0 && (
-        <section className="py-8 sm:py-12 bg-surface">
+        <section className="py-7 sm:py-10 bg-surface">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+            <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-7">
               <span className="font-label-md text-[10px] sm:text-xs font-bold text-bamboo-tan uppercase tracking-widest">
                 VERIFIED COMMUNITY FEEDBACK
               </span>
-              <h2 className="font-headline-lg text-lg sm:text-2xl font-extrabold text-primary tracking-tight mt-0.5">
+              <h2 className="font-headline-lg text-base sm:text-xl font-extrabold text-primary tracking-tight mt-0.5">
                 What Our Customers Say
               </h2>
             </div>
