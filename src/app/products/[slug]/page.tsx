@@ -23,13 +23,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   return {
     title: `${product.name} | ৳${product.price} - SimpleGrove`,
-    description: product.description || product.shortDescriptionBn || product.name,
+    description: product.description || product.shortDescription || product.name,
     alternates: {
       canonical: `/products/${product.slug}`,
     },
     openGraph: {
       title: product.name,
-      description: product.description || product.shortDescriptionBn || product.name,
+      description: product.description || product.shortDescription || product.name,
       images: product.images.map((img) => ({
         url: img.url,
         alt: img.alt,
@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             href={`/shop?category=${product.categorySlug}`}
             className="hover:text-primary transition-colors"
           >
-            {product.categoryName || product.categoryNameBn || "Category"}
+            {product.categoryName || "Category"}
           </Link>
           <span className="opacity-50">/</span>
           <span className="text-on-surface font-semibold truncate">

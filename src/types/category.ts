@@ -2,9 +2,7 @@ export interface SubCategory {
   id: string;
   slug: string;
   name: string;
-  nameBn?: string;
   description?: string;
-  descriptionBn?: string;
   itemCount?: number;
   status?: "active" | "upcoming";
 }
@@ -13,9 +11,7 @@ export interface Category {
   id: string;
   slug: string;
   name: string;
-  nameBn?: string;
   description?: string;
-  descriptionBn?: string;
   imageUrl: string;
   icon?: string;
   itemCount: number;
@@ -24,4 +20,3 @@ export interface Category {
   status: "active" | "upcoming";
   subcategories: SubCategory[];
 }
-

@@ -217,7 +217,7 @@ export function ShopCatalogClient({
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
           (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
-          (p.descriptionBn && p.descriptionBn.toLowerCase().includes(q))
+          (p.description && p.description.toLowerCase().includes(q))
       );
     }
 

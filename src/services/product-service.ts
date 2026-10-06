@@ -14,7 +14,7 @@ let cachedAllProducts: Product[] = [...fallbackProducts];
 let cachedCategories: Category[] = [...fallbackCategories];
 
 // Format database row to Product interface
-function mapDbRowToProduct(row: any, images: any[] = []): Product {
+function mapDbRowToProduct(row: any, images: any[] = [], variants: any[] = []): Product {
   const productImages = images && images.length > 0
     ? images.map((img: any) => ({
         id: img.id,
@@ -31,38 +31,78 @@ function mapDbRowToProduct(row: any, images: any[] = []): Product {
         },
       ];
 
+  const regularPrice = Number(row.regular_price ?? row.price ?? 0);
+  const salePrice = row.sale_price ? Number(row.sale_price) : undefined;
+  const activePrice = salePrice && salePrice > 0 && salePrice < regularPrice ? salePrice : regularPrice;
+  const compareAtPrice = salePrice && salePrice > 0 && salePrice < regularPrice ? regularPrice : (row.compare_at_price ? Number(row.compare_at_price) : undefined);
+
+  const productVariants = variants && variants.length > 0
+    ? variants.map((v: any) => ({
+        id: v.id,
+        productId: v.product_id || row.id,
+        sku: v.sku,
+        name: v.name,
+        // If variant regularPrice is not specified, inherit the main product price
+        regularPrice: v.regular_price ? Number(v.regular_price) : regularPrice,
+        salePrice: v.sale_price ? Number(v.sale_price) : salePrice,
+        stockQuantity: Number(v.stock_quantity) || 0,
+        imageUrl: v.image_url || undefined,
+        options: v.options || {},
+        isActive: v.is_active !== false,
+      }))
+    : [];
+
   return {
     id: row.id,
     slug: row.slug,
     sku: row.sku,
     name: row.name,
-    categorySlug: row.category_slug,
-    categoryName: row.category_name || row.category_name_bn || "Category",
-    subCategorySlug: row.subcategory_slug || row.sub_category_slug || undefined,
-    subCategoryName: row.subcategory_name || row.sub_category_name || row.subcategory_name_bn || undefined,
-    shortDescription: row.short_description || row.short_description_bn || "",
-    description: row.description || row.description_bn || "",
-    careGuide: row.care_guide || row.care_guide_bn || "",
-    price: Number(row.price),
-    compareAtPrice: row.compare_at_price ? Number(row.compare_at_price) : undefined,
+    categoryId: row.category_id || undefined,
+    categorySlug: row.category?.slug || row.category_slug || "baby-care",
+    categoryName: row.category?.name || row.category_name || "Category",
+    subcategoryId: row.subcategory_id || undefined,
+    subCategorySlug: row.subcategory?.slug || row.subcategory_slug || row.sub_category_slug || undefined,
+    subCategoryName: row.subcategory?.name || row.subcategory_name || row.sub_category_name || undefined,
+    shortDescription: row.short_description || "",
+    description: row.description || "",
+    careGuide: row.care_guide || "",
+    regularPrice,
+    salePrice,
+    price: activePrice,
+    compareAtPrice,
+    flashSalePrice: row.flash_sale_price ? Number(row.flash_sale_price) : undefined,
+    clearancePrice: row.clearance_price ? Number(row.clearance_price) : undefined,
     discountBadge: row.discount_badge || undefined,
+    flashSaleEndsAt: row.flash_sale_ends_at || undefined,
     rating: row.rating ? Number(row.rating) : 5.0,
     reviewCount: row.review_count ? Number(row.review_count) : 0,
+    isActive: row.is_active !== false,
     inStock: row.in_stock !== false,
     stockQuantity: row.stock_quantity ? Number(row.stock_quantity) : 0,
-    bambooVariety: row.bamboo_variety || "Food Grade",
+    hasVariants: !!row.has_variants,
+    options: row.options || [],
+    variants: productVariants,
     isFeatured: !!row.is_featured,
     isBestSeller: !!row.is_best_seller,
+    isFlashSale: !!row.is_flash_sale,
+    isCombo: !!row.is_combo,
+    isClearance: !!row.is_clearance,
+    isAffiliate: !!row.is_affiliate,
+    affiliateUrl: row.affiliate_url || undefined,
+    affiliatePartner: row.affiliate_partner || undefined,
+    affiliateButtonText: row.affiliate_button_text || undefined,
     dimensions: row.dimensions || undefined,
     material: row.material || undefined,
     holderType: row.holder_type || undefined,
     images: productImages,
-    features: row.features || row.features_bn || [
-      "100% Premium & Safe Material",
-      "High Quality Finishing & Long-lasting Durability",
-      "BPA-Free & Certified Food-Safe",
-    ],
-    specifications: row.specifications || [],
+    features: row.features && Array.isArray(row.features) && row.features.length > 0
+      ? row.features
+      : [
+          "100% Premium & Safe Material",
+          "High Quality Finishing & Long-lasting Durability",
+          "BPA-Free & Certified Food-Safe",
+        ],
+    specifications: row.specifications && Array.isArray(row.specifications) ? row.specifications : [],
     reviews: [],
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: row.updated_at || new Date().toISOString(),
@@ -76,14 +116,18 @@ export const productService = {
   async getAllProducts(filters?: {
     category?: string;
     subCategory?: string;
-    bambooVariety?: string;
     minPrice?: number;
     maxPrice?: number;
     inStockOnly?: boolean;
+    includeInactive?: boolean;
     sort?: string;
     search?: string;
   }): Promise<Product[]> {
     let list = [...(cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts)];
+
+    if (!filters?.includeInactive) {
+      list = list.filter((p) => p.isActive !== false);
+    }
 
     if (filters?.category && filters.category !== "all") {
       list = list.filter(
@@ -137,7 +181,7 @@ export const productService = {
    */
   async getFeaturedProducts(): Promise<Product[]> {
     const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
-    return list.filter((p) => p.isFeatured);
+    return list.filter((p) => p.isActive !== false && p.isFeatured);
   },
 
   /**
@@ -166,7 +210,7 @@ export const productService = {
   async getRelatedProducts(categorySlug: string, currentProductId: string): Promise<Product[]> {
     const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
     return list
-      .filter((p) => p.categorySlug === categorySlug && p.id !== currentProductId)
+      .filter((p) => p.isActive !== false && p.categorySlug === categorySlug && p.id !== currentProductId)
       .slice(0, 5);
   },
 
@@ -189,23 +233,44 @@ export const productService = {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "") + `-${Date.now().toString().slice(-4)}`;
 
+    const regularPrice = Number(newProd.regularPrice || newProd.price || 990);
+    const salePrice = newProd.salePrice ? Number(newProd.salePrice) : null;
+
     const productRecord = {
       id,
       slug,
       sku: newProd.sku || `SG-${Math.floor(1000 + Math.random() * 9000)}`,
-      name: newProd.name || "SimpleGrove Artisanal Craft",
-      name_bn: newProd.nameBn || newProd.name || "SimpleGrove Product",
-      category_slug: newProd.categorySlug || "baby-care",
-      category_name_bn: newProd.categoryNameBn || newProd.categoryName || "Baby Care & Feeding",
-      short_description_bn: newProd.shortDescriptionBn || "",
-      description_bn: newProd.descriptionBn || "",
-      price: Number(newProd.price) || 990,
-      compare_at_price: Number(newProd.compareAtPrice) || null,
+      name: newProd.name || "SimpleGrove Premium Product",
+      category_id: newProd.categoryId || null,
+      subcategory_id: newProd.subcategoryId || null,
+      short_description: newProd.shortDescription || "",
+      description: newProd.description || "",
+      care_guide: newProd.careGuide || "",
+      regular_price: regularPrice,
+      sale_price: salePrice,
+      flash_sale_price: newProd.flashSalePrice ? Number(newProd.flashSalePrice) : null,
+      flash_sale_ends_at: newProd.flashSaleEndsAt || null,
+      clearance_price: newProd.clearancePrice ? Number(newProd.clearancePrice) : null,
+      discount_badge: newProd.discountBadge || null,
+      is_active: newProd.isActive !== false,
       in_stock: newProd.inStock !== false,
       stock_quantity: Number(newProd.stockQuantity) || 15,
-      bamboo_variety: newProd.bambooVariety || "Food Grade Silicone",
+      has_variants: !!newProd.hasVariants,
+      options: newProd.options || [],
       is_featured: !!newProd.isFeatured,
       is_best_seller: !!newProd.isBestSeller,
+      is_flash_sale: !!newProd.isFlashSale,
+      is_combo: !!newProd.isCombo,
+      is_clearance: !!newProd.isClearance,
+      is_affiliate: !!newProd.isAffiliate,
+      affiliate_url: newProd.affiliateUrl || null,
+      affiliate_partner: newProd.affiliatePartner || null,
+      affiliate_button_text: newProd.affiliateButtonText || null,
+      dimensions: newProd.dimensions || null,
+      material: newProd.material || null,
+      holder_type: newProd.holderType || null,
+      features: newProd.features || [],
+      specifications: newProd.specifications || [],
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -213,23 +278,47 @@ export const productService = {
     if (isDbConfigured()) {
       try {
         const { error } = await supabaseServer.from("products").insert(productRecord);
-        if (!error && newProd.images && newProd.images.length > 0) {
-          const imageRecords = newProd.images.map((img, idx) => ({
-            id: `img-${id}-${idx}`,
-            product_id: id,
-            url: img.url,
-            alt: img.alt || newProd.name || "Product Image",
-            is_primary: idx === 0,
-            sort_order: idx,
-          }));
-          await supabaseServer.from("product_images").insert(imageRecords);
+        if (!error) {
+          if (newProd.images && newProd.images.length > 0) {
+            const imageRecords = newProd.images.map((img, idx) => ({
+              id: `img-${id}-${idx}`,
+              product_id: id,
+              url: img.url,
+              alt: img.alt || newProd.name || "Product Image",
+              is_primary: idx === 0,
+              sort_order: idx,
+            }));
+            await supabaseServer.from("product_images").insert(imageRecords);
+          }
+
+          if (newProd.hasVariants && newProd.variants && newProd.variants.length > 0) {
+            const variantRecords = newProd.variants.map((v, idx) => ({
+              id: v.id || `var-${id}-${idx}`,
+              product_id: id,
+              sku: v.sku || `${productRecord.sku}-${idx + 1}`,
+              name: v.name,
+              regular_price: v.regularPrice ? Number(v.regularPrice) : regularPrice,
+              sale_price: v.salePrice ? Number(v.salePrice) : salePrice,
+              stock_quantity: Number(v.stockQuantity) || 0,
+              image_url: v.imageUrl || null,
+              options: v.options || {},
+              is_active: v.isActive !== false,
+            }));
+            await supabaseServer.from("product_variants").insert(variantRecords);
+          }
         }
       } catch (err) {
         console.error("Database product insertion failed:", err);
       }
     }
 
-    return mapDbRowToProduct(productRecord, newProd.images || []);
+    const createdProduct = mapDbRowToProduct(productRecord, newProd.images || [], newProd.variants || []);
+    if (!cachedAllProducts) {
+      cachedAllProducts = [...fallbackProducts];
+    }
+    cachedAllProducts.unshift(createdProduct);
+
+    return createdProduct;
   },
 
   /**
@@ -239,23 +328,66 @@ export const productService = {
     if (isDbConfigured()) {
       try {
         const dbUpdates: any = { updated_at: new Date().toISOString() };
-        if (updates.name) dbUpdates.name = updates.name;
-        if (updates.nameBn) dbUpdates.name_bn = updates.nameBn;
-        if (updates.price !== undefined) dbUpdates.price = updates.price;
-        if (updates.compareAtPrice !== undefined) dbUpdates.compare_at_price = updates.compareAtPrice;
-        if (updates.stockQuantity !== undefined) dbUpdates.stock_quantity = updates.stockQuantity;
+        if (updates.name !== undefined) dbUpdates.name = updates.name;
+        if (updates.categoryId !== undefined) dbUpdates.category_id = updates.categoryId;
+        if (updates.subcategoryId !== undefined) dbUpdates.subcategory_id = updates.subcategoryId;
+        if (updates.regularPrice !== undefined) dbUpdates.regular_price = Number(updates.regularPrice);
+        if (updates.salePrice !== undefined) dbUpdates.sale_price = updates.salePrice ? Number(updates.salePrice) : null;
+        if (updates.flashSalePrice !== undefined) dbUpdates.flash_sale_price = updates.flashSalePrice ? Number(updates.flashSalePrice) : null;
+        if (updates.flashSaleEndsAt !== undefined) dbUpdates.flash_sale_ends_at = updates.flashSaleEndsAt;
+        if (updates.clearancePrice !== undefined) dbUpdates.clearance_price = updates.clearancePrice ? Number(updates.clearancePrice) : null;
+        if (updates.discountBadge !== undefined) dbUpdates.discount_badge = updates.discountBadge;
+        if (updates.stockQuantity !== undefined) dbUpdates.stock_quantity = Number(updates.stockQuantity);
         if (updates.inStock !== undefined) dbUpdates.in_stock = updates.inStock;
+        if (updates.isActive !== undefined) dbUpdates.is_active = updates.isActive;
+        if (updates.hasVariants !== undefined) dbUpdates.has_variants = updates.hasVariants;
+        if (updates.options !== undefined) dbUpdates.options = updates.options;
         if (updates.isFeatured !== undefined) dbUpdates.is_featured = updates.isFeatured;
+        if (updates.isBestSeller !== undefined) dbUpdates.is_best_seller = updates.isBestSeller;
+        if (updates.isFlashSale !== undefined) dbUpdates.is_flash_sale = updates.isFlashSale;
+        if (updates.isCombo !== undefined) dbUpdates.is_combo = updates.isCombo;
+        if (updates.isClearance !== undefined) dbUpdates.is_clearance = updates.isClearance;
+        if (updates.features !== undefined) dbUpdates.features = updates.features;
+        if (updates.specifications !== undefined) dbUpdates.specifications = updates.specifications;
+        if (updates.description !== undefined) dbUpdates.description = updates.description;
+        if (updates.careGuide !== undefined) dbUpdates.care_guide = updates.careGuide;
+        if (updates.material !== undefined) dbUpdates.material = updates.material;
+        if (updates.dimensions !== undefined) dbUpdates.dimensions = updates.dimensions;
 
         const { data, error } = await supabaseServer
           .from("products")
           .update(dbUpdates)
           .eq("id", id)
-          .select("*, product_images(*)")
+          .select("*, product_images(*), product_variants(*)")
           .single();
 
         if (!error && data) {
-          return mapDbRowToProduct(data, data.product_images);
+          // Sync variants if updated
+          if (updates.hasVariants !== undefined && updates.variants) {
+            await supabaseServer.from("product_variants").delete().eq("product_id", id);
+            if (updates.variants.length > 0) {
+              const variantRecords = updates.variants.map((v, idx) => ({
+                id: v.id || `var-${id}-${idx}`,
+                product_id: id,
+                sku: v.sku || `${data.sku}-${idx + 1}`,
+                name: v.name,
+                regular_price: v.regularPrice ? Number(v.regularPrice) : Number(data.regular_price),
+                sale_price: v.salePrice ? Number(v.salePrice) : data.sale_price ? Number(data.sale_price) : null,
+                stock_quantity: Number(v.stockQuantity) || 0,
+                image_url: v.imageUrl || null,
+                options: v.options || {},
+                is_active: v.isActive !== false,
+              }));
+              await supabaseServer.from("product_variants").insert(variantRecords);
+            }
+          }
+
+          const updatedProd = mapDbRowToProduct(data, data.product_images, data.product_variants);
+          if (cachedAllProducts) {
+            const idx = cachedAllProducts.findIndex((p) => p.id === id);
+            if (idx !== -1) cachedAllProducts[idx] = updatedProd;
+          }
+          return updatedProd;
         }
       } catch (err) {
         console.error("Database update failed in updateProduct:", err);
@@ -307,9 +439,7 @@ export const productService = {
       id,
       slug,
       name: newCat.name || "New Category",
-      nameBn: newCat.nameBn || newCat.name || "New Category",
       description: newCat.description || "",
-      descriptionBn: newCat.descriptionBn || newCat.description || "",
       imageUrl: newCat.imageUrl || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80",
       icon: newCat.icon || "category",
       itemCount: newCat.itemCount || 0,

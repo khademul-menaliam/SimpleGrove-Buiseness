@@ -40,10 +40,9 @@ export function ProductJsonLd({ product }: { product: Product }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.nameBn,
-    alternateName: product.name,
+    name: product.name,
     image: product.images.map((img) => img.url),
-    description: product.shortDescriptionBn || product.descriptionBn,
+    description: product.shortDescription || product.description,
     sku: product.sku,
     brand: {
       "@type": "Brand",

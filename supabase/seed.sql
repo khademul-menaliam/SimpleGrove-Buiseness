@@ -1,25 +1,179 @@
--- ================================================================
--- SIMPLEGROVE - SUPABASE POSTGRESQL PRODUCTION SEED DATA
--- Run in Supabase SQL Editor after supabase/schema.sql
--- ================================================================
+-- ==============================================================================
+-- SIMPLEGROVE E-COMMERCE PRODUCTION SEED DATA
+-- Fully Normalized, English-Only, Simplified Pricing
+-- Execute in Supabase SQL Editor AFTER running supabase/schema.sql
+-- ==============================================================================
 
--- 1. Categories
-INSERT INTO public.categories (id, slug, name, name_bn, description_bn, image_url, item_count, featured) VALUES
-('a0000000-0000-0000-0000-000000000001', 'baby-care', 'Baby Care & Feeding', 'বেবি কেয়ার ও ফিডিং', 'শিশুর পুষ্টি ও নিরাপদের জন্য ১০০% ফুড-গ্রেড ও বিপিএ-মুক্ত পণ্য।', 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80', 6, true),
-('a0000000-0000-0000-0000-000000000002', 'drinkware', 'Hydration & Drinkware', 'প্রিমিয়াম ওয়াটার বোতল', 'স্বাস্থ্যসম্মত থার্মাল বোরোসিলিকেট বোতল ও ট্র্যাভেল মগ।', 'https://images.unsplash.com/photo-1570784332176-fdd73da66f03?auto=format&fit=crop&w=800&q=80', 5, true),
-('a0000000-0000-0000-0000-000000000003', 'trending', 'Smart Lifestyle Gadgets', 'স্মার্ট লাইফস্টাইল গ্যাজেট', 'দৈনন্দিন জীবনকে সহজ করার উদ্ভাবনী অর্গানাইজার ও গ্যাজেট।', 'https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80', 4, true)
+-- 1. CATEGORIES SEED DATA
+INSERT INTO public.categories (id, slug, name, description, image_url, icon, is_parent, sort_order, is_active) VALUES
+('a0000000-0000-0000-0000-000000000001', 'baby-care', 'Baby Care & Feeding', '100% Food-grade safe, BPA-free baby essentials and feeding accessories.', 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80', 'child_care', true, 1, true),
+('a0000000-0000-0000-0000-000000000002', 'drinkware', 'Hydration & Drinkware', 'Eco-friendly borosilicate thermal tumblers, glass bottles, and travel mugs.', 'https://images.unsplash.com/photo-1570784332176-fdd73da66f03?auto=format&fit=crop&w=800&q=80', 'water_bottle', true, 2, true),
+('a0000000-0000-0000-0000-000000000003', 'smart-living', 'Smart Lifestyle Gadgets', 'Modern ergonomic home essentials, kitchen organizers, and smart accessories.', 'https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80', 'home_iot_device', true, 3, true)
 ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name;
 
--- 2. Products
-INSERT INTO public.products (id, slug, sku, name, name_bn, category_id, category_slug, category_name_bn, short_description_bn, description_bn, price, compare_at_price, discount_badge, rating, review_count, in_stock, stock_quantity, bamboo_variety, is_featured, is_best_seller) VALUES
-('b0000000-0000-0000-0000-000000000001', 'anti-colic-thermal-glass-baby-bottle', 'BC-101', 'Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)', 'অ্যান্টি-কোলিক থার্মাল গ্লাস বেবি ফিডিং বোতল (২৪০ মিলি)', 'a0000000-0000-0000-0000-000000000001', 'baby-care', 'বেবি কেয়ার ও ফিডিং', '১০০% বিপিএ-মুক্ত ও থার্মাল-রেজিস্ট্যান্ট বোরোসিলিকেট গ্লাস। অ্যান্টি-কোলিক সিলিকন নিপল ও সহজ স্টেরিলাইজেশন।', 'শিশুর নিরাপদ পুষ্টি ও স্বাস্থ্য নিশ্চিত করতে প্রিমিয়াম বোরোসিলিকেট গ্লাসে তৈরি এই অ্যান্টি-কোলিক ফিডিং বোতল। এটি অতিরিক্ত তাপ ও ঠান্ডা উভয়ই সহ্য করতে পারে এবং ফুটন্ত পানিতে সহজেই জীবাণুমুক্ত করা যায়।', 1250.00, 1650.00, 'ছাড় ৳৪০০!', 4.90, 38, true, 45, 'মেডিকেল গ্রেড গ্লাস ও সিলিকন', true, true),
-('b0000000-0000-0000-0000-000000000002', 'ergonomic-suction-baby-bowl-spoon', 'BC-102', 'Ergonomic Suction Baby Feeding Bowl with Spoon', 'অ্যান্টি-স্লিপ সাকশন বেবি ফিডিং বাটি ও নরম সিলিকন চামচ', 'a0000000-0000-0000-0000-000000000001', 'baby-care', 'বেবি কেয়ার ও ফিডিং', 'উচ্চমানের ফুড-গ্রেড সিলিকন তৈরি শক্তিশালী সাকশন বেস যা বাটি উল্টে ফেলা রোধ করে।', 'শিশুকে নিজে নিজে খাওয়ার অভ্যাস গড়ে তুলতে এই বিশেষ অ্যান্টি-স্লিপ সাকশন বাটি অত্যন্ত কার্যকরী। এর নিচের শক্তিশালী সাকশন গ্রিপ খাবার টেবিল বা হাই-চেয়ারে শক্তভাবে আটকে থাকে।', 890.00, 1150.00, 'ছাড় ৳২৬০!', 4.85, 24, true, 30, '১০০% ফুড-গ্রেড সিলিকন', true, true),
-('b0000000-0000-0000-0000-000000000003', 'borosilicate-glass-tumbler-bamboo-lid', 'DW-201', 'Insulated Borosilicate Tumbler with Bamboo Lid & Straw (500ml)', 'ব্যাম্বু ঢাকনা ও স্ট্র সহ গ্লাস টাম্বলার (৫০০ মিলি)', 'a0000000-0000-0000-0000-000000000002', 'drinkware', 'প্রিমিয়াম ওয়াটার বোতল', 'তাপরোধী বোরোসিলিকেট গ্লাস, পরিবেশবান্ধব বাঁশের ঢাকনা ও পুনঃব্যবহারযোগ্য সিলিকন স্ট্র।', 'স্মার্ট লাইফস্টাইলের জন্য আধুনিক ও নান্দনিক কাঁচের টাম্বলার। স্মুদি, কফি, জুস বা ডিটক্স ওয়াটারের জন্য আদর্শ সঙ্গী।', 790.00, 990.00, 'ছাড় ৳২০০!', 4.90, 42, true, 50, 'বোরোসিলিকেট ও প্রাকৃতিক বাঁশ', true, true)
+-- 2. SUBCATEGORIES SEED DATA
+INSERT INTO public.categories (id, slug, name, description, parent_id, is_parent, sort_order, is_active) VALUES
+('a0000000-0000-0000-0000-000000000011', 'feeding-bottles', 'Feeding Bottles', 'Anti-colic and thermal glass feeding bottles.', 'a0000000-0000-0000-0000-000000000001', false, 1, true),
+('a0000000-0000-0000-0000-000000000012', 'bowls-spoons', 'Bowls & Cutlery', 'Ergonomic suction bowls and soft silicone baby spoons.', 'a0000000-0000-0000-0000-000000000001', false, 2, true),
+('a0000000-0000-0000-0000-000000000021', 'tumblers', 'Glass Tumblers', 'Double-wall insulated glass tumblers with bamboo lids.', 'a0000000-0000-0000-0000-000000000002', false, 1, true)
 ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name;
 
--- 3. Product Images
+-- 3. PRODUCTS SEED DATA (Clean & Simplified Pricing)
+INSERT INTO public.products (
+    id, slug, sku, name, category_id, subcategory_id,
+    regular_price, sale_price, stock_quantity, in_stock, is_active,
+    has_variants, is_featured, is_best_seller, is_flash_sale, is_combo, is_clearance,
+    short_description, description, care_guide, material, dimensions,
+    features, specifications, rating, review_count
+) VALUES
+(
+    'b0000000-0000-0000-0000-000000000001',
+    'anti-colic-thermal-glass-baby-bottle',
+    'SG-BC-101',
+    'Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)',
+    'a0000000-0000-0000-0000-000000000001',
+    'a0000000-0000-0000-0000-000000000011',
+    1650.00,
+    1250.00,
+    45,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    '100% BPA-free borosilicate thermal glass bottle with anti-colic silicone nipple.',
+    'Engineered for maximum baby comfort and safety. Made from high-grade borosilicate glass that resists sudden thermal shocks from freezing to boiling temperatures. Easily sterilizable.',
+    'Boil in hot water for 3-5 minutes or wash with warm soapy water using a bottle brush.',
+    'Borosilicate Glass & Medical Grade Silicone',
+    '6.5 x 18 cm (240ml)',
+    '["100% BPA-Free & Non-Toxic", "Anti-Colic Air Valve System", "Thermal Shock Resistant (-20°C to 150°C)", "Wide Neck for Easy Cleaning"]'::jsonb,
+    '[{"label": "Capacity", "value": "240ml / 8oz"}, {"label": "Nipple Flow", "value": "Medium (3m+)"}, {"label": "Sterilization", "value": "Boiling / UV Safe"}]'::jsonb,
+    4.90,
+    38
+),
+(
+    'b0000000-0000-0000-0000-000000000002',
+    'ergonomic-suction-baby-bowl-spoon',
+    'SG-BC-102',
+    'Ergonomic Suction Baby Feeding Bowl with Soft Spoon Set',
+    'a0000000-0000-0000-0000-000000000001',
+    'a0000000-0000-0000-0000-000000000012',
+    1150.00,
+    890.00,
+    30,
+    true,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false,
+    false,
+    'Food-grade silicone suction bowl with strong table grip to prevent messy spills.',
+    'Helps your baby transition to independent self-feeding. The powerful suction base secures firmly to high chairs and flat surfaces. Comes with a soft gum-friendly silicone spoon.',
+    'Dishwasher safe on top rack or hand wash with mild baby-safe soap.',
+    '100% Food-Grade Platinum Silicone',
+    '12 x 8.5 cm',
+    '["Powerful Non-Slip Suction Base", "Soft Gum-Friendly Spoon Tip", "Microwave & Dishwasher Safe", "BPA, PVC & Phthalate Free"]'::jsonb,
+    '[{"label": "Age Group", "value": "6 Months+"}, {"label": "Temperature Range", "value": "-40°C to 220°C"}]'::jsonb,
+    4.85,
+    24
+),
+(
+    'b0000000-0000-0000-0000-000000000003',
+    'insulated-borosilicate-tumbler-bamboo-lid',
+    'SG-DW-201',
+    'Insulated Borosilicate Glass Tumbler with Bamboo Lid & Straw (500ml)',
+    'a0000000-0000-0000-0000-000000000002',
+    'a0000000-0000-0000-0000-000000000021',
+    990.00,
+    790.00,
+    50,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    'Eco-friendly thermal borosilicate glass tumbler with natural bamboo lid and reusable straw.',
+    'A sleek and stylish beverage companion for iced coffee, smoothies, detox water, and fresh juices. Features a silicone sealing ring for leak prevention.',
+    'Hand wash the bamboo lid and dry thoroughly. Glass tumbler and straw are dishwasher safe.',
+    'Borosilicate Glass, Natural Bamboo & Silicone',
+    '7.5 x 16.5 cm (500ml)',
+    '["Eco-Friendly Natural Bamboo Lid", "Double Wall Thermal Insulation", "Includes Reusable Silicone Straw", "Odor & Stain Resistant Glass"]'::jsonb,
+    '[{"label": "Volume", "value": "500ml / 17oz"}, {"label": "Lid Type", "value": "Bamboo with Silicone Seal"}]'::jsonb,
+    4.92,
+    42
+)
+ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name;
+
+-- 4. PRODUCT VARIANTS SEED DATA (Size & Color Combinations)
+INSERT INTO public.product_variants (id, product_id, sku, name, regular_price, sale_price, stock_quantity, image_url, options, is_active) VALUES
+(
+    'v0000000-0000-0000-0000-000000000001',
+    'b0000000-0000-0000-0000-000000000001',
+    'SG-BC-101-PINK-240ML',
+    'Pastel Pink / 240ml',
+    1650.00,
+    1250.00,
+    20,
+    'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80',
+    '{"Color": "Pastel Pink", "Size": "240ml"}'::jsonb,
+    true
+),
+(
+    'v0000000-0000-0000-0000-000000000002',
+    'b0000000-0000-0000-0000-000000000001',
+    'SG-BC-101-MINT-240ML',
+    'Mint Green / 240ml',
+    1650.00,
+    1250.00,
+    25,
+    'https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80',
+    '{"Color": "Mint Green", "Size": "240ml"}'::jsonb,
+    true
+),
+(
+    'v0000000-0000-0000-0000-000000000003',
+    'b0000000-0000-0000-0000-000000000003',
+    'SG-DW-201-CLEAR-500ML',
+    'Crystal Clear / 500ml',
+    990.00,
+    790.00,
+    30,
+    'https://images.unsplash.com/photo-1570784332176-fdd73da66f03?auto=format&fit=crop&w=800&q=80',
+    '{"Color": "Crystal Clear", "Size": "500ml"}'::jsonb,
+    true
+),
+(
+    'v0000000-0000-0000-0000-000000000004',
+    'b0000000-0000-0000-0000-000000000003',
+    'SG-DW-201-AMBER-500ML',
+    'Warm Amber / 500ml',
+    990.00,
+    790.00,
+    20,
+    'https://images.unsplash.com/photo-1570784332176-fdd73da66f03?auto=format&fit=crop&w=800&q=80',
+    '{"Color": "Warm Amber", "Size": "500ml"}'::jsonb,
+    true
+)
+ON CONFLICT (sku) DO UPDATE SET name = EXCLUDED.name;
+
+-- 5. PRODUCT GALLERY IMAGES SEED DATA
 INSERT INTO public.product_images (id, product_id, url, alt, sort_order, is_primary) VALUES
-('c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80', 'থার্মাল গ্লাস বেবি ফিডিং বোতল', 0, true),
-('c0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80', 'সিলিকন বেবি ফিডিং বাটি ও চামচ', 0, true),
-('c0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000003', 'https://images.unsplash.com/photo-1570784332176-fdd73da66f03?auto=format&fit=crop&w=800&q=80', 'গ্লাস টাম্বলার বাঁশের ঢাকনা সহ', 0, true)
+('c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80', 'Anti-Colic Thermal Glass Baby Feeding Bottle', 0, true),
+('c0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80', 'Ergonomic Suction Baby Feeding Bowl with Spoon', 0, true),
+('c0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000003', 'https://images.unsplash.com/photo-1570784332176-fdd73da66f03?auto=format&fit=crop&w=800&q=80', 'Insulated Borosilicate Glass Tumbler with Bamboo Lid', 0, true)
 ON CONFLICT (id) DO UPDATE SET url = EXCLUDED.url;
+
+-- 6. PRODUCT REVIEWS SEED DATA
+INSERT INTO public.product_reviews (id, product_id, author_name, author_location, rating, comment, is_verified_purchase, status) VALUES
+('r0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Tania Ahmed', 'Dhaka, Bangladesh', 5, 'Exceptional quality feeding bottle. The borosilicate glass is durable and thermal resistant. Highly recommend for new mothers.', true, 'approved'),
+('r0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'Sadia Rahman', 'Chittagong, Bangladesh', 5, 'The suction base is very strong and my baby can no longer toss the bowl around. The silicone spoon is very soft on baby gums.', true, 'approved'),
+('r0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000003', 'Farhan Kabir', 'Sylhet, Bangladesh', 5, 'Super aesthetic tumbler! Keeps cold drinks fresh for hours and the bamboo lid looks premium.', true, 'approved')
+ON CONFLICT (id) DO UPDATE SET comment = EXCLUDED.comment;

@@ -229,7 +229,7 @@ export const orderService = {
       const foundProduct = allProducts.find((p) => p.id === item.productId);
       const price = foundProduct ? foundProduct.price : 990;
       const productName = foundProduct ? foundProduct.name : "SimpleGrove Premium Product";
-      const productNameBn = foundProduct ? foundProduct.nameBn : "SimpleGrove Premium Product";
+      const productNameBn = productName;
       const productImage = foundProduct?.images[0]?.url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80";
 
       return {

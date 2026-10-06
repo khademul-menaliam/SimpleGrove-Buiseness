@@ -12,6 +12,24 @@ export interface ProductSpecification {
   value: string;
 }
 
+export interface ProductOption {
+  name: string;      // e.g. "Color", "Size"
+  values: string[];  // e.g. ["Pastel Pink", "Mint Green", "Ocean Blue"]
+}
+
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  sku: string;
+  name: string;      // e.g. "Pastel Pink / 500ml" or "Red / XL"
+  regularPrice?: number; // Variant MRP. If undefined, inherits parent product's regularPrice
+  salePrice?: number;    // Variant Sale Price. If undefined, inherits parent product's salePrice
+  stockQuantity: number;
+  imageUrl?: string;
+  options?: Record<string, string>; // e.g. { "Color": "Red", "Size": "XL" }
+  isActive?: boolean;
+}
+
 export interface ProductReview {
   id: string;
   author: string;
@@ -27,51 +45,58 @@ export interface Product {
   slug: string;
   sku: string;
   name: string;
-  nameBn?: string;
+  categoryId?: string;
   categorySlug: string;
   categoryName?: string;
-  categoryNameBn?: string;
+  subcategoryId?: string;
   subCategorySlug?: string;
   subCategoryName?: string;
-  subCategoryNameBn?: string;
   shortDescription?: string;
-  shortDescriptionBn?: string;
   description?: string;
-  descriptionBn?: string;
   careGuide?: string;
-  careGuideBn?: string;
 
-  // --- MULTI-TIER PRICING ARCHITECTURE ---
-  price: number;              // Active default selling price (fallback)
-  regularPrice?: number;      // Regular MRP / Box MSRP Price (e.g. ৳ 2,000)
-  salePrice?: number;         // Everyday Store Offer Price (e.g. ৳ 1,650)
-  flashSalePrice?: number;    // Limited-Time Flash Sale Price (e.g. ৳ 1,350)
-  clearancePrice?: number;    // Final Stock Clearance Price (e.g. ৳ 999)
-  compareAtPrice?: number;    // Strike-through original price
-  discountBadge?: string;     // Custom override badge (e.g. "HOT DEAL")
-  flashSaleEndsAt?: string;   // ISO timestamp for automated expiry
+  // --- CLEAN & SIMPLIFIED PRICING ---
+  regularPrice?: number;       // Base MRP (e.g. ৳ 1,250)
+  salePrice?: number;          // Everyday Store Offer Price (e.g. ৳ 990). If omitted, regularPrice is used.
+  price: number;               // Active computed selling price
+  compareAtPrice?: number;     // Strike-through original price (points to regularPrice when sale is active)
+  flashSalePrice?: number;     // Limited-Time Flash Sale Price
+  flashSaleEndsAt?: string;    // ISO timestamp for automated countdown expiry
+  clearancePrice?: number;     // Final Stock Clearance Price
+  discountBadge?: string;      // Custom override badge (e.g. "HOT DEAL")
 
+  // --- INVENTORY & VISIBILITY ---
+  stockQuantity: number;
+  inStock: boolean;
+  isActive?: boolean;
   rating: number;
   reviewCount: number;
-  inStock: boolean;
-  stockQuantity: number;
-  bambooVariety: string;
+
+  // --- VARIANTS SUPPORT (Sizes, Colors, Capacities) ---
+  hasVariants?: boolean;
+  options?: ProductOption[];
+  variants?: ProductVariant[];
+
+  // --- PROMOTION FLAGS ---
   isFeatured?: boolean;
   isBestSeller?: boolean;
   isCombo?: boolean;
   isFlashSale?: boolean;
   isClearance?: boolean;
+
+  // --- AFFILIATE SUPPORT ---
   isAffiliate?: boolean;
   affiliateUrl?: string;
   affiliatePartner?: string;
   affiliateButtonText?: string;
+
+  // --- DETAILS ---
   dimensions?: string;
   material?: string;
   holderType?: string;
   images: ProductImage[];
   specifications: ProductSpecification[];
   features?: string[];
-  featuresBn?: string[];
   reviews?: ProductReview[];
   createdAt: string;
   updatedAt: string;

@@ -84,8 +84,6 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         const updatedCat: Category = {
           ...editingCategory,
           ...categoryForm,
-          nameBn: categoryForm.name,
-          descriptionBn: categoryForm.description,
           slug: generatedSlug,
         };
 
@@ -111,8 +109,6 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         const newCat: Category = {
           id: `cat-${Date.now()}`,
           ...categoryForm,
-          nameBn: categoryForm.name,
-          descriptionBn: categoryForm.description,
           slug: generatedSlug,
           itemCount: 0,
           subcategories: [],
@@ -175,10 +171,8 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     const newSub: SubCategory = {
       id: `sub-${Date.now()}`,
       name: newSubCategoryForm.name,
-      nameBn: newSubCategoryForm.name,
       slug: subSlug,
       description: newSubCategoryForm.description,
-      descriptionBn: newSubCategoryForm.description,
       itemCount: 0,
       status: newSubCategoryForm.status,
     };
