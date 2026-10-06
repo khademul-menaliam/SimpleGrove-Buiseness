@@ -119,12 +119,6 @@ export function ShopCatalogClient({
     [router, searchParams]
   );
 
-  const handleSearchSubmit = (val: string) => {
-    setSearchQuery(val);
-    setVisibleCount(16);
-    updateUrl(val, selectedCategories, selectedSubCategories);
-  };
-
   const handleToggleCategory = (catSlug: string) => {
     const cat = categories.find((c) => c.slug === catSlug);
     const subSlugs = cat?.subcategories?.map((s) => s.slug) || [];

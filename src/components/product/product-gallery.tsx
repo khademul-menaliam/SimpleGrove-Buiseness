@@ -10,10 +10,8 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
   const thumbContainerRef = React.useRef<HTMLDivElement>(null);
   const thumbRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
-  if (!images || images.length === 0) return null;
-
-  const activeImage = images[selectedIndex] || images[0];
-  const total = images.length;
+  const total = images?.length || 0;
+  const activeImage = images?.[selectedIndex] || images?.[0];
 
   React.useEffect(() => {
     if (thumbRefs.current[selectedIndex]) {
@@ -24,6 +22,8 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
       });
     }
   }, [selectedIndex]);
+
+  if (!images || images.length === 0) return null;
 
   const handlePrev = (e?: React.MouseEvent) => {
     e?.stopPropagation();

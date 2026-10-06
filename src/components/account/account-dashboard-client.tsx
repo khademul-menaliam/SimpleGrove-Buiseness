@@ -67,6 +67,24 @@ export function AccountDashboardClient() {
       setEditEmail(user.email || "");
       setEditPhone(user.phone || "");
       setEditAddress(user.defaultAddress || "");
+
+      // Fetch customer orders
+      const fetchOrders = async () => {
+        setLoadingOrders(true);
+        try {
+          const res = await fetch(`/api/orders?userId=${encodeURIComponent(user.id)}&phone=${encodeURIComponent(user.phone || "")}`);
+          const data = await res.json();
+          if (data.success && Array.isArray(data.orders)) {
+            setOrders(data.orders);
+          }
+        } catch {
+          // Fallback gracefully
+        } finally {
+          setLoadingOrders(false);
+        }
+      };
+
+      fetchOrders();
     }
   }, [user]);
 

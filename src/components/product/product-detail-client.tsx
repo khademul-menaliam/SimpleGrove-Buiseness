@@ -28,10 +28,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
     router.prefetch("/checkout");
     analytics.viewContent(product);
     addRecentlyViewed(product.id);
-  }, [product.id, router, addRecentlyViewed]);
+  }, [product, router, addRecentlyViewed]);
 
   const productName = product.name;
-  const categoryName = product.categoryName || "Collection";
   const features: string[] = product.features || [];
 
   const handleDirectOrder = () => {
@@ -49,11 +48,6 @@ export function ProductDetailClient({ product }: { product: Product }) {
       setTimeout(() => setIsAdded(false), 1600);
     }, 120);
   };
-
-  const savingsAmount =
-    product.compareAtPrice && product.compareAtPrice > product.price
-      ? product.compareAtPrice - product.price
-      : 0;
 
   return (
     <div className="w-full space-y-6 sm:space-y-10 max-w-5xl mx-auto">

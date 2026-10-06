@@ -17,7 +17,7 @@ function HeaderContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { itemCount, subtotal, setIsCartOpen, wishlist, recentlyViewed } = useCart();
+  const { itemCount, subtotal, setIsCartOpen, wishlist } = useCart();
   const { user, isAuthenticated, openAuthModal } = useAuth();
 
   const [categoriesList, setCategoriesList] = useState<Category[]>(defaultCategories);

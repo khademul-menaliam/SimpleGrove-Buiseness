@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { siteConfig } from "@/config/site";
 import { ProductCard } from "@/components/product/product-card";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
@@ -156,7 +155,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
           {/* DESKTOP VIEW: EXACT 5 IN A ROW */}
           <div className="hidden md:grid md:grid-cols-5 gap-3 lg:gap-3.5">
-            {categories.map((cat) => {
+            {categories.map((cat, idx) => {
               const isUpcoming = cat.status === "upcoming";
               return (
                 <Link
@@ -169,6 +168,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                       src={cat.imageUrl}
                       alt={cat.name}
                       fill
+                      priority={idx < 2}
                       sizes="(max-width: 1024px) 20vw, 15vw"
                       className="object-cover group-hover:scale-108 transition-transform duration-500"
                     />
@@ -208,7 +208,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           {/* MOBILE VIEW: SMOOTH AUTO-MOVING SLIDER (NO SCROLLBAR) */}
           <div className="block md:hidden">
             <MobileAutoSlider intervalMs={3200}>
-              {categories.map((cat) => {
+              {categories.map((cat, idx) => {
                 const isUpcoming = cat.status === "upcoming";
                 return (
                   <Link
@@ -221,6 +221,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                         src={cat.imageUrl}
                         alt={cat.name}
                         fill
+                        priority={idx < 2}
                         sizes="170px"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />

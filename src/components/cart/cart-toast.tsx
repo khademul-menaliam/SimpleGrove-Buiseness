@@ -1,16 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
-import { formatPrice } from "@/lib/utils";
 
 export function CartToast() {
-  const router = useRouter();
-  const [isNavigating, setIsNavigating] = useState(false);
   const { cartNotification, clearNotification, setIsCartOpen } = useCart();
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (!cartNotification) return;
@@ -20,7 +15,7 @@ export function CartToast() {
     }, 3500);
 
     return () => clearTimeout(timer);
-  }, [cartNotification?.id, clearNotification]);
+  }, [cartNotification, clearNotification]);
 
   if (!cartNotification) return null;
 
