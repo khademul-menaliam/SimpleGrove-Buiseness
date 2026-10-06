@@ -22,6 +22,7 @@ function HeaderContent() {
 
   const [categoriesList, setCategoriesList] = useState<Category[]>(defaultCategories);
   const [expandedMobileCatId, setExpandedMobileCatId] = useState<string | null>(null);
+  const [expandedDesktopCatId, setExpandedDesktopCatId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -146,6 +147,8 @@ function HeaderContent() {
     setMobileMenuOpen(false);
     setIsSearchFocused(false);
     setMobileSearchOpen(false);
+    setExpandedDesktopCatId(null);
+    setExpandedMobileCatId(null);
   };
 
   return (
@@ -488,13 +491,13 @@ function HeaderContent() {
           TIER 3: CATEGORY MEGA-NAVIGATION BAR (DESKTOP)
           ========================================================================= */}
       <div className="hidden lg:block bg-surface-subtle border-b border-border-warm/70">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex items-center justify-between">
-          <nav aria-label="Category Navigation" className="flex items-center gap-1 xl:gap-2 py-1.5">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 h-11 flex items-center justify-between">
+          <div className="flex items-center gap-2 xl:gap-3">
             {/* All Categories Dropdown Mega Trigger */}
             <div className="relative group/category-menu">
               <button
                 type="button"
-                className="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-bold text-xs inline-flex items-center gap-1.5 shadow-2xs hover:bg-success-leaf transition-colors cursor-pointer"
+                className="h-8 px-3.5 rounded-lg bg-primary text-on-primary font-bold text-xs inline-flex items-center gap-1.5 shadow-2xs hover:bg-success-leaf transition-colors cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">menu</span>
                 <span>All Categories</span>
@@ -503,109 +506,159 @@ function HeaderContent() {
                 </span>
               </button>
 
-              {/* Mega Dropdown Panel */}
-              <div className="absolute top-full left-0 pt-2 w-[580px] opacity-0 translate-y-2 pointer-events-none group-hover/category-menu:opacity-100 group-hover/category-menu:translate-y-0 group-hover/category-menu:pointer-events-auto transition-all duration-200 z-50">
-                <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/90 p-4">
-                  <div className="text-[11px] font-bold text-muted-olive px-2 pb-2.5 uppercase tracking-wider flex items-center justify-between border-b border-border-warm/60">
-                    <span>Store Departments & Collections</span>
-                  </div>
+              {/* Desktop Categories Dropdown Panel */}
+              <div className="absolute top-full left-0 pt-2 w-[340px] sm:w-[360px] opacity-0 translate-y-2 pointer-events-none group-hover/category-menu:opacity-100 group-hover/category-menu:translate-y-0 group-hover/category-menu:pointer-events-auto transition-all duration-200 z-50">
+                <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/90 p-3">
+                  <div className="rounded-2xl border border-stone-200/80 overflow-hidden bg-stone-50/40 p-2.5 space-y-2.5">
+                    {/* Header */}
+                    <div className="flex items-center justify-between px-1.5 pt-0.5 text-xs font-bold text-primary">
+                      <span className="flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[18px] text-emerald-700">grid_view</span>
+                        <span className="text-xs sm:text-sm font-bold text-stone-900">Categories & Subcategories</span>
+                      </span>
+                      <span className="material-symbols-outlined text-[18px] text-stone-500">
+                        keyboard_arrow_up
+                      </span>
+                    </div>
 
-                  {/* 2-Column Clean Structured Grid */}
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-3.5 max-h-[62vh] overflow-y-auto pr-1">
-                    {categoriesList.map((cat) => {
-                      const hasSubs = cat.subcategories && cat.subcategories.length > 0;
-                      return (
-                        <div key={cat.id} className="space-y-1.5">
-                          {/* Category Title & Icon */}
-                          <Link
-                            href={`/shop?category=${cat.slug}`}
-                            prefetch={true}
-                            onClick={closeAllMenus}
-                            className="flex items-center gap-2 text-xs font-bold text-stone-900 hover:text-emerald-700 transition-colors group/cat"
+                    {/* Single Column Clean Structured Stack */}
+                    <div className="space-y-2 max-h-[62vh] overflow-y-auto pr-0.5">
+                      {categoriesList.map((cat) => {
+                        const hasSubs = cat.subcategories && cat.subcategories.length > 0;
+                        const isExpanded = (expandedDesktopCatId ?? categoriesList[0]?.id) === cat.id;
+                        return (
+                          <div
+                            key={cat.id}
+                            className="rounded-2xl border border-stone-200/90 overflow-hidden bg-white hover:border-emerald-300/90 transition-all shadow-2xs"
                           >
-                            <span className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover/cat:bg-emerald-600 group-hover/cat:text-white transition-colors">
-                              <span className="material-symbols-outlined text-[15px]">{cat.icon || "category"}</span>
-                            </span>
-                            <span className="truncate">{cat.name}</span>
-                          </Link>
+                            <div
+                              onClick={() => {
+                                if (hasSubs) {
+                                  setExpandedDesktopCatId(isExpanded ? "" : cat.id);
+                                }
+                              }}
+                              className={`flex items-center justify-between px-3 py-2.5 transition-colors ${
+                                hasSubs ? "cursor-pointer hover:bg-stone-50/70" : ""
+                              }`}
+                            >
+                              {/* Only clicking the wording (icon + text) navigates to category */}
+                              <Link
+                                href={`/shop?category=${cat.slug}`}
+                                prefetch={true}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  closeAllMenus();
+                                }}
+                                className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-stone-800 hover:text-emerald-700 transition-colors group/cat"
+                              >
+                                <span className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover/cat:bg-emerald-600 group-hover/cat:text-white transition-colors">
+                                  <span className="material-symbols-outlined text-[17px]">{cat.icon || "category"}</span>
+                                </span>
+                                <span className="truncate group-hover/cat:underline underline-offset-2">{cat.name}</span>
+                              </Link>
 
-                          {/* Clean vertical subcategory links */}
-                          {hasSubs && (
-                            <div className="pl-8 flex flex-col gap-1">
-                              {cat.subcategories.map((sub) => (
-                                <Link
-                                  key={sub.id}
-                                  href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
-                                  prefetch={true}
-                                  onClick={closeAllMenus}
-                                  className="text-[11px] text-stone-500 hover:text-emerald-700 transition-colors truncate hover:translate-x-0.5 transform duration-150"
+                              {/* Clicking remaining whitespace / arrow toggles subcategories */}
+                              {hasSubs && (
+                                <div
+                                  className="flex-1 flex items-center justify-end pl-2 text-stone-400 hover:text-emerald-700"
+                                  aria-label={`Toggle ${cat.name} subcategories`}
                                 >
-                                  {sub.name}
-                                </Link>
-                              ))}
+                                  <span
+                                    className={`material-symbols-outlined text-[19px] transition-transform duration-200 ${
+                                      isExpanded ? "rotate-180 text-emerald-700" : "text-stone-400"
+                                    }`}
+                                  >
+                                    expand_more
+                                  </span>
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
 
-                  {/* Footer link */}
-                  <div className="mt-3.5 pt-3 border-t border-border-warm/60 flex items-center justify-between">
+                            {/* Clean vertical subcategory links when expanded */}
+                            {hasSubs && isExpanded && (
+                              <div className="px-4 pb-3 pt-1 border-t border-stone-100 bg-white flex flex-col gap-2 animate-fade-in">
+                                {cat.subcategories.map((sub) => (
+                                  <Link
+                                    key={sub.id}
+                                    href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
+                                    prefetch={true}
+                                    onClick={closeAllMenus}
+                                    className="text-xs font-medium text-stone-600 hover:text-emerald-700 flex items-center gap-2.5 py-0.5 transition-colors group/sub"
+                                  >
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 group-hover/sub:bg-emerald-600 transition-colors" />
+                                    <span className="group-hover/sub:translate-x-0.5 transition-transform duration-150 truncate">{sub.name}</span>
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* View All Catalog Items Full-Width Button */}
                     <Link
                       href="/shop"
                       prefetch={true}
                       onClick={closeAllMenus}
-                      className="flex items-center gap-1 text-xs font-bold text-emerald-800 hover:text-emerald-600 transition-colors"
+                      className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold hover:bg-success-leaf transition-colors shadow-2xs mt-1"
                     >
-                      <span>Explore All Products & Deals</span>
-                      <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                      <span>View All Catalog Items</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                     </Link>
-                    <span className="text-[11px] text-stone-400 font-medium">SimpleGrove Essentials</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Direct Category & Feature Links */}
-            {mainNavigation.map((item) => {
-              const active = isNavActive(item.href);
-              if (item.title === "Categories") return null;
+            {/* Subtle Divider */}
+            <div className="h-4 w-[1px] bg-stone-300/80 mx-0.5" />
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={true}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1 ${
-                    active
-                      ? "bg-primary-container text-on-primary shadow-2xs"
-                      : item.badge === "HOT"
-                      ? "text-secondary hover:bg-secondary/10"
-                      : "text-neutral-700 hover:text-primary hover:bg-surface-container"
-                  }`}
-                >
-                  <span>{item.title}</span>
-                  {item.badge && (
-                    <span
-                      className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold ${
-                        item.badge === "HOT"
-                          ? "bg-secondary text-on-secondary animate-pulse"
-                          : "bg-primary text-on-primary"
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+            {/* Direct Navigation Links */}
+            <nav aria-label="Main Navigation" className="flex items-center gap-1 xl:gap-1.5">
+              {mainNavigation.map((item) => {
+                const active = isNavActive(item.href);
+                if (item.title === "Categories") return null;
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={true}
+                    className={`h-8 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${
+                      active
+                        ? "text-primary font-bold bg-primary/10 border border-primary/15 shadow-2xs"
+                        : item.badge === "HOT"
+                        ? "text-secondary hover:bg-secondary/10"
+                        : "text-stone-700 hover:text-primary hover:bg-stone-200/50"
+                    }`}
+                  >
+                    <span>{item.title}</span>
+                    {item.badge && (
+                      <span
+                        className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold ${
+                          item.badge === "HOT"
+                            ? "bg-secondary text-on-secondary animate-pulse"
+                            : "bg-primary text-on-primary"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
 
           {/* Right: Direct Quick Help */}
-          <div className="flex items-center gap-3 text-xs text-muted-olive font-medium">
-            <Link href="/contact" prefetch={true} className="hover:text-primary transition-colors flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px]">help_outline</span>
+          <div className="flex items-center text-xs font-medium">
+            <Link
+              href="/contact"
+              prefetch={true}
+              className="h-8 px-2.5 rounded-lg hover:text-primary hover:bg-stone-200/50 transition-colors inline-flex items-center gap-1.5 text-stone-600 font-semibold"
+            >
+              <span className="material-symbols-outlined text-[15px] text-primary">help_outline</span>
               <span>Need Help?</span>
             </Link>
           </div>
@@ -680,50 +733,61 @@ function HeaderContent() {
                     const isExpanded = expandedMobileCatId === cat.id;
                     const hasSub = cat.subcategories && cat.subcategories.length > 0;
                     return (
-                      <div key={cat.id} className="rounded-xl border border-stone-100/80 overflow-hidden bg-white/70">
-                        <div className="flex items-center justify-between p-2">
+                      <div key={cat.id} className="rounded-2xl border border-stone-200/90 overflow-hidden bg-white shadow-2xs hover:border-emerald-300/90 transition-all">
+                        <div
+                          onClick={() => {
+                            if (hasSub) {
+                              setExpandedMobileCatId(isExpanded ? null : cat.id);
+                            }
+                          }}
+                          className={`flex items-center justify-between px-3 py-2.5 transition-colors ${
+                            hasSub ? "cursor-pointer hover:bg-stone-50/70" : ""
+                          }`}
+                        >
+                          {/* Only clicking the wording (icon + name) navigates to category */}
                           <Link
                             href={`/shop?category=${cat.slug}`}
-                            onClick={closeAllMenus}
-                            className="flex items-center gap-2 text-xs font-bold text-stone-800 hover:text-emerald-700 flex-1 min-w-0"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              closeAllMenus();
+                            }}
+                            className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-stone-800 hover:text-emerald-700 transition-colors group/catname"
                           >
-                            <span className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                              <span className="material-symbols-outlined text-[15px]">{cat.icon || "category"}</span>
+                            <span className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover/catname:bg-emerald-600 group-hover/catname:text-white transition-colors">
+                              <span className="material-symbols-outlined text-[17px]">{cat.icon || "category"}</span>
                             </span>
-                            <span className="truncate">{cat.name}</span>
+                            <span className="truncate group-hover/catname:underline underline-offset-2">{cat.name}</span>
                           </Link>
 
-                          {/* Compact subcategory expand toggle */}
+                          {/* Clicking remaining whitespace / arrow toggles subcategories */}
                           {hasSub && (
-                            <button
-                              type="button"
-                              onClick={() => setExpandedMobileCatId(isExpanded ? null : cat.id)}
-                              className="w-7 h-7 rounded-lg text-stone-500 hover:text-emerald-700 hover:bg-emerald-50 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                            <div
+                              className="flex-1 flex items-center justify-end pl-2 text-stone-400 hover:text-emerald-700"
                               aria-label={`Toggle ${cat.name} subcategories`}
                             >
                               <span
-                                className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${
-                                  isExpanded ? "rotate-180 text-emerald-700" : ""
+                                className={`material-symbols-outlined text-[19px] transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180 text-emerald-700" : "text-stone-400"
                                 }`}
                               >
                                 expand_more
                               </span>
-                            </button>
+                            </div>
                           )}
                         </div>
 
                         {/* Subcategories list when expanded */}
                         {hasSub && isExpanded && (
-                          <div className="px-3 pb-2 pt-1 border-t border-stone-100 bg-stone-50/50 flex flex-col gap-1">
+                          <div className="px-4 pb-3 pt-1 border-t border-stone-100 bg-white flex flex-col gap-2 animate-fade-in">
                             {cat.subcategories.map((sub) => (
                               <Link
                                 key={sub.id}
                                 href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
                                 onClick={closeAllMenus}
-                                className="text-xs font-medium text-stone-600 hover:text-emerald-700 py-1 px-2 rounded-md hover:bg-white flex items-center gap-2 transition-colors"
+                                className="text-xs font-medium text-stone-600 hover:text-emerald-700 flex items-center gap-2.5 py-0.5 transition-colors group/sub"
                               >
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/70" />
-                                <span>{sub.name}</span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 group-hover/sub:bg-emerald-600 transition-colors" />
+                                <span className="group-hover/sub:translate-x-0.5 transition-transform duration-150 truncate">{sub.name}</span>
                               </Link>
                             ))}
                           </div>
@@ -735,10 +799,10 @@ function HeaderContent() {
                   <Link
                     href="/shop"
                     onClick={closeAllMenus}
-                    className="flex items-center justify-center gap-1 py-2 px-3 mt-1 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-success-leaf transition-colors"
+                    className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold hover:bg-success-leaf transition-colors shadow-2xs mt-1"
                   >
                     <span>View All Catalog Items</span>
-                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                   </Link>
                 </div>
               )}

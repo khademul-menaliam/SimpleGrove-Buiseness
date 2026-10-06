@@ -30,7 +30,7 @@ export const mainNavigation: NavItem[] = [
   {
     title: "Affiliate Items",
     href: "/affiliate",
-    badge: "GLOBAL",
+    // badge: "GLOBAL",
   },
   {
     title: "Contact Us",
