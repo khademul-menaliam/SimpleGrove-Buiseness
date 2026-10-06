@@ -5,6 +5,7 @@ import { Product } from "@/types/product";
 import { CartItem } from "@/types/cart";
 import { siteConfig } from "@/config/site";
 import { analytics } from "@/lib/analytics/events";
+import { getEffectivePrice } from "@/lib/pricing";
 
 export interface CartNotification {
   id: string;
@@ -200,26 +201,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartNotification, setCartNotification] = useState<CartNotification | null>(null);
 
   const addItem = (product: Product, quantity: number = 1, options?: { openDrawer?: boolean }) => {
+    // Resolve dynamic effective price so cart items always charge the true promo/sale price
+    const effective = getEffectivePrice(product);
+    const resolvedProduct: Product = {
+      ...product,
+      price: effective.price,
+      compareAtPrice: effective.originalPrice || product.compareAtPrice,
+      discountBadge: effective.badge || product.discountBadge,
+    };
+
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, product: resolvedProduct, quantity: item.quantity + quantity }
             : item
         );
       }
-      return [...prev, { id: `cart_${Date.now()}_${product.id}`, product, quantity }];
+      return [...prev, { id: `cart_${Date.now()}_${product.id}`, product: resolvedProduct, quantity }];
     });
 
-    analytics.addToCart(product, quantity);
+    analytics.addToCart(resolvedProduct, quantity);
 
     if (options?.openDrawer) {
       setIsCartOpen(true);
     } else {
       setCartNotification({
         id: `${Date.now()}_${product.id}`,
-        product,
+        product: resolvedProduct,
         quantity,
       });
     }

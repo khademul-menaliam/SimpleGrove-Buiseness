@@ -7,6 +7,7 @@ import { Product } from "@/types/product";
 import { siteConfig } from "@/config/site";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
+import { getEffectivePrice } from "@/lib/pricing";
 import { analytics } from "@/lib/analytics/events";
 import { ProductGallery } from "./product-gallery";
 import { ProductTabs } from "./product-tabs";
@@ -19,6 +20,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [isAdded, setIsAdded] = useState(false);
   const [isDirectOrdering, setIsDirectOrdering] = useState(false);
   const isWish = isInWishlist(product.id);
+
+  // Multi-tier price resolver
+  const effective = getEffectivePrice(product);
 
   useEffect(() => {
     router.prefetch("/checkout");
@@ -151,16 +155,26 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="py-1.5 sm:py-2 border-y border-border-warm flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-baseline gap-1.5 sm:gap-2.5">
               <span className="font-price-lg text-lg xs:text-xl sm:text-3xl font-bold text-primary">
-                {formatPrice(product.price, { locale: "en" })}
+                {formatPrice(effective.price, { locale: "en" })}
               </span>
-              {product.compareAtPrice && product.compareAtPrice > product.price && (
+              {effective.originalPrice && effective.originalPrice > effective.price && (
                 <>
                   <span className="text-[11px] sm:text-sm text-muted-olive line-through font-medium">
-                    {formatPrice(product.compareAtPrice, { locale: "en" })}
+                    {formatPrice(effective.originalPrice, { locale: "en" })}
                   </span>
-                  <span className="px-1.5 py-0.2 rounded-full bg-secondary text-on-secondary font-bold text-[9px] sm:text-[10px]">
-                    {Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)}% OFF
-                  </span>
+                  {effective.badge && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full font-bold text-[9px] sm:text-[10px] ${
+                        effective.tier === "clearance"
+                          ? "bg-amber-600 text-white animate-pulse"
+                          : effective.tier === "flash"
+                          ? "bg-error text-white"
+                          : "bg-secondary text-on-secondary"
+                      }`}
+                    >
+                      {effective.badge}
+                    </span>
+                  )}
                 </>
               )}
             </div>

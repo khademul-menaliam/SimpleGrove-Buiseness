@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
+import { getEffectivePrice } from "@/lib/pricing";
 
 export function ProductCard({
   product,
@@ -21,6 +22,9 @@ export function ProductCard({
   const [isBuying, setIsBuying] = useState(false);
   const [, startTransition] = useTransition();
   const isWish = isInWishlist(product.id);
+
+  // Compute active effective price from multi-tier pricing engine
+  const effective = useMemo(() => getEffectivePrice(product), [product]);
 
   // Preload checkout and product detail page for instant 0ms routing
   useEffect(() => {
@@ -40,15 +44,6 @@ export function ProductCard({
       : product.categorySlug === "trending"
       ? "Trending Gadgets"
       : "Lifestyle & Home");
-
-  const discountBadgeText = useMemo(() => {
-    if (product.compareAtPrice && product.compareAtPrice > product.price) {
-      const diff = product.compareAtPrice - product.price;
-      const percent = Math.round((diff / product.compareAtPrice) * 100);
-      return `${percent}% OFF`;
-    }
-    return product.discountBadge || null;
-  }, [product]);
 
   const handleDirectOrder = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -133,9 +128,17 @@ export function ProductCard({
           <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-neutral-900/90 backdrop-blur-xs text-white font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
             Stock Out
           </span>
-        ) : discountBadgeText ? (
-          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
-            {discountBadgeText}
+        ) : effective.badge ? (
+          <span
+            className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full font-label-sm text-[9px] font-bold shadow-xs pointer-events-none ${
+              effective.tier === "clearance"
+                ? "bg-amber-600 text-white animate-pulse"
+                : effective.tier === "flash"
+                ? "bg-error text-white"
+                : "bg-secondary text-on-secondary"
+            }`}
+          >
+            {effective.badge}
           </span>
         ) : product.isBestSeller ? (
           <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
@@ -230,11 +233,11 @@ export function ProductCard({
           <div className="flex items-baseline justify-between gap-1 mb-1.5">
             <div className="flex items-baseline gap-1">
               <span className="font-price-lg text-xs sm:text-sm text-primary font-extrabold">
-                {formatPrice(product.price, { locale: "en" })}
+                {formatPrice(effective.price, { locale: "en" })}
               </span>
-              {product.compareAtPrice && product.compareAtPrice > product.price && (
+              {effective.originalPrice && effective.originalPrice > effective.price && (
                 <span className="text-[9.5px] sm:text-[11px] text-muted-olive line-through font-medium">
-                  {formatPrice(product.compareAtPrice, { locale: "en" })}
+                  {formatPrice(effective.originalPrice, { locale: "en" })}
                 </span>
               )}
             </div>

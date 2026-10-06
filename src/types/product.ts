@@ -40,9 +40,17 @@ export interface Product {
   descriptionBn?: string;
   careGuide?: string;
   careGuideBn?: string;
-  price: number;
-  compareAtPrice?: number;
-  discountBadge?: string;
+
+  // --- MULTI-TIER PRICING ARCHITECTURE ---
+  price: number;              // Active default selling price (fallback)
+  regularPrice?: number;      // Regular MRP / Box MSRP Price (e.g. ৳ 2,000)
+  salePrice?: number;         // Everyday Store Offer Price (e.g. ৳ 1,650)
+  flashSalePrice?: number;    // Limited-Time Flash Sale Price (e.g. ৳ 1,350)
+  clearancePrice?: number;    // Final Stock Clearance Price (e.g. ৳ 999)
+  compareAtPrice?: number;    // Strike-through original price
+  discountBadge?: string;     // Custom override badge (e.g. "HOT DEAL")
+  flashSaleEndsAt?: string;   // ISO timestamp for automated expiry
+
   rating: number;
   reviewCount: number;
   inStock: boolean;
@@ -52,6 +60,7 @@ export interface Product {
   isBestSeller?: boolean;
   isCombo?: boolean;
   isFlashSale?: boolean;
+  isClearance?: boolean;
   isAffiliate?: boolean;
   affiliateUrl?: string;
   affiliatePartner?: string;
@@ -67,4 +76,3 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
 }
-

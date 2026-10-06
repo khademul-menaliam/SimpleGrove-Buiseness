@@ -16,6 +16,9 @@ export const products: Product[] = [
       "Made of premium borosilicate glass, this anti-colic baby feeding bottle ensures safe nutrition and comfortable feeding. It resists extreme temperatures, is easily sterilized in boiling water, and features a flexible food-grade silicone teat designed to prevent gas and colic.",
     careGuide:
       "Sterilize in boiling water for 3-5 minutes before first use. Dishwasher and bottle-warmer safe.",
+    regularPrice: 1650,
+    salePrice: 1250,
+    flashSalePrice: 1099,
     price: 1250,
     compareAtPrice: 1650,
     discountBadge: "Save ৳400!",
@@ -26,6 +29,7 @@ export const products: Product[] = [
     bambooVariety: "Medical Grade Glass & Silicone",
     isFeatured: true,
     isBestSeller: true,
+    isFlashSale: true,
     dimensions: "240ml Capacity, Height 18cm",
     material: "100% Food-Grade Borosilicate Glass, BPA-Free Silicone",
     holderType: "Silicone Protective Grip",
