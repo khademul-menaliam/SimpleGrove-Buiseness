@@ -1,12 +1,51 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { footerNavigation } from "@/config/navigation";
+import { categories as defaultCategories } from "@/data/categories";
+import { Category } from "@/types/category";
 
 export function Footer() {
+  const [categories, setCategories] = useState<Category[]>(() =>
+    defaultCategories.filter((c) => c.showInFooter !== false)
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchFooterCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.categories) && isMounted) {
+            const footerCats = data.categories.filter(
+              (c: Category) => c.showInFooter !== false && (c.status === "active" || c.status === undefined)
+            );
+            if (footerCats.length > 0) {
+              setCategories(footerCats);
+            }
+          }
+        }
+      } catch {
+        // Use default fallback categories
+      }
+    }
+    fetchFooterCategories();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const footerCategoryLinks =
+    categories.length > 0
+      ? categories.map((cat) => ({
+          title: cat.name,
+          href: `/shop?category=${cat.slug}`,
+        }))
+      : footerNavigation.categories;
   return (
     <footer className="w-full bg-primary text-on-primary pt-14 pb-8 border-t border-primary-container">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -156,7 +195,7 @@ export function Footer() {
               Product Categories
             </h3>
             <nav aria-label="Footer Categories" className="flex flex-col items-start gap-1.5">
-              {footerNavigation.categories.map((cat, idx) => (
+              {footerCategoryLinks.map((cat, idx) => (
                 <Link
                   key={idx}
                   href={cat.href}

@@ -9,7 +9,8 @@ import { mainNavigation } from "@/config/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
-import { categories } from "@/data/categories";
+import { categories as defaultCategories } from "@/data/categories";
+import { Category } from "@/types/category";
 import { useAuth } from "@/context/auth-context";
 
 function HeaderContent() {
@@ -19,6 +20,8 @@ function HeaderContent() {
   const { itemCount, subtotal, setIsCartOpen, wishlist, recentlyViewed } = useCart();
   const { user, isAuthenticated, openAuthModal } = useAuth();
 
+  const [categoriesList, setCategoriesList] = useState<Category[]>(defaultCategories);
+  const [expandedMobileCatId, setExpandedMobileCatId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryExpanded, setMobileCategoryExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -28,6 +31,28 @@ function HeaderContent() {
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
+
+  // Load dynamic categories from backend API
+  useEffect(() => {
+    let isMounted = true;
+    async function loadDynamicCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.categories) && isMounted) {
+            setCategoriesList(data.categories);
+          }
+        }
+      } catch {
+        // Fallback is already initialized
+      }
+    }
+    loadDynamicCategories();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -230,7 +255,7 @@ function HeaderContent() {
                     aria-label="Filter search by category"
                   >
                     <option value="all">All Categories</option>
-                    {categories.map((cat) => (
+                    {categoriesList.map((cat) => (
                       <option key={cat.id} value={cat.slug}>
                         {cat.name}
                       </option>
@@ -488,44 +513,48 @@ function HeaderContent() {
               </button>
 
               {/* Mega Dropdown Panel */}
-              <div className="absolute top-full left-0 pt-2 w-80 opacity-0 translate-y-2 pointer-events-none group-hover/category-menu:opacity-100 group-hover/category-menu:translate-y-0 group-hover/category-menu:pointer-events-auto transition-all duration-200 z-50">
-                <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/90 p-3">
-                  <div className="text-[11px] font-bold text-muted-olive px-2.5 py-1 uppercase tracking-wider">
-                    Browse Store Catalog
+              <div className="absolute top-full left-0 pt-2 w-[440px] opacity-0 translate-y-2 pointer-events-none group-hover/category-menu:opacity-100 group-hover/category-menu:translate-y-0 group-hover/category-menu:pointer-events-auto transition-all duration-200 z-50">
+                <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/90 p-3.5 space-y-2">
+                  <div className="text-[11px] font-bold text-muted-olive px-2.5 py-0.5 uppercase tracking-wider flex items-center justify-between">
+                    <span>Store Categories & Subcategories</span>
+                    <span className="text-[10px] font-semibold text-emerald-700">{categoriesList.length} Categories</span>
                   </div>
-                  <div className="flex flex-col gap-1 mt-1">
-                    {categories.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        href={`/shop?category=${cat.slug}`}
-                        prefetch={true}
-                        onClick={closeAllMenus}
-                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-surface-subtle transition-colors group/cat"
-                      >
-                        <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-surface-warm shrink-0 border border-border-warm/60">
-                          <Image
-                            src={cat.imageUrl}
-                            alt={cat.name}
-                            fill
-                            sizes="36px"
-                            className="object-cover group-hover/cat:scale-110 transition-transform duration-300"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <p className="text-xs font-bold text-primary group-hover/cat:text-success-leaf transition-colors truncate">
-                              {cat.name}
-                            </p>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/5 text-primary font-semibold">
-                              {cat.itemCount}+
+                  <div className="flex flex-col gap-1 max-h-[62vh] overflow-y-auto pr-1 divide-y divide-border-warm/40">
+                    {categoriesList.map((cat) => {
+                      const hasSubs = cat.subcategories && cat.subcategories.length > 0;
+                      return (
+                        <div key={cat.id} className="pt-2 first:pt-0 pb-1">
+                          <Link
+                            href={`/shop?category=${cat.slug}`}
+                            prefetch={true}
+                            onClick={closeAllMenus}
+                            className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-surface-subtle text-xs font-bold text-primary hover:text-success-leaf transition-colors group/cat"
+                          >
+                            <span className="material-symbols-outlined text-[17px] text-emerald-700">
+                              {cat.icon || "category"}
                             </span>
-                          </div>
-                          <p className="text-[10px] text-muted-olive truncate">
-                            {cat.description}
-                          </p>
+                            <span>{cat.name}</span>
+                          </Link>
+
+                          {/* Clean subcategories pill list without product count */}
+                          {hasSubs && (
+                            <div className="flex flex-wrap gap-1.5 mt-1.5 pl-7 pr-2">
+                              {cat.subcategories.map((sub) => (
+                                <Link
+                                  key={sub.id}
+                                  href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
+                                  prefetch={true}
+                                  onClick={closeAllMenus}
+                                  className="text-[11px] font-medium px-2.5 py-0.5 rounded-lg bg-surface-cream hover:bg-primary hover:text-white border border-border-warm text-neutral-700 transition-colors"
+                                >
+                                  {sub.name}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      </Link>
-                    ))}
+                      );
+                    })}
                   </div>
                   <div className="mt-2 pt-2 border-t border-border-warm/60">
                     <Link
@@ -596,7 +625,7 @@ function HeaderContent() {
             className="w-full bg-white border-b border-stone-200/80 shadow-xl p-4 sm:p-5 max-h-[calc(100vh-8rem)] overflow-y-auto space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Clean Categories Accordion */}
+            {/* Clean Dynamic Categories & Subcategories Accordion */}
             <div className="rounded-xl border border-stone-200/70 overflow-hidden bg-stone-50/50">
               <button
                 type="button"
@@ -605,7 +634,7 @@ function HeaderContent() {
               >
                 <span className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-[18px] text-emerald-700">category</span>
-                  <span>Categories</span>
+                  <span>Categories & Subcategories</span>
                 </span>
                 <span
                   className={`material-symbols-outlined text-[18px] text-stone-400 transition-transform duration-200 ${
@@ -618,21 +647,66 @@ function HeaderContent() {
 
               {mobileCategoryExpanded && (
                 <div className="p-2 pt-0 flex flex-col divide-y divide-stone-100">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      href={`/shop?category=${cat.slug}`}
-                      onClick={closeAllMenus}
-                      className="flex items-center justify-between py-2 px-2 text-xs font-semibold text-stone-700 hover:text-primary transition-colors"
-                    >
-                      <span>{cat.name}</span>
-                      <span className="text-[10px] text-stone-400">({cat.itemCount}+)</span>
-                    </Link>
-                  ))}
+                  {categoriesList.map((cat) => {
+                    const isExpanded = expandedMobileCatId === cat.id;
+                    const hasSub = cat.subcategories && cat.subcategories.length > 0;
+                    return (
+                      <div key={cat.id} className="py-2 first:pt-1">
+                        <div className="flex items-center justify-between px-1">
+                          <Link
+                            href={`/shop?category=${cat.slug}`}
+                            onClick={closeAllMenus}
+                            className="flex items-center gap-2 text-xs font-bold text-stone-800 hover:text-primary flex-1"
+                          >
+                            <span className="material-symbols-outlined text-[16px] text-emerald-700">
+                              {cat.icon || "category"}
+                            </span>
+                            <span>{cat.name}</span>
+                          </Link>
+                          {hasSub && (
+                            <button
+                              type="button"
+                              onClick={() => setExpandedMobileCatId(isExpanded ? null : cat.id)}
+                              className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer flex items-center gap-0.5 text-[11px] font-semibold"
+                              aria-label={`Toggle ${cat.name} subcategories`}
+                            >
+                              <span className="text-[10px] text-stone-400 font-normal">
+                                {cat.subcategories.length} sub
+                              </span>
+                              <span
+                                className={`material-symbols-outlined text-[16px] transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              >
+                                expand_more
+                              </span>
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Subcategories list without product count */}
+                        {hasSub && isExpanded && (
+                          <div className="pl-7 pr-2 pt-2 flex flex-col gap-1.5 animate-fade-in">
+                            {cat.subcategories.map((sub) => (
+                              <Link
+                                key={sub.id}
+                                href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
+                                onClick={closeAllMenus}
+                                className="text-xs font-medium text-stone-600 hover:text-primary py-0.5 flex items-center gap-1.5 hover:underline"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600/70" />
+                                <span>{sub.name}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                   <Link
                     href="/shop"
                     onClick={closeAllMenus}
-                    className="flex items-center gap-1 pt-2 pb-1 px-2 text-xs font-bold text-emerald-700 hover:underline"
+                    className="flex items-center gap-1 pt-2.5 pb-1 px-1 text-xs font-bold text-emerald-700 hover:underline"
                   >
                     <span>View All Catalog Items</span>
                     <span className="material-symbols-outlined text-[14px]">arrow_forward</span>

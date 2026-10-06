@@ -27,6 +27,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     icon: "category",
     status: "active" as "active" | "upcoming",
     featured: true,
+    showInFooter: true,
   });
 
   // Subcategory management state for selected category
@@ -48,6 +49,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
       icon: "category",
       status: "active",
       featured: true,
+      showInFooter: true,
     });
     setIsCategoryModalOpen(true);
   };
@@ -62,6 +64,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
       icon: cat.icon || "category",
       status: cat.status,
       featured: !!cat.featured,
+      showInFooter: cat.showInFooter !== false,
     });
     setIsCategoryModalOpen(true);
   };
@@ -330,15 +333,22 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between">
                 <div>
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-1 ${
-                      category.status === "active"
-                        ? "bg-success-leaf text-white"
-                        : "bg-bamboo-tan text-white"
-                    }`}
-                  >
-                    {category.status === "active" ? "● Active" : "⏳ Upcoming"}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                        category.status === "active"
+                          ? "bg-success-leaf text-white"
+                          : "bg-bamboo-tan text-white"
+                      }`}
+                    >
+                      {category.status === "active" ? "● Active" : "⏳ Upcoming"}
+                    </span>
+                    {category.showInFooter !== false && (
+                      <span className="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white/25 backdrop-blur-xs text-white border border-white/30">
+                        In Footer
+                      </span>
+                    )}
+                  </div>
                   <h3 className="text-white font-headline-sm text-base font-bold leading-tight drop-shadow-sm">
                     {category.name}
                   </h3>
@@ -517,17 +527,33 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="featCat"
-                  checked={categoryForm.featured}
-                  onChange={(e) => setCategoryForm({ ...categoryForm, featured: e.target.checked })}
-                  className="w-4 h-4 rounded text-primary focus:ring-primary"
-                />
-                <label htmlFor="featCat" className="text-xs font-semibold text-primary cursor-pointer">
-                  Feature this category on Homepage & Navigation
-                </label>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="featCat"
+                    checked={categoryForm.featured}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, featured: e.target.checked })}
+                    className="w-4 h-4 rounded text-primary focus:ring-primary"
+                  />
+                  <label htmlFor="featCat" className="text-xs font-semibold text-primary cursor-pointer">
+                    Feature this category on Homepage & Navigation
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="footerCat"
+                    checked={categoryForm.showInFooter}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, showInFooter: e.target.checked })}
+                    className="w-4 h-4 rounded text-primary focus:ring-primary"
+                  />
+                  <label htmlFor="footerCat" className="text-xs font-semibold text-primary cursor-pointer flex items-center gap-1">
+                    <span>Show in Footer &ldquo;Product Categories&rdquo; menu</span>
+                    <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.2 rounded font-bold">Dynamic</span>
+                  </label>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-warm">

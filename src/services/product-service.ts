@@ -314,6 +314,7 @@ export const productService = {
       icon: newCat.icon || "category",
       itemCount: newCat.itemCount || 0,
       featured: !!newCat.featured,
+      showInFooter: newCat.showInFooter !== undefined ? !!newCat.showInFooter : true,
       status: newCat.status || "active",
       subcategories: newCat.subcategories || [],
     };

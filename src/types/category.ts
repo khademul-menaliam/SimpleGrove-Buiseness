@@ -20,6 +20,7 @@ export interface Category {
   icon?: string;
   itemCount: number;
   featured?: boolean;
+  showInFooter?: boolean;
   status: "active" | "upcoming";
   subcategories: SubCategory[];
 }

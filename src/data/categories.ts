@@ -11,6 +11,7 @@ export const categories: Category[] = [
     icon: "child_care",
     itemCount: 18,
     featured: true,
+    showInFooter: true,
     status: "active",
     subcategories: [
       {
@@ -57,6 +58,7 @@ export const categories: Category[] = [
     icon: "water_bottle",
     itemCount: 14,
     featured: true,
+    showInFooter: true,
     status: "active",
     subcategories: [
       {
@@ -95,6 +97,7 @@ export const categories: Category[] = [
     icon: "devices",
     itemCount: 12,
     featured: true,
+    showInFooter: true,
     status: "active",
     subcategories: [
       {
@@ -133,6 +136,7 @@ export const categories: Category[] = [
     icon: "palette",
     itemCount: 0,
     featured: false,
+    showInFooter: true,
     status: "upcoming",
     subcategories: [
       {
@@ -171,6 +175,7 @@ export const categories: Category[] = [
     icon: "apparel",
     itemCount: 0,
     featured: false,
+    showInFooter: true,
     status: "upcoming",
     subcategories: [
       {
