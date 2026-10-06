@@ -10,10 +10,15 @@ export function Footer() {
   return (
     <footer className="w-full bg-primary text-on-primary pt-14 pb-8 border-t border-primary-container">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Main 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-12">
-          {/* Col 1: Brand Info (4 cols on lg) */}
-          <div className="lg:col-span-4 flex flex-col gap-4">
+        {/* Responsive Grid:
+            - Mobile (< md): Brand -> Categories -> Support -> Contact
+            - Tablet & Desktop (>= md):
+                Row 1: Brand Info (Left) + Contact & Address (Right)
+                Row 2: Product Categories (Left) + Customer Support (Right)
+        */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8 lg:gap-12 mb-8 md:mb-12">
+          {/* Brand Info */}
+          <div className="order-1 md:order-1 flex flex-col gap-3">
             <Link
               href="/"
               className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-bamboo-tan rounded-lg w-fit"
@@ -30,7 +35,7 @@ export function Footer() {
               </div>
             </Link>
 
-            <p className="font-body-sm text-sm text-on-primary-container leading-relaxed">
+            <p className="font-body-sm text-sm text-on-primary-container leading-relaxed max-w-md">
               {siteConfig.description}
             </p>
 
@@ -40,63 +45,28 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Col 2: Categories (3 cols on lg) */}
-          <div className="lg:col-span-3 flex flex-col gap-3">
-            <h3 className="font-headline-md text-base sm:text-lg font-semibold tracking-tight text-on-primary mb-1">
-              Product Categories
-            </h3>
-            <nav aria-label="Footer Categories" className="flex flex-col gap-2">
-              {footerNavigation.categories.map((cat, idx) => (
-                <Link
-                  key={idx}
-                  href={cat.href}
-                  className="text-sm text-on-primary-container hover:text-on-primary transition-colors flex items-center gap-1.5 focus:outline-none focus:underline"
-                >
-                  <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
-                  <span>{cat.title}</span>
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {/* Col 3: Customer Service & Policies (2 cols on lg) */}
-          <div className="lg:col-span-2 flex flex-col gap-3">
-            <h3 className="font-headline-md text-base sm:text-lg font-semibold tracking-tight text-on-primary mb-1">
-              Customer Support
-            </h3>
-            <nav aria-label="Customer Service & Policies" className="flex flex-col gap-2">
-              {footerNavigation.customerService.map((item, idx) => (
-                <Link
-                  key={idx}
-                  href={item.href}
-                  className="text-sm text-on-primary-container hover:text-on-primary transition-colors flex items-center gap-1.5 focus:outline-none focus:underline"
-                >
-                  <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
-                  <span>{item.title}</span>
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {/* Col 4: Verified Contact & Social (3 cols on lg) */}
-          <div className="lg:col-span-3 flex flex-col gap-3">
-            <h3 className="font-headline-md text-base sm:text-lg font-semibold tracking-tight text-on-primary mb-1">
+          {/* Contact & Address (Aligned with Brand Info on md/lg, 4th on mobile) */}
+          <div className="order-4 md:order-2 w-fit md:w-auto flex flex-col gap-2.5 pt-4 md:pt-0 border-t border-primary-container/40 md:border-t-0">
+            <h3 className="text-base sm:text-lg font-bold text-on-primary tracking-normal mb-0.5">
               Contact & Address
             </h3>
-            <div className="flex flex-col gap-2.5 text-sm text-on-primary-container">
-              <p className="flex items-start gap-2.5">
+            <div className="flex flex-col items-start gap-2 text-sm text-on-primary-container">
+              <div className="flex items-start gap-2.5">
                 <span className="w-5 h-5 flex items-center justify-center shrink-0 text-bamboo-tan mt-0.5">
                   <span className="material-symbols-outlined text-[18px]">location_on</span>
                 </span>
-                <span>{siteConfig.address.formatted}</span>
-              </p>
+                <div className="flex flex-col leading-snug">
+                  <span>{siteConfig.address.street}, {siteConfig.address.area}</span>
+                  <span>{siteConfig.address.city}, {siteConfig.address.country}</span>
+                </div>
+              </div>
               <p className="flex items-center gap-2.5">
                 <span className="w-5 h-5 flex items-center justify-center shrink-0 text-bamboo-tan">
                   <span className="material-symbols-outlined text-[18px]">call</span>
                 </span>
                 <a
                   href={`tel:${siteConfig.hotline}`}
-                  className="hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
+                  className="w-fit hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
                   aria-label={`Call hotline ${siteConfig.hotlineDisplay}`}
                 >
                   Hotline: {siteConfig.hotline}
@@ -112,7 +82,7 @@ export function Footer() {
                   href={siteConfig.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
+                  className="w-fit hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
                   aria-label="WhatsApp chat link"
                 >
                   WhatsApp: {siteConfig.hotline}
@@ -124,7 +94,7 @@ export function Footer() {
                 </span>
                 <a
                   href={`mailto:${siteConfig.email}`}
-                  className="hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
+                  className="w-fit hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
                   aria-label={`Send email to ${siteConfig.email}`}
                 >
                   {siteConfig.email}
@@ -137,8 +107,8 @@ export function Footer() {
               siteConfig.social.instagram ||
               siteConfig.social.youtube ||
               siteConfig.social.tiktok) && (
-              <div className="mt-2">
-                <p className="font-label-sm text-xs text-on-primary uppercase tracking-wider mb-2">
+              <div className="mt-1">
+                <p className="font-label-sm text-xs text-on-primary uppercase tracking-wider mb-1.5">
                   Stay Connected
                 </p>
                 <div className="flex items-center gap-2">
@@ -178,6 +148,44 @@ export function Footer() {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Product Categories (Aligned with Customer Support on md/lg, 2nd on mobile) */}
+          <div className="order-2 md:order-3 w-fit md:w-auto flex flex-col gap-2.5 pt-4 md:pt-0 border-t border-primary-container/40 md:border-t-0">
+            <h3 className="text-base sm:text-lg font-bold text-on-primary tracking-normal mb-0.5">
+              Product Categories
+            </h3>
+            <nav aria-label="Footer Categories" className="flex flex-col items-start gap-1.5">
+              {footerNavigation.categories.map((cat, idx) => (
+                <Link
+                  key={idx}
+                  href={cat.href}
+                  className="w-fit inline-flex items-center gap-1.5 text-sm text-on-primary-container hover:text-on-primary transition-colors focus:outline-none focus:underline"
+                >
+                  <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
+                  <span>{cat.title}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Customer Support (Aligned with Product Categories on md/lg, 3rd on mobile) */}
+          <div className="order-3 md:order-4 w-fit md:w-auto flex flex-col gap-2.5 pt-4 md:pt-0 border-t border-primary-container/40 md:border-t-0">
+            <h3 className="text-base sm:text-lg font-bold text-on-primary tracking-normal mb-0.5">
+              Customer Support
+            </h3>
+            <nav aria-label="Customer Service & Policies" className="flex flex-col items-start gap-1.5">
+              {footerNavigation.customerService.map((item, idx) => (
+                <Link
+                  key={idx}
+                  href={item.href}
+                  className="w-fit inline-flex items-center gap-1.5 text-sm text-on-primary-container hover:text-on-primary transition-colors focus:outline-none focus:underline"
+                >
+                  <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
+                  <span>{item.title}</span>
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
 
