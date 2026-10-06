@@ -25,7 +25,7 @@ export const mainNavigation: NavItem[] = [
   },
   {
     title: "Trending",
-    href: "/shop?category=trending",
+    href: "/trending",
   },
   {
     title: "Affiliate Items",
