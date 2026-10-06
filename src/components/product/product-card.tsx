@@ -240,17 +240,30 @@ export function ProductCard({
             </div>
           </div>
 
-          {/* Action Buttons: Affiliate External Link OR Standard Cart / Buy Now */}
+          {/* Action Buttons: Affiliate (View & Buy Now) OR Standard (Add Cart & Buy Now) */}
           {product.isAffiliate ? (
-            <a
-              href={product.affiliateUrl || "#"}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              className="w-full py-1.5 px-2 rounded-xl bg-primary text-on-primary font-bold text-[10px] sm:text-[11px] hover:bg-success-leaf transition-all duration-200 flex items-center justify-center gap-1 shadow-2xs active:scale-95 cursor-pointer"
-            >
-              <span>{product.affiliateButtonText || "Visit Store"}</span>
-              <span className="material-symbols-outlined text-[12px]">open_in_new</span>
-            </a>
+            <div className="grid grid-cols-2 gap-1.5">
+              {/* Left Button: View (Opens pop-up modal) */}
+              <button
+                type="button"
+                onClick={handleProductClick}
+                className="py-1.5 px-1 rounded-xl text-[10px] sm:text-[11px] font-bold transition-all duration-200 flex items-center justify-center border active:scale-95 cursor-pointer bg-surface-subtle text-primary hover:bg-surface-container border-border-warm hover:border-primary/40"
+                title="View Details"
+              >
+                <span>View</span>
+              </button>
+
+              {/* Right Button: Buy Now (Direct partner link) */}
+              <a
+                href={product.affiliateUrl || "#"}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="py-1.5 px-1 rounded-xl bg-primary text-on-primary font-bold text-[10px] sm:text-[11px] hover:bg-success-leaf transition-all duration-200 flex items-center justify-center shadow-2xs active:scale-95 cursor-pointer"
+                title="Buy Now"
+              >
+                <span>Buy Now</span>
+              </a>
+            </div>
           ) : product.inStock ? (
             <div className="grid grid-cols-2 gap-1.5">
               {/* Left Button: Add Cart (Text Only) */}

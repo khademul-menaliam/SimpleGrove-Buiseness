@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AffiliateProduct } from "@/data/affiliate-products";
 import { ProductCard } from "@/components/product/product-card";
 import { formatPrice } from "@/lib/utils";
@@ -12,6 +13,7 @@ interface AffiliateShowcaseViewProps {
 
 export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) {
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("default");
   const [activeModalProduct, setActiveModalProduct] = useState<AffiliateProduct | null>(null);
 
   const partners = useMemo(() => {
@@ -20,43 +22,54 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
   }, [products]);
 
   const filteredProducts = useMemo(() => {
-    if (selectedPartner === "all") return products;
-    return products.filter((p) => p.affiliatePartner === selectedPartner);
-  }, [products, selectedPartner]);
+    let list = selectedPartner === "all" ? [...products] : products.filter((p) => p.affiliatePartner === selectedPartner);
+
+    if (sortBy === "price-asc") {
+      list.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-desc") {
+      list.sort((a, b) => b.price - a.price);
+    } else if (sortBy === "popular") {
+      list.sort((a, b) => b.rating - a.rating || (b.reviewCount || 0) - (a.reviewCount || 0));
+    }
+
+    return list;
+  }, [products, selectedPartner, sortBy]);
 
   return (
     <div className="min-h-screen bg-surface-cream/40 pb-20">
-      {/* Hero Header */}
-      <div className="bg-primary text-on-primary py-10 sm:py-14 border-b border-primary-container relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success-leaf/20 border border-success-leaf/40 text-bamboo-tan text-xs font-bold uppercase tracking-wider mb-3">
-              <span className="material-symbols-outlined text-[16px]">verified</span>
-              🔗 Curated Partner Recommendations
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+      {/* Compact Clean Header */}
+      <section className="w-full bg-surface-subtle py-2.5 sm:py-3.5 border-b border-border-warm/60">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[10.5px] sm:text-xs text-muted-olive mb-1">
+            <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+            <span className="opacity-40">/</span>
+            <span className="text-primary font-semibold">Affiliate Items</span>
+          </nav>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
               Affiliate Items
             </h1>
-            <p className="text-sm sm:text-base text-on-primary-container leading-relaxed">
-              Curated daily essentials and gadgets tested and recommended by SimpleGrove. Click any card to preview quick details or purchase directly from the partner store.
+            <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant">
+              Curated daily essentials from verified partner stores (Amazon, Daraz, & more).
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Main Grid Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
-        {/* Simple Platform Filter Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-border-warm">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pt-4 sm:pt-6">
+        {/* Top Controls Row (Shop Page Styled Filters & Sort) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-border-warm/80">
+          {/* Left: Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {partners.map((partner) => (
               <button
                 key={partner}
                 onClick={() => setSelectedPartner(partner)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-2xs border ${
                   selectedPartner === partner
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-white text-neutral-700 hover:bg-neutral-100 border border-border-warm"
+                    ? "bg-primary text-white border-primary"
+                    : "bg-surface-card hover:bg-surface-container text-primary border-border-warm"
                 }`}
               >
                 {partner === "all" ? "All Items" : partner}
@@ -64,12 +77,30 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
             ))}
           </div>
 
-          <p className="text-xs sm:text-sm text-neutral-600 font-medium">
-            Showing <span className="font-bold text-primary">{filteredProducts.length}</span> items
-          </p>
+          {/* Right: In-Page Sort Dropdown (Matches shop page sort) */}
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <span className="text-xs font-medium text-muted-olive">Sort by:</span>
+            <div className="relative min-w-[125px] sm:min-w-[140px]">
+              <select
+                id="sortAffiliateProducts"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="w-full appearance-none bg-surface-card hover:bg-surface-container pl-3 pr-8 py-1.5 rounded-lg font-label-md text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs border border-border-warm transition-colors"
+                aria-label="Sort affiliate products"
+              >
+                <option value="default">Default</option>
+                <option value="popular">Popularity</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+              <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-muted-olive pointer-events-none">
+                expand_more
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Standard Unified Product Grid (Clicking card opens the small pop-up) */}
+        {/* Standard Unified Product Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
           {filteredProducts.map((product) => (
             <ProductCard
@@ -196,7 +227,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                 rel="noopener noreferrer sponsored"
                 className="flex-1 py-2.5 px-4 rounded-xl bg-primary hover:bg-success-leaf text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
               >
-                <span>{activeModalProduct.affiliateButtonText || `Buy on ${activeModalProduct.affiliatePartner}`}</span>
+                <span>Buy Now</span>
                 <span className="material-symbols-outlined text-[14px]">open_in_new</span>
               </a>
             </div>
