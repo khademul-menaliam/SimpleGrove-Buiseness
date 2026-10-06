@@ -15,7 +15,7 @@ export const mainNavigation: NavItem[] = [
     href: "/",
   },
   {
-    title: "All Products",
+    title: "Shop",
     href: "/shop",
   },
   {
@@ -24,17 +24,11 @@ export const mainNavigation: NavItem[] = [
     badge: "HOT",
   },
   {
-    title: "Combo Offers",
-    href: "/combo-offers",
-    badge: "SAVE",
+    title: "Trending",
+    href: "/shop?category=trending",
   },
   {
-    title: "Best Sellers",
-    href: "/best-sellers",
-    badge: "TOP",
-  },
-  {
-    title: "Affilate Items",
+    title: "Affiliate Items",
     href: "/affiliate",
     badge: "GLOBAL",
   },
