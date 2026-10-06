@@ -16,7 +16,7 @@ interface AuthContextType {
   sendOtp: (email: string, phone?: string, purpose?: "register" | "login" | "reset_password") => Promise<{ success: boolean; message?: string; simulated?: boolean; cooldownRemaining?: number }>;
   verifyOtp: (email: string, code: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => Promise<void>;
-  updateProfile: (data: Partial<{ name: string; phone: string; email: string; defaultAddress: string; newPassword?: string }>) => Promise<{ success: boolean; message?: string }>;
+  updateProfile: (data: Partial<{ name: string; phone: string; email: string; defaultAddress: string; currentPassword?: string; newPassword?: string }>) => Promise<{ success: boolean; message?: string; remainingAttempts?: number; isLocked?: boolean }>;
   refreshUser: () => Promise<void>;
   setUser: (user: User | null) => void;
 }
@@ -169,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const updateProfile = async (data: Partial<{ name: string; phone: string; email: string; defaultAddress: string; newPassword?: string }>) => {
+  const updateProfile = async (data: Partial<{ name: string; phone: string; email: string; defaultAddress: string; currentPassword?: string; newPassword?: string }>) => {
     if (!user) return { success: false, message: "Not logged in" };
     try {
       const res = await fetch("/api/auth/me", {
@@ -186,7 +186,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(resData.user);
         return { success: true, message: resData.message };
       }
-      return { success: false, message: resData.message || "Profile update failed." };
+      return {
+        success: false,
+        message: resData.message || "Profile update failed.",
+        remainingAttempts: resData.remainingAttempts,
+        isLocked: resData.isLocked,
+      };
     } catch {
       return { success: false, message: "Server error occurred." };
     }

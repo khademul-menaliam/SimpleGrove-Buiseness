@@ -1,6 +1,6 @@
 import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
 import { User, CustomerWithStats } from "@/types/user";
-import { hashPassword } from "@/lib/auth-crypto";
+import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
 import { orderService } from "./order-service";
 
 interface DbUserRow {
@@ -447,6 +447,37 @@ export const userService = {
     }
 
     return null;
+  },
+
+  /**
+   * Verify a user's current password
+   */
+  async verifyUserPassword(id: string, plainPassword: string): Promise<boolean> {
+    let passwordHash = "";
+    if (isDbConfigured()) {
+      try {
+        const { data } = await supabaseServer
+          .from("users")
+          .select("password_hash")
+          .eq("id", id)
+          .maybeSingle();
+        if (data?.password_hash) {
+          passwordHash = data.password_hash;
+        }
+      } catch (err) {
+        console.warn("Supabase verifyUserPassword fallback:", err);
+      }
+    }
+
+    if (!passwordHash) {
+      const found = inMemoryUsers.find((u) => u.id === id);
+      if (found) {
+        passwordHash = found.password_hash;
+      }
+    }
+
+    if (!passwordHash) return false;
+    return verifyPassword(plainPassword, passwordHash);
   },
 
   /**
