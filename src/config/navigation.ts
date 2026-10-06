@@ -15,23 +15,28 @@ export const mainNavigation: NavItem[] = [
     href: "/",
   },
   {
-    title: "Categories",
-    href: "/shop#categories",
+    title: "All Products",
+    href: "/shop",
   },
   {
     title: "Flash Deals",
-    href: "/#flash-sale",
+    href: "/flash-sale",
     badge: "HOT",
   },
   {
     title: "Combo Offers",
-    href: "/shop?category=combo",
+    href: "/combo-offers",
     badge: "SAVE",
   },
   {
-    title: "Clearance",
-    href: "/shop?category=clearance",
-    badge: "SALE",
+    title: "Best Sellers",
+    href: "/best-sellers",
+    badge: "TOP",
+  },
+  {
+    title: "Affilate Items",
+    href: "/affiliate",
+    badge: "GLOBAL",
   },
   {
     title: "Contact Us",

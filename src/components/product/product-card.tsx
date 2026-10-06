@@ -8,7 +8,13 @@ import { Product } from "@/types/product";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  onCardClick,
+}: {
+  product: Product;
+  onCardClick?: (product: Product) => void;
+}) {
   const router = useRouter();
   const { addItem, toggleWishlist, isInWishlist, addRecentlyViewed } = useCart();
   const [isAdded, setIsAdded] = useState(false);
@@ -19,10 +25,10 @@ export function ProductCard({ product }: { product: Product }) {
   // Preload checkout and product detail page for instant 0ms routing
   useEffect(() => {
     router.prefetch("/checkout");
-    if (product.slug) {
+    if (product.slug && !onCardClick) {
       router.prefetch(`/products/${product.slug}`);
     }
-  }, [router, product.slug]);
+  }, [router, product.slug, onCardClick]);
 
   const productName = product.name;
   const categoryName =
@@ -70,7 +76,13 @@ export function ProductCard({ product }: { product: Product }) {
     toggleWishlist(product.id);
   };
 
-  const handleProductClick = () => {
+  const handleProductClick = (e: React.MouseEvent) => {
+    if (onCardClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      onCardClick(product);
+      return;
+    }
     addRecentlyViewed(product.id);
   };
 
@@ -78,24 +90,46 @@ export function ProductCard({ product }: { product: Product }) {
     <div className="product-item group flex flex-col h-full rounded-2xl bg-surface-card border border-stone-200/50 shadow-2xs hover:shadow-md transition-all duration-300 overflow-hidden relative">
       {/* 1. COMPACT IMAGE CONTAINER (4:3 Aspect Ratio) */}
       <div className="relative aspect-[4/3] bg-surface-subtle overflow-hidden">
-        <Link
-          href={`/products/${product.slug}`}
-          onClick={handleProductClick}
-          onMouseEnter={() => router.prefetch(`/products/${product.slug}`)}
-          className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
-          aria-label={productName}
-        >
-          <Image
-            src={product.images[0]?.url || "/brand/logo.svg"}
-            alt={product.images[0]?.alt || productName}
-            fill
-            className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
-          />
-        </Link>
+        {onCardClick ? (
+          <button
+            type="button"
+            onClick={handleProductClick}
+            className="block w-full h-full focus:outline-none cursor-pointer"
+            aria-label={productName}
+          >
+            <Image
+              src={product.images[0]?.url || "/brand/logo.svg"}
+              alt={product.images[0]?.alt || productName}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+            />
+          </button>
+        ) : (
+          <Link
+            href={`/products/${product.slug}`}
+            onClick={handleProductClick}
+            onMouseEnter={() => router.prefetch(`/products/${product.slug}`)}
+            className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
+            aria-label={productName}
+          >
+            <Image
+              src={product.images[0]?.url || "/brand/logo.svg"}
+              alt={product.images[0]?.alt || productName}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+            />
+          </Link>
+        )}
 
-        {/* Badges: Top-Left (Discount / Stock Status) */}
-        {!product.inStock ? (
+        {/* Badges: Top-Left (Discount / Affiliate Partner / Stock Status) */}
+        {product.isAffiliate && product.affiliatePartner ? (
+          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-charcoal-deep/90 backdrop-blur-xs text-white font-label-sm text-[9px] font-bold shadow-xs pointer-events-none flex items-center gap-1">
+            <span className="material-symbols-outlined text-[11px] text-bamboo-tan">storefront</span>
+            <span>{product.affiliatePartner}</span>
+          </span>
+        ) : !product.inStock ? (
           <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-neutral-900/90 backdrop-blur-xs text-white font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
             Stock Out
           </span>
@@ -139,16 +173,28 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
 
           {/* Product Title (Compact 2-line clamp) */}
-          <Link
-            href={`/products/${product.slug}`}
-            onClick={handleProductClick}
-            onMouseEnter={() => router.prefetch(`/products/${product.slug}`)}
-            className="block focus:outline-none focus:underline mt-0.5 group/title"
-          >
-            <h3 className="font-headline-sm text-[11px] sm:text-xs text-primary font-bold line-clamp-2 leading-tight group-hover/title:text-success-leaf transition-colors min-h-[1.75rem] sm:min-h-[1.95rem]">
-              {productName}
-            </h3>
-          </Link>
+          {onCardClick ? (
+            <button
+              type="button"
+              onClick={handleProductClick}
+              className="block text-left w-full focus:outline-none focus:underline mt-0.5 group/title cursor-pointer"
+            >
+              <h3 className="font-headline-sm text-[11px] sm:text-xs text-primary font-bold line-clamp-2 leading-tight group-hover/title:text-success-leaf transition-colors min-h-[1.75rem] sm:min-h-[1.95rem]">
+                {productName}
+              </h3>
+            </button>
+          ) : (
+            <Link
+              href={`/products/${product.slug}`}
+              onClick={handleProductClick}
+              onMouseEnter={() => router.prefetch(`/products/${product.slug}`)}
+              className="block focus:outline-none focus:underline mt-0.5 group/title"
+            >
+              <h3 className="font-headline-sm text-[11px] sm:text-xs text-primary font-bold line-clamp-2 leading-tight group-hover/title:text-success-leaf transition-colors min-h-[1.75rem] sm:min-h-[1.95rem]">
+                {productName}
+              </h3>
+            </Link>
+          )}
 
           {/* Star Ratings */}
           <div className="flex items-center gap-1 mt-0.5">
@@ -178,7 +224,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </div>
 
-        {/* 3. PRICING & CLEAN TEXT-ONLY BUTTONS (Add Cart Left, Buy Now Right) */}
+        {/* 3. PRICING & CLEAN ACTION BUTTONS */}
         <div className="pt-1 border-t border-border-warm/60">
           {/* Price Row */}
           <div className="flex items-baseline justify-between gap-1 mb-1.5">
@@ -194,8 +240,18 @@ export function ProductCard({ product }: { product: Product }) {
             </div>
           </div>
 
-          {/* Clean Text-Only Action Buttons: Left = Add Cart, Right = Buy Now */}
-          {product.inStock ? (
+          {/* Action Buttons: Affiliate External Link OR Standard Cart / Buy Now */}
+          {product.isAffiliate ? (
+            <a
+              href={product.affiliateUrl || "#"}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              className="w-full py-1.5 px-2 rounded-xl bg-primary text-on-primary font-bold text-[10px] sm:text-[11px] hover:bg-success-leaf transition-all duration-200 flex items-center justify-center gap-1 shadow-2xs active:scale-95 cursor-pointer"
+            >
+              <span>{product.affiliateButtonText || "Visit Store"}</span>
+              <span className="material-symbols-outlined text-[12px]">open_in_new</span>
+            </a>
+          ) : product.inStock ? (
             <div className="grid grid-cols-2 gap-1.5">
               {/* Left Button: Add Cart (Text Only) */}
               <button

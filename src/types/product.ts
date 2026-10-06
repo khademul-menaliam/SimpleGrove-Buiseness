@@ -50,6 +50,12 @@ export interface Product {
   bambooVariety: string;
   isFeatured?: boolean;
   isBestSeller?: boolean;
+  isCombo?: boolean;
+  isFlashSale?: boolean;
+  isAffiliate?: boolean;
+  affiliateUrl?: string;
+  affiliatePartner?: string;
+  affiliateButtonText?: string;
   dimensions?: string;
   material?: string;
   holderType?: string;

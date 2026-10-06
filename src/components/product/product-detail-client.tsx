@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import { siteConfig } from "@/config/site";
@@ -191,46 +192,66 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
           </div>
 
-          {/* Action Buttons: Add to Cart & Buy Now */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-0.5">
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={isAdding}
-              className={`py-2 xs:py-2.5 sm:py-3 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all border active:scale-95 cursor-pointer disabled:opacity-85 ${
-                isAdded
-                  ? "bg-success-leaf text-white border-success-leaf shadow-xs"
-                  : "bg-surface-subtle text-primary hover:bg-surface-container border-border-warm hover:border-stone-300"
-              }`}
-            >
-              {isAdding ? (
-                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              ) : isAdded ? (
-                <>
-                  <span className="material-symbols-outlined text-[16px] sm:text-[18px]">check_circle</span>
-                  <span>Added!</span>
-                </>
-              ) : (
-                <>
-                  <span className="material-symbols-outlined text-[16px] sm:text-[18px]">shopping_basket</span>
-                  <span>Add to Cart</span>
-                </>
-              )}
-            </button>
+          {/* Action Buttons: Affiliate External Link OR Standard Add to Cart & Buy Now */}
+          {product.isAffiliate ? (
+            <div className="flex flex-col gap-2 pt-1">
+              <a
+                href={product.affiliateUrl || "#"}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-success-leaf text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-98"
+              >
+                <span>{product.affiliateButtonText || `Buy on ${product.affiliatePartner || "Partner Store"}`}</span>
+                <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+              </a>
+              <div className="flex items-center justify-between text-[11px] text-muted-olive px-1">
+                <span>Direct partner listing on <strong>{product.affiliatePartner || "Partner Store"}</strong></span>
+                <Link href="/affiliate" className="text-primary hover:underline font-semibold">
+                  Browse All Affiliate Items →
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-0.5">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isAdding}
+                className={`py-2 xs:py-2.5 sm:py-3 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all border active:scale-95 cursor-pointer disabled:opacity-85 ${
+                  isAdded
+                    ? "bg-success-leaf text-white border-success-leaf shadow-xs"
+                    : "bg-surface-subtle text-primary hover:bg-surface-container border-border-warm hover:border-stone-300"
+                }`}
+              >
+                {isAdding ? (
+                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                ) : isAdded ? (
+                  <>
+                    <span className="material-symbols-outlined text-[16px] sm:text-[18px]">check_circle</span>
+                    <span>Added!</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[16px] sm:text-[18px]">shopping_basket</span>
+                    <span>Add to Cart</span>
+                  </>
+                )}
+              </button>
 
-            <button
-              type="button"
-              onClick={handleDirectOrder}
-              disabled={isDirectOrdering}
-              className="py-2 xs:py-2.5 sm:py-3 px-2 sm:px-3 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-85 transition-all"
-            >
-              {isDirectOrdering ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <span>Buy Now</span>
-              )}
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={handleDirectOrder}
+                disabled={isDirectOrdering}
+                className="py-2 xs:py-2.5 sm:py-3 px-2 sm:px-3 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-85 transition-all"
+              >
+                {isDirectOrdering ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>Buy Now</span>
+                )}
+              </button>
+            </div>
+          )}
 
           {/* Order by Call Banner */}
           <a

@@ -1,6 +1,7 @@
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { products as fallbackProducts } from "@/data/products";
+import { affiliateProducts } from "@/data/affiliate-products";
 import { categories as fallbackCategories } from "@/data/categories";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -144,7 +145,9 @@ export const productService = {
    */
   async getProductBySlug(slug: string): Promise<Product | null> {
     const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
-    return list.find((p) => p.slug === slug) || null;
+    const found = list.find((p) => p.slug === slug);
+    if (found) return found;
+    return affiliateProducts.find((p) => p.slug === slug) || null;
   },
 
   /**
@@ -152,7 +155,9 @@ export const productService = {
    */
   async getProductById(id: string): Promise<Product | null> {
     const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
-    return list.find((p) => p.id === id) || null;
+    const found = list.find((p) => p.id === id);
+    if (found) return found;
+    return affiliateProducts.find((p) => p.id === id) || null;
   },
 
   /**
