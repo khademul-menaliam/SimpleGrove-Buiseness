@@ -101,6 +101,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
             prev.map((c) => (c.id === editingCategory.id ? updatedCat : c))
           );
           setIsCategoryModalOpen(false);
+          window.dispatchEvent(new Event("categories-updated"));
           showNotification("success", `Category "${updatedCat.name}" updated successfully!`);
         } else {
           showNotification("error", data.message || "Failed to update category.");
@@ -127,6 +128,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         if (data.success) {
           setCategoriesList((prev) => [...prev, data.category || newCat]);
           setIsCategoryModalOpen(false);
+          window.dispatchEvent(new Event("categories-updated"));
           showNotification("success", `New category "${newCat.name}" created!`);
         } else {
           showNotification("error", data.message || "Failed to create category.");
@@ -150,6 +152,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         if (activeManagingCategory?.id === cat.id) {
           setActiveManagingCategory(null);
         }
+        window.dispatchEvent(new Event("categories-updated"));
         showNotification("success", `Category "${cat.name}" removed.`);
       }
     } catch {
@@ -205,6 +208,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
           description: "",
           status: "active",
         });
+        window.dispatchEvent(new Event("categories-updated"));
         showNotification("success", `Subcategory "${newSub.name}" added to ${activeManagingCategory.name}!`);
       }
     } catch {
@@ -238,6 +242,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
           prev.map((c) => (c.id === activeManagingCategory.id ? updatedCategory : c))
         );
         setActiveManagingCategory(updatedCategory);
+        window.dispatchEvent(new Event("categories-updated"));
         showNotification("success", `Subcategory "${subName}" removed.`);
       }
     } catch {

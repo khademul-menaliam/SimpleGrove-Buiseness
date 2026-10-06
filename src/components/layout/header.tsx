@@ -27,7 +27,6 @@ function HeaderContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("all");
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
@@ -37,7 +36,7 @@ function HeaderContent() {
     let isMounted = true;
     async function loadDynamicCategories() {
       try {
-        const res = await fetch("/api/categories");
+        const res = await fetch("/api/categories", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.categories) && isMounted) {
@@ -49,8 +48,18 @@ function HeaderContent() {
       }
     }
     loadDynamicCategories();
+
+    // Listen for category updates from admin panel or cross-tab events
+    const handleCategoriesUpdated = () => {
+      loadDynamicCategories();
+    };
+    window.addEventListener("categories-updated", handleCategoriesUpdated);
+    window.addEventListener("focus", handleCategoriesUpdated);
+
     return () => {
       isMounted = false;
+      window.removeEventListener("categories-updated", handleCategoriesUpdated);
+      window.removeEventListener("focus", handleCategoriesUpdated);
     };
   }, []);
 
@@ -99,8 +108,7 @@ function HeaderContent() {
       setIsSearchFocused(false);
       setMobileSearchOpen(false);
       setMobileMenuOpen(false);
-      const catParam = selectedCategoryFilter !== "all" ? `&category=${selectedCategoryFilter}` : "";
-      router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}${catParam}`);
+      router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
@@ -110,16 +118,14 @@ function HeaderContent() {
     if (!q || q.length < 2) return [];
     return products
       .filter((p) => {
-        const matchesQuery =
+        return (
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          (p.categoryName && p.categoryName.toLowerCase().includes(q));
-        const matchesCategory =
-          selectedCategoryFilter === "all" || p.categorySlug === selectedCategoryFilter;
-        return matchesQuery && matchesCategory;
+          (p.categoryName && p.categoryName.toLowerCase().includes(q))
+        );
       })
       .slice(0, 5);
-  }, [searchQuery, selectedCategoryFilter]);
+  }, [searchQuery]);
 
   // Active link check helper
   const isNavActive = (href: string) => {
@@ -147,8 +153,8 @@ function HeaderContent() {
       {/* =========================================================================
           TIER 1: TOP UTILITY & ANNOUNCEMENT BAR
           ========================================================================= */}
-      <div className="bg-primary text-on-primary py-1 px-3 sm:px-4 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between font-label-md text-[11px] sm:text-xs">
+      <div className="bg-primary text-on-primary py-1 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex items-center justify-between font-label-md text-[11px] sm:text-xs">
           {/* Left: Hotline & COD Assurance */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
@@ -208,7 +214,7 @@ function HeaderContent() {
           TIER 2: MAIN BRAND, CENTRAL SEARCH & USER ACTIONS BAR
           ========================================================================= */}
       <div className="h-15 sm:h-17 bg-surface-card border-b border-border-warm/70">
-        <div className="h-full max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
+        <div className="h-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
           {/* Left: Mobile Menu Toggle & Brand Logo */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
@@ -245,25 +251,10 @@ function HeaderContent() {
           {/* Center: Open Wide Desktop Search Bar with Live Suggestions */}
           <div ref={searchContainerRef} className="hidden lg:flex flex-1 max-w-2xl relative">
             <form onSubmit={handleSearchSubmit} className="w-full flex items-center relative">
-              <div className="w-full flex items-center bg-surface-subtle rounded-xl border border-border-warm/90 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all shadow-2xs">
-                {/* Category Dropdown Filter */}
-                <div className="relative shrink-0 border-r border-border-warm/70">
-                  <select
-                    value={selectedCategoryFilter}
-                    onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-                    className="h-10 pl-3 pr-7 bg-transparent text-xs font-semibold text-primary focus:outline-none cursor-pointer appearance-none"
-                    aria-label="Filter search by category"
-                  >
-                    <option value="all">All Categories</option>
-                    {categoriesList.map((cat) => (
-                      <option key={cat.id} value={cat.slug}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="material-symbols-outlined text-[16px] text-muted-olive absolute right-2 top-3 pointer-events-none">
-                    expand_more
-                  </span>
+              <div className="w-full flex items-center bg-surface-subtle rounded-xl border border-border-warm/90 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all shadow-2xs overflow-hidden">
+                {/* Search Icon */}
+                <div className="pl-3.5 pr-1 flex items-center pointer-events-none text-muted-olive">
+                  <span className="material-symbols-outlined text-[20px]">search</span>
                 </div>
 
                 {/* Main Search Input */}
@@ -275,14 +266,14 @@ function HeaderContent() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => setIsSearchFocused(true)}
-                    className="w-full pl-3 pr-8 py-2 text-xs sm:text-sm bg-transparent text-on-surface placeholder:text-neutral-500 focus:outline-none"
+                    className="w-full px-2.5 py-2.5 text-xs sm:text-sm bg-transparent text-on-surface placeholder:text-neutral-500 focus:outline-none"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear search"
-                      className="absolute right-2 text-muted-olive hover:text-primary cursor-pointer"
+                      className="absolute right-2 text-muted-olive hover:text-primary cursor-pointer p-1"
                     >
                       <span className="material-symbols-outlined text-[16px]">close</span>
                     </button>
@@ -293,7 +284,7 @@ function HeaderContent() {
                 <button
                   type="submit"
                   aria-label="Search"
-                  className="h-10 px-4 bg-primary text-on-primary hover:bg-success-leaf rounded-r-xl font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  className="h-10 px-4 bg-primary text-on-primary hover:bg-success-leaf font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
                   <span className="material-symbols-outlined text-[18px]">search</span>
                   <span className="hidden xl:inline">Search</span>
@@ -497,7 +488,7 @@ function HeaderContent() {
           TIER 3: CATEGORY MEGA-NAVIGATION BAR (DESKTOP)
           ========================================================================= */}
       <div className="hidden lg:block bg-surface-subtle border-b border-border-warm/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex items-center justify-between">
           <nav aria-label="Category Navigation" className="flex items-center gap-1 xl:gap-2 py-1.5">
             {/* All Categories Dropdown Mega Trigger */}
             <div className="relative group/category-menu">
@@ -513,39 +504,41 @@ function HeaderContent() {
               </button>
 
               {/* Mega Dropdown Panel */}
-              <div className="absolute top-full left-0 pt-2 w-[440px] opacity-0 translate-y-2 pointer-events-none group-hover/category-menu:opacity-100 group-hover/category-menu:translate-y-0 group-hover/category-menu:pointer-events-auto transition-all duration-200 z-50">
-                <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/90 p-3.5 space-y-2">
-                  <div className="text-[11px] font-bold text-muted-olive px-2.5 py-0.5 uppercase tracking-wider flex items-center justify-between">
-                    <span>Store Categories & Subcategories</span>
-                    <span className="text-[10px] font-semibold text-emerald-700">{categoriesList.length} Categories</span>
+              <div className="absolute top-full left-0 pt-2 w-[580px] opacity-0 translate-y-2 pointer-events-none group-hover/category-menu:opacity-100 group-hover/category-menu:translate-y-0 group-hover/category-menu:pointer-events-auto transition-all duration-200 z-50">
+                <div className="bg-surface-card rounded-2xl shadow-2xl border border-border-warm/90 p-4">
+                  <div className="text-[11px] font-bold text-muted-olive px-2 pb-2.5 uppercase tracking-wider flex items-center justify-between border-b border-border-warm/60">
+                    <span>Store Departments & Collections</span>
                   </div>
-                  <div className="flex flex-col gap-1 max-h-[62vh] overflow-y-auto pr-1 divide-y divide-border-warm/40">
+
+                  {/* 2-Column Clean Structured Grid */}
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-3.5 max-h-[62vh] overflow-y-auto pr-1">
                     {categoriesList.map((cat) => {
                       const hasSubs = cat.subcategories && cat.subcategories.length > 0;
                       return (
-                        <div key={cat.id} className="pt-2 first:pt-0 pb-1">
+                        <div key={cat.id} className="space-y-1.5">
+                          {/* Category Title & Icon */}
                           <Link
                             href={`/shop?category=${cat.slug}`}
                             prefetch={true}
                             onClick={closeAllMenus}
-                            className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-surface-subtle text-xs font-bold text-primary hover:text-success-leaf transition-colors group/cat"
+                            className="flex items-center gap-2 text-xs font-bold text-stone-900 hover:text-emerald-700 transition-colors group/cat"
                           >
-                            <span className="material-symbols-outlined text-[17px] text-emerald-700">
-                              {cat.icon || "category"}
+                            <span className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover/cat:bg-emerald-600 group-hover/cat:text-white transition-colors">
+                              <span className="material-symbols-outlined text-[15px]">{cat.icon || "category"}</span>
                             </span>
-                            <span>{cat.name}</span>
+                            <span className="truncate">{cat.name}</span>
                           </Link>
 
-                          {/* Clean subcategories pill list without product count */}
+                          {/* Clean vertical subcategory links */}
                           {hasSubs && (
-                            <div className="flex flex-wrap gap-1.5 mt-1.5 pl-7 pr-2">
+                            <div className="pl-8 flex flex-col gap-1">
                               {cat.subcategories.map((sub) => (
                                 <Link
                                   key={sub.id}
                                   href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
                                   prefetch={true}
                                   onClick={closeAllMenus}
-                                  className="text-[11px] font-medium px-2.5 py-0.5 rounded-lg bg-surface-cream hover:bg-primary hover:text-white border border-border-warm text-neutral-700 transition-colors"
+                                  className="text-[11px] text-stone-500 hover:text-emerald-700 transition-colors truncate hover:translate-x-0.5 transform duration-150"
                                 >
                                   {sub.name}
                                 </Link>
@@ -556,16 +549,19 @@ function HeaderContent() {
                       );
                     })}
                   </div>
-                  <div className="mt-2 pt-2 border-t border-border-warm/60">
+
+                  {/* Footer link */}
+                  <div className="mt-3.5 pt-3 border-t border-border-warm/60 flex items-center justify-between">
                     <Link
                       href="/shop"
                       prefetch={true}
                       onClick={closeAllMenus}
-                      className="flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-success-leaf transition-colors"
+                      className="flex items-center gap-1 text-xs font-bold text-emerald-800 hover:text-emerald-600 transition-colors"
                     >
                       <span>Explore All Products & Deals</span>
                       <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                     </Link>
+                    <span className="text-[11px] text-stone-400 font-medium">SimpleGrove Essentials</span>
                   </div>
                 </div>
               </div>
@@ -620,62 +616,94 @@ function HeaderContent() {
           MOBILE OFF-CANVAS DRAWER MENU
           ========================================================================= */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-30 z-40 bg-black/40 backdrop-blur-xs flex flex-col justify-start animate-fade-in">
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          {/* Full-screen Dark Backdrop Overlay */}
           <div
-            className="w-full bg-white border-b border-stone-200/80 shadow-xl p-4 sm:p-5 max-h-[calc(100vh-8rem)] overflow-y-auto space-y-3"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-fade-in"
+            onClick={closeAllMenus}
+            aria-hidden="true"
+          />
+
+          {/* Slide-over Drawer Sheet */}
+          <div
+            className="relative w-[310px] sm:w-[350px] max-w-[85vw] h-full bg-white shadow-2xl z-10 flex flex-col justify-between overflow-hidden border-r border-stone-200 animate-slide-in"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Clean Dynamic Categories & Subcategories Accordion */}
-            <div className="rounded-xl border border-stone-200/70 overflow-hidden bg-stone-50/50">
+            {/* Drawer Header: Brand Logo & Close Button */}
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-stone-100 bg-stone-50/60 shrink-0">
+              <Link href="/" onClick={closeAllMenus} className="flex items-center">
+                <div className="relative h-7 w-28">
+                  <Image
+                    src={siteConfig.logo.src}
+                    alt={siteConfig.logo.alt}
+                    fill
+                    className="object-contain object-left"
+                    sizes="112px"
+                  />
+                </div>
+              </Link>
               <button
                 type="button"
-                onClick={() => setMobileCategoryExpanded((prev) => !prev)}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold text-primary hover:bg-stone-100/70 transition-colors cursor-pointer"
+                onClick={closeAllMenus}
+                className="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-900 hover:bg-stone-200 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close menu"
               >
-                <span className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-emerald-700">category</span>
-                  <span>Categories & Subcategories</span>
-                </span>
-                <span
-                  className={`material-symbols-outlined text-[18px] text-stone-400 transition-transform duration-200 ${
-                    mobileCategoryExpanded ? "rotate-180" : ""
-                  }`}
-                >
-                  keyboard_arrow_down
-                </span>
+                <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
+            </div>
+
+            {/* Scrollable Navigation Body */}
+            <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+              {/* Dynamic Categories & Subcategories Accordion (No category count) */}
+              <div className="rounded-xl border border-stone-200/80 overflow-hidden bg-stone-50/40">
+                <button
+                  type="button"
+                  onClick={() => setMobileCategoryExpanded((prev) => !prev)}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold text-primary hover:bg-stone-100/70 transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[18px] text-emerald-700">grid_view</span>
+                    <span>Categories & Subcategories</span>
+                  </span>
+                  <span
+                    className={`material-symbols-outlined text-[18px] text-stone-400 transition-transform duration-200 ${
+                      mobileCategoryExpanded ? "rotate-180" : ""
+                    }`}
+                  >
+                    keyboard_arrow_down
+                  </span>
+                </button>
 
               {mobileCategoryExpanded && (
-                <div className="p-2 pt-0 flex flex-col divide-y divide-stone-100">
+                <div className="p-2 pt-0 flex flex-col gap-1.5">
                   {categoriesList.map((cat) => {
                     const isExpanded = expandedMobileCatId === cat.id;
                     const hasSub = cat.subcategories && cat.subcategories.length > 0;
                     return (
-                      <div key={cat.id} className="py-2 first:pt-1">
-                        <div className="flex items-center justify-between px-1">
+                      <div key={cat.id} className="rounded-xl border border-stone-100/80 overflow-hidden bg-white/70">
+                        <div className="flex items-center justify-between p-2">
                           <Link
                             href={`/shop?category=${cat.slug}`}
                             onClick={closeAllMenus}
-                            className="flex items-center gap-2 text-xs font-bold text-stone-800 hover:text-primary flex-1"
+                            className="flex items-center gap-2 text-xs font-bold text-stone-800 hover:text-emerald-700 flex-1 min-w-0"
                           >
-                            <span className="material-symbols-outlined text-[16px] text-emerald-700">
-                              {cat.icon || "category"}
+                            <span className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                              <span className="material-symbols-outlined text-[15px]">{cat.icon || "category"}</span>
                             </span>
-                            <span>{cat.name}</span>
+                            <span className="truncate">{cat.name}</span>
                           </Link>
+
+                          {/* Compact subcategory expand toggle */}
                           {hasSub && (
                             <button
                               type="button"
                               onClick={() => setExpandedMobileCatId(isExpanded ? null : cat.id)}
-                              className="p-1 text-stone-400 hover:text-stone-700 cursor-pointer flex items-center gap-0.5 text-[11px] font-semibold"
+                              className="w-7 h-7 rounded-lg text-stone-500 hover:text-emerald-700 hover:bg-emerald-50 flex items-center justify-center cursor-pointer transition-colors shrink-0"
                               aria-label={`Toggle ${cat.name} subcategories`}
                             >
-                              <span className="text-[10px] text-stone-400 font-normal">
-                                {cat.subcategories.length} sub
-                              </span>
                               <span
-                                className={`material-symbols-outlined text-[16px] transition-transform duration-200 ${
-                                  isExpanded ? "rotate-180" : ""
+                                className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180 text-emerald-700" : ""
                                 }`}
                               >
                                 expand_more
@@ -684,17 +712,17 @@ function HeaderContent() {
                           )}
                         </div>
 
-                        {/* Subcategories list without product count */}
+                        {/* Subcategories list when expanded */}
                         {hasSub && isExpanded && (
-                          <div className="pl-7 pr-2 pt-2 flex flex-col gap-1.5 animate-fade-in">
+                          <div className="px-3 pb-2 pt-1 border-t border-stone-100 bg-stone-50/50 flex flex-col gap-1">
                             {cat.subcategories.map((sub) => (
                               <Link
                                 key={sub.id}
                                 href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
                                 onClick={closeAllMenus}
-                                className="text-xs font-medium text-stone-600 hover:text-primary py-0.5 flex items-center gap-1.5 hover:underline"
+                                className="text-xs font-medium text-stone-600 hover:text-emerald-700 py-1 px-2 rounded-md hover:bg-white flex items-center gap-2 transition-colors"
                               >
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600/70" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/70" />
                                 <span>{sub.name}</span>
                               </Link>
                             ))}
@@ -703,10 +731,11 @@ function HeaderContent() {
                       </div>
                     );
                   })}
+
                   <Link
                     href="/shop"
                     onClick={closeAllMenus}
-                    className="flex items-center gap-1 pt-2.5 pb-1 px-1 text-xs font-bold text-emerald-700 hover:underline"
+                    className="flex items-center justify-center gap-1 py-2 px-3 mt-1 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-success-leaf transition-colors"
                   >
                     <span>View All Catalog Items</span>
                     <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -773,26 +802,27 @@ function HeaderContent() {
               </Link>
             </div>
 
-            {/* Contact Actions: Call Hotline & WhatsApp */}
-            <div className="pt-2 border-t border-stone-100 grid grid-cols-2 gap-2">
-              <a
-                href={`tel:${siteConfig.hotline}`}
-                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-stone-100 text-primary hover:bg-stone-200/80 text-xs font-bold transition-colors"
-              >
-                <span className="material-symbols-outlined text-[16px] text-emerald-700">call</span>
-                <span>Call Hotline</span>
-              </a>
-              <a
-                href={siteConfig.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-500/20 hover:bg-emerald-100/80 text-xs font-bold transition-colors"
-              >
-                <svg className="w-3.5 h-3.5 fill-[#25D366] shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-                </svg>
-                <span>WhatsApp</span>
-              </a>
+              {/* Contact Actions: Call Hotline & WhatsApp */}
+              <div className="pt-2 border-t border-stone-100 grid grid-cols-2 gap-2">
+                <a
+                  href={`tel:${siteConfig.hotline}`}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-stone-100 text-primary hover:bg-stone-200/80 text-xs font-bold transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-emerald-700">call</span>
+                  <span>Call Hotline</span>
+                </a>
+                <a
+                  href={siteConfig.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-500/20 hover:bg-emerald-100/80 text-xs font-bold transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5 fill-[#25D366] shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                  </svg>
+                  <span>WhatsApp</span>
+                </a>
+              </div>
             </div>
           </div>
           {/* Click outside to close */}

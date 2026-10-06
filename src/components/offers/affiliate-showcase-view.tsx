@@ -124,8 +124,8 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
   return (
     <div className="w-full bg-surface min-h-screen pb-20">
       {/* Category Hero & Breadcrumbs Header (Matches /shop header) */}
-      <section className="w-full bg-surface-subtle py-2.5 sm:py-4 px-3 sm:px-6 border-b border-border-warm/60">
-        <div className="max-w-7xl mx-auto">
+      <section className="w-full bg-surface-subtle py-2.5 sm:py-4 border-b border-border-warm/60">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
           <div className="flex flex-col gap-1">
             {/* Breadcrumb Line */}
             <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-muted-olive">
