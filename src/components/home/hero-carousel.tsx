@@ -16,32 +16,40 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
   const slides = [
     {
       id: "slide-1",
-      title: heroData?.headline?.en || "Safe & Certified Baby Care Essentials",
-      subtitle: heroData?.subHeadline?.en || "BPA-free feeding bottles, suction dinnerware & gentle weaning gear.",
+      title: heroData?.headline?.en || "Smart Living & Everyday Home Gadgets",
+      subtitle:
+        heroData?.subHeadline?.en ||
+        "Modern lifestyle utilities, compact kitchenware & premium home essentials.",
+      badge: "✨ NEW ARRIVALS",
+      imageUrl:
+        heroData?.imageUrl ||
+        "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1800&q=80",
+      ctaText: "Shop All Gadgets",
+      ctaLink: "/shop",
+      badgeColor: "bg-emerald-600 text-white",
+    },
+    {
+      id: "slide-2",
+      title: "Safe & Certified Baby Care Essentials",
+      subtitle:
+        "BPA-free feeding bottles, suction dinnerware & gentle weaning gear.",
       badge: "⭐ PREMIUM QUALITY",
-      imageUrl: heroData?.imageUrl || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1600&q=80",
+      imageUrl:
+        "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1800&q=80",
       ctaText: "Shop Baby Care",
       ctaLink: "/shop?category=baby-care",
       badgeColor: "bg-emerald-600 text-white",
     },
     {
-      id: "slide-2",
+      id: "slide-3",
       title: "Insulated Drinkware & Thermal Flasks",
-      subtitle: "Keep your drinks hot for 12 hours or ice-cold for 24 hours anywhere you go.",
+      subtitle:
+        "Keep your drinks hot for 12 hours or ice-cold for 24 hours anywhere you go.",
       badge: "🔥 FLASH SALE LIVE",
-      imageUrl: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1600&q=80",
+      imageUrl:
+        "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1800&q=80",
       ctaText: "Explore Drinkware",
       ctaLink: "/shop?category=drinkware",
-      badgeColor: "bg-emerald-600 text-white",
-    },
-    {
-      id: "slide-3",
-      title: "Smart Living & Everyday Home Gadgets",
-      subtitle: "Modern lifestyle utilities, compact kitchenware & premium home essentials.",
-      badge: "✨ NEW ARRIVALS",
-      imageUrl: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1600&q=80",
-      ctaText: "Shop All Gadgets",
-      ctaLink: "/shop?category=trending",
       badgeColor: "bg-emerald-600 text-white",
     },
   ];
@@ -67,18 +75,20 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
 
   return (
     <div
-      className="relative w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4"
+      className="relative w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-3 sm:pt-4"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="relative w-full aspect-[16/8] sm:aspect-[21/8] md:aspect-[24/9] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm bg-stone-900">
+      <div className="relative w-full aspect-[16/8] sm:aspect-[21/8] md:aspect-[24/8] lg:aspect-[27/9] lg:h-[400px] xl:h-[430px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm bg-stone-900">
         {slides.map((slide, index) => {
           const isActive = index === currentSlide;
           return (
             <div
               key={slide.id}
               className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                isActive
+                  ? "opacity-100 z-10"
+                  : "opacity-0 z-0 pointer-events-none"
               }`}
             >
               {/* Background Image with Dark Gradient Overlay */}
@@ -88,18 +98,18 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                 fill
                 priority={index === 0}
                 className="object-cover object-center"
-                sizes="(max-width: 768px) 100vw, 1200px"
+                sizes="(max-width: 768px) 100vw, 1680px"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
 
               {/* Text & Action CTA Content */}
-              <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-12 md:px-16 max-w-2xl text-white">
+              <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-20 max-w-2xl text-white">
                 <span
                   className={`inline-block w-fit px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-wide uppercase mb-2 sm:mb-3 shadow-sm ${slide.badgeColor}`}
                 >
                   {slide.badge}
                 </span>
-                <h2 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-extrabold leading-tight drop-shadow-sm line-clamp-2">
+                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold leading-tight drop-shadow-sm line-clamp-2">
                   {slide.title}
                 </h2>
                 <p className="text-xs sm:text-sm md:text-base text-gray-200 mt-1.5 sm:mt-2 line-clamp-2 max-w-lg">
@@ -108,14 +118,14 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                 <div className="mt-3 sm:mt-5 flex items-center gap-3">
                   <Link
                     href={slide.ctaLink}
-                    className="inline-flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-white text-gray-900 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-transform active:scale-95 shadow-md"
+                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-white text-gray-900 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-transform active:scale-95 shadow-md"
                   >
                     <span>{slide.ctaText}</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     href="/flash-sale"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/20 backdrop-blur-md text-white font-semibold text-xs sm:text-sm hover:bg-white/30 transition-colors"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/20 backdrop-blur-md text-white font-semibold text-xs sm:text-sm hover:bg-white/30 transition-colors"
                   >
                     <span>⚡ Flash Deals</span>
                   </Link>
@@ -154,7 +164,9 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
               onClick={() => setCurrentSlide(idx)}
               aria-label={`Go to slide ${idx + 1}`}
               className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                idx === currentSlide ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
+                idx === currentSlide
+                  ? "w-6 bg-white"
+                  : "w-2 bg-white/50 hover:bg-white/80"
               }`}
             />
           ))}

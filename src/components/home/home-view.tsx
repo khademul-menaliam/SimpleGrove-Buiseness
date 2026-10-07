@@ -19,24 +19,24 @@ interface HomeViewProps {
 }
 
 export function HomeView({ products, categories, cms = defaultCmsData }: HomeViewProps) {
-  // Group collections - sliced in multiples of 4 so every row is completely balanced
+  // Group collections - sized for wide responsive grids
   const flashSaleProducts = useMemo(() => {
     const list = products.filter((p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge || p.isFlashSale);
-    return list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
+    return list.length >= 10 ? list.slice(0, 10) : list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
   }, [products]);
 
   const bestSellerProducts = useMemo(() => {
     const list = products.filter((p) => p.isBestSeller || p.rating >= 4.8 || p.isFeatured);
-    return list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
+    return list.length >= 10 ? list.slice(0, 10) : list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
   }, [products]);
 
   const trendingCatalogProducts = useMemo(() => {
-    return products.slice(0, 8);
+    return products.slice(0, 10);
   }, [products]);
 
   return (
     <div className="flex flex-col w-full bg-[#f8f9fa] pb-12 sm:pb-16 min-h-screen">
-      {/* 1. CLEAN HERO BANNER CAROUSEL */}
+      {/* 1. FULL WIDTH HERO BANNER CAROUSEL */}
       <HeroCarousel cms={cms} />
 
       {/* 2. CIRCULAR CATEGORY QUICK ICONS */}
@@ -44,8 +44,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
       {/* 3. ⚡ FLASH SALE SECTION (MOTION VIEW STYLE) */}
       {flashSaleProducts.length > 0 && (
-        <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-5">
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+        <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
             {/* Header with Title, Timer & View All */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-gray-100">
               <div className="flex items-center gap-3">
@@ -74,8 +74,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               </div>
             </div>
 
-            {/* Product Grid: 4 columns on desktop */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
+            {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5 pt-4">
               {flashSaleProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -86,8 +86,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
       {/* 4. ⭐ BEST SELLERS / POPULAR PRODUCTS */}
       {bestSellerProducts.length > 0 && (
-        <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-5">
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+        <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
             <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
@@ -104,8 +104,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               </Link>
             </div>
 
-            {/* Product Grid: 4 columns on desktop */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
+            {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5 pt-4">
               {bestSellerProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -115,8 +115,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       )}
 
       {/* 5. 📦 EXPLORE ALL PRODUCTS (CLEAN & DIRECT LINK TO SHOP PAGE) */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-5">
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+      <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
           {/* Simple Header with direct redirect to /shop */}
           <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100">
             <div>
@@ -137,8 +137,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             </Link>
           </div>
 
-          {/* Product Grid: 4 cols on desktop */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
+          {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5 pt-4">
             {trendingCatalogProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -158,8 +158,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       </section>
 
       {/* 6. 🛡️ TRUST ASSURANCE FOOTER STRIP */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pt-2">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-2xl p-4 border border-gray-200/80">
+      <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80">
           <div className="flex items-center gap-3 p-2">
             <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />

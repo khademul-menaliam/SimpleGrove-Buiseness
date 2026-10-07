@@ -170,7 +170,7 @@ function HeaderContent() {
           TIER 1: TOP UTILITY & ANNOUNCEMENT BAR
           ========================================================================= */}
       <div className="bg-primary text-on-primary py-1 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex items-center justify-between font-label-md text-[11px] sm:text-xs">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between font-label-md text-[11px] sm:text-xs">
           {/* Left: Hotline & COD Assurance */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
@@ -225,7 +225,7 @@ function HeaderContent() {
           TIER 2: MAIN BRAND, CENTRAL SEARCH & USER ACTIONS BAR
           ========================================================================= */}
       <div className="h-15 sm:h-17 bg-surface-card border-b border-border-warm/70">
-        <div className="h-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
+        <div className="h-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
           {/* Left: Mobile Menu Toggle & Brand Logo */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
@@ -491,7 +491,7 @@ function HeaderContent() {
           TIER 3: CATEGORY MEGA-NAVIGATION BAR (DESKTOP)
           ========================================================================= */}
       <div className="hidden lg:block bg-surface-subtle border-b border-border-warm/70">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 h-11 flex items-center justify-between">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 h-11 flex items-center justify-between">
           <div className="flex items-center gap-2 xl:gap-3">
             {/* All Categories Dropdown Mega Trigger */}
             <div className="relative group/category-menu">

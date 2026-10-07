@@ -125,7 +125,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
     <div className="w-full bg-surface min-h-screen pb-20">
       {/* Category Hero & Breadcrumbs Header (Matches /shop header) */}
       <section className="w-full bg-surface-subtle py-2.5 sm:py-4 border-b border-border-warm/60">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex flex-col gap-1">
             {/* Breadcrumb Line */}
             <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-muted-olive">
@@ -165,7 +165,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
       </section>
 
       {/* Main Catalog Section: Left Sidebar (Desktop) + Product Grid */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3.5 sm:py-5">
+      <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3.5 sm:py-5">
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
           {/* Desktop Left Sidebar: Always open on large screens (lg+) */}
           <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-36">

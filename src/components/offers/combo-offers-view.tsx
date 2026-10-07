@@ -190,7 +190,7 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
     <div className="w-full bg-[#f8f9fa] min-h-screen pb-20">
       {/* Category Hero & Breadcrumbs Header */}
       <section className="w-full bg-white py-4 sm:py-5 border-b border-gray-200/80">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex flex-col gap-1.5">
             {/* Breadcrumb Line */}
             <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
@@ -239,7 +239,7 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
       </section>
 
       {/* Main Catalog Section: Left Sidebar (Desktop) + Product Grid */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6">
+      <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6">
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
           {/* Desktop Left Sidebar */}
           <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-36">

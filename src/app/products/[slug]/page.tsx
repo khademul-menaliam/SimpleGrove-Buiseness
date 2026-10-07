@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       {/* Breadcrumb Bar */}
       <div className="w-full bg-surface-subtle py-2 sm:py-3 border-b border-border-warm/60">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1.5 sm:gap-2 font-body-sm text-[11px] sm:text-sm text-muted-olive">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 flex items-center gap-1.5 sm:gap-2 font-body-sm text-[11px] sm:text-sm text-muted-olive">
           <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
             <span className="material-symbols-outlined text-[15px] sm:text-[16px]">home</span>
             <span>Home</span>
@@ -99,7 +99,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
 
       {/* Main Showcase Container */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 w-full mt-2 sm:mt-6">
+      <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 w-full mt-2 sm:mt-6">
         <ProductDetailClient product={product} />
 
         {/* Related Products Section */}

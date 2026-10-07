@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Flame, Gift, LayoutGrid, Tag } from "lucide-react";
+import { Flame, Gift, LayoutGrid, Tag, ChevronLeft, ChevronRight } from "lucide-react";
 import { Category } from "@/types/category";
 
 interface CategoryIconBarProps {
@@ -21,6 +21,15 @@ interface QuickCategoryItem {
 }
 
 export function CategoryIconBar({ categories }: CategoryIconBarProps) {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const scroll = (direction: "left" | "right") => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = direction === "left" ? -260 : 260;
+      scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    }
+  };
+
   const formatCatName = (name: string) => {
     return name
       .replace(" & Feeding", "")
@@ -65,53 +74,77 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
   ];
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-5">
-      <div className="flex items-start gap-3 sm:gap-4 overflow-x-auto no-scrollbar py-2 px-1 justify-start md:justify-center">
-        {quickItems.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            className="group flex flex-col items-center gap-1.5 shrink-0 w-[74px] sm:w-[86px] md:w-[94px] text-center cursor-pointer select-none"
-          >
-            {/* Round Icon Box with Overflow Allowed for Badge */}
-            <div className="relative">
-              {/* Inner Circle (Overflow Hidden so image stays inside) */}
-              <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-18 md:h-18 rounded-full border border-gray-200/90 group-hover:border-emerald-500 bg-white shadow-2xs group-hover:shadow-md flex items-center justify-center transition-all duration-300 overflow-hidden">
-                {item.imageUrl ? (
-                  <div className="relative w-full h-full p-1">
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.name}
-                      fill
-                      className="object-cover rounded-full group-hover:scale-110 transition-transform duration-300"
-                      sizes="72px"
-                    />
-                  </div>
-                ) : (
-                  <div className="group-hover:scale-110 transition-transform duration-200 flex items-center justify-center">
-                    {item.lucideIcon}
-                  </div>
+    <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-2 sm:py-3">
+      <div className="relative group/iconbar">
+        {/* Left Scroll Button (Desktop) */}
+        <button
+          type="button"
+          onClick={() => scroll("left")}
+          aria-label="Scroll left"
+          className="hidden md:flex absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 transition-all opacity-0 group-hover/iconbar:opacity-100 cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        {/* Scrollable Category Row */}
+        <div
+          ref={scrollContainerRef}
+          className="flex items-start gap-3 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar py-2 px-1 justify-start md:justify-center scroll-smooth"
+        >
+          {quickItems.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              className="group flex flex-col items-center gap-1.5 shrink-0 w-[74px] sm:w-[86px] md:w-[96px] text-center cursor-pointer select-none"
+            >
+              {/* Round Icon Box with Badge */}
+              <div className="relative">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-17 md:h-17 rounded-full border border-gray-200/90 group-hover:border-emerald-500 bg-white shadow-2xs group-hover:shadow-md flex items-center justify-center transition-all duration-300 overflow-hidden">
+                  {item.imageUrl ? (
+                    <div className="relative w-full h-full p-1">
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.name}
+                        fill
+                        className="object-cover rounded-full group-hover:scale-110 transition-transform duration-300"
+                        sizes="68px"
+                      />
+                    </div>
+                  ) : (
+                    <div className="group-hover:scale-110 transition-transform duration-200 flex items-center justify-center">
+                      {item.lucideIcon}
+                    </div>
+                  )}
+                </div>
+
+                {item.badge && (
+                  <span
+                    className={`absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-white text-[8px] sm:text-[9px] font-black uppercase shadow-xs z-10 ${
+                      item.badgeBg || "bg-emerald-600"
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
                 )}
               </div>
 
-              {/* Floating Badge (Never Clipped) */}
-              {item.badge && (
-                <span
-                  className={`absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-white text-[8px] sm:text-[9px] font-black uppercase shadow-xs z-10 ${
-                    item.badgeBg || "bg-emerald-600"
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </div>
+              {/* Label */}
+              <span className="text-[11px] sm:text-xs font-semibold text-gray-800 group-hover:text-emerald-600 transition-colors line-clamp-2 leading-tight text-center px-0.5 min-h-[1.75rem] flex items-center justify-center">
+                {item.name}
+              </span>
+            </Link>
+          ))}
+        </div>
 
-            {/* Title Label (Clear, No Awkward Cutoffs) */}
-            <span className="text-[11px] sm:text-xs font-semibold text-gray-800 group-hover:text-emerald-600 transition-colors line-clamp-2 leading-tight text-center px-0.5 min-h-[1.75rem] flex items-center justify-center">
-              {item.name}
-            </span>
-          </Link>
-        ))}
+        {/* Right Scroll Button (Desktop) */}
+        <button
+          type="button"
+          onClick={() => scroll("right")}
+          aria-label="Scroll right"
+          className="hidden md:flex absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 transition-all opacity-0 group-hover/iconbar:opacity-100 cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
     </section>
   );

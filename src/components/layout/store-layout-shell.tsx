@@ -26,7 +26,7 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
     <>
       <AnalyticsScripts />
       <Header />
-      <main className="flex-1 pt-24 sm:pt-28 lg:pt-[148px]">{children}</main>
+      <main className="flex-1 pt-24 sm:pt-28 lg:pt-[148px] w-full max-w-full overflow-x-hidden">{children}</main>
       <CartDrawer />
       <CartToast />
       <AuthModal />
