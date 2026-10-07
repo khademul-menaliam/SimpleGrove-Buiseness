@@ -12,16 +12,27 @@ export function Footer() {
   const [categories, setCategories] = useState<Category[]>(() =>
     defaultCategories.filter((c) => c.showInFooter !== false)
   );
+  const [siteSettings, setSiteSettings] = useState<{
+    streetAddress?: string;
+    city?: string;
+    country?: string;
+    address?: { en: string; bn: string };
+    hotline?: string;
+  } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
-    async function fetchFooterCategories() {
+    async function fetchFooterData() {
       try {
-        const res = await fetch("/api/categories");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.categories) && isMounted) {
-            const footerCats = data.categories.filter(
+        const [catRes, cmsRes] = await Promise.all([
+          fetch("/api/categories"),
+          fetch("/api/cms"),
+        ]);
+
+        if (catRes.ok) {
+          const catData = await catRes.json();
+          if (catData.success && Array.isArray(catData.categories) && isMounted) {
+            const footerCats = catData.categories.filter(
               (c: Category) => c.showInFooter !== false && (c.status === "active" || c.status === undefined)
             );
             if (footerCats.length > 0) {
@@ -29,11 +40,18 @@ export function Footer() {
             }
           }
         }
+
+        if (cmsRes.ok) {
+          const cmsData = await cmsRes.json();
+          if (cmsData.success && cmsData.data?.siteSettings && isMounted) {
+            setSiteSettings(cmsData.data.siteSettings);
+          }
+        }
       } catch {
-        // Use default fallback categories
+        // Use default fallbacks
       }
     }
-    fetchFooterCategories();
+    fetchFooterData();
     return () => {
       isMounted = false;
     };
@@ -95,8 +113,8 @@ export function Footer() {
                   <span className="material-symbols-outlined text-[18px]">location_on</span>
                 </span>
                 <div className="flex flex-col leading-snug">
-                  <span>{siteConfig.address.street}, {siteConfig.address.area}</span>
-                  <span>{siteConfig.address.city}, {siteConfig.address.country}</span>
+                  <span>{siteSettings?.streetAddress || `${siteConfig.address.street}, ${siteConfig.address.area}`}</span>
+                  <span>{siteSettings?.city && siteSettings?.country ? `${siteSettings.city}, ${siteSettings.country}` : `${siteConfig.address.city}, ${siteConfig.address.country}`}</span>
                 </div>
               </div>
               <p className="flex items-center gap-2.5">
@@ -104,11 +122,11 @@ export function Footer() {
                   <span className="material-symbols-outlined text-[18px]">call</span>
                 </span>
                 <a
-                  href={`tel:${siteConfig.hotline}`}
+                  href={`tel:${siteSettings?.hotline || siteConfig.hotline}`}
                   className="w-fit hover:underline focus:outline-none focus:ring-1 focus:ring-bamboo-tan rounded"
-                  aria-label={`Call hotline ${siteConfig.hotlineDisplay}`}
+                  aria-label={`Call hotline ${siteSettings?.hotline || siteConfig.hotlineDisplay}`}
                 >
-                  Hotline: {siteConfig.hotline}
+                  Hotline: {siteSettings?.hotline || siteConfig.hotline}
                 </a>
               </p>
               <p className="flex items-center gap-2.5">

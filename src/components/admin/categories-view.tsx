@@ -10,14 +10,15 @@ interface CategoriesViewProps {
 }
 
 export function CategoriesView({ initialCategories }: CategoriesViewProps) {
-  const { showNotification } = useAdmin();
+  const { showNotification, uploadImage } = useAdmin();
   const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories);
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "upcoming">("all");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Modal States
+  // Category Modal State
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const [categoryForm, setCategoryForm] = useState({
     name: "",
@@ -30,7 +31,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     showInFooter: true,
   });
 
-  // Subcategory management state for selected category
+  // Subcategory Drawer/Modal State
   const [activeManagingCategory, setActiveManagingCategory] = useState<Category | null>(null);
   const [newSubCategoryForm, setNewSubCategoryForm] = useState({
     name: "",
@@ -39,6 +40,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     status: "active" as "active" | "upcoming",
   });
 
+  // Open Create Category Modal
   const handleOpenAddCategory = () => {
     setEditingCategory(null);
     setCategoryForm({
@@ -54,6 +56,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     setIsCategoryModalOpen(true);
   };
 
+  // Open Edit Category Modal
   const handleOpenEditCategory = (cat: Category) => {
     setEditingCategory(cat);
     setCategoryForm({
@@ -69,6 +72,28 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     setIsCategoryModalOpen(true);
   };
 
+  // Image Upload for Category
+  const handleCategoryImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingImage(true);
+    try {
+      const res = await uploadImage(file, "simplegrove/categories");
+      if (res.success && res.url) {
+        setCategoryForm((prev) => ({ ...prev, imageUrl: res.url || "" }));
+        showNotification("success", "Category image uploaded!");
+      } else {
+        showNotification("error", "Image upload failed");
+      }
+    } catch {
+      showNotification("error", "Failed to upload image");
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = "";
+    }
+  };
+
+  // Save Category
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -80,7 +105,6 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
           .replace(/^-+|-+$/g, "");
 
       if (editingCategory) {
-        // Update
         const updatedCat: Category = {
           ...editingCategory,
           ...categoryForm,
@@ -105,7 +129,6 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
           showNotification("error", data.message || "Failed to update category.");
         }
       } else {
-        // Create
         const newCat: Category = {
           id: `cat-${Date.now()}`,
           ...categoryForm,
@@ -135,6 +158,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     }
   };
 
+  // Delete Category
   const handleDeleteCategory = async (cat: Category) => {
     if (!confirm(`Are you sure you want to delete category "${cat.name}" and its subcategories?`)) {
       return;
@@ -244,6 +268,32 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     }
   };
 
+  // Toggle category status directly
+  const handleToggleStatus = async (cat: Category) => {
+    const nextStatus = cat.status === "active" ? "upcoming" : "active";
+    const updatedCat: Category = { ...cat, status: nextStatus };
+
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedCat),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setCategoriesList((prev) =>
+          prev.map((c) => (c.id === cat.id ? updatedCat : c))
+        );
+        window.dispatchEvent(new Event("categories-updated"));
+        showNotification("success", `Category marked as ${nextStatus === "active" ? "Live" : "Upcoming"}`);
+      }
+    } catch {
+      showNotification("error", "Failed to toggle status");
+    }
+  };
+
+  // Filter Categories
   const filteredCategories = categoriesList.filter((c) => {
     if (filterStatus !== "all" && c.status !== filterStatus) return false;
     if (searchTerm) {
@@ -256,56 +306,95 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     return true;
   });
 
+  const totalSubcategories = categoriesList.reduce(
+    (acc, c) => acc + (c.subcategories?.length || 0),
+    0
+  );
+  const activeCount = categoriesList.filter((c) => c.status === "active").length;
+
   return (
-    <div className="space-y-6">
-      {/* Top Header & Quick Actions */}
-      <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div className="space-y-5">
+      {/* Top Header & Summary */}
+      <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-headline-sm text-xl sm:text-2xl font-bold text-primary flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[26px]">category</span>
-            <span>Category & Subcategory Architecture</span>
+          <h2 className="font-headline-sm text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[22px]">category</span>
+            <span>Category Manager</span>
           </h2>
-          <p className="text-xs sm:text-sm text-muted-olive mt-1">
-            Manage Main Categories (Parents) and Child Subcategories with status control.
+          <p className="text-xs text-muted-olive mt-0.5">
+            Organize main product categories and child subcategories in a simple table view.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAddCategory}
-          className="px-4 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer shrink-0"
+          className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span className="material-symbols-outlined text-[18px]">add_circle</span>
-          <span>Add New Category</span>
+          <span>Add Category</span>
         </button>
       </div>
 
+      {/* Quick Summary Stats */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">folder</span>
+          </div>
+          <div>
+            <span className="text-[11px] text-muted-olive font-semibold block">Total Categories</span>
+            <span className="text-base font-bold text-primary">{categoriesList.length}</span>
+          </div>
+        </div>
+
+        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-bamboo-tan/15 text-primary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">account_tree</span>
+          </div>
+          <div>
+            <span className="text-[11px] text-muted-olive font-semibold block">Subcategories</span>
+            <span className="text-base font-bold text-primary">{totalSubcategories}</span>
+          </div>
+        </div>
+
+        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">check_circle</span>
+          </div>
+          <div>
+            <span className="text-[11px] text-muted-olive font-semibold block">Active on Store</span>
+            <span className="text-base font-bold text-emerald-700">{activeCount} Live</span>
+          </div>
+        </div>
+      </div>
+
       {/* Filter & Search Bar */}
-      <div className="bg-surface-card p-4 rounded-xl sm:rounded-2xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="bg-surface-card p-3 rounded-xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto">
           {(["all", "active", "upcoming"] as const).map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setFilterStatus(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer whitespace-nowrap ${
                 filterStatus === st
-                  ? "bg-primary text-on-primary shadow-xs"
-                  : "bg-surface-subtle text-muted-olive hover:text-primary"
+                  ? "bg-primary text-white shadow-2xs font-bold"
+                  : "bg-surface-subtle text-muted-olive hover:text-primary hover:bg-surface-subtle/80"
               }`}
             >
-              {st === "all" ? "All Categories" : st === "active" ? "Active (Live)" : "Upcoming"}
+              {st === "all" ? `All (${categoriesList.length})` : st === "active" ? `Live (${activeCount})` : `Upcoming (${categoriesList.length - activeCount})`}
             </button>
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-olive pointer-events-none">
+        <div className="relative w-full sm:w-72">
+          <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-muted-olive pointer-events-none">
             search
           </span>
           <input
             type="text"
-            placeholder="Search categories or subcategories..."
+            placeholder="Search by category or subcategory..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-subtle rounded-lg border border-border-warm focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -313,135 +402,187 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         </div>
       </div>
 
-      {/* Categories Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-        {filteredCategories.map((category) => (
-          <div
-            key={category.id}
-            className="bg-surface-card rounded-2xl border border-border-warm shadow-xs overflow-hidden flex flex-col hover:border-bamboo-tan/70 transition-all"
-          >
-            {/* Category Header Card Banner */}
-            <div className="relative h-28 w-full bg-surface-container overflow-hidden">
-              <Image
-                src={category.imageUrl}
-                alt={category.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="object-cover opacity-90"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                    <span
-                      className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
-                        category.status === "active"
-                          ? "bg-success-leaf text-white"
-                          : "bg-bamboo-tan text-white"
-                      }`}
-                    >
-                      {category.status === "active" ? "● Active" : "⏳ Upcoming"}
-                    </span>
-                    {category.showInFooter !== false && (
-                      <span className="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white/25 backdrop-blur-xs text-white border border-white/30">
-                        In Footer
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-white font-headline-sm text-base font-bold leading-tight drop-shadow-sm">
-                    {category.name}
-                  </h3>
-                </div>
+      {/* Modern Table List View */}
+      <div className="bg-surface-card rounded-2xl border border-border-warm shadow-xs overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="bg-surface-subtle/80 border-b border-border-warm text-muted-olive font-bold uppercase tracking-wider text-[10px]">
+                <th className="py-3 px-4">Category</th>
+                <th className="py-3 px-4">Subcategories</th>
+                <th className="py-3 px-4 text-center">Status</th>
+                <th className="py-3 px-4 text-center">Display Badges</th>
+                <th className="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-warm">
+              {filteredCategories.length > 0 ? (
+                filteredCategories.map((cat) => {
+                  const subCount = cat.subcategories?.length || 0;
+                  return (
+                    <tr key={cat.id} className="hover:bg-surface-subtle/40 transition-colors group">
+                      {/* 1. Category Column (Thumbnail + Name + Slug) */}
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-border-warm bg-surface-subtle shrink-0">
+                            {cat.imageUrl ? (
+                              <Image
+                                src={cat.imageUrl}
+                                alt={cat.name}
+                                fill
+                                sizes="40px"
+                                className="object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-muted-olive">
+                                <span className="material-symbols-outlined text-[20px]">category</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <span className="font-bold text-primary text-xs block truncate">{cat.name}</span>
+                            <span className="font-mono text-[10px] text-muted-olive">/{cat.slug}</span>
+                          </div>
+                        </div>
+                      </td>
 
-                <div className="flex items-center gap-1 bg-black/40 backdrop-blur-xs px-2 py-1 rounded-lg text-white text-[11px] font-semibold">
-                  <span className="material-symbols-outlined text-[14px]">inventory_2</span>
-                  <span>{category.itemCount || 0}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Category Info & Subcategories List */}
-            <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
-              <div>
-                <div className="flex items-center justify-between text-xs text-muted-olive font-mono bg-surface-subtle px-2.5 py-1 rounded-md border border-border-warm/60 mb-3">
-                  <span>Slug: /{category.slug}</span>
-                  <span>{category.subcategories?.length || 0} Subcategories</span>
-                </div>
-
-                <p className="text-xs text-on-surface-variant line-clamp-2 mb-3">
-                  {category.description || "No description provided."}
-                </p>
-
-                {/* Subcategories preview chips */}
-                <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold text-muted-olive uppercase tracking-wider block">
-                    Subcategories:
-                  </span>
-                  {category.subcategories && category.subcategories.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {category.subcategories.map((sub) => (
-                        <span
-                          key={sub.id}
-                          className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium inline-flex items-center gap-1 ${
-                            sub.status === "upcoming"
-                              ? "bg-amber-50 text-amber-800 border-amber-200"
-                              : "bg-surface-subtle text-primary border-border-warm"
-                          }`}
-                        >
-                          <span>{sub.name}</span>
-                          {sub.status === "upcoming" && (
-                            <span className="text-[9px] font-bold opacity-70">(Soon)</span>
+                      {/* 2. Subcategories Column (Pills + Quick Add) */}
+                      <td className="py-3 px-4">
+                        <div className="flex flex-wrap items-center gap-1 max-w-md">
+                          {subCount > 0 ? (
+                            <>
+                              {cat.subcategories?.slice(0, 3).map((sub) => (
+                                <span
+                                  key={sub.id}
+                                  className={`px-2 py-0.5 rounded-md text-[10px] font-medium border ${
+                                    sub.status === "upcoming"
+                                      ? "bg-amber-50 text-amber-800 border-amber-200"
+                                      : "bg-surface-subtle text-primary border-border-warm"
+                                  }`}
+                                >
+                                  {sub.name}
+                                </span>
+                              ))}
+                              {subCount > 3 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveManagingCategory(cat)}
+                                  className="px-1.5 py-0.5 rounded-md bg-surface-subtle text-muted-olive hover:text-primary text-[10px] font-bold border border-border-warm cursor-pointer"
+                                >
+                                  +{subCount - 3} more
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-[11px] text-muted-olive/70 italic">None</span>
                           )}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-xs text-muted-olive italic">No subcategories defined yet.</span>
-                  )}
-                </div>
-              </div>
 
-              {/* Action Buttons */}
-              <div className="pt-3 border-t border-border-warm/60 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveManagingCategory(category)}
-                  className="flex-1 py-1.5 px-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-xs font-semibold border border-border-warm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[16px]">account_tree</span>
-                  <span>Manage Subcategories</span>
-                </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveManagingCategory(cat)}
+                            className="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary hover:text-primary-container px-1.5 py-0.5 rounded hover:bg-surface-subtle cursor-pointer ml-1"
+                            title="Manage subcategories"
+                          >
+                            <span className="material-symbols-outlined text-[13px]">add</span>
+                            <span>Add</span>
+                          </button>
+                        </div>
+                      </td>
 
-                <button
-                  type="button"
-                  onClick={() => handleOpenEditCategory(category)}
-                  className="p-1.5 rounded-lg text-muted-olive hover:text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
-                  title="Edit Category Details"
-                >
-                  <span className="material-symbols-outlined text-[18px]">edit</span>
-                </button>
+                      {/* 3. Status Column */}
+                      <td className="py-3 px-4 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStatus(cat)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-transform active:scale-95 ${
+                            cat.status === "active"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-amber-50 text-amber-700 border border-amber-200"
+                          }`}
+                          title="Click to toggle status"
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${cat.status === "active" ? "bg-emerald-500" : "bg-amber-500"}`} />
+                          <span>{cat.status === "active" ? "Live" : "Upcoming"}</span>
+                        </button>
+                      </td>
 
-                <button
-                  type="button"
-                  onClick={() => handleDeleteCategory(category)}
-                  className="p-1.5 rounded-lg text-muted-olive hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                  title="Delete Category"
-                >
-                  <span className="material-symbols-outlined text-[18px]">delete</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+                      {/* 4. Display Badges Column */}
+                      <td className="py-3 px-4 text-center">
+                        <div className="inline-flex flex-wrap items-center justify-center gap-1">
+                          {cat.featured && (
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                              ★ Featured
+                            </span>
+                          )}
+                          {cat.showInFooter !== false && (
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-subtle text-muted-olive border border-border-warm">
+                              Footer
+                            </span>
+                          )}
+                          {!cat.featured && cat.showInFooter === false && (
+                            <span className="text-[10px] text-muted-olive">—</span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* 5. Actions Column */}
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Manage Subcategories Button */}
+                          <button
+                            type="button"
+                            onClick={() => setActiveManagingCategory(cat)}
+                            className="px-2.5 py-1 rounded-lg bg-surface-subtle hover:bg-surface-subtle/80 text-primary border border-border-warm font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+                            title="Manage Child Subcategories"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">account_tree</span>
+                            <span className="hidden md:inline">Subcategories</span>
+                            <span className="font-bold text-[10px] bg-primary/10 text-primary px-1 rounded-full">{subCount}</span>
+                          </button>
+
+                          {/* Edit Button */}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditCategory(cat)}
+                            className="p-1.5 rounded-lg text-muted-olive hover:text-primary hover:bg-surface-subtle transition-colors cursor-pointer border border-transparent hover:border-border-warm"
+                            title="Edit Category"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">edit</span>
+                          </button>
+
+                          {/* Delete Button */}
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCategory(cat)}
+                            className="p-1.5 rounded-lg text-muted-olive hover:text-error hover:bg-error-container/30 transition-colors cursor-pointer border border-transparent hover:border-error/20"
+                            title="Delete Category"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-xs text-muted-olive">
+                    No categories found matching your filter or search.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Modal: Create or Edit Main Category */}
+      {/* Modal: Create / Edit Category */}
       {isCategoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-surface-card rounded-2xl border border-border-warm shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between pb-4 border-b border-border-warm mb-4">
-              <h3 className="font-headline-sm text-lg font-bold text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[22px]">
+          <div className="bg-surface-card rounded-2xl border border-border-warm shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-border-warm mb-4">
+              <h3 className="font-headline-sm text-base font-bold text-primary flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary text-[20px]">
                   {editingCategory ? "edit" : "add_circle"}
                 </span>
                 <span>{editingCategory ? "Edit Category" : "Add New Category"}</span>
@@ -449,13 +590,13 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
               <button
                 type="button"
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="text-muted-olive hover:text-primary p-1 rounded-full hover:bg-surface-subtle transition-colors"
+                className="text-muted-olive hover:text-primary p-1 rounded-full hover:bg-surface-subtle cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSaveCategory} className="space-y-4">
+            <form onSubmit={handleSaveCategory} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-primary mb-1">
                   Category Name *
@@ -492,23 +633,49 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                         status: e.target.value as "active" | "upcoming",
                       })
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                   >
-                    <option value="active">Active (Live on Store)</option>
-                    <option value="upcoming">Upcoming (Coming Soon)</option>
+                    <option value="active">🟢 Active (Live on Store)</option>
+                    <option value="upcoming">⏳ Upcoming (Coming Soon)</option>
                   </select>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-primary mb-1">Banner Image URL</label>
-                <input
-                  type="url"
-                  placeholder="https://images.unsplash.com/..."
-                  value={categoryForm.imageUrl}
-                  onChange={(e) => setCategoryForm({ ...categoryForm, imageUrl: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
+              {/* Image Banner Section with Upload & URL */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-primary">Category Banner Image</label>
+                {categoryForm.imageUrl && (
+                  <div className="relative w-full h-24 rounded-xl overflow-hidden border border-border-warm bg-surface-subtle mb-1.5 flex items-center justify-center">
+                    <img
+                      src={categoryForm.imageUrl}
+                      alt="Category banner"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <label className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container cursor-pointer flex items-center gap-1.5 shrink-0">
+                    {isUploadingImage ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="material-symbols-outlined text-[16px]">upload</span>
+                        <span>Upload File</span>
+                      </>
+                    )}
+                    <input type="file" accept="image/*" className="hidden" onChange={handleCategoryImageUpload} />
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="Or enter image URL..."
+                    value={categoryForm.imageUrl}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, imageUrl: e.target.value })}
+                    className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"
+                  />
+                </div>
               </div>
 
               <div>
@@ -526,46 +693,39 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                 />
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
+              <div className="space-y-2 pt-1 border-t border-border-warm/60">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-primary">
                   <input
                     type="checkbox"
-                    id="featCat"
                     checked={categoryForm.featured}
                     onChange={(e) => setCategoryForm({ ...categoryForm, featured: e.target.checked })}
-                    className="w-4 h-4 rounded text-primary focus:ring-primary"
+                    className="w-4 h-4 rounded text-primary"
                   />
-                  <label htmlFor="featCat" className="text-xs font-semibold text-primary cursor-pointer">
-                    Feature this category on Homepage & Navigation
-                  </label>
-                </div>
+                  <span>Feature on Homepage Navigation</span>
+                </label>
 
-                <div className="flex items-center gap-2">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-primary">
                   <input
                     type="checkbox"
-                    id="footerCat"
                     checked={categoryForm.showInFooter}
                     onChange={(e) => setCategoryForm({ ...categoryForm, showInFooter: e.target.checked })}
-                    className="w-4 h-4 rounded text-primary focus:ring-primary"
+                    className="w-4 h-4 rounded text-primary"
                   />
-                  <label htmlFor="footerCat" className="text-xs font-semibold text-primary cursor-pointer flex items-center gap-1">
-                    <span>Show in Footer &ldquo;Product Categories&rdquo; menu</span>
-                    <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.2 rounded font-bold">Dynamic</span>
-                  </label>
-                </div>
+                  <span>Show in Store Footer Category Links</span>
+                </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-warm">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border-warm">
                 <button
                   type="button"
                   onClick={() => setIsCategoryModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-muted-olive hover:text-primary rounded-xl border border-border-warm"
+                  className="px-4 py-2 text-xs font-semibold text-muted-olive hover:text-primary rounded-xl border border-border-warm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-on-primary bg-primary hover:bg-success-leaf rounded-xl shadow transition-colors"
+                  className="px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary-container rounded-xl shadow-xs cursor-pointer transition-colors"
                 >
                   {editingCategory ? "Save Changes" : "Create Category"}
                 </button>
@@ -575,17 +735,17 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         </div>
       )}
 
-      {/* Modal: Subcategories Management Drawer / Modal */}
+      {/* Modal: Subcategories Management */}
       {activeManagingCategory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-surface-card rounded-2xl border border-border-warm shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between pb-4 border-b border-border-warm mb-4">
+          <div className="bg-surface-card rounded-2xl border border-border-warm shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-border-warm mb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-olive">
-                  Parent Category
+                  Category Architecture
                 </span>
-                <h3 className="font-headline-sm text-lg font-bold text-primary flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[22px]">
+                <h3 className="font-headline-sm text-base font-bold text-primary flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary text-[20px]">
                     account_tree
                   </span>
                   <span>{activeManagingCategory.name} — Subcategories</span>
@@ -595,73 +755,75 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
               <button
                 type="button"
                 onClick={() => setActiveManagingCategory(null)}
-                className="text-muted-olive hover:text-primary p-1 rounded-full hover:bg-surface-subtle transition-colors"
+                className="text-muted-olive hover:text-primary p-1 rounded-full hover:bg-surface-subtle cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
-            {/* Existing Subcategories Table */}
-            <div className="space-y-3 mb-6">
-              <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
-                Current Subcategories ({activeManagingCategory.subcategories?.length || 0})
-              </h4>
+            {/* Existing Subcategories List */}
+            <div className="space-y-2.5 mb-5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
+                  Child Subcategories ({activeManagingCategory.subcategories?.length || 0})
+                </h4>
+              </div>
 
               {activeManagingCategory.subcategories &&
               activeManagingCategory.subcategories.length > 0 ? (
-                <div className="divide-y divide-border-warm/60 border border-border-warm/60 rounded-xl overflow-hidden bg-surface-subtle">
+                <div className="divide-y divide-border-warm border border-border-warm rounded-xl overflow-hidden bg-surface-subtle max-h-48 overflow-y-auto">
                   {activeManagingCategory.subcategories.map((sub) => (
                     <div
                       key={sub.id}
-                      className="p-3 flex items-center justify-between gap-3 hover:bg-surface-container transition-colors"
+                      className="p-2.5 flex items-center justify-between gap-2 hover:bg-surface-card transition-colors text-xs"
                     >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-primary">{sub.name}</span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-primary truncate">{sub.name}</span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
+                            className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase ${
                               sub.status === "upcoming"
                                 ? "bg-amber-100 text-amber-800"
-                                : "bg-success-leaf/10 text-success-leaf"
+                                : "bg-emerald-100 text-emerald-800"
                             }`}
                           >
                             {sub.status || "active"}
                           </span>
                         </div>
-                        <span className="text-[11px] text-muted-olive font-mono">
-                          slug: {sub.slug}
+                        <span className="text-[10px] text-muted-olive font-mono">
+                          /{sub.slug}
                         </span>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => handleDeleteSubCategory(sub.id, sub.name)}
-                        className="p-1 text-muted-olive hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                        className="p-1 text-muted-olive hover:text-error rounded-lg hover:bg-error-container/30 transition-colors cursor-pointer"
                         title="Delete Subcategory"
                       >
-                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-4 text-center text-xs text-muted-olive bg-surface-subtle rounded-xl border border-dashed border-border-warm">
-                  No child subcategories yet. Add the first one below!
+                <div className="p-3 text-center text-xs text-muted-olive bg-surface-subtle rounded-xl border border-dashed border-border-warm">
+                  No subcategories created yet. Add one below!
                 </div>
               )}
             </div>
 
             {/* Form: Add Child Subcategory */}
-            <div className="bg-surface-subtle p-4 rounded-xl border border-border-warm">
-              <h4 className="text-xs font-bold text-primary mb-3 flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-primary">add_circle</span>
-                <span>Add Subcategory under {activeManagingCategory.name}</span>
+            <div className="bg-surface-subtle p-3.5 rounded-xl border border-border-warm">
+              <h4 className="text-xs font-bold text-primary mb-2.5 flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[15px] text-primary">add_circle</span>
+                <span>Add Subcategory to {activeManagingCategory.name}</span>
               </h4>
 
-              <form onSubmit={handleAddSubCategory} className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <form onSubmit={handleAddSubCategory} className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-primary mb-1">
+                    <label className="block text-[10px] font-bold text-primary mb-0.5">
                       Subcategory Name *
                     </label>
                     <input
@@ -672,12 +834,12 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       onChange={(e) =>
                         setNewSubCategoryForm({ ...newSubCategoryForm, name: e.target.value })
                       }
-                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-primary mb-1">
+                    <label className="block text-[10px] font-bold text-primary mb-0.5">
                       Slug (Optional)
                     </label>
                     <input
@@ -687,14 +849,14 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       onChange={(e) =>
                         setNewSubCategoryForm({ ...newSubCategoryForm, slug: e.target.value })
                       }
-                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-primary mb-1">Status</label>
+                    <label className="block text-[10px] font-bold text-primary mb-0.5">Status</label>
                     <select
                       value={newSubCategoryForm.status}
                       onChange={(e) =>
@@ -703,15 +865,15 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                           status: e.target.value as "active" | "upcoming",
                         })
                       }
-                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                     >
                       <option value="active">Active</option>
-                      <option value="upcoming">Upcoming (Coming Soon)</option>
+                      <option value="upcoming">Upcoming</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-primary mb-1">
+                    <label className="block text-[10px] font-bold text-primary mb-0.5">
                       Description (Optional)
                     </label>
                     <input
@@ -721,17 +883,17 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       onChange={(e) =>
                         setNewSubCategoryForm({ ...newSubCategoryForm, description: e.target.value })
                       }
-                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-2">
+                <div className="flex justify-end pt-1">
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[16px]">add</span>
+                    <span className="material-symbols-outlined text-[14px]">add</span>
                     <span>Add Subcategory</span>
                   </button>
                 </div>

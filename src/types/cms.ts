@@ -159,11 +159,23 @@ export interface SiteSettingsConfig {
   whatsappNumber: string;
   email: string;
   salesEmail: string;
+  streetAddress?: string;
+  city?: string;
+  country?: string;
   address: BilingualText;
   insideDhakaFee: number;
   outsideDhakaFee: number;
   freeShippingMinQty: number;
+  enableFreeShipping?: boolean;
+  // Tracking & Pixels
   metaPixelId?: string;
+  enableMetaPixel?: boolean;
+  googleAnalyticsId?: string;
+  enableGoogleAnalytics?: boolean;
+  googleTagManagerId?: string;
+  enableGoogleTagManager?: boolean;
+  tiktokPixelId?: string;
+  enableTiktokPixel?: boolean;
 }
 
 export interface FullCmsData {
