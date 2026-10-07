@@ -75,7 +75,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             </div>
 
             {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
               {flashSaleProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -105,7 +105,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             </div>
 
             {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
               {bestSellerProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -138,7 +138,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           </div>
 
           {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5 pt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
             {trendingCatalogProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

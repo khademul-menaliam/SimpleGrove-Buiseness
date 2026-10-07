@@ -128,7 +128,7 @@ export default async function NotFound() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
             {trendingProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
