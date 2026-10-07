@@ -705,7 +705,158 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
         </div>
       </div>
 
-      {/* 4. DATABASE SYNC & SEEDER */}
+      {/* 4. GLOBAL SEO & SOCIAL SHARING PREVIEW */}
+      <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
+        <div className="border-b border-border-warm pb-3">
+          <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[20px]">search</span>
+            <span>Global SEO & Social Sharing Metadata</span>
+          </h3>
+          <p className="text-xs text-muted-olive mt-0.5">
+            Control your Google search appearance, indexing keywords, and default WhatsApp / Facebook preview cards.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* Form Inputs */}
+          <div className="space-y-4">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold text-primary">Global Meta Title (Google Search)</label>
+                <span className="text-[10px] text-muted-olive">
+                  {(settings.seoMetaTitle || `${settings.siteName?.en || "SimpleGrove"} | ${settings.tagline?.en || ""}`).length}/60 chars
+                </span>
+              </div>
+              <input
+                type="text"
+                value={settings.seoMetaTitle ?? `${settings.siteName?.en || "SimpleGrove"} | ${settings.tagline?.en || ""}`}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    siteSettings: { ...settings, seoMetaTitle: e.target.value },
+                  })
+                }
+                placeholder="e.g. SimpleGrove | Daily Essentials Made Safe & Simple"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold text-primary"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold text-primary">Global Meta Description</label>
+                <span className="text-[10px] text-muted-olive">
+                  {(settings.seoMetaDescription || "").length}/160 chars
+                </span>
+              </div>
+              <textarea
+                rows={3}
+                value={settings.seoMetaDescription ?? "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep."}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    siteSettings: { ...settings, seoMetaDescription: e.target.value },
+                  })
+                }
+                placeholder="Brief summary of your store for Google search results (140-160 characters recommended)..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary leading-relaxed"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">
+                Target Search Keywords (Comma-Separated)
+              </label>
+              <textarea
+                rows={2}
+                value={settings.seoKeywords ?? "SimpleGrove, Baby Care Products Bangladesh, Baby Feeding Sets, Thermal Water Bottles Dhaka, Insulated Tumblers, Smart Living Gadgets"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    siteSettings: { ...settings, seoKeywords: e.target.value },
+                  })
+                }
+                placeholder="e.g. Baby Feeding, Thermal Flasks, Eco Friendly Lifestyle, Online Shopping Dhaka"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary font-mono leading-relaxed"
+              />
+              <p className="text-[10px] text-muted-olive mt-1">
+                Separate keywords with commas. Used for search indexing and third-party SEO analyzers.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">
+                Default Social Sharing Banner Image (1200x630px)
+              </label>
+              <input
+                type="text"
+                value={settings.seoOgImage ?? "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1200&h=630&q=85"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    siteSettings: { ...settings, seoOgImage: e.target.value },
+                  })
+                }
+                placeholder="https://..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary font-mono"
+              />
+              <p className="text-[10px] text-muted-olive mt-1">
+                This image appears when sharing your homepage or non-product links on WhatsApp, Facebook, or Twitter.
+              </p>
+            </div>
+          </div>
+
+          {/* Live Previews */}
+          <div className="space-y-4">
+            {/* Google Search Snippet Preview */}
+            <div className="bg-surface-subtle p-4 rounded-xl border border-border-warm space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                <span className="material-symbols-outlined text-[16px] text-blue-600">travel_explore</span>
+                <span>Google Search Result Snippet Preview</span>
+              </div>
+              <div className="bg-white p-3.5 rounded-lg border border-stone-200 shadow-xs space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] text-stone-600">
+                  <span className="w-3.5 h-3.5 rounded-full bg-emerald-600 inline-block text-[9px] text-white text-center leading-3 font-bold">S</span>
+                  <span>https://simplegrove.com</span>
+                </div>
+                <h4 className="text-blue-700 text-sm font-medium hover:underline cursor-pointer line-clamp-1">
+                  {settings.seoMetaTitle || `${settings.siteName?.en || "SimpleGrove"} | ${settings.tagline?.en || ""}`}
+                </h4>
+                <p className="text-stone-600 text-xs line-clamp-2 leading-relaxed">
+                  {settings.seoMetaDescription || "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep."}
+                </p>
+              </div>
+            </div>
+
+            {/* Social Media Share Preview Card */}
+            <div className="bg-surface-subtle p-4 rounded-xl border border-border-warm space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                <span className="material-symbols-outlined text-[16px] text-emerald-600">share</span>
+                <span>Social Media Preview (WhatsApp / Facebook / Twitter)</span>
+              </div>
+              <div className="bg-white rounded-lg border border-stone-200 overflow-hidden shadow-xs">
+                <div className="h-32 w-full bg-stone-100 relative overflow-hidden">
+                  <img
+                    src={settings.seoOgImage || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1200&h=630&q=85"}
+                    alt="Social Share Banner"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-3 space-y-0.5 bg-stone-50 border-t border-stone-100">
+                  <span className="text-[10px] text-stone-500 uppercase tracking-wider block">simplegrove.com</span>
+                  <h5 className="text-xs font-bold text-stone-900 line-clamp-1">
+                    {settings.seoMetaTitle || `${settings.siteName?.en || "SimpleGrove"} | ${settings.tagline?.en || ""}`}
+                  </h5>
+                  <p className="text-[11px] text-stone-600 line-clamp-1">
+                    {settings.seoMetaDescription || "Thoughtfully curated baby feeding sets and lifestyle essentials."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. DATABASE SYNC & SEEDER */}
       <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-3">
         <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary flex items-center gap-2">
           <span className="material-symbols-outlined text-bamboo-tan text-[20px]">database</span>

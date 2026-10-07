@@ -27,7 +27,83 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
-export const metadata: Metadata = defaultSEO;
+import { cmsService } from "@/services/cms-service";
+import { siteConfig } from "@/config/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const cmsData = await cmsService.getCmsData();
+  const settings = cmsData.siteSettings;
+
+  const siteName = settings?.siteName?.en || siteConfig.name;
+  const tagline = settings?.tagline?.en || siteConfig.tagline;
+  const titleDefault = settings?.seoMetaTitle || `${siteName} | ${tagline}`;
+  const description = settings?.seoMetaDescription || siteConfig.description;
+  const keywords = settings?.seoKeywords
+    ? settings.seoKeywords.split(",").map((k) => k.trim()).filter(Boolean)
+    : [
+        siteName,
+        "Baby Care Products Bangladesh",
+        "Baby Feeding Sets and Bottles",
+        "Thermal Water Bottles Dhaka",
+        "Insulated Tumblers and Flasks",
+        "Smart Living Gadgets Dhaka",
+        "Home and Lifestyle Essentials Bangladesh",
+        "Cash on Delivery Online Shopping",
+      ];
+  const ogImage =
+    settings?.seoOgImage ||
+    "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1200&h=630&q=85";
+
+  return {
+    title: {
+      default: titleDefault,
+      template: `%s | ${siteName}`,
+    },
+    description,
+    keywords,
+    authors: [{ name: siteName, url: siteConfig.url }],
+    creator: siteName,
+    publisher: siteName,
+    metadataBase: new URL(siteConfig.url),
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: siteConfig.url,
+      siteName,
+      title: titleDefault,
+      description,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${siteName} - ${tagline}`,
+          type: "image/jpeg",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: titleDefault,
+      description,
+      images: [ogImage],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
+  };
+}
 
 export default function RootLayout({
   children,

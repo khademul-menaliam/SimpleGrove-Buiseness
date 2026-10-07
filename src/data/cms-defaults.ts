@@ -662,6 +662,10 @@ export const defaultCmsData: FullCmsData = {
     enableGoogleTagManager: false,
     tiktokPixelId: "",
     enableTiktokPixel: false,
+    seoMetaTitle: "SimpleGrove | Daily Essentials Made Safe, Simple & Stylish",
+    seoMetaDescription: "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep.",
+    seoKeywords: "SimpleGrove, Baby Care Products Bangladesh, Baby Feeding Sets, Thermal Water Bottles Dhaka, Insulated Tumblers, Smart Living Gadgets",
+    seoOgImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1200&h=630&q=85",
   },
   updatedAt: new Date().toISOString(),
 };

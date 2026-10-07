@@ -176,6 +176,11 @@ export interface SiteSettingsConfig {
   enableGoogleTagManager?: boolean;
   tiktokPixelId?: string;
   enableTiktokPixel?: boolean;
+  // SEO & Social Sharing
+  seoMetaTitle?: string;
+  seoMetaDescription?: string;
+  seoKeywords?: string;
+  seoOgImage?: string;
 }
 
 export interface NotFoundPageConfig {
