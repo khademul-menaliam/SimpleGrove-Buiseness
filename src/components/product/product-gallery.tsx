@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { ProductImage } from "@/types/product";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 export function ProductGallery({ images }: { images: ProductImage[] }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -85,7 +86,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                 aria-label="Previous image"
                 className="absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-neutral-800 border border-neutral-200/80 backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
               >
-                <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+                <ChevronLeft className="w-4 h-4" />
               </button>
 
               <button
@@ -97,7 +98,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                 aria-label="Next image"
                 className="absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-neutral-800 border border-neutral-200/80 backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
               >
-                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                <ChevronRight className="w-4 h-4" />
               </button>
 
               {/* Clean Image Count Badge */}
@@ -168,7 +169,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
               onClick={() => setIsZoomOpen(false)}
               className="absolute top-4 right-4 w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
             >
-              <span className="material-symbols-outlined text-[22px]">close</span>
+              <X className="w-5 h-5" />
             </button>
 
             {/* Prev/Next inside Zoom */}
@@ -179,14 +180,14 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                   onClick={handlePrev}
                   className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-100/90 hover:bg-white text-neutral-800 flex items-center justify-center shadow-md cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[24px]">chevron_left</span>
+                  <ChevronLeft className="w-6 h-6" />
                 </button>
                 <button
                   type="button"
                   onClick={handleNext}
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-100/90 hover:bg-white text-neutral-800 flex items-center justify-center shadow-md cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[24px]">chevron_right</span>
+                  <ChevronRight className="w-6 h-6" />
                 </button>
               </>
             )}

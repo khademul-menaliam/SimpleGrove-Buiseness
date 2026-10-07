@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Category } from "@/types/category";
+import { SlidersHorizontal, X, ChevronDown, Check } from "lucide-react";
 
 interface ShopMobileFilterDrawerProps {
   isOpen: boolean;
@@ -106,18 +107,16 @@ export function ShopMobileFilterDrawer({
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-md bg-surface-card shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
+        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
           {/* Drawer Header */}
-          <div className="p-4 bg-surface-subtle border-b border-border-warm flex items-center justify-between shrink-0">
+          <div className="p-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[22px]">
-                tune
-              </span>
-              <h3 className="font-headline-sm text-base font-bold text-primary">
+              <SlidersHorizontal className="w-5 h-5 text-emerald-600" />
+              <h3 className="text-base font-bold text-gray-900">
                 Filter & Sort
               </h3>
               {totalActiveFilters > 0 && (
-                <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">
                   {totalActiveFilters}
                 </span>
               )}
@@ -126,9 +125,9 @@ export function ShopMobileFilterDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close filters"
-              className="p-1.5 rounded-lg text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-200/60 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[22px]">close</span>
+              <X className="w-5 h-5" />
             </button>
           </div>
 
@@ -136,7 +135,7 @@ export function ShopMobileFilterDrawer({
           <div className="flex-1 overflow-y-auto p-4 space-y-5">
             {/* Sort Options */}
             <div className="space-y-2">
-              <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
                 Sort Order
               </span>
               <div className="grid grid-cols-1 gap-1">
@@ -147,27 +146,27 @@ export function ShopMobileFilterDrawer({
                     onClick={() => onSelectSortBy(opt.value)}
                     className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer ${
                       sortBy === opt.value
-                        ? "bg-primary text-on-primary shadow-xs font-bold"
-                        : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
+                        ? "bg-emerald-600 text-white shadow-xs font-bold"
+                        : "bg-gray-50 hover:bg-gray-100 text-gray-700"
                     }`}
                   >
                     <span>{opt.label}</span>
                     {sortBy === opt.value && (
-                      <span className="material-symbols-outlined text-[16px]">check</span>
+                      <Check className="w-4 h-4 text-white" />
                     )}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Categories (Full Names, Checkboxes, Open/Off Controls) */}
-            <div className="space-y-2 pt-2 border-t border-border-warm/60">
+            {/* Categories */}
+            <div className="space-y-2 pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
                   Categories
                 </span>
                 {selectedCategories.length > 0 && (
-                  <span className="text-[10px] text-primary font-bold">
+                  <span className="text-[10px] text-emerald-600 font-bold">
                     {selectedCategories.length} selected
                   </span>
                 )}
@@ -180,8 +179,8 @@ export function ShopMobileFilterDrawer({
                   onClick={onSelectAllCategories}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isAllSelected
-                      ? "bg-primary text-on-primary shadow-xs font-bold"
-                      : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
+                      ? "bg-emerald-600 text-white shadow-xs font-bold"
+                      : "bg-gray-50 hover:bg-gray-100 text-gray-700"
                   }`}
                 >
                   <span>All Products</span>
@@ -209,13 +208,13 @@ export function ShopMobileFilterDrawer({
                       <div
                         className={`flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
                           isCatChecked
-                            ? "bg-primary/10 text-primary font-bold"
+                            ? "bg-emerald-50 text-emerald-800 font-bold"
                             : hasPartialSubSelected
-                            ? "bg-primary/5 text-primary font-semibold"
-                            : "hover:bg-surface-subtle text-neutral-800"
+                            ? "bg-emerald-50/50 text-emerald-800 font-semibold"
+                            : "hover:bg-gray-50 text-gray-800"
                         }`}
                       >
-                        {/* Checkbox + Category Name (Clicking anywhere on label selects category & all under it) */}
+                        {/* Checkbox + Category Name */}
                         <label className="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer select-none py-0.5">
                           <input
                             type="checkbox"
@@ -224,7 +223,7 @@ export function ShopMobileFilterDrawer({
                               if (el) el.indeterminate = hasPartialSubSelected;
                             }}
                             onChange={() => onToggleCategory(cat.slug)}
-                            className="w-4 h-4 mt-0.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                            className="w-4 h-4 mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 focus:ring-1 cursor-pointer accent-emerald-600 shrink-0"
                           />
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-xs leading-tight">
@@ -240,7 +239,7 @@ export function ShopMobileFilterDrawer({
 
                         {/* Right: Count + Dedicated Open/Off Accordion Toggle */}
                         <div className="flex items-center gap-1 shrink-0 ml-2">
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container/80 text-muted-olive font-medium">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-500 font-medium">
                             {cat.itemCount}
                           </span>
 
@@ -250,17 +249,15 @@ export function ShopMobileFilterDrawer({
                               onClick={(e) => toggleExpand(cat.id, e)}
                               title={isExpanded ? "Collapse subcategories" : "Expand subcategories"}
                               aria-label={isExpanded ? `Collapse ${cat.name}` : `Expand ${cat.name}`}
-                              className={`w-6 h-6 rounded-md flex items-center justify-center text-muted-olive hover:text-primary hover:bg-surface-container transition-colors cursor-pointer ${
-                                isExpanded ? "bg-surface-container text-primary font-bold" : ""
+                              className={`w-6 h-6 rounded-md flex items-center justify-center text-gray-500 hover:text-emerald-600 hover:bg-gray-100 transition-colors cursor-pointer ${
+                                isExpanded ? "bg-gray-100 text-emerald-600 font-bold" : ""
                               }`}
                             >
-                              <span
-                                className={`material-symbols-outlined text-[17px] transition-transform duration-200 ${
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
                                   isExpanded ? "rotate-180" : ""
                                 }`}
-                              >
-                                keyboard_arrow_down
-                              </span>
+                              />
                             </button>
                           )}
                         </div>
@@ -277,8 +274,8 @@ export function ShopMobileFilterDrawer({
                                 key={sub.id}
                                 className={`flex items-start justify-between py-1.5 px-2 rounded-lg text-[11px] transition-colors cursor-pointer select-none ${
                                   isSubChecked
-                                    ? "bg-primary/10 text-primary font-bold"
-                                    : "text-neutral-700 hover:bg-surface-subtle"
+                                    ? "bg-emerald-50 text-emerald-800 font-bold"
+                                    : "text-gray-700 hover:bg-gray-50"
                                 }`}
                               >
                                 <div className="flex items-start gap-2 pr-1">
@@ -286,12 +283,12 @@ export function ShopMobileFilterDrawer({
                                     type="checkbox"
                                     checked={isSubChecked}
                                     onChange={() => onToggleSubCategory(sub.slug, cat.slug)}
-                                    className="w-3.5 h-3.5 mt-0.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                                    className="w-3.5 h-3.5 mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 focus:ring-1 cursor-pointer accent-emerald-600 shrink-0"
                                   />
                                   <span className="leading-tight">{sub.name}</span>
                                 </div>
                                 {sub.itemCount !== undefined && (
-                                  <span className="text-[10px] text-muted-olive shrink-0 ml-1">
+                                  <span className="text-[10px] text-gray-400 shrink-0 ml-1">
                                     ({sub.itemCount})
                                   </span>
                                 )}
@@ -307,14 +304,14 @@ export function ShopMobileFilterDrawer({
             </div>
 
             {/* Availability */}
-            <div className="space-y-2 pt-2 border-t border-border-warm/60">
-              <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+            <div className="space-y-2 pt-2 border-t border-gray-100">
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
                 Availability
               </span>
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-surface-subtle/70 hover:bg-surface-container border border-border-warm/50 transition-colors cursor-pointer select-none">
+              <label className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100/80 border border-gray-200/80 transition-colors cursor-pointer select-none">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
-                  <span className="text-xs font-semibold text-on-surface">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-semibold text-gray-800">
                     In Stock Only
                   </span>
                 </div>
@@ -322,14 +319,14 @@ export function ShopMobileFilterDrawer({
                   type="checkbox"
                   checked={inStockOnly}
                   onChange={onToggleInStock}
-                  className="w-4 h-4 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary"
+                  className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 focus:ring-1 cursor-pointer accent-emerald-600"
                 />
               </label>
             </div>
 
             {/* Price Range */}
-            <div className="space-y-2 pt-2 border-t border-border-warm/60">
-              <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+            <div className="space-y-2 pt-2 border-t border-gray-100">
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
                 Price Range
               </span>
               <div className="grid grid-cols-1 gap-1">
@@ -340,8 +337,8 @@ export function ShopMobileFilterDrawer({
                       key={opt.value}
                       className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all select-none ${
                         isSelected
-                          ? "bg-primary text-on-primary shadow-xs font-bold"
-                          : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
+                          ? "bg-emerald-600 text-white shadow-xs font-bold"
+                          : "bg-gray-50 hover:bg-gray-100 text-gray-700"
                       }`}
                     >
                       <span>{opt.label}</span>
@@ -354,7 +351,7 @@ export function ShopMobileFilterDrawer({
                         className="hidden"
                       />
                       {isSelected && (
-                        <span className="material-symbols-outlined text-[16px]">check</span>
+                        <Check className="w-4 h-4 text-white" />
                       )}
                     </label>
                   );
@@ -364,12 +361,12 @@ export function ShopMobileFilterDrawer({
           </div>
 
           {/* Drawer Footer Actions */}
-          <div className="p-4 bg-surface-subtle border-t border-border-warm flex items-center gap-3 shrink-0">
+          <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center gap-3 shrink-0">
             {totalActiveFilters > 0 && (
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="flex-1 py-2.5 px-3 rounded-xl border border-border-warm text-xs font-bold text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
               >
                 Reset All
               </button>
@@ -377,7 +374,7 @@ export function ShopMobileFilterDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold shadow-xs hover:bg-success-leaf transition-colors cursor-pointer text-center"
+              className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xs hover:bg-emerald-700 transition-colors cursor-pointer text-center"
             >
               {`Show (${filteredCount})`}
             </button>

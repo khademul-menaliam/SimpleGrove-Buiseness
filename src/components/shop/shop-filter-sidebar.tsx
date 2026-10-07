@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Category } from "@/types/category";
+import { SlidersHorizontal, ChevronDown, Check } from "lucide-react";
 
 interface ShopFilterSidebarProps {
   categories: Category[];
@@ -70,18 +71,16 @@ export function ShopFilterSidebar({
   ];
 
   return (
-    <aside className={`flex flex-col gap-5 ${className}`}>
+    <aside className={`flex flex-col gap-4 ${className}`}>
       {/* Header & Reset Button */}
-      <div className="flex items-center justify-between pb-3 border-b border-border-warm/70">
+      <div className="flex items-center justify-between pb-3 border-b border-gray-100">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-[20px]">
-            tune
-          </span>
-          <h3 className="font-headline-sm text-base font-bold text-primary">
+          <SlidersHorizontal className="w-4.5 h-4.5 text-emerald-600" />
+          <h3 className="text-sm font-bold text-gray-900">
             Filters
           </h3>
           {totalActiveFilters > 0 && (
-            <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">
+            <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">
               {totalActiveFilters}
             </span>
           )}
@@ -90,7 +89,7 @@ export function ShopFilterSidebar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="text-xs font-semibold text-secondary hover:text-wood-brown transition-colors cursor-pointer"
+            className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer"
           >
             Reset All
           </button>
@@ -100,11 +99,11 @@ export function ShopFilterSidebar({
       {/* Categories Filter Block */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+          <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
             Categories
           </span>
           {selectedCategories.length > 0 && (
-            <span className="text-[10px] text-primary font-bold">
+            <span className="text-[10px] text-emerald-600 font-bold">
               {selectedCategories.length} selected
             </span>
           )}
@@ -117,8 +116,8 @@ export function ShopFilterSidebar({
             onClick={onSelectAllCategories}
             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               isAllSelected
-                ? "bg-primary text-on-primary shadow-xs font-bold"
-                : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
+                ? "bg-emerald-600 text-white shadow-xs font-bold"
+                : "bg-gray-50 hover:bg-gray-100 text-gray-700"
             }`}
           >
             <span>All Products</span>
@@ -126,7 +125,7 @@ export function ShopFilterSidebar({
               className={`text-[11px] px-2 py-0.5 rounded-full ${
                 isAllSelected
                   ? "bg-white/20 text-white"
-                  : "bg-surface-container text-muted-olive"
+                  : "bg-gray-200/80 text-gray-600"
               }`}
             >
               {totalItemsCount}
@@ -154,13 +153,13 @@ export function ShopFilterSidebar({
                 <div
                   className={`flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
                     isCatChecked
-                      ? "bg-primary/10 text-primary font-bold"
+                      ? "bg-emerald-50 text-emerald-800 font-bold"
                       : hasPartialSubSelected
-                      ? "bg-primary/5 text-primary font-semibold"
-                      : "hover:bg-surface-subtle text-neutral-800"
+                      ? "bg-emerald-50/50 text-emerald-800 font-semibold"
+                      : "hover:bg-gray-50 text-gray-800"
                   }`}
                 >
-                  {/* Category Name & Checkbox (Clicking anywhere on this label selects category & all under it) */}
+                  {/* Category Name & Checkbox */}
                   <label className="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer select-none py-0.5">
                     <input
                       type="checkbox"
@@ -169,7 +168,7 @@ export function ShopFilterSidebar({
                         if (el) el.indeterminate = hasPartialSubSelected;
                       }}
                       onChange={() => onToggleCategory(cat.slug)}
-                      className="w-4 h-4 mt-0.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                      className="w-4 h-4 mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 focus:ring-1 cursor-pointer accent-emerald-600 shrink-0"
                     />
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-xs leading-tight">
@@ -185,7 +184,7 @@ export function ShopFilterSidebar({
 
                   {/* Right side: Count Badge + Dedicated Open/Off Accordion Button */}
                   <div className="flex items-center gap-1 shrink-0 ml-2">
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container/80 text-muted-olive font-medium">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-500 font-medium">
                       {cat.itemCount}
                     </span>
 
@@ -195,17 +194,15 @@ export function ShopFilterSidebar({
                         onClick={(e) => toggleExpand(cat.id, e)}
                         title={isExpanded ? "Collapse subcategories" : "Expand subcategories"}
                         aria-label={isExpanded ? `Collapse ${cat.name}` : `Expand ${cat.name}`}
-                        className={`w-6 h-6 rounded-md flex items-center justify-center text-muted-olive hover:text-primary hover:bg-surface-container transition-colors cursor-pointer ${
-                          isExpanded ? "bg-surface-container text-primary font-bold" : ""
+                        className={`w-6 h-6 rounded-md flex items-center justify-center text-gray-500 hover:text-emerald-600 hover:bg-gray-100 transition-colors cursor-pointer ${
+                          isExpanded ? "bg-gray-100 text-emerald-600 font-bold" : ""
                         }`}
                       >
-                        <span
-                          className={`material-symbols-outlined text-[17px] transition-transform duration-200 ${
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
                             isExpanded ? "rotate-180" : ""
                           }`}
-                        >
-                          keyboard_arrow_down
-                        </span>
+                        />
                       </button>
                     )}
                   </div>
@@ -213,7 +210,7 @@ export function ShopFilterSidebar({
 
                 {/* Subcategories Accordion List */}
                 {hasSub && isExpanded && (
-                  <div className="pl-6 pr-2 py-1.5 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                  <div className="pl-6 pr-2 py-1.5 space-y-1">
                     {cat.subcategories?.map((sub) => {
                       const isSubChecked = selectedSubCategories.includes(sub.slug);
 
@@ -222,8 +219,8 @@ export function ShopFilterSidebar({
                           key={sub.id}
                           className={`flex items-start justify-between py-1.5 px-2 rounded-lg text-[11px] transition-colors cursor-pointer select-none ${
                             isSubChecked
-                              ? "bg-primary/10 text-primary font-bold"
-                              : "text-neutral-700 hover:bg-surface-subtle"
+                              ? "bg-emerald-50 text-emerald-800 font-bold"
+                              : "text-gray-700 hover:bg-gray-50"
                           }`}
                         >
                           <div className="flex items-start gap-2 pr-1">
@@ -231,12 +228,12 @@ export function ShopFilterSidebar({
                               type="checkbox"
                               checked={isSubChecked}
                               onChange={() => onToggleSubCategory(sub.slug, cat.slug)}
-                              className="w-3.5 h-3.5 mt-0.5 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                              className="w-3.5 h-3.5 mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 focus:ring-1 cursor-pointer accent-emerald-600 shrink-0"
                             />
                             <span className="leading-tight">{sub.name}</span>
                           </div>
                           {sub.itemCount !== undefined && (
-                            <span className="text-[10px] text-muted-olive shrink-0 ml-1">
+                            <span className="text-[10px] text-gray-400 shrink-0 ml-1">
                               ({sub.itemCount})
                             </span>
                           )}
@@ -252,14 +249,14 @@ export function ShopFilterSidebar({
       </div>
 
       {/* Stock Availability Filter Block */}
-      <div className="space-y-2 pt-2 border-t border-border-warm/60">
-        <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+      <div className="space-y-2 pt-2 border-t border-gray-100">
+        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
           Availability
         </span>
-        <label className="flex items-center justify-between p-2.5 rounded-xl bg-surface-subtle/70 hover:bg-surface-container border border-border-warm/50 transition-colors cursor-pointer select-none">
+        <label className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100/80 border border-gray-200/80 transition-colors cursor-pointer select-none">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
-            <span className="text-xs font-semibold text-on-surface">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-semibold text-gray-800">
               In Stock Only
             </span>
           </div>
@@ -267,14 +264,14 @@ export function ShopFilterSidebar({
             type="checkbox"
             checked={inStockOnly}
             onChange={onToggleInStock}
-            className="w-4 h-4 rounded border-border-warm text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary"
+            className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 focus:ring-1 cursor-pointer accent-emerald-600"
           />
         </label>
       </div>
 
       {/* Price Range Filter Block */}
-      <div className="space-y-2 pt-2 border-t border-border-warm/60">
-        <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+      <div className="space-y-2 pt-2 border-t border-gray-100">
+        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
           Price Range
         </span>
         <div className="grid grid-cols-1 gap-1">
@@ -285,8 +282,8 @@ export function ShopFilterSidebar({
                 key={opt.value}
                 className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all select-none ${
                   isSelected
-                    ? "bg-primary text-on-primary shadow-xs font-bold"
-                    : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
+                    ? "bg-emerald-600 text-white shadow-xs font-bold"
+                    : "bg-gray-50 hover:bg-gray-100 text-gray-700"
                 }`}
               >
                 <span>{opt.label}</span>
@@ -299,7 +296,7 @@ export function ShopFilterSidebar({
                   className="hidden"
                 />
                 {isSelected && (
-                  <span className="material-symbols-outlined text-[16px]">check</span>
+                  <Check className="w-3.5 h-3.5 text-white" />
                 )}
               </label>
             );

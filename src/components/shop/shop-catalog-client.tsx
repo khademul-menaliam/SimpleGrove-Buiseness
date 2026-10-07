@@ -8,6 +8,7 @@ import { Category } from "@/types/category";
 import { ProductCard } from "@/components/product/product-card";
 import { ShopFilterSidebar } from "./shop-filter-sidebar";
 import { ShopMobileFilterDrawer } from "./shop-mobile-filter-drawer";
+import { SlidersHorizontal, ChevronDown, X, SearchX } from "lucide-react";
 
 export function ShopCatalogClient({
   initialProducts,
@@ -287,22 +288,22 @@ export function ShopCatalogClient({
   }, [selectedCategories, categories]);
 
   return (
-    <div className="w-full bg-surface">
+    <div className="w-full bg-[#f8f9fa] min-h-screen pb-16">
       {/* Category Hero & Breadcrumbs Header */}
-      <section className="w-full bg-surface-subtle py-2.5 sm:py-4 border-b border-border-warm/60">
+      <section className="w-full bg-white py-3.5 sm:py-4 border-b border-gray-200/80">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
           <div className="flex flex-col gap-1">
             {/* Breadcrumb Line */}
-            <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-muted-olive">
-              <Link href="/" className="hover:text-primary transition-colors">
+            <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
+              <Link href="/" className="hover:text-emerald-600 transition-colors">
                 Home
               </Link>
               <span className="opacity-40">/</span>
               <button
                 type="button"
                 onClick={handleSelectAllCategories}
-                className={`hover:text-primary transition-colors cursor-pointer ${
-                  selectedCategories.length === 0 ? "text-primary font-semibold" : "text-muted-olive"
+                className={`hover:text-emerald-600 transition-colors cursor-pointer ${
+                  selectedCategories.length === 0 ? "text-gray-900 font-bold" : "text-gray-500"
                 }`}
               >
                 Shop
@@ -310,7 +311,7 @@ export function ShopCatalogClient({
               {selectedCategories.length > 0 && (
                 <>
                   <span className="opacity-40">/</span>
-                  <span className="text-primary font-semibold truncate max-w-[150px] sm:max-w-none">
+                  <span className="text-gray-900 font-bold truncate max-w-[150px] sm:max-w-none">
                     {activeCategoryTitles}
                   </span>
                 </>
@@ -318,19 +319,19 @@ export function ShopCatalogClient({
               {searchQuery && (
                 <>
                   <span className="opacity-40">/</span>
-                  <span className="text-muted-olive truncate max-w-[100px] sm:max-w-none">
+                  <span className="text-gray-500 truncate max-w-[100px] sm:max-w-none">
                     {`"${searchQuery}"`}
                   </span>
                 </>
               )}
             </nav>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap pt-0.5">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight leading-tight">
                 {activeCategoryTitles}
               </h1>
             </div>
-            <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant mt-0.5 line-clamp-1 sm:line-clamp-none">
+            <p className="text-xs text-gray-500 mt-0.5 line-clamp-1 sm:line-clamp-none">
               Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products.
             </p>
           </div>
@@ -338,11 +339,11 @@ export function ShopCatalogClient({
       </section>
 
       {/* Main Catalog Section: Left Sidebar (Desktop) + Product Grid */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3.5 sm:py-5">
+      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6">
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
           {/* Desktop Left Sidebar: Always open on large screens (lg+) */}
           <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-36">
-            <div className="bg-surface-card p-3.5 sm:p-4 rounded-xl border border-border-warm shadow-2xs">
+            <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200/80 shadow-xs">
               <ShopFilterSidebar
                 categories={categoriesWithCounts}
                 selectedCategories={selectedCategories}
@@ -369,13 +370,13 @@ export function ShopCatalogClient({
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F4F9F6] text-[#18392B] shadow-2xs hover:bg-[#EAF3EC] transition-all cursor-pointer active:scale-95 border border-[#DCE8DE]"
+                className="lg:hidden relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 shadow-xs hover:bg-emerald-100 transition-all cursor-pointer active:scale-95 border border-emerald-200"
                 aria-label="Open filter drawer"
                 title="Filters"
               >
-                <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
+                <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
                 {totalActiveFilters > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-700 text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                     {totalActiveFilters}
                   </span>
                 )}
@@ -383,13 +384,13 @@ export function ShopCatalogClient({
 
               {/* Right: In-Page Sort Dropdown (Visible on all devices, perfectly aligned) */}
               <div className="flex items-center gap-2 shrink-0 ml-auto">
-                <span className="text-xs font-medium text-muted-olive">Sort by:</span>
+                <span className="text-xs font-medium text-gray-500">Sort by:</span>
                 <div className="relative min-w-[125px] sm:min-w-[145px]">
                   <select
                     id="sortProducts"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full appearance-none bg-surface-card hover:bg-surface-container pl-3 pr-8 py-1.5 rounded-lg font-label-md text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs border border-border-warm transition-colors"
+                    className="w-full appearance-none bg-white hover:bg-gray-50 pl-3 pr-8 py-1.5 rounded-lg text-xs font-semibold text-gray-900 focus:outline-none focus:ring-1 focus:ring-emerald-600 cursor-pointer shadow-xs border border-gray-200 transition-colors"
                     aria-label="Sort products"
                   >
                     <option value="default">Default</option>
@@ -398,9 +399,7 @@ export function ShopCatalogClient({
                     <option value="price-desc">Price: High to Low</option>
                     <option value="newest">New Arrivals</option>
                   </select>
-                  <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-muted-olive pointer-events-none">
-                    expand_more
-                  </span>
+                  <ChevronDown className="w-4 h-4 absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 </div>
               </div>
             </div>
@@ -411,13 +410,13 @@ export function ShopCatalogClient({
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="relative inline-flex items-center justify-center w-8.5 h-8.5 rounded-full bg-[#F4F9F6]/95 backdrop-blur-md text-[#18392B] shadow-md hover:bg-[#EAF3EC] transition-all cursor-pointer active:scale-95 border border-[#DCE8DE]"
+                  className="relative inline-flex items-center justify-center w-8.5 h-8.5 rounded-full bg-emerald-50/95 backdrop-blur-md text-emerald-800 shadow-md hover:bg-emerald-100 transition-all cursor-pointer active:scale-95 border border-emerald-200"
                   aria-label="Open filter drawer"
                   title="Filters"
                 >
-                  <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
+                  <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
                   {totalActiveFilters > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-700 text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                       {totalActiveFilters}
                     </span>
                   )}
@@ -428,17 +427,17 @@ export function ShopCatalogClient({
             {/* Active Filter Chips (shown directly underneath if any filters are active) */}
             {(searchQuery || selectedCategories.length > 0 || selectedSubCategories.length > 0 || inStockOnly || priceRange !== "all") && (
               <div className="flex items-center gap-1.5 flex-wrap pb-1">
-                <span className="text-[10px] font-bold text-muted-olive mr-0.5 uppercase tracking-wider">Active:</span>
+                <span className="text-[10px] font-bold text-gray-400 mr-0.5 uppercase tracking-wider">Active:</span>
 
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10.5px] font-bold hover:bg-primary/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10.5px] font-bold hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200"
                     title="Clear search keyword"
                   >
                     <span>Search: &quot;{searchQuery}&quot;</span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
+                    <X className="w-3 h-3 text-emerald-700" />
                   </button>
                 )}
 
@@ -449,11 +448,11 @@ export function ShopCatalogClient({
                       key={slug}
                       type="button"
                       onClick={() => handleToggleCategory(slug)}
-                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10.5px] font-bold hover:bg-primary/20 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10.5px] font-bold hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200"
                       title={`Remove ${cat?.name || slug}`}
                     >
                       <span>{cat?.name || slug}</span>
-                      <span className="material-symbols-outlined text-[13px]">close</span>
+                      <X className="w-3 h-3 text-emerald-700" />
                     </button>
                   );
                 })}
@@ -462,39 +461,39 @@ export function ShopCatalogClient({
                     key={slug}
                     type="button"
                     onClick={() => handleToggleSubCategory(slug)}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary text-[10.5px] font-bold hover:bg-secondary/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10.5px] font-bold hover:bg-amber-100 transition-colors cursor-pointer border border-amber-200"
                     title={`Remove subcategory ${slug}`}
                   >
                     <span>{slug.replace(/-/g, " ")}</span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
+                    <X className="w-3 h-3 text-amber-700" />
                   </button>
                 ))}
                 {inStockOnly && (
                   <button
                     type="button"
                     onClick={() => setInStockOnly(false)}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-leaf/10 text-success-leaf text-[10.5px] font-bold hover:bg-success-leaf/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10.5px] font-bold hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200"
                     title="Clear In-Stock filter"
                   >
                     <span>In Stock Only</span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
+                    <X className="w-3 h-3 text-emerald-700" />
                   </button>
                 )}
                 {priceRange !== "all" && (
                   <button
                     type="button"
                     onClick={() => setPriceRange("all")}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-800 text-[10.5px] font-bold hover:bg-amber-500/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10.5px] font-bold hover:bg-amber-100 transition-colors cursor-pointer border border-amber-200"
                     title="Clear Price filter"
                   >
                     <span>Price: {priceRange}</span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
+                    <X className="w-3 h-3 text-amber-700" />
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handleResetAllFilters}
-                  className="text-[10.5px] font-bold text-secondary hover:underline ml-1 cursor-pointer"
+                  className="text-[10.5px] font-bold text-emerald-700 hover:underline ml-1 cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -503,14 +502,12 @@ export function ShopCatalogClient({
 
             {/* Products Grid or Empty State */}
             {filteredProducts.length === 0 ? (
-              <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
-                <span className="material-symbols-outlined text-[48px] text-muted-olive">
-                  search_off
-                </span>
-                <h3 className="font-headline-sm text-base font-bold text-primary">
+              <div className="text-center py-16 bg-white rounded-2xl border border-gray-200 p-8 flex flex-col items-center gap-3">
+                <SearchX className="w-12 h-12 text-gray-300" />
+                <h3 className="text-base font-bold text-gray-900">
                   No products found
                 </h3>
-                <p className="text-xs text-muted-olive max-w-md">
+                <p className="text-xs text-gray-500 max-w-md">
                   {searchQuery
                     ? `No products match "${searchQuery}". Try checking the spelling or use a different keyword.`
                     : "No products match your selected category or filters. Please adjust or reset."}
@@ -519,14 +516,14 @@ export function ShopCatalogClient({
                   {searchQuery && (
                     <button
                       onClick={handleClearSearch}
-                      className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-success-leaf transition-colors shadow-2xs cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
                     >
                       Clear Search Query
                     </button>
                   )}
                   <button
                     onClick={handleResetAllFilters}
-                    className="px-4 py-2 rounded-xl bg-surface-subtle text-primary text-xs font-bold hover:bg-surface-container transition-colors border border-border-warm cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gray-50 text-gray-800 text-xs font-bold hover:bg-gray-100 transition-colors border border-gray-200 cursor-pointer"
                   >
                     Explore All Products
                   </button>
@@ -544,14 +541,14 @@ export function ShopCatalogClient({
                 {/* Load More Button for large catalog sets */}
                 {visibleCount < filteredProducts.length && (
                   <div className="mt-8 flex flex-col items-center justify-center gap-2">
-                    <p className="text-[11px] text-muted-olive font-medium">
+                    <p className="text-[11px] text-gray-500 font-medium">
                       {`Showing ${Math.min(visibleCount, filteredProducts.length)} of ${filteredProducts.length} products`}
                     </p>
                     <button
                       type="button"
                       onClick={handleLoadMore}
                       disabled={isLoadingMore}
-                      className="px-6 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                      className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                     >
                       {isLoadingMore ? (
                         <>
@@ -560,7 +557,7 @@ export function ShopCatalogClient({
                         </>
                       ) : (
                         <>
-                          <span className="material-symbols-outlined text-[16px]">expand_circle_down</span>
+                          <ChevronDown className="w-4 h-4" />
                           <span>Load More Products</span>
                         </>
                       )}

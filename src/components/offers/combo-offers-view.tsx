@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
+import { SlidersHorizontal, Gift, Check, X, ArrowUpDown, Truck } from "lucide-react";
 import { Product } from "@/types/product";
 import { ProductCard } from "@/components/product/product-card";
 
@@ -47,46 +48,47 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
     };
   }, [isMobileFilterOpen]);
 
-  // Base list of combo/bundle products
+  // Base list of combo-eligible items
   const baseComboProducts = useMemo(() => {
-    const list = products.filter(
+    const combos = products.filter(
       (p) =>
         p.isCombo ||
-        p.categorySlug === "combo" ||
+        (p.compareAtPrice && p.compareAtPrice - p.price >= 400) ||
         p.name.toLowerCase().includes("set") ||
         p.name.toLowerCase().includes("combo") ||
         p.name.toLowerCase().includes("pack") ||
         p.name.toLowerCase().includes("bundle")
     );
-    return list.length > 0 ? list : products.slice(0, 16);
+    return combos.length > 0 ? combos : products.slice(0, 16);
   }, [products]);
 
   const bundleCategories = [
-    { label: "All Combo Offers", value: "all", count: baseComboProducts.length },
+    { label: "All Value Combos", value: "all", count: baseComboProducts.length },
     {
-      label: "🍼 Feeding & Baby Sets",
-      value: "baby",
+      label: "Baby Weaning Sets",
+      value: "baby-sets",
       count: baseComboProducts.filter(
         (p) =>
-          p.categorySlug === "baby-kids" ||
+          p.categorySlug === "baby-care" ||
           p.name.toLowerCase().includes("baby") ||
-          p.name.toLowerCase().includes("feeding")
+          p.name.toLowerCase().includes("feeding") ||
+          p.name.toLowerCase().includes("weaning")
       ).length,
     },
     {
-      label: "💧 Thermal & Drinkware Bundles",
-      value: "thermal",
+      label: "Hydration Duos & Packs",
+      value: "drinkware-sets",
       count: baseComboProducts.filter(
         (p) =>
-          p.categorySlug === "thermal-drinkware" ||
-          p.name.toLowerCase().includes("flask") ||
+          p.categorySlug === "drinkware" ||
           p.name.toLowerCase().includes("bottle") ||
+          p.name.toLowerCase().includes("flask") ||
           p.name.toLowerCase().includes("cup")
       ).length,
     },
     {
-      label: "✨ Smart Living & Lifestyle Packs",
-      value: "lifestyle",
+      label: "Home Utility Bundles",
+      value: "living-sets",
       count: baseComboProducts.filter(
         (p) =>
           p.categorySlug === "smart-living" ||
@@ -108,8 +110,7 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
     { label: "Default Sorting", value: "default" },
     { label: "Price: Low to High", value: "price-asc" },
     { label: "Price: High to Low", value: "price-desc" },
-    { label: "Popularity", value: "popular" },
-    { label: "Newest Sets", value: "newest" },
+    { label: "Top Customer Rating", value: "popular" },
   ];
 
   const totalActiveFilters = useMemo(() => {
@@ -130,23 +131,24 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
   const filteredProducts = useMemo(() => {
     let list = [...baseComboProducts];
 
-    // Bundle category filter
-    if (bundleFilter === "baby") {
+    // Bundle type filter
+    if (bundleFilter === "baby-sets") {
       list = list.filter(
         (p) =>
-          p.categorySlug === "baby-kids" ||
+          p.categorySlug === "baby-care" ||
           p.name.toLowerCase().includes("baby") ||
-          p.name.toLowerCase().includes("feeding")
+          p.name.toLowerCase().includes("feeding") ||
+          p.name.toLowerCase().includes("weaning")
       );
-    } else if (bundleFilter === "thermal") {
+    } else if (bundleFilter === "drinkware-sets") {
       list = list.filter(
         (p) =>
-          p.categorySlug === "thermal-drinkware" ||
-          p.name.toLowerCase().includes("flask") ||
+          p.categorySlug === "drinkware" ||
           p.name.toLowerCase().includes("bottle") ||
+          p.name.toLowerCase().includes("flask") ||
           p.name.toLowerCase().includes("cup")
       );
-    } else if (bundleFilter === "lifestyle") {
+    } else if (bundleFilter === "living-sets") {
       list = list.filter(
         (p) =>
           p.categorySlug === "smart-living" ||
@@ -185,22 +187,22 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
   }, [baseComboProducts, bundleFilter, inStockOnly, priceRange, sortBy]);
 
   return (
-    <div className="w-full bg-surface min-h-screen pb-20">
+    <div className="w-full bg-[#f8f9fa] min-h-screen pb-20">
       {/* Category Hero & Breadcrumbs Header */}
-      <section className="w-full bg-surface-subtle py-2.5 sm:py-4 border-b border-border-warm/60">
+      <section className="w-full bg-white py-4 sm:py-5 border-b border-gray-200/80">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             {/* Breadcrumb Line */}
-            <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-muted-olive">
-              <Link href="/" className="hover:text-primary transition-colors">
+            <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
+              <Link href="/" className="hover:text-emerald-600 transition-colors">
                 Home
               </Link>
               <span className="opacity-40">/</span>
               <button
                 type="button"
                 onClick={() => setBundleFilter("all")}
-                className={`hover:text-primary transition-colors cursor-pointer ${
-                  bundleFilter === "all" ? "text-primary font-semibold" : "text-muted-olive"
+                className={`hover:text-emerald-600 transition-colors cursor-pointer ${
+                  bundleFilter === "all" ? "text-gray-900 font-bold" : "text-gray-500"
                 }`}
               >
                 Combo Offers
@@ -208,54 +210,50 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
               {bundleFilter !== "all" && (
                 <>
                   <span className="opacity-40">/</span>
-                  <span className="text-primary font-semibold truncate max-w-[150px] sm:max-w-none">
+                  <span className="text-gray-900 font-bold truncate max-w-[150px] sm:max-w-none">
                     {bundleCategories.find((b) => b.value === bundleFilter)?.label}
                   </span>
                 </>
               )}
             </nav>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-secondary text-[20px]">
-                  featured_seasonal_and_gifts
-                </span>
-                <h1 className="font-headline-lg text-base sm:text-xl md:text-2xl font-bold text-primary tracking-tight leading-tight">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap pt-0.5">
+              <div className="flex items-center gap-2.5">
+                <Gift className="w-6 h-6 text-emerald-600" />
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
                   Combo Offers & Value Sets
                 </h1>
               </div>
 
               {/* Free Shipping Badge */}
-              <div className="flex items-center gap-1.5 px-3 py-1 bg-success-leaf/10 rounded-full border border-success-leaf/20 text-xs font-bold text-success-leaf">
-                <span className="material-symbols-outlined text-[15px]">local_shipping</span>
-                <span>Code <span className="font-mono bg-white/80 px-1 py-0.2 rounded text-primary">ECOFREE</span> for Free Delivery</span>
+              <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-200 text-xs font-bold text-emerald-800">
+                <Truck className="w-4 h-4 text-emerald-600" />
+                <span>Free Nationwide Shipping on All Bundles</span>
               </div>
             </div>
-            <p className="font-body-sm text-[10.5px] sm:text-xs text-on-surface-variant mt-0.5 line-clamp-1 sm:line-clamp-none">
-              Curated bundle packages, complete feeding starter kits, and gift sets designed for maximum savings.
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+              Save more with bundled feeding sets, thermal hydration combos, and smart lifestyle duos.
             </p>
           </div>
         </div>
       </section>
 
       {/* Main Catalog Section: Left Sidebar (Desktop) + Product Grid */}
-      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3.5 sm:py-5">
+      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6">
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
           {/* Desktop Left Sidebar */}
           <aside className="hidden lg:block w-60 xl:w-64 shrink-0 sticky top-36">
-            <div className="bg-surface-card p-3.5 sm:p-4 rounded-xl border border-border-warm shadow-2xs">
-              <aside className="flex flex-col gap-5">
+            <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs">
+              <aside className="flex flex-col gap-4">
                 {/* Header & Reset Button */}
-                <div className="flex items-center justify-between pb-3 border-b border-border-warm/70">
+                <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary text-[20px]">
-                      tune
-                    </span>
-                    <h3 className="font-headline-sm text-base font-bold text-primary">
+                    <SlidersHorizontal className="w-4.5 h-4.5 text-emerald-600" />
+                    <h3 className="text-sm font-bold text-gray-900">
                       Filters
                     </h3>
                     {totalActiveFilters > 0 && (
-                      <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">
+                      <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">
                         {totalActiveFilters}
                       </span>
                     )}
@@ -264,7 +262,7 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="text-xs font-semibold text-secondary hover:text-wood-brown transition-colors cursor-pointer"
+                      className="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer"
                     >
                       Reset All
                     </button>
@@ -272,36 +270,34 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
                 </div>
 
                 {/* Bundle Categories Filter */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                      Bundle Categories
-                    </span>
-                  </div>
+                <div className="space-y-2">
+                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                    Bundle Categories
+                  </span>
 
                   <div className="space-y-1">
-                    {bundleCategories.map((bundle) => {
-                      const isSelected = bundleFilter === bundle.value;
+                    {bundleCategories.map((cat) => {
+                      const isSelected = bundleFilter === cat.value;
                       return (
                         <button
-                          key={bundle.value}
+                          key={cat.value}
                           type="button"
-                          onClick={() => setBundleFilter(bundle.value)}
+                          onClick={() => setBundleFilter(cat.value)}
                           className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-primary text-on-primary shadow-xs font-bold"
-                              : "bg-surface-subtle/70 hover:bg-surface-container text-on-surface"
+                              ? "bg-emerald-600 text-white shadow-xs font-bold"
+                              : "bg-gray-50 hover:bg-gray-100 text-gray-700"
                           }`}
                         >
-                          <span className="truncate">{bundle.label}</span>
+                          <span className="truncate">{cat.label}</span>
                           <span
                             className={`text-[11px] px-2 py-0.5 rounded-full ${
                               isSelected
                                 ? "bg-white/20 text-white"
-                                : "bg-surface-container text-muted-olive"
+                                : "bg-gray-200/60 text-gray-600"
                             }`}
                           >
-                            {bundle.count}
+                            {cat.count}
                           </span>
                         </button>
                       );
@@ -310,8 +306,8 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
                 </div>
 
                 {/* Price Range Filter */}
-                <div className="space-y-3 pt-2 border-t border-border-warm/70">
-                  <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
+                <div className="space-y-2 pt-2 border-t border-gray-100">
+                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
                     Price Range
                   </span>
                   <div className="space-y-1">
@@ -324,16 +320,12 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
                           onClick={() => setPriceRange(opt.value)}
                           className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                             isSelected
-                              ? "bg-primary/10 text-primary font-bold border border-primary/20"
-                              : "hover:bg-surface-container text-on-surface"
+                              ? "bg-emerald-50 text-emerald-800 font-bold border border-emerald-200"
+                              : "hover:bg-gray-50 text-gray-700"
                           }`}
                         >
                           <span>{opt.label}</span>
-                          {isSelected && (
-                            <span className="material-symbols-outlined text-primary text-[16px]">
-                              check
-                            </span>
-                          )}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600" />}
                         </button>
                       );
                     })}
@@ -341,14 +333,14 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
                 </div>
 
                 {/* In Stock Filter */}
-                <div className="pt-2 border-t border-border-warm/70">
+                <div className="pt-2 border-t border-gray-100">
                   <label className="flex items-center justify-between cursor-pointer py-1">
-                    <span className="text-xs font-semibold text-on-surface">In Stock Only</span>
+                    <span className="text-xs font-semibold text-gray-800">In Stock Only</span>
                     <input
                       type="checkbox"
                       checked={inStockOnly}
                       onChange={(e) => setInStockOnly(e.target.checked)}
-                      className="w-4 h-4 rounded text-primary focus:ring-primary border-border-warm cursor-pointer"
+                      className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300 cursor-pointer"
                     />
                   </label>
                 </div>
@@ -359,315 +351,170 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
           {/* Right Area: Controls Bar (Filter + Sort) + Product Grid */}
           <div className="flex-1 min-w-0 w-full space-y-3 sm:space-y-4">
             {/* Top Controls Row */}
-            <div className="flex items-center justify-between gap-3 w-full pb-1">
-              {/* Left: Mobile Filter Button */}
-              <button
-                type="button"
-                onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F4F9F6] text-[#18392B] shadow-2xs hover:bg-[#EAF3EC] transition-all cursor-pointer active:scale-95 border border-[#DCE8DE]"
-                aria-label="Open filter drawer"
-                title="Filters"
-              >
-                <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
-                {totalActiveFilters > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
-                    {totalActiveFilters}
-                  </span>
-                )}
-              </button>
-
-              {/* Right: In-Page Sort Dropdown */}
-              <div className="flex items-center gap-2 shrink-0 ml-auto">
-                <span className="text-xs font-medium text-muted-olive">Sort by:</span>
-                <div className="relative min-w-[125px] sm:min-w-[145px]">
-                  <select
-                    id="sortComboOffers"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full appearance-none bg-surface-card hover:bg-surface-container pl-3 pr-8 py-1.5 rounded-lg font-label-md text-xs font-semibold text-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs border border-border-warm transition-colors"
-                    aria-label="Sort combo offers"
-                  >
-                    {sortOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-muted-olive pointer-events-none">
-                    expand_more
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Sticky Filter Pill on Mobile */}
-            {showScrollFilter && (
-              <div className="lg:hidden fixed top-[98px] sm:top-[106px] left-3 sm:left-4 z-40 animate-fade-in pointer-events-auto">
+            <div className="flex items-center justify-between gap-3 w-full bg-white p-3 rounded-2xl border border-gray-200/80 shadow-xs">
+              {/* Left: Mobile Filter Button & Item Count */}
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="relative inline-flex items-center justify-center w-8.5 h-8.5 rounded-full bg-[#F4F9F6]/95 backdrop-blur-md text-[#18392B] shadow-md hover:bg-[#EAF3EC] transition-all cursor-pointer active:scale-95 border border-[#DCE8DE]"
+                  className="lg:hidden relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-all cursor-pointer font-bold text-xs border border-emerald-200"
                   aria-label="Open filter drawer"
-                  title="Filters"
                 >
-                  <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
+                  <SlidersHorizontal className="w-4 h-4" />
+                  <span>Filters</span>
                   {totalActiveFilters > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                    <span className="w-4 h-4 rounded-full bg-emerald-700 text-white text-[9px] font-bold flex items-center justify-center">
                       {totalActiveFilters}
                     </span>
                   )}
                 </button>
-              </div>
-            )}
 
-            {/* Active Filter Chips */}
-            {(bundleFilter !== "all" || priceRange !== "all" || inStockOnly) && (
-              <div className="flex items-center gap-1.5 flex-wrap pb-1">
-                <span className="text-[10px] font-bold text-muted-olive mr-0.5 uppercase tracking-wider">
-                  Active:
+                <span className="text-xs font-semibold text-gray-500">
+                  Showing <strong className="text-gray-900">{filteredProducts.length}</strong> items
                 </span>
-
-                {bundleFilter !== "all" && (
-                  <button
-                    type="button"
-                    onClick={() => setBundleFilter("all")}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10.5px] font-bold hover:bg-primary/20 transition-colors cursor-pointer"
-                    title="Remove bundle filter"
-                  >
-                    <span>Category: {bundleCategories.find((b) => b.value === bundleFilter)?.label}</span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
-                  </button>
-                )}
-
-                {priceRange !== "all" && (
-                  <button
-                    type="button"
-                    onClick={() => setPriceRange("all")}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-800 text-[10.5px] font-bold hover:bg-amber-500/20 transition-colors cursor-pointer"
-                    title="Clear Price filter"
-                  >
-                    <span>
-                      Price: {priceOptions.find((p) => p.value === priceRange)?.label || priceRange}
-                    </span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
-                  </button>
-                )}
-
-                {inStockOnly && (
-                  <button
-                    type="button"
-                    onClick={() => setInStockOnly(false)}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-leaf/10 text-success-leaf text-[10.5px] font-bold hover:bg-success-leaf/20 transition-colors cursor-pointer"
-                    title="Clear In-Stock filter"
-                  >
-                    <span>In Stock Only</span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="text-[10.5px] font-bold text-secondary hover:underline ml-1 cursor-pointer"
-                >
-                  Clear all
-                </button>
               </div>
-            )}
 
-            {/* Products Grid or Empty State */}
-            {filteredProducts.length === 0 ? (
-              <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
-                <span className="material-symbols-outlined text-[48px] text-muted-olive">
-                  search_off
-                </span>
-                <h3 className="font-headline-sm text-base font-bold text-primary">
-                  No products found
-                </h3>
-                <p className="text-xs text-muted-olive max-w-md">
-                  No combo sets match your selected filters. Please adjust or reset.
-                </p>
-                <button
-                  onClick={handleResetFilters}
-                  className="px-4 py-2 rounded-xl bg-surface-subtle text-primary text-xs font-bold hover:bg-surface-container transition-colors border border-border-warm cursor-pointer mt-1"
+              {/* Right: Sort Order Select */}
+              <div className="flex items-center gap-2">
+                <ArrowUpDown className="w-4 h-4 text-gray-400 hidden sm:inline" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Sort products"
+                  className="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
                 >
-                  Explore All Combo Sets
-                </button>
+                  {sortOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
+            </div>
+
+            {/* Products Grid */}
+            {filteredProducts.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl border border-gray-200/80 p-8 text-center flex flex-col items-center justify-center">
+                <Gift className="w-10 h-10 text-gray-300 mb-2" />
+                <h3 className="text-base font-bold text-gray-800">No Combo Offers Found</h3>
+                <p className="text-xs text-gray-500 mt-1 max-w-sm">
+                  Try adjusting your active filters or clear them to see all bundled sets.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-4 px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-colors cursor-pointer"
+                >
+                  Clear All Filters
+                </button>
               </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* Mobile/Tablet Filter Drawer */}
+      {/* Mobile Filter Sheet Drawer */}
       {isMobileFilterOpen && (
-        <div className="fixed inset-0 z-[100] overflow-hidden">
-          {/* Backdrop */}
+        <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade-in"
             onClick={() => setIsMobileFilterOpen(false)}
-            aria-hidden="true"
           />
-
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-            <div className="w-screen max-w-md bg-surface-card shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
-              {/* Drawer Header */}
-              <div className="p-4 bg-surface-subtle border-b border-border-warm flex items-center justify-between shrink-0">
+          <div className="relative ml-auto w-[290px] sm:w-[320px] h-full bg-white shadow-2xl z-10 flex flex-col justify-between p-4 overflow-y-auto">
+            <div>
+              <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[22px]">
-                    tune
-                  </span>
-                  <h3 className="font-headline-sm text-base font-bold text-primary">
-                    Filter & Sort
-                  </h3>
-                  {totalActiveFilters > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">
-                      {totalActiveFilters}
-                    </span>
-                  )}
+                  <SlidersHorizontal className="w-5 h-5 text-emerald-600" />
+                  <h3 className="text-sm font-bold text-gray-900">Filter Combos</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(false)}
-                  aria-label="Close filters"
-                  className="p-1.5 rounded-lg text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+                  className="p-1 rounded-full text-gray-400 hover:text-gray-700"
                 >
-                  <span className="material-symbols-outlined text-[22px]">close</span>
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Drawer Content */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-5">
-                {/* Sort Order */}
-                <div className="space-y-2">
-                  <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                    Sort Order
-                  </span>
-                  <div className="grid grid-cols-1 gap-1">
-                    {sortOptions.map((opt) => (
+              {/* Mobile Categories */}
+              <div className="mt-4 space-y-2">
+                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                  Bundle Categories
+                </span>
+                <div className="space-y-1">
+                  {bundleCategories.map((cat) => {
+                    const isSelected = bundleFilter === cat.value;
+                    return (
                       <button
-                        key={opt.value}
+                        key={cat.value}
                         type="button"
-                        onClick={() => setSortBy(opt.value)}
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer ${
-                          sortBy === opt.value
-                            ? "bg-primary text-on-primary shadow-xs font-bold"
-                            : "bg-surface-subtle hover:bg-surface-container text-on-surface"
+                        onClick={() => {
+                          setBundleFilter(cat.value);
+                          setIsMobileFilterOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold ${
+                          isSelected
+                            ? "bg-emerald-600 text-white font-bold"
+                            : "bg-gray-50 text-gray-700"
                         }`}
                       >
-                        <span>{opt.label}</span>
-                        {sortBy === opt.value && (
-                          <span className="material-symbols-outlined text-[16px]">check</span>
-                        )}
+                        <span>{cat.label}</span>
+                        <span className="text-[10px] opacity-80">({cat.count})</span>
                       </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Bundle Categories */}
-                <div className="space-y-2 pt-2 border-t border-border-warm">
-                  <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                    Bundle Categories
-                  </span>
-                  <div className="space-y-1">
-                    {bundleCategories.map((bundle) => {
-                      const isSelected = bundleFilter === bundle.value;
-                      return (
-                        <button
-                          key={bundle.value}
-                          type="button"
-                          onClick={() => setBundleFilter(bundle.value)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                            isSelected
-                              ? "bg-primary text-on-primary shadow-xs font-bold"
-                              : "bg-surface-subtle hover:bg-surface-container text-on-surface"
-                          }`}
-                        >
-                          <span className="truncate">{bundle.label}</span>
-                          <span
-                            className={`text-[11px] px-2 py-0.5 rounded-full ${
-                              isSelected
-                                ? "bg-white/20 text-white"
-                                : "bg-surface-container text-muted-olive"
-                            }`}
-                          >
-                            {bundle.count}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Price Range */}
-                <div className="space-y-2 pt-2 border-t border-border-warm">
-                  <span className="text-xs font-bold text-muted-olive uppercase tracking-wider block">
-                    Price Range
-                  </span>
-                  <div className="space-y-1">
-                    {priceOptions.map((opt) => {
-                      const isSelected = priceRange === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setPriceRange(opt.value)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-primary/10 text-primary font-bold border border-primary/20"
-                              : "hover:bg-surface-container text-on-surface"
-                          }`}
-                        >
-                          <span>{opt.label}</span>
-                          {isSelected && (
-                            <span className="material-symbols-outlined text-primary text-[16px]">
-                              check
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* In Stock Only */}
-                <div className="pt-2 border-t border-border-warm">
-                  <label className="flex items-center justify-between cursor-pointer py-1">
-                    <span className="text-xs font-semibold text-on-surface">In Stock Only</span>
-                    <input
-                      type="checkbox"
-                      checked={inStockOnly}
-                      onChange={(e) => setInStockOnly(e.target.checked)}
-                      className="w-4 h-4 rounded text-primary focus:ring-primary border-border-warm cursor-pointer"
-                    />
-                  </label>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Drawer Footer */}
-              <div className="p-4 bg-surface-subtle border-t border-border-warm flex items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  disabled={totalActiveFilters === 0 && sortBy === "default"}
-                  className="flex-1 py-2.5 rounded-xl border border-border-warm text-xs font-bold text-on-surface hover:bg-surface-container disabled:opacity-50 transition-colors cursor-pointer"
-                >
-                  Reset All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsMobileFilterOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary text-xs font-bold shadow-xs transition-colors cursor-pointer"
-                >
-                  Show ({filteredProducts.length}) Items
-                </button>
+              {/* Mobile Price Range */}
+              <div className="mt-4 space-y-2 pt-3 border-t border-gray-100">
+                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                  Price Range
+                </span>
+                <div className="space-y-1">
+                  {priceOptions.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setPriceRange(opt.value);
+                        setIsMobileFilterOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs ${
+                        priceRange === opt.value
+                          ? "bg-emerald-50 text-emerald-800 font-bold border border-emerald-200"
+                          : "bg-gray-50 text-gray-700"
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {priceRange === opt.value && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                    </button>
+                  ))}
+                </div>
               </div>
+            </div>
+
+            <div className="pt-4 border-t border-gray-100 flex gap-2">
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMobileFilterOpen(false)}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
+              >
+                Apply
+              </button>
             </div>
           </div>
         </div>

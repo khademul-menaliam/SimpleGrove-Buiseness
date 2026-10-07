@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Product } from "@/types/product";
+import { CheckCircle2, SlidersHorizontal, Sparkles, ShieldCheck, Star } from "lucide-react";
 
 export function ProductTabs({ product }: { product: Product }) {
   const [activeTab, setActiveTab] = useState<"description" | "care" | "reviews">("description");
@@ -63,23 +64,21 @@ export function ProductTabs({ product }: { product: Product }) {
       {/* Tab 1: Description & Specs */}
       {activeTab === "description" && (
         <div className="pt-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          <div className="md:col-span-7 space-y-4 text-on-surface-variant text-sm sm:text-base leading-relaxed">
-            <h2 className="font-headline-md text-xl font-bold text-primary">
+          <div className="md:col-span-7 space-y-4 text-gray-700 text-sm sm:text-base leading-relaxed">
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
               {productName}
             </h2>
             <p className="whitespace-pre-line">{description}</p>
 
             {features.length > 0 && (
               <div className="pt-2">
-                <h3 className="font-headline-sm text-base text-primary font-semibold mb-3">
+                <h3 className="text-base text-gray-900 font-semibold mb-3">
                   Key Features & Highlights:
                 </h3>
-                <ul className="space-y-2 list-none text-sm text-on-surface">
+                <ul className="space-y-2 list-none text-sm text-gray-700">
                   {features.map((feature: string, idx: number) => (
                     <li key={idx} className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[18px] text-success-leaf shrink-0">
-                        check_circle
-                      </span>
+                      <CheckCircle2 className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -90,18 +89,16 @@ export function ProductTabs({ product }: { product: Product }) {
 
           {/* Technical Specifications Table */}
           {product.specifications && product.specifications.length > 0 && (
-            <div className="md:col-span-5 bg-surface-subtle p-5 rounded-xl border border-border-warm space-y-3">
-              <h3 className="font-headline-sm text-base font-bold text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-[20px] text-bamboo-tan">
-                  tune
-                </span>
+            <div className="md:col-span-5 bg-gray-50 p-5 rounded-xl border border-gray-200 space-y-3">
+              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                <SlidersHorizontal className="w-4.5 h-4.5 text-emerald-600" />
                 <span>Specifications</span>
               </h3>
-              <div className="divide-y divide-border-warm/70 text-sm">
+              <div className="divide-y divide-gray-200 text-sm">
                 {product.specifications.map((spec, idx) => (
                   <div key={idx} className="py-2.5 flex justify-between gap-2">
-                    <span className="text-muted-olive">{spec.label}:</span>
-                    <span className="font-semibold text-primary text-right">
+                    <span className="text-gray-500">{spec.label}:</span>
+                    <span className="font-semibold text-gray-900 text-right">
                       {spec.value}
                     </span>
                   </div>
@@ -114,36 +111,32 @@ export function ProductTabs({ product }: { product: Product }) {
 
       {/* Tab 2: Care Guide */}
       {activeTab === "care" && (
-        <div className="pt-6 max-w-3xl space-y-4 text-on-surface-variant leading-relaxed">
-          <h2 className="font-headline-md text-xl font-bold text-primary">
+        <div className="pt-6 max-w-3xl space-y-4 text-gray-700 leading-relaxed">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900">
             Product Care & Cleaning Guidelines
           </h2>
           <p className="text-base">{careGuide}</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm flex items-start gap-3">
-              <span className="material-symbols-outlined text-[24px] text-success-leaf shrink-0">
-                cleaning_services
-              </span>
+            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 flex items-start gap-3">
+              <Sparkles className="w-6 h-6 text-emerald-600 shrink-0" />
               <div>
-                <h4 className="font-semibold text-primary text-sm">
+                <h4 className="font-semibold text-gray-900 text-sm">
                   Regular Cleaning
                 </h4>
-                <p className="text-xs text-muted-olive mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Wash with warm soapy water or clean soft sponge. Suitable for daily sanitization.
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm flex items-start gap-3">
-              <span className="material-symbols-outlined text-[24px] text-wood-brown shrink-0">
-                shield
-              </span>
+            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 flex items-start gap-3">
+              <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0" />
               <div>
-                <h4 className="font-semibold text-primary text-sm">
+                <h4 className="font-semibold text-gray-900 text-sm">
                   Safe Storage
                 </h4>
-                <p className="text-xs text-muted-olive mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Store in a dry and clean area away from direct open flames.
                 </p>
               </div>
@@ -155,24 +148,18 @@ export function ProductTabs({ product }: { product: Product }) {
       {/* Tab 3: Reviews */}
       {activeTab === "reviews" && (
         <div className="pt-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-warm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200">
             <div>
-              <h2 className="font-headline-md text-xl font-bold text-primary">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 Verified Customer Feedback
               </h2>
-              <p className="text-sm text-muted-olive">
+              <p className="text-sm text-gray-500">
                 {`Average Rating: ${product.rating.toFixed(1)} / 5.0 (${product.reviewCount} verified reviews)`}
               </p>
             </div>
-            <div className="flex items-center text-bamboo-tan text-xl">
+            <div className="flex items-center text-amber-400">
               {[...Array(5)].map((_, i) => (
-                <span
-                  key={i}
-                  className="material-symbols-outlined text-[22px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  star
-                </span>
+                <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
               ))}
             </div>
           </div>
@@ -182,41 +169,35 @@ export function ProductTabs({ product }: { product: Product }) {
               product.reviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2"
+                  className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs">
+                      <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
                         {rev.author[0]}
                       </div>
                       <div>
-                        <span className="font-semibold text-primary text-sm block">
+                        <span className="font-semibold text-gray-900 text-sm block">
                           {rev.author}
                         </span>
-                        <span className="text-xs text-muted-olive">
+                        <span className="text-xs text-gray-500">
                           {rev.location} {rev.verifiedPurchase && "• Verified Buyer"}
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center text-bamboo-tan text-sm">
+                    <div className="flex items-center text-amber-400">
                       {[...Array(rev.rating)].map((_, i) => (
-                        <span
-                          key={i}
-                          className="material-symbols-outlined text-[16px]"
-                          style={{ fontVariationSettings: "'FILL' 1" }}
-                        >
-                          star
-                        </span>
+                        <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
                   </div>
-                  <p className="text-sm text-on-surface italic leading-relaxed">
+                  <p className="text-sm text-gray-700 italic leading-relaxed">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
               ))
             ) : (
-              <p className="text-sm text-muted-olive">
+              <p className="text-sm text-gray-500">
                 No written reviews yet for this product. Be the first to share your experience after receiving your order!
               </p>
             )}

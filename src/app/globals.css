@@ -1,46 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @layer base {
   :root {
-    --primary: #012d1d;
-    --primary-container: #1b4332;
+    --primary: #047857;
+    --primary-container: #065f46;
     --on-primary: #ffffff;
-    --on-primary-container: #86af99;
-    --secondary: #924c00;
-    --secondary-container: #fda055;
+    --on-primary-container: #a7f3d0;
+    --secondary: #d97706;
+    --secondary-container: #f59e0b;
     --on-secondary: #ffffff;
-    --on-secondary-container: #703800;
-    --secondary-fixed: #ffdcc4;
-    --on-secondary-fixed: #2f1400;
+    --on-secondary-container: #78350f;
+    --secondary-fixed: #fde68a;
+    --on-secondary-fixed: #451a03;
     --bamboo-tan: #DDA15E;
     --wood-brown: #8C5E32;
     --muted-olive: #6B705C;
-    --success-leaf: #2D5A27;
+    --success-leaf: #059669;
     --charcoal-deep: #0B1207;
-    --surface: #f6fbf5;
-    --surface-cream: #FDFCF7;
-    --surface-subtle: #F7F5EE;
+    --surface: #f8f9fa;
+    --surface-cream: #FFFFFF;
+    --surface-subtle: #FFFFFF;
     --surface-card: #FFFFFF;
     --surface-container-lowest: #ffffff;
-    --surface-container-low: #f0f5f0;
-    --surface-container: #ebefea;
-    --surface-container-high: #e5e9e4;
-    --surface-container-highest: #dfe4df;
-    --on-surface: #181d1a;
-    --on-surface-variant: #414844;
-    --border-warm: #edebe4;
-    --outline: #717973;
-    --outline-variant: #e5e3db;
-    --error: #ba1a1a;
-    --error-container: #ffdad6;
+    --surface-container-low: #f8f9fa;
+    --surface-container: #f3f4f6;
+    --surface-container-high: #e5e7eb;
+    --surface-container-highest: #d1d5db;
+    --on-surface: #111827;
+    --on-surface-variant: #4b5563;
+    --border-warm: #e5e7eb;
+    --outline: #9ca3af;
+    --outline-variant: #e5e7eb;
+    --error: #dc2626;
+    --error-container: #fee2e2;
   }
 
   *,
   ::before,
   ::after {
-    border-color: #edebe4;
+    border-color: #e5e7eb;
   }
 
   html,
@@ -49,7 +48,7 @@
     padding: 0;
     background-color: var(--surface);
     color: var(--on-surface);
-    font-family: var(--font-inter), 'Hind Siliguri', sans-serif;
+    font-family: var(--font-inter), 'Inter', 'Hind Siliguri', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -58,76 +57,61 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #f0f5f0;
+    background: #f3f4f6;
   }
   ::-webkit-scrollbar-thumb {
-    background: #c1c8c2;
+    background: #d1d5db;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #8C5E32;
+    background: #9ca3af;
   }
 }
 
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Stitch Theme Helpers */
-.bg-primary { background-color: #012d1d !important; }
-.bg-primary-container { background-color: #1b4332 !important; }
-.bg-secondary { background-color: #924c00 !important; }
-.bg-secondary-container { background-color: #fda055 !important; }
-.bg-secondary-fixed { background-color: #ffdcc4 !important; }
+/* Theme Utilities */
+.bg-primary { background-color: #047857 !important; }
+.bg-primary-container { background-color: #065f46 !important; }
+.bg-secondary { background-color: #d97706 !important; }
+.bg-secondary-container { background-color: #f59e0b !important; }
+.bg-secondary-fixed { background-color: #fde68a !important; }
 .bg-bamboo-tan { background-color: #DDA15E !important; }
 .bg-wood-brown { background-color: #8C5E32 !important; }
 .bg-muted-olive { background-color: #6B705C !important; }
-.bg-success-leaf { background-color: #2D5A27 !important; }
-.bg-surface { background-color: #f6fbf5 !important; }
-.bg-surface-cream { background-color: #FDFCF7 !important; }
-.bg-surface-subtle { background-color: #F7F5EE !important; }
+.bg-success-leaf { background-color: #059669 !important; }
+.bg-surface { background-color: #f8f9fa !important; }
+.bg-surface-cream { background-color: #FFFFFF !important; }
+.bg-surface-subtle { background-color: #FFFFFF !important; }
 .bg-surface-card { background-color: #FFFFFF !important; }
-.bg-surface-container { background-color: #ebefea !important; }
-.bg-surface-container-low { background-color: #f0f5f0 !important; }
-.bg-surface-container-high { background-color: #e5e9e4 !important; }
-.bg-surface-container-highest { background-color: #dfe4df !important; }
+.bg-surface-container { background-color: #f3f4f6 !important; }
+.bg-surface-container-low { background-color: #f8f9fa !important; }
+.bg-surface-container-high { background-color: #e5e7eb !important; }
+.bg-surface-container-highest { background-color: #d1d5db !important; }
 
-.text-primary { color: #012d1d !important; }
-.text-primary-container { color: #1b4332 !important; }
+.text-primary { color: #047857 !important; }
+.text-primary-container { color: #065f46 !important; }
 .text-on-primary { color: #ffffff !important; }
-.text-on-primary-container { color: #86af99 !important; }
-.text-secondary { color: #924c00 !important; }
-.text-secondary-container { color: #fda055 !important; }
+.text-on-primary-container { color: #a7f3d0 !important; }
+.text-secondary { color: #d97706 !important; }
+.text-secondary-container { color: #f59e0b !important; }
 .text-on-secondary { color: #ffffff !important; }
-.text-on-secondary-container { color: #703800 !important; }
-.text-on-secondary-fixed { color: #2f1400 !important; }
+.text-on-secondary-container { color: #78350f !important; }
+.text-on-secondary-fixed { color: #451a03 !important; }
 .text-bamboo-tan { color: #DDA15E !important; }
 .text-wood-brown { color: #8C5E32 !important; }
 .text-muted-olive { color: #6B705C !important; }
-.text-success-leaf { color: #2D5A27 !important; }
-.text-on-surface { color: #181d1a !important; }
-.text-on-surface-variant { color: #414844 !important; }
-.text-charcoal-deep { color: #0B1207 !important; }
-.text-error { color: #ba1a1a !important; }
+.text-success-leaf { color: #059669 !important; }
+.text-on-surface { color: #111827 !important; }
+.text-on-surface-variant { color: #4b5563 !important; }
+.text-charcoal-deep { color: #111827 !important; }
+.text-error { color: #dc2626 !important; }
 
-.border-warm, .border-border-warm { border-color: #edebe4 !important; }
-.border-outline-variant { border-color: #edebe4 !important; }
+.border-warm, .border-border-warm { border-color: #e5e7eb !important; }
+.border-outline-variant { border-color: #e5e7eb !important; }
 
-.font-headline-lg, .font-headline-md, .font-display-lg {
-  font-family: 'Playfair Display', serif;
+/* Modern Clean Sans-Serif Typography for All Headlines */
+.font-headline-lg, .font-headline-md, .font-headline-sm, .font-display-lg, .font-display-md {
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 .font-body-lg, .font-body-md, .font-body-sm, .font-label-lg, .font-label-md, .font-label-sm, .font-price-lg, .font-price-md {
-  font-family: 'Inter', 'Hind Siliguri', sans-serif;
+  font-family: var(--font-inter), 'Inter', 'Hind Siliguri', sans-serif !important;
 }

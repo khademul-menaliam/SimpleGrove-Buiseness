@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Heart, ShoppingCart, Check, Zap, ExternalLink, Loader2 } from "lucide-react";
+import { Heart, ExternalLink, Loader2 } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
@@ -126,7 +126,7 @@ export function ProductCard({
           </span>
         ) : null}
 
-        {/* Top-Right: Wishlist Button (Instant SVG) */}
+        {/* Top-Right: Wishlist Button */}
         <button
           type="button"
           aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
@@ -174,53 +174,45 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* 3. ACTION BUTTONS (Instant SVG Icons) */}
+        {/* 3. CLEAN TEXT-ONLY ACTION BUTTONS */}
         <div className="pt-2 border-t border-gray-100 flex items-center gap-1.5">
           {product.isAffiliate ? (
             <a
               href={product.affiliateUrl || "#"}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              className="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+              className="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <span>Buy on Partner</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           ) : product.inStock ? (
             <div className="grid grid-cols-2 gap-1.5 w-full">
-              {/* Button 1: Add to Cart */}
+              {/* Button 1: Add to Cart (Clean Text Only) */}
               <button
                 type="button"
                 onClick={handleQuickAdd}
                 title="Add to Cart"
-                className={`py-1.5 px-1 rounded-lg border font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
+                className={`py-1.5 px-1 rounded-lg border font-bold text-[11px] sm:text-xs text-center transition-all duration-150 cursor-pointer ${
                   isAdded
                     ? "bg-gray-900 text-white border-gray-900 shadow-2xs"
                     : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 active:scale-95"
                 }`}
               >
-                {isAdded ? (
-                  <Check className="w-3.5 h-3.5 text-white" />
-                ) : (
-                  <ShoppingCart className="w-3.5 h-3.5 text-emerald-700" />
-                )}
-                <span>{isAdded ? "Added" : "Add to Cart"}</span>
+                {isAdded ? "Added!" : "Add to Cart"}
               </button>
 
-              {/* Button 2: Order Now */}
+              {/* Button 2: Order Now (Clean Text Only) */}
               <button
                 type="button"
                 onClick={handleDirectOrder}
                 disabled={isBuying}
-                className="py-1.5 px-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs transition-all duration-150 flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80"
+                className="py-1.5 px-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs transition-all duration-150 text-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80 flex items-center justify-center"
               >
                 {isBuying ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <>
-                    <Zap className="w-3.5 h-3.5 fill-white" />
-                    <span>Order Now</span>
-                  </>
+                  <span>Order Now</span>
                 )}
               </button>
             </div>
