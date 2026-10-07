@@ -178,12 +178,9 @@ function HeaderContent() {
             </span>
           </div>
 
-          {/* Center: Dynamic Announcement Promo */}
-          <div className="hidden lg:flex items-center gap-1.5 font-medium text-bamboo-tan">
-            <span className="material-symbols-outlined text-[15px] animate-pulse">
-              local_shipping
-            </span>
-            <span>Free Shipping on Orders Over ৳ 2,500</span>
+          {/* Center / Assurance */}
+          <div className="hidden lg:flex items-center gap-2 text-on-primary/90">
+            <span>⚡ Cash on Delivery & Free Returns Nationwide</span>
           </div>
 
           {/* Right: Quick Utility Links (Track Order, Outlets, WhatsApp) */}

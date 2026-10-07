@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ProductCard } from "@/components/product/product-card";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { FullCmsData } from "@/types/cms";
 import { defaultCmsData } from "@/data/cms-defaults";
 import { FlashSaleCountdown } from "./flash-sale-countdown";
-import { MobileAutoSlider } from "./mobile-auto-slider";
+import { HeroCarousel } from "./hero-carousel";
+import { CategoryIconBar } from "./category-icon-bar";
 
 interface HomeViewProps {
   products: Product[];
@@ -18,751 +18,188 @@ interface HomeViewProps {
 }
 
 export function HomeView({ products, categories, cms = defaultCmsData }: HomeViewProps) {
-  const hero = cms.heroBanner || defaultCmsData.heroBanner;
-  const trustBadges = cms.trustBadges || defaultCmsData.trustBadges;
-  const reviews = cms.customerReviews || defaultCmsData.customerReviews;
-
-  // Catalog Section States
-  const [catalogCategory, setCatalogCategory] = useState<string>("all");
-  const [catalogVisibleCount, setCatalogVisibleCount] = useState<number>(8);
-  const [isLoadingMoreCatalog, setIsLoadingMoreCatalog] = useState<boolean>(false);
-
-  const handleSelectCatalogCategory = (catSlug: string, e?: React.MouseEvent<HTMLButtonElement>) => {
-    setCatalogCategory(catSlug);
-    setCatalogVisibleCount(8);
-    if (e?.currentTarget) {
-      e.currentTarget.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
-  };
-
-  const handleLoadMoreCatalog = () => {
-    setIsLoadingMoreCatalog(true);
-    setTimeout(() => {
-      setCatalogVisibleCount((prev) => prev + 8);
-      setIsLoadingMoreCatalog(false);
-    }, 150);
-  };
-
-  // Grouped Product Collections for High-Converting Showcases
+  // Group collections - sliced in multiples of 4 so every row is completely balanced
   const flashSaleProducts = useMemo(() => {
-    return products.filter((p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge || p.isFlashSale);
+    const list = products.filter((p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge || p.isFlashSale);
+    return list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
   }, [products]);
 
-  const comboProducts = useMemo(() => {
-    return products
-      .filter((p) => p.isCombo || (p.compareAtPrice && p.compareAtPrice - p.price >= 400) || p.isBestSeller)
-      .slice(0, 5);
+  const bestSellerProducts = useMemo(() => {
+    const list = products.filter((p) => p.isBestSeller || p.rating >= 4.8 || p.isFeatured);
+    return list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
   }, [products]);
 
-  const trendingProducts = useMemo(() => {
-    return products.filter((p) => p.categorySlug === "trending" || p.categorySlug === "smart-living" || p.isFeatured || p.isBestSeller || p.rating >= 4.8);
+  const trendingCatalogProducts = useMemo(() => {
+    return products.slice(0, 8);
   }, [products]);
-
-  // Filtered list for "All Products" section
-  const filteredCatalogProducts = useMemo(() => {
-    if (catalogCategory === "all") return products;
-    return products.filter((p) => p.categorySlug === catalogCategory);
-  }, [products, catalogCategory]);
 
   return (
-    <div className="flex flex-col w-full pb-10 sm:pb-16">
-      {/* ========================================================
-          1. OPTIMIZED & COMPACT HERO SECTION (NO WASTED SPACE)
-          ======================================================== */}
-      <section className="relative w-full py-4 sm:py-6 md:py-8 overflow-hidden bg-surface-subtle border-b border-border-warm">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center flex flex-col items-center gap-2 sm:gap-3">
-          {/* Trust Badge Pill */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white shadow-2xs border border-stone-200/60 text-[10.5px] sm:text-xs font-bold text-primary">
-            <span className="w-2 h-2 rounded-full bg-success-leaf animate-pulse" />
-            <span>100% Authentic • Cash on Delivery Nationwide</span>
-          </div>
+    <div className="flex flex-col w-full bg-[#f8f9fa] pb-12 sm:pb-16 min-h-screen">
+      {/* 1. CLEAN HERO BANNER CAROUSEL */}
+      <HeroCarousel cms={cms} />
 
-          {/* Main Headline (Modern clean sans-serif typography) */}
-          <h1 className="font-sans text-2xl sm:text-4xl md:text-[42px] font-black text-primary tracking-tight leading-tight max-w-3xl">
-            {hero.headline.en}
-          </h1>
+      {/* 2. CIRCULAR CATEGORY QUICK ICONS */}
+      <CategoryIconBar categories={categories} />
 
-          {/* Sub-headline in a single clean row on medium/large screens */}
-          <p className="font-body-md text-[11px] sm:text-xs md:text-sm text-neutral-600 max-w-3xl md:max-w-none md:whitespace-nowrap leading-relaxed">
-            {hero.subHeadline.en}
-          </p>
-
-          {/* Action Buttons */}
-          <div className="flex items-center justify-center gap-2 pt-0.5">
-            <Link
-              href="/shop"
-              className="flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-success-leaf transition-all duration-200 active:scale-95 cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[15px]">shopping_bag</span>
-              <span>Shop All Products</span>
-            </Link>
-
-            <Link
-              href="/flash-sale"
-              className="flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-secondary text-white font-bold text-xs sm:text-sm shadow-2xs hover:bg-wood-brown transition-all duration-200 active:scale-95 cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[15px]">local_fire_department</span>
-              <span>Flash Deals</span>
-            </Link>
-          </div>
-
-          {/* Compact Trust Strip */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 pt-1 text-[10px] sm:text-xs text-muted-olive font-medium flex-wrap">
-            <span className="inline-flex items-center gap-1">
-              <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-success-leaf">check_circle</span>
-              <span>100% Verified Quality</span>
-            </span>
-            <span className="opacity-40">•</span>
-            <span className="inline-flex items-center gap-1">
-              <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-success-leaf">local_shipping</span>
-              <span>Fast Express COD</span>
-            </span>
-            <span className="opacity-40">•</span>
-            <span className="inline-flex items-center gap-1">
-              <span className="material-symbols-outlined text-[13px] sm:text-[14px] text-success-leaf">published_with_changes</span>
-              <span>7-Day Easy Return</span>
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          2. QUICK CATEGORY TILES (5 IN A ROW ON MD+, AUTO SLIDER ON MOBILE)
-          ======================================================== */}
-      <section id="categories" className="py-4 sm:py-6 bg-surface border-b border-border-warm/70">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest block">
-                EXPLORE CATALOG
-              </span>
-              <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-bold text-primary tracking-tight mt-0.5">
-                Shop by Category
-              </h2>
-            </div>
-            <Link
-              href="/shop"
-              className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <span>View All</span>
-              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-            </Link>
-          </div>
-
-          {/* DESKTOP VIEW: EXACT 5 IN A ROW */}
-          <div className="hidden md:grid md:grid-cols-5 gap-3 lg:gap-3.5">
-            {categories.map((cat, idx) => {
-              const isUpcoming = cat.status === "upcoming";
-              return (
-                <Link
-                  key={cat.id}
-                  href={`/shop?category=${cat.slug}`}
-                  className="product-item group flex flex-col rounded-2xl bg-surface-card border border-border-warm/80 shadow-2xs hover:shadow-md transition-all duration-300 overflow-hidden hover:border-primary/40"
-                >
-                  <div className="relative aspect-[4/3] bg-surface-subtle overflow-hidden">
-                    <Image
-                      src={cat.imageUrl}
-                      alt={cat.name}
-                      fill
-                      priority={idx < 2}
-                      sizes="(max-width: 1024px) 20vw, 15vw"
-                      className="object-cover group-hover:scale-108 transition-transform duration-500"
-                    />
-                    {isUpcoming ? (
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-amber-500 text-white font-label-sm text-[9px] font-bold shadow-xs">
-                        Upcoming
-                      </span>
-                    ) : (
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary/90 text-on-primary font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
-                        {cat.itemCount}+ Items
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-2.5 flex flex-col flex-1 justify-between gap-1">
-                    <div>
-                      <h3 className="font-headline-sm text-xs font-bold text-primary line-clamp-1 group-hover:text-success-leaf transition-colors">
-                        {cat.name}
-                      </h3>
-                      <p className="text-[10px] text-muted-olive truncate mt-0.5">
-                        {cat.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-1 pt-1.5 border-t border-border-warm/60 flex items-center justify-between text-[11px] font-bold text-primary group-hover:text-success-leaf">
-                      <span>Explore</span>
-                      <span className="material-symbols-outlined text-[13px] group-hover:translate-x-1 transition-transform">
-                        arrow_forward
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* MOBILE VIEW: SMOOTH AUTO-MOVING SLIDER (NO SCROLLBAR) */}
-          <div className="block md:hidden">
-            <MobileAutoSlider intervalMs={3200}>
-              {categories.map((cat, idx) => {
-                const isUpcoming = cat.status === "upcoming";
-                return (
-                  <Link
-                    key={cat.id}
-                    href={`/shop?category=${cat.slug}`}
-                    className="w-[150px] sm:w-[170px] shrink-0 snap-start group flex flex-col rounded-2xl bg-surface-card border border-border-warm/80 shadow-2xs overflow-hidden"
-                  >
-                    <div className="relative aspect-[4/3] bg-surface-subtle overflow-hidden">
-                      <Image
-                        src={cat.imageUrl}
-                        alt={cat.name}
-                        fill
-                        priority={idx < 2}
-                        sizes="170px"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {isUpcoming ? (
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-amber-500 text-white font-label-sm text-[9px] font-bold shadow-xs">
-                          Upcoming
-                        </span>
-                      ) : (
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary/90 text-on-primary font-label-sm text-[9px] font-bold shadow-xs pointer-events-none">
-                          {cat.itemCount}+ Items
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="p-2.5 flex flex-col flex-1 justify-between gap-1">
-                      <div>
-                        <h3 className="font-headline-sm text-xs font-bold text-primary line-clamp-1">
-                          {cat.name}
-                        </h3>
-                        <p className="text-[10px] text-muted-olive truncate mt-0.5">
-                          {cat.description}
-                        </p>
-                      </div>
-
-                      <div className="mt-1 pt-1.5 border-t border-border-warm/60 flex items-center justify-between text-[10px] font-bold text-primary">
-                        <span>Explore</span>
-                        <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-
-              {/* Mobile "See All Categories" Card */}
-              <Link
-                href="/shop"
-                className="w-[135px] sm:w-[155px] shrink-0 snap-start rounded-2xl bg-primary/5 border-2 border-dashed border-primary/30 p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-primary/10 transition-colors group cursor-pointer"
-              >
-                <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
-                  <span className="material-symbols-outlined text-[18px]">grid_view</span>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-primary">See All</p>
-                  <p className="text-[9px] text-muted-olive font-medium mt-0.5">Categories</p>
-                </div>
-                <span className="material-symbols-outlined text-[15px] text-primary group-hover:translate-x-1 transition-transform">
-                  arrow_forward
-                </span>
-              </Link>
-            </MobileAutoSlider>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          3. ⚡ FLASH SALE / HOT DEALS (AUTO SLIDER ON MOBILE, 5-GRID ON DESKTOP)
-          ======================================================== */}
+      {/* 3. ⚡ FLASH SALE SECTION (MOTION VIEW STYLE) */}
       {flashSaleProducts.length > 0 && (
-        <section id="flash-sale" className="py-5 sm:py-7 bg-surface-card border-b border-border-warm/70">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5 sm:mb-5">
-              <div>
-                <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-secondary uppercase tracking-widest inline-flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px]">local_fire_department</span>
-                  LIMITED TIME CAMPAIGN
-                </span>
-                <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
-                  Flash Sale & Mega Deals
-                </h2>
-                <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
-                  Special discount pricing with instant checkout and nationwide delivery.
-                </p>
+        <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-5">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+            {/* Header with Title, Timer & View All */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-emerald-600 text-[24px]">local_fire_department</span>
+                  <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
+                    Flash Sale & Special Offers
+                  </h2>
+                </div>
+                <div className="hidden md:block">
+                  <FlashSaleCountdown />
+                </div>
               </div>
 
-              {/* Right Side: Timer & Desktop View All Button */}
-              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                <FlashSaleCountdown />
+              <div className="flex items-center justify-between sm:justify-end gap-3">
+                <div className="block md:hidden">
+                  <FlashSaleCountdown />
+                </div>
                 <Link
                   href="/flash-sale"
-                  className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1 shrink-0"
                 >
-                  <span>View All</span>
-                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                  <span>View All Deals</span>
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </Link>
               </div>
             </div>
 
-            {/* Desktop 5-Column Grid */}
-            <div className="hidden md:grid md:grid-cols-5 gap-3 lg:gap-3.5">
-              {flashSaleProducts.slice(0, 5).map((product) => (
+            {/* Product Grid: 4 columns on desktop */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
+              {flashSaleProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
-            </div>
-
-            {/* Mobile Auto Slider */}
-            <div className="block md:hidden">
-              <MobileAutoSlider intervalMs={3600}>
-                {flashSaleProducts.slice(0, 6).map((product) => (
-                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start">
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-                {/* Mobile "See All Flash Deals" Card */}
-                <Link
-                  href="/flash-sale"
-                  className="w-[140px] sm:w-[160px] shrink-0 snap-start rounded-2xl bg-secondary/5 border-2 border-dashed border-secondary/30 p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-secondary/10 transition-colors group cursor-pointer"
-                >
-                  <div className="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
-                    <span className="material-symbols-outlined text-[18px]">local_fire_department</span>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-secondary">See All</p>
-                    <p className="text-[9px] text-muted-olive font-medium mt-0.5">Flash Deals</p>
-                  </div>
-                  <span className="material-symbols-outlined text-[15px] text-secondary group-hover:translate-x-1 transition-transform">
-                    arrow_forward
-                  </span>
-                </Link>
-              </MobileAutoSlider>
             </div>
           </div>
         </section>
       )}
 
-      {/* ========================================================
-          4. SLIM ADVERTISEMENT / PROMO BANNER SLOTS (COMPACT DEMO)
-          ======================================================== */}
-      <section className="py-3 sm:py-4 bg-surface-subtle border-b border-border-warm/70">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5">
-            {/* Ad Slot 1: Baby Feeding Essentials */}
-            <Link
-              href="/shop?category=baby-care"
-              className="group relative rounded-xl overflow-hidden bg-surface-card border border-border-warm/90 hover:border-primary/50 p-2.5 sm:p-3 flex items-center justify-between gap-3 transition-all shadow-2xs hover:shadow-xs"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
-                  <span className="material-symbols-outlined text-[20px] text-primary">child_care</span>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[8.5px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded bg-primary/10 text-primary">
-                      Ad • Special
-                    </span>
-                    <span className="text-[10px] text-muted-olive font-medium truncate">100% BPA-Free</span>
-                  </div>
-                  <h4 className="text-xs sm:text-[13px] font-bold text-primary truncate mt-0.5 group-hover:text-success-leaf transition-colors">
-                    Baby Feeding & Weaning Sets
-                  </h4>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-[10px] sm:text-[11px] font-bold shrink-0 shadow-2xs group-hover:bg-success-leaf transition-colors flex items-center gap-0.5">
-                <span>Shop</span>
-                <span className="material-symbols-outlined text-[12px]">arrow_forward</span>
-              </span>
-            </Link>
-
-            {/* Ad Slot 2: Thermal Hydration Gear */}
-            <Link
-              href="/shop?category=drinkware"
-              className="group relative rounded-xl overflow-hidden bg-surface-card border border-border-warm/90 hover:border-secondary/50 p-2.5 sm:p-3 flex items-center justify-between gap-3 transition-all shadow-2xs hover:shadow-xs"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden bg-secondary/10 flex items-center justify-center shrink-0 border border-secondary/20">
-                  <span className="material-symbols-outlined text-[20px] text-secondary">water_bottle</span>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[8.5px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded bg-secondary/10 text-secondary">
-                      Ad • Featured
-                    </span>
-                    <span className="text-[10px] text-muted-olive font-medium truncate">12h Thermal Lock</span>
-                  </div>
-                  <h4 className="text-xs sm:text-[13px] font-bold text-primary truncate mt-0.5 group-hover:text-secondary transition-colors">
-                    Insulated Vacuum Bottles & Flasks
-                  </h4>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-lg bg-secondary text-on-secondary text-[10px] sm:text-[11px] font-bold shrink-0 shadow-2xs group-hover:bg-wood-brown transition-colors flex items-center gap-0.5">
-                <span>Shop</span>
-                <span className="material-symbols-outlined text-[12px]">arrow_forward</span>
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          5. 🎁 COMBO OFFERS & SAVINGS BUNDLES
-          ======================================================== */}
-      {comboProducts.length > 0 && (
-        <section id="combo-offers" className="py-5 sm:py-7 bg-surface border-b border-border-warm/70">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="flex items-center justify-between mb-3.5 sm:mb-5">
-              <div>
-                <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px]">redeem</span>
-                  VALUE PACKS
-                </span>
-                <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
-                  Combo Offers & Savings Sets
+      {/* 4. ⭐ BEST SELLERS / POPULAR PRODUCTS */}
+      {bestSellerProducts.length > 0 && (
+        <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-5">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-amber-500 text-[22px]">star</span>
+                <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
+                  Best Selling Products
                 </h2>
-                <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
-                  Curated bundles combining our best essentials with maximum cost savings.
-                </p>
               </div>
               <Link
-                href="/combo-offers"
-                className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
+                href="/best-sellers"
+                className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1"
               >
                 <span>View All</span>
-                <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Link>
             </div>
 
-            {/* Desktop 5-Column Grid */}
-            <div className="hidden md:grid md:grid-cols-5 gap-3 lg:gap-3.5">
-              {comboProducts.map((product) => (
+            {/* Product Grid: 4 columns on desktop */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
+              {bestSellerProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
-            </div>
-
-            {/* Mobile Auto Slider */}
-            <div className="block md:hidden">
-              <MobileAutoSlider intervalMs={3800}>
-                {comboProducts.map((product) => (
-                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start">
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-                {/* Mobile "See All Combos" Card */}
-                <Link
-                  href="/combo-offers"
-                  className="w-[140px] sm:w-[160px] shrink-0 snap-start rounded-2xl bg-primary/5 border-2 border-dashed border-primary/30 p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-primary/10 transition-colors group cursor-pointer"
-                >
-                  <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
-                    <span className="material-symbols-outlined text-[18px]">redeem</span>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-primary">See All</p>
-                    <p className="text-[9px] text-muted-olive font-medium mt-0.5">Combo Packs</p>
-                  </div>
-                  <span className="material-symbols-outlined text-[15px] text-primary group-hover:translate-x-1 transition-transform">
-                    arrow_forward
-                  </span>
-                </Link>
-              </MobileAutoSlider>
             </div>
           </div>
         </section>
       )}
 
-      {/* ========================================================
-          6. 🔥 TRENDING & BEST SELLERS SECTION
-          ======================================================== */}
-      {trendingProducts.length > 0 && (
-        <section className="py-5 sm:py-7 bg-surface-card border-b border-border-warm/70">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="flex items-center justify-between mb-3.5 sm:mb-5">
-              <div>
-                <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest inline-flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px]">trending_up</span>
-                  MOST POPULAR PICKS
-                </span>
-                <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
-                  Trending & Best Sellers
-                </h2>
-                <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
-                  Top-rated daily lifestyle gear backed by verified customer satisfaction.
-                </p>
-              </div>
-              <Link
-                href="/trending"
-                className="text-xs font-bold text-primary hover:text-success-leaf transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
-              >
-                <span>View All</span>
-                <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-              </Link>
+      {/* 5. 📦 EXPLORE ALL PRODUCTS (CLEAN & DIRECT LINK TO SHOP PAGE) */}
+      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-5">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+          {/* Simple Header with direct redirect to /shop */}
+          <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100">
+            <div>
+              <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
+                Explore All Products
+              </h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Handpicked premium quality essentials with nationwide cash on delivery.
+              </p>
             </div>
 
-            {/* Desktop 5-Column Grid */}
-            <div className="hidden md:grid md:grid-cols-5 gap-3 lg:gap-3.5">
-              {trendingProducts.slice(0, 5).map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            {/* Mobile Auto Slider */}
-            <div className="block md:hidden">
-              <MobileAutoSlider intervalMs={3400}>
-                {trendingProducts.slice(0, 6).map((product) => (
-                  <div key={product.id} className="w-[160px] sm:w-[180px] shrink-0 snap-start">
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-                {/* Mobile "See All Trending" Card */}
-                <Link
-                  href="/trending"
-                  className="w-[140px] sm:w-[160px] shrink-0 snap-start rounded-2xl bg-bamboo-tan/10 border-2 border-dashed border-bamboo-tan/40 p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-bamboo-tan/20 transition-colors group cursor-pointer"
-                >
-                  <div className="w-9 h-9 rounded-full bg-bamboo-tan text-primary flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
-                    <span className="material-symbols-outlined text-[18px]">trending_up</span>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-primary">See All</p>
-                    <p className="text-[9px] text-muted-olive font-medium mt-0.5">Trending</p>
-                  </div>
-                  <span className="material-symbols-outlined text-[15px] text-primary group-hover:translate-x-1 transition-transform">
-                    arrow_forward
-                  </span>
-                </Link>
-              </MobileAutoSlider>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ========================================================
-          7. 🛍️ ALL PRODUCTS CATALOG (OPTIMIZED MOBILE PILLS + GRID)
-          ======================================================== */}
-      <section id="all-products" className="py-5 sm:py-8 bg-surface-subtle border-b border-border-warm/70">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-          <div className="text-center max-w-2xl mx-auto mb-3.5 sm:mb-5">
-            <span className="font-label-md text-[10px] sm:text-[11px] font-bold text-bamboo-tan uppercase tracking-widest">
-              DISCOVER EVERYTHING
-            </span>
-            <h2 className="font-headline-lg text-sm sm:text-lg md:text-xl font-extrabold text-primary tracking-tight mt-0.5">
-              Explore All Store Products
-            </h2>
-            <p className="text-[11px] sm:text-xs text-muted-olive mt-0.5">
-              Browse top picks or visit the full shop catalog with advanced filters.
-            </p>
+            <Link
+              href="/shop"
+              className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              <span>View All ({products.length})</span>
+              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </Link>
           </div>
 
-          {/* Clean Scrollable Filter Pills Container on Mobile & Desktop */}
-          <div className="w-full overflow-x-auto no-scrollbar scroll-smooth py-1 mb-4 sm:mb-5 px-3 sm:px-4 [scrollbar-width:none]">
-            <div className="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2 px-1 min-w-max mx-auto">
-              <button
-                type="button"
-                onClick={(e) => handleSelectCatalogCategory("all", e)}
-                className={`px-3.5 py-1.5 rounded-full font-label-md text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                  catalogCategory === "all"
-                    ? "bg-primary text-on-primary shadow-2xs"
-                    : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
-                }`}
-              >
-                All Items ({products.length})
-              </button>
-
-              {categories.map((cat) => {
-                const isSelected = catalogCategory === cat.slug;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={(e) => handleSelectCatalogCategory(cat.slug, e)}
-                    className={`px-3.5 py-1.5 rounded-full font-label-md text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-primary text-on-primary shadow-2xs"
-                        : "bg-surface-card hover:bg-surface-container text-on-surface border border-border-warm"
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Catalog Products Grid (Responsive: 2 mobile, 3 sm, 4 md/lg, 5 xl) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
-            {filteredCatalogProducts.slice(0, catalogVisibleCount).map((product) => (
+          {/* Product Grid: 4 cols on desktop */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
+            {trendingCatalogProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
 
-          {/* Action Buttons: Simple & Clean Load More + See All */}
-          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-            {catalogVisibleCount < filteredCatalogProducts.length && (
-              <button
-                type="button"
-                onClick={handleLoadMoreCatalog}
-                disabled={isLoadingMoreCatalog}
-                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-success-leaf text-on-primary font-bold text-xs sm:text-[13px] shadow-2xs transition-all active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-85"
-              >
-                {isLoadingMoreCatalog ? (
-                  <>
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Loading...</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-[16px]">expand_circle_down</span>
-                    <span>Load More</span>
-                  </>
-                )}
-              </button>
-            )}
-
+          {/* Bottom Direct CTA Button to Shop Page */}
+          <div className="flex justify-center mt-6 pt-4 border-t border-gray-100">
             <Link
-              href={catalogCategory === "all" ? "/shop" : `/shop?category=${catalogCategory}`}
-              className="px-5 py-2.5 rounded-xl bg-surface-card hover:bg-surface-container text-primary border border-border-warm hover:border-primary/40 font-bold text-xs sm:text-[13px] shadow-2xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer group"
+              href="/shop"
+              className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all duration-200 shadow-sm active:scale-98 inline-flex items-center gap-2 cursor-pointer"
             >
-              <span>See All</span>
-              <span className="material-symbols-outlined text-[15px] group-hover:translate-x-0.5 transition-transform">
-                arrow_forward
-              </span>
+              <span>Visit Shop to See All {products.length} Products</span>
+              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          8. 4-POINT TRUST & GUARANTEE STRIP
-          ======================================================== */}
-      {trustBadges && trustBadges.length > 0 && (
-        <section className="w-full bg-surface-card py-5 sm:py-7 border-b border-border-warm/70">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {trustBadges.map((badge, idx) => {
-                const bgStyles = [
-                  "bg-success-leaf/10 text-success-leaf",
-                  "bg-bamboo-tan/15 text-wood-brown",
-                  "bg-primary/10 text-primary",
-                  "bg-secondary/10 text-secondary",
-                ];
-                return (
-                  <div key={badge.id || idx} className="flex items-start gap-3 p-3 rounded-2xl bg-surface-subtle border border-border-warm/70 hover:border-primary/30 transition-all">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${bgStyles[idx % bgStyles.length]}`}>
-                      <span className="material-symbols-outlined text-[22px]">
-                        {badge.icon || "verified"}
-                      </span>
-                    </div>
-                    <div>
-                      <h4 className="font-headline-sm text-xs sm:text-sm font-bold text-neutral-900">
-                        {badge.title.en || (badge.title as unknown as string)}
-                      </h4>
-                      <p className="font-body-sm text-[11px] text-neutral-600 mt-0.5 leading-relaxed">
-                        {badge.description.en || (badge.description as unknown as string)}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+      {/* 6. 🛡️ TRUST ASSURANCE FOOTER STRIP */}
+      <section className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pt-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-2xl p-4 border border-gray-200/80">
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[22px]">verified</span>
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-gray-900">100% Authentic</p>
+              <p className="text-[11px] text-gray-500">Genuine quality assured</p>
             </div>
           </div>
-        </section>
-      )}
 
-      {/* ========================================================
-          9. VERIFIED CUSTOMER REVIEWS
-          ======================================================== */}
-      {reviews && reviews.length > 0 && (
-        <section className="py-7 sm:py-10 bg-surface">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-7">
-              <span className="font-label-md text-[10px] sm:text-xs font-bold text-bamboo-tan uppercase tracking-widest">
-                VERIFIED COMMUNITY FEEDBACK
-              </span>
-              <h2 className="font-headline-lg text-base sm:text-xl font-extrabold text-primary tracking-tight mt-0.5">
-                What Our Customers Say
-              </h2>
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[22px]">payments</span>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
-              {reviews
-                .filter((r) => r.featured !== false)
-                .slice(0, 3)
-                .map((rev, rIdx) => {
-                  const ratingVal = Math.max(1, Math.min(5, rev.rating || 5));
-                  const nameStr =
-                    typeof rev.name === "string"
-                      ? rev.name
-                      : rev.name?.en || "Customer";
-                  const initial = (nameStr || "C").charAt(0).toUpperCase();
-                  const commentStr =
-                    typeof rev.comment === "string"
-                      ? rev.comment
-                      : rev.comment?.en || "";
-                  const locationStr =
-                    typeof rev.location === "string"
-                      ? rev.location
-                      : rev.location?.en || "";
-
-                  return (
-                    <div
-                      key={rev.id || rIdx}
-                      className="bg-surface-card p-4 rounded-2xl border border-border-warm/80 flex flex-col justify-between shadow-2xs hover:shadow-md transition-shadow"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-2.5">
-                          <div className="flex items-center gap-0.5 text-amber-500">
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <span
-                                key={star}
-                                className={`text-[13px] ${
-                                  star <= ratingVal ? "text-amber-500" : "text-neutral-300"
-                                }`}
-                              >
-                                ★
-                              </span>
-                            ))}
-                            <span className="text-xs font-bold text-neutral-800 ml-1">
-                              {ratingVal}.0
-                            </span>
-                          </div>
-                          {rev.isVerified && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-leaf/10 text-success-leaf text-[9px] font-bold">
-                              <span className="material-symbols-outlined text-[11px]">verified</span>
-                              <span>Verified Buyer</span>
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="text-[11px] sm:text-xs text-neutral-700 italic mb-3 leading-relaxed line-clamp-3">
-                          &ldquo;{commentStr}&rdquo;
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 pt-2.5 border-t border-border-warm/60">
-                        <div className="w-7 h-7 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center shrink-0">
-                          {initial}
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-neutral-900 leading-tight">
-                            {nameStr}
-                          </p>
-                          {locationStr && (
-                            <p className="text-[10px] text-muted-olive leading-tight mt-0.5">
-                              {locationStr}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-gray-900">Cash on Delivery</p>
+              <p className="text-[11px] text-gray-500">Pay upon package arrival</p>
             </div>
           </div>
-        </section>
-      )}
+
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[22px]">local_shipping</span>
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-gray-900">Fast Express Shipping</p>
+              <p className="text-[11px] text-gray-500">24-48 hrs inside Dhaka</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[22px]">published_with_changes</span>
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-gray-900">7 Days Return</p>
+              <p className="text-[11px] text-gray-500">Easy replacement policy</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
