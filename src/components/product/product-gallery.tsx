@@ -7,6 +7,7 @@ import { ProductImage } from "@/types/product";
 export function ProductGallery({ images }: { images: ProductImage[] }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
   const thumbContainerRef = React.useRef<HTMLDivElement>(null);
   const thumbRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -52,13 +53,14 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
   };
 
   return (
-    <div className="flex flex-col w-full">
-      <div className="flex flex-row md:flex-col gap-2 sm:gap-2.5 items-stretch w-full">
-        {/* Left: Main Showcase Image with Next/Prev Navigation */}
+    <>
+      <div className="flex flex-col w-full gap-2 sm:gap-2.5">
+        {/* Main Showcase Card with Reduced Mobile Height */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative flex-1 aspect-[4/3] xs:aspect-square md:aspect-square max-h-[175px] xs:max-h-[200px] md:max-h-none rounded-xl sm:rounded-2xl overflow-hidden bg-surface-subtle border border-border-warm/80 shadow-2xs group select-none min-w-0"
+          onClick={() => setIsZoomOpen(true)}
+          className="relative w-full aspect-[4/3] sm:aspect-[5/4] md:aspect-square max-h-[240px] sm:max-h-[300px] md:max-h-none rounded-xl sm:rounded-2xl overflow-hidden bg-white border border-neutral-200/90 shadow-2xs group cursor-zoom-in select-none"
         >
           {activeImage && (
             <Image
@@ -66,51 +68,51 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
               alt={activeImage.alt || "Product image"}
               fill
               priority
-              className="object-cover transition-transform duration-300 hover:scale-105"
-              sizes="(max-width: 640px) 75vw, (max-width: 1024px) 45vw, 500px"
+              className="object-cover transition-transform duration-300 group-hover:scale-103"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
             />
           )}
 
-          {/* Prev & Next Arrows (Only shown when multiple images) */}
+          {/* Prev & Next Arrows (Shown when multiple images) */}
           {total > 1 && (
             <>
               <button
                 type="button"
-                onClick={handlePrev}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrev(e);
+                }}
                 aria-label="Previous image"
-                className="absolute left-1.5 sm:left-2.5 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/45 hover:bg-black/70 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                className="absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-neutral-800 border border-neutral-200/80 backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
               >
-                <span className="material-symbols-outlined text-[15px] sm:text-[20px]">
-                  chevron_left
-                </span>
+                <span className="material-symbols-outlined text-[18px]">chevron_left</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleNext}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleNext(e);
+                }}
                 aria-label="Next image"
-                className="absolute right-1.5 sm:right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/45 hover:bg-black/70 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                className="absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-neutral-800 border border-neutral-200/80 backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
               >
-                <span className="material-symbols-outlined text-[15px] sm:text-[20px]">
-                  chevron_right
-                </span>
+                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
               </button>
 
-              {/* Image Counter Badge */}
-              <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-xs text-white text-[9px] sm:text-xs font-semibold flex items-center gap-1 shadow-2xs">
-                <span>
-                  {selectedIndex + 1}/{total}
-                </span>
+              {/* Clean Image Count Badge */}
+              <div className="absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white text-[9px] sm:text-xs font-semibold shadow-2xs">
+                {selectedIndex + 1} / {total}
               </div>
             </>
           )}
         </div>
 
-        {/* Right: Vertical Thumbnails on Mobile (Horizontal row on Desktop) */}
+        {/* Compact Thumbnails Row */}
         {total > 1 && (
           <div
             ref={thumbContainerRef}
-            className="flex flex-col md:flex-row gap-1.5 sm:gap-2 w-14 xs:w-16 md:w-full overflow-y-auto md:overflow-x-auto max-h-[175px] xs:max-h-[200px] md:max-h-none shrink-0 [scrollbar-width:none]"
+            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full py-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
             {images.map((img, idx) => {
               const isSelected = selectedIndex === idx;
@@ -122,12 +124,10 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                   }}
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  className={`relative ${
-                    total === 2 ? "flex-1" : "h-[54px] xs:h-[60px]"
-                  } md:flex-none w-full md:w-14 md:h-14 min-h-0 aspect-square rounded-lg xs:rounded-xl overflow-hidden shrink-0 transition-all cursor-pointer border ${
+                  className={`relative w-12 h-12 sm:w-14 sm:h-14 aspect-square rounded-lg sm:rounded-xl overflow-hidden cursor-pointer shrink-0 transition-all bg-white border-2 ${
                     isSelected
-                      ? "border-primary ring-2 ring-primary/30 shadow-xs"
-                      : "border-border-warm hover:border-primary/50 opacity-65 hover:opacity-100 bg-surface-subtle"
+                      ? "border-primary ring-1 ring-primary/20 shadow-xs scale-102"
+                      : "border-neutral-200/80 hover:border-neutral-400 opacity-80 hover:opacity-100"
                   }`}
                 >
                   <Image
@@ -135,7 +135,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                     alt={img.alt || "Thumbnail"}
                     fill
                     className="object-cover"
-                    sizes="64px"
+                    sizes="80px"
                   />
                 </button>
               );
@@ -143,7 +143,57 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
           </div>
         )}
       </div>
-    </div>
+
+      {/* Full-Screen Zoom Lightbox Modal */}
+      {isZoomOpen && activeImage && (
+        <div
+          onClick={() => setIsZoomOpen(false)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out animate-fadeIn"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full max-h-[90vh] aspect-square bg-white rounded-3xl p-6 sm:p-12 overflow-hidden shadow-2xl flex items-center justify-center"
+          >
+            <Image
+              src={activeImage.url}
+              alt={activeImage.alt || "Zoomed product image"}
+              fill
+              className="object-contain p-6"
+              sizes="100vw"
+            />
+
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setIsZoomOpen(false)}
+              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+            >
+              <span className="material-symbols-outlined text-[22px]">close</span>
+            </button>
+
+            {/* Prev/Next inside Zoom */}
+            {total > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-100/90 hover:bg-white text-neutral-800 flex items-center justify-center shadow-md cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[24px]">chevron_left</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-100/90 hover:bg-white text-neutral-800 flex items-center justify-center shadow-md cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[24px]">chevron_right</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
