@@ -17,23 +17,45 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   if (!product) {
     return {
-      title: "Product Not Found | SimpleGrove",
+      title: "Product Not Found",
+      description: "The requested product could not be found.",
     };
   }
 
+  const primaryImage =
+    product.images && product.images.length > 0 && product.images[0]?.url
+      ? product.images[0].url
+      : "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1200&h=630&q=85";
+
+  const allImages = (product.images && product.images.length > 0 ? product.images : [{ url: primaryImage, alt: product.name }]).map((img) => ({
+    url: img.url,
+    alt: img.alt || product.name,
+    width: 1200,
+    height: 630,
+  }));
+
+  const cleanDescription = (product.shortDescription || product.description || product.name).slice(0, 160);
+  const formattedTitle = `${product.name} (৳${product.price})`;
+
   return {
-    title: `${product.name} | ৳${product.price} - SimpleGrove`,
-    description: product.description || product.shortDescription || product.name,
+    title: formattedTitle,
+    description: cleanDescription,
     alternates: {
       canonical: `/products/${product.slug}`,
     },
     openGraph: {
-      title: product.name,
-      description: product.description || product.shortDescription || product.name,
-      images: product.images.map((img) => ({
-        url: img.url,
-        alt: img.alt,
-      })),
+      type: "website",
+      siteName: "SimpleGrove",
+      title: formattedTitle,
+      description: cleanDescription,
+      url: `/products/${product.slug}`,
+      images: allImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: formattedTitle,
+      description: cleanDescription,
+      images: [primaryImage],
     },
   };
 }

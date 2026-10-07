@@ -12,7 +12,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
   const { showNotification } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
   const [pageCmsSubTab, setPageCmsSubTab] = useState<
-    "contact" | "delivery" | "return" | "terms" | "privacy"
+    "contact" | "delivery" | "return" | "terms" | "privacy" | "notfound"
   >("contact");
   const [isSavingCms, setIsSavingCms] = useState(false);
 
@@ -47,7 +47,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
         <div>
           <h2 className="font-headline-sm text-lg font-bold text-primary">Pages & Policies CMS</h2>
           <p className="text-xs text-muted-olive mt-0.5">
-            Manage static informational pages, contact card wordings, FAQs, and store policies.
+            Manage static informational pages, contact card wordings, FAQs, store policies, and 404 error page.
           </p>
         </div>
 
@@ -73,6 +73,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
           { key: "return", label: "Return & Refund" },
           { key: "terms", label: "Terms & Conditions" },
           { key: "privacy", label: "Privacy Policy" },
+          { key: "notfound", label: "404 Error Page" },
         ].map((sub) => (
           <button
             key={sub.key}
@@ -797,6 +798,218 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
               </>
             );
           })()}
+        </div>
+      )}
+
+      {/* 404 NOT FOUND PAGE CMS */}
+      {pageCmsSubTab === "notfound" && (
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
+          <div className="flex items-center justify-between border-b border-border-warm pb-3">
+            <div>
+              <h3 className="font-headline-sm text-base font-bold text-primary">
+                404 Not Found Page Configuration
+              </h3>
+              <p className="text-xs text-muted-olive mt-0.5">
+                Customize what customers see when they land on an invalid, expired, or deleted URL.
+              </p>
+            </div>
+            <a
+              href="/404"
+              target="_blank"
+              className="text-xs text-primary font-bold hover:underline flex items-center gap-1"
+            >
+              <span>Preview 404 Page</span>
+              <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+            </a>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
+              <input
+                type="text"
+                value={cmsData.notFoundPage?.badge?.en || "404 - PAGE NOT FOUND"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    notFoundPage: {
+                      ...(cmsData.notFoundPage || {
+                        badge: { en: "", bn: "" },
+                        title: { en: "", bn: "" },
+                        subtitle: { en: "", bn: "" },
+                        primaryButtonText: { en: "", bn: "" },
+                        primaryButtonLink: "/",
+                        secondaryButtonText: { en: "", bn: "" },
+                        secondaryButtonLink: "/shop",
+                      }),
+                      badge: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold text-primary"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Main Heading</label>
+              <input
+                type="text"
+                value={cmsData.notFoundPage?.title?.en || "Oops! We couldn't find that page."}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    notFoundPage: {
+                      ...(cmsData.notFoundPage || {
+                        badge: { en: "", bn: "" },
+                        title: { en: "", bn: "" },
+                        subtitle: { en: "", bn: "" },
+                        primaryButtonText: { en: "", bn: "" },
+                        primaryButtonLink: "/",
+                        secondaryButtonText: { en: "", bn: "" },
+                        secondaryButtonLink: "/shop",
+                      }),
+                      title: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold text-primary"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Sub-heading Description</label>
+              <textarea
+                rows={3}
+                value={cmsData.notFoundPage?.subtitle?.en || "The product or page you are looking for might have been moved or removed."}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    notFoundPage: {
+                      ...(cmsData.notFoundPage || {
+                        badge: { en: "", bn: "" },
+                        title: { en: "", bn: "" },
+                        subtitle: { en: "", bn: "" },
+                        primaryButtonText: { en: "", bn: "" },
+                        primaryButtonLink: "/",
+                        secondaryButtonText: { en: "", bn: "" },
+                        secondaryButtonLink: "/shop",
+                      }),
+                      subtitle: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border-warm">
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">Primary Button Label</label>
+                <input
+                  type="text"
+                  value={cmsData.notFoundPage?.primaryButtonText?.en || "Back to Home"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      notFoundPage: {
+                        ...(cmsData.notFoundPage || {
+                          badge: { en: "", bn: "" },
+                          title: { en: "", bn: "" },
+                          subtitle: { en: "", bn: "" },
+                          primaryButtonText: { en: "", bn: "" },
+                          primaryButtonLink: "/",
+                          secondaryButtonText: { en: "", bn: "" },
+                          secondaryButtonLink: "/shop",
+                        }),
+                        primaryButtonText: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">Primary Button URL</label>
+                <input
+                  type="text"
+                  value={cmsData.notFoundPage?.primaryButtonLink || "/"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      notFoundPage: {
+                        ...(cmsData.notFoundPage || {
+                          badge: { en: "", bn: "" },
+                          title: { en: "", bn: "" },
+                          subtitle: { en: "", bn: "" },
+                          primaryButtonText: { en: "", bn: "" },
+                          primaryButtonLink: "/",
+                          secondaryButtonText: { en: "", bn: "" },
+                          secondaryButtonLink: "/shop",
+                        }),
+                        primaryButtonLink: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">Secondary Button Label</label>
+                <input
+                  type="text"
+                  value={cmsData.notFoundPage?.secondaryButtonText?.en || "Explore Shop"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      notFoundPage: {
+                        ...(cmsData.notFoundPage || {
+                          badge: { en: "", bn: "" },
+                          title: { en: "", bn: "" },
+                          subtitle: { en: "", bn: "" },
+                          primaryButtonText: { en: "", bn: "" },
+                          primaryButtonLink: "/",
+                          secondaryButtonText: { en: "", bn: "" },
+                          secondaryButtonLink: "/shop",
+                        }),
+                        secondaryButtonText: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">Secondary Button URL</label>
+                <input
+                  type="text"
+                  value={cmsData.notFoundPage?.secondaryButtonLink || "/shop"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      notFoundPage: {
+                        ...(cmsData.notFoundPage || {
+                          badge: { en: "", bn: "" },
+                          title: { en: "", bn: "" },
+                          subtitle: { en: "", bn: "" },
+                          primaryButtonText: { en: "", bn: "" },
+                          primaryButtonLink: "/",
+                          secondaryButtonText: { en: "", bn: "" },
+                          secondaryButtonLink: "/shop",
+                        }),
+                        secondaryButtonLink: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary font-mono"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

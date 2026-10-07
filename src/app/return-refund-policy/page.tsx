@@ -4,8 +4,17 @@ import { cmsService } from "@/services/cms-service";
 import { PolicyClientView } from "@/components/policies/policy-client-view";
 
 export const metadata: Metadata = {
-  title: "Return & Refund Policy | SimpleGrove",
-  description: "SimpleGrove 7-day return, replacement, and refund policy.",
+  title: "7-Day Return & Refund Policy",
+  description: "SimpleGrove 7-day return, replacement, and hassle-free refund policy for customer satisfaction.",
+  alternates: {
+    canonical: "/return-refund-policy",
+  },
+  openGraph: {
+    type: "website",
+    title: "7-Day Return & Refund Policy | SimpleGrove",
+    description: "SimpleGrove 7-day return, replacement, and hassle-free refund policy.",
+    url: "/return-refund-policy",
+  },
 };
 
 export const revalidate = 0;

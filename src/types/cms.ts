@@ -178,6 +178,16 @@ export interface SiteSettingsConfig {
   enableTiktokPixel?: boolean;
 }
 
+export interface NotFoundPageConfig {
+  badge: BilingualText;
+  title: BilingualText;
+  subtitle: BilingualText;
+  primaryButtonText: BilingualText;
+  primaryButtonLink: string;
+  secondaryButtonText: BilingualText;
+  secondaryButtonLink: string;
+}
+
 export interface FullCmsData {
   announcementBar: AnnouncementBarConfig;
   heroBanner: HeroBannerConfig;
@@ -191,6 +201,7 @@ export interface FullCmsData {
   termsPage: PolicyPageConfig;
   privacyPage: PolicyPageConfig;
   returnRefundPage: PolicyPageConfig;
+  notFoundPage?: NotFoundPageConfig;
   siteSettings: SiteSettingsConfig;
   updatedAt: string;
 }

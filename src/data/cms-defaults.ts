@@ -606,6 +606,30 @@ export const defaultCmsData: FullCmsData = {
       },
     ],
   },
+  notFoundPage: {
+    badge: {
+      en: "404 - PAGE NOT FOUND",
+      bn: "৪০৪ - পৃষ্ঠাটি পাওয়া যায়নি",
+    },
+    title: {
+      en: "Oops! We couldn't find that page.",
+      bn: "দুঃখিত! আমরা পৃষ্ঠাটি খুঁজে পাইনি।",
+    },
+    subtitle: {
+      en: "The product or page you are looking for might have been moved, removed, or does not exist. Explore our trending daily essentials below.",
+      bn: "আপনি যে পণ্য বা পৃষ্ঠাটি খুঁজছেন তা সরানো বা মুছে ফেলা হতে পারে। নীচের জনপ্রিয় প্রয়োজনীয় জিনিসগুলি ঘুরে দেখুন।",
+    },
+    primaryButtonText: {
+      en: "Back to Home",
+      bn: "হোমে ফিরে যান",
+    },
+    primaryButtonLink: "/",
+    secondaryButtonText: {
+      en: "Explore Shop",
+      bn: "শপ ব্রাউজ করুন",
+    },
+    secondaryButtonLink: "/shop",
+  },
   siteSettings: {
     siteName: {
       en: "SimpleGrove",
