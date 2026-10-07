@@ -776,7 +776,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                 const commentValue =
                   typeof rev.comment === "string"
                     ? rev.comment
-                    : (rev.comment as any)?.en || (rev.comment as any)?.bn || "";
+                    : (rev.comment as any)?.en || "";
                 const nameValue = typeof rev.name === "object" ? rev.name.en : rev.name;
                 const locValue = typeof rev.location === "object" ? rev.location.en : rev.location || "";
 

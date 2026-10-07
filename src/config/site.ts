@@ -5,11 +5,8 @@
 
 export interface SiteConfig {
   name: string;
-  nameBn: string;
   tagline: string;
-  taglineBn: string;
   description: string;
-  descriptionBn: string;
   url: string;
   adminPath: string;
   logo: {
@@ -39,12 +36,11 @@ export interface SiteConfig {
     postalCode?: string;
     country: string;
     formatted: string;
-    formattedBn: string;
   };
   currency: {
     code: string;
     symbol: string;
-    nameBn: string;
+    name: string;
   };
   social: {
     facebook: string;
@@ -70,12 +66,8 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: "SimpleGrove",
-  nameBn: "SimpleGrove",
   tagline: "Daily Essentials Made Safe, Simple & Stylish",
-  taglineBn: "Daily Essentials Made Safe, Simple & Stylish",
   description:
-    "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep.",
-  descriptionBn:
     "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://simplegrove.com",
   adminPath: "/secure-panel",
@@ -106,12 +98,11 @@ export const siteConfig: SiteConfig = {
     postalCode: "1207",
     country: "Bangladesh",
     formatted: "40 Feet Road, Future Town, Bosila, Mohammadpur, Dhaka, Bangladesh",
-    formattedBn: "40 Feet Road, Future Town, Bosila, Mohammadpur, Dhaka, Bangladesh",
   },
   currency: {
     code: "BDT",
     symbol: "৳",
-    nameBn: "Taka",
+    name: "Taka",
   },
   social: {
     // Only render active links when valid URLs are provided

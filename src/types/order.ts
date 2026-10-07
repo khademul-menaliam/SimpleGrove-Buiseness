@@ -10,7 +10,6 @@ export interface OrderItem {
   id: string;
   productId: string;
   productName: string;
-  productNameBn?: string;
   productImage: string;
   price: number;
   quantity: number;

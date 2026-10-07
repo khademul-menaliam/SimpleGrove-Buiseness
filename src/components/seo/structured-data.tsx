@@ -7,10 +7,9 @@ export function OrganizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "OnlineStore",
     name: siteConfig.name,
-    alternateName: siteConfig.nameBn,
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.logo.src}`,
-    description: siteConfig.descriptionBn,
+    description: siteConfig.description,
     telephone: siteConfig.hotline,
     email: siteConfig.email,
     address: {

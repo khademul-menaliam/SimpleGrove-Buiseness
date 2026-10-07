@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display, Hind_Siliguri } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { defaultSEO } from "@/config/seo";
 import { LanguageProvider } from "@/context/language-context";
@@ -17,13 +17,6 @@ const inter = Inter({
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const hindSiliguri = Hind_Siliguri({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["bengali"],
-  variable: "--font-hind",
   display: "swap",
 });
 
@@ -112,8 +105,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="bn"
-      className={`${inter.variable} ${playfair.variable} ${hindSiliguri.variable}`}
+      lang="en"
+      className={`${inter.variable} ${playfair.variable}`}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />

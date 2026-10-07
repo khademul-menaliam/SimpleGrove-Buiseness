@@ -609,24 +609,24 @@ export const defaultCmsData: FullCmsData = {
   notFoundPage: {
     badge: {
       en: "404 - PAGE NOT FOUND",
-      bn: "৪০৪ - পৃষ্ঠাটি পাওয়া যায়নি",
+      bn: "404 - PAGE NOT FOUND",
     },
     title: {
       en: "Oops! We couldn't find that page.",
-      bn: "দুঃখিত! আমরা পৃষ্ঠাটি খুঁজে পাইনি।",
+      bn: "Oops! We couldn't find that page.",
     },
     subtitle: {
       en: "The product or page you are looking for might have been moved, removed, or does not exist. Explore our trending daily essentials below.",
-      bn: "আপনি যে পণ্য বা পৃষ্ঠাটি খুঁজছেন তা সরানো বা মুছে ফেলা হতে পারে। নীচের জনপ্রিয় প্রয়োজনীয় জিনিসগুলি ঘুরে দেখুন।",
+      bn: "The product or page you are looking for might have been moved, removed, or does not exist. Explore our trending daily essentials below.",
     },
     primaryButtonText: {
       en: "Back to Home",
-      bn: "হোমে ফিরে যান",
+      bn: "Back to Home",
     },
     primaryButtonLink: "/",
     secondaryButtonText: {
       en: "Explore Shop",
-      bn: "শপ ব্রাউজ করুন",
+      bn: "Explore Shop",
     },
     secondaryButtonLink: "/shop",
   },

@@ -32,7 +32,6 @@ let fallbackOrders: Order[] = [
         id: "item-1",
         productId: "b0000000-0000-0000-0000-000000000001",
         productName: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
-        productNameBn: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
         productImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
         price: 1250,
         quantity: 2,
@@ -65,7 +64,6 @@ let fallbackOrders: Order[] = [
         id: "item-2",
         productId: "b0000000-0000-0000-0000-000000000002",
         productName: "Ergonomic Suction Baby Feeding Bowl with Spoon",
-        productNameBn: "Ergonomic Suction Baby Feeding Bowl with Spoon",
         productImage: "https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80",
         price: 890,
         quantity: 1,
@@ -113,7 +111,6 @@ function mapDbRowToOrder(row: any, items: any[] = []): Order {
     id: item.id,
     productId: item.product_id,
     productName: item.product_name,
-    productNameBn: item.product_name_bn || item.product_name,
     productImage: item.product_image || "",
     price: Number(item.price),
     quantity: Number(item.quantity),
@@ -273,14 +270,12 @@ export const orderService = {
       const foundProduct = allProducts.find((p) => p.id === item.productId);
       const price = foundProduct ? foundProduct.price : 990;
       const productName = foundProduct ? foundProduct.name : "SimpleGrove Premium Product";
-      const productNameBn = productName;
       const productImage = foundProduct?.images[0]?.url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80";
 
       return {
         id: `item-${id}-${idx}`,
         productId: item.productId,
         productName,
-        productNameBn,
         productImage,
         price,
         quantity: item.quantity,
@@ -345,7 +340,6 @@ export const orderService = {
             order_id: id,
             product_id: item.productId,
             product_name: item.productName,
-            product_name_bn: item.productNameBn,
             product_image: item.productImage,
             price: item.price,
             quantity: item.quantity,
