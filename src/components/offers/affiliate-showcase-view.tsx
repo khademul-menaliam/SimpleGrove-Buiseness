@@ -6,6 +6,16 @@ import Link from "next/link";
 import { AffiliateProduct } from "@/data/affiliate-products";
 import { ProductCard } from "@/components/product/product-card";
 import { formatPrice } from "@/lib/utils";
+import {
+  SlidersHorizontal,
+  Check,
+  ChevronDown,
+  X,
+  SearchX,
+  Store,
+  Star,
+  ExternalLink,
+} from "lucide-react";
 
 interface AffiliateShowcaseViewProps {
   products: AffiliateProduct[];
@@ -174,9 +184,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                 {/* Header & Reset Button */}
                 <div className="flex items-center justify-between pb-3 border-b border-border-warm/70">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-primary text-[20px]">
-                      tune
-                    </span>
+                    <SlidersHorizontal className="w-5 h-5 text-primary" />
                     <h3 className="font-headline-sm text-base font-bold text-primary">
                       Filters
                     </h3>
@@ -282,9 +290,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                         >
                           <span>{opt.label}</span>
                           {isSelected && (
-                            <span className="material-symbols-outlined text-primary text-[16px]">
-                              check
-                            </span>
+                            <Check className="w-4 h-4 text-primary" />
                           )}
                         </button>
                       );
@@ -307,7 +313,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                 aria-label="Open filter drawer"
                 title="Filters"
               >
-                <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
+                <SlidersHorizontal className="w-4 h-4 text-emerald-800" />
                 {totalActiveFilters > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                     {totalActiveFilters}
@@ -331,9 +337,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                     <option value="price-asc">Price: Low to High</option>
                     <option value="price-desc">Price: High to Low</option>
                   </select>
-                  <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-muted-olive pointer-events-none">
-                    expand_more
-                  </span>
+                  <ChevronDown className="w-4 h-4 text-muted-olive absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             </div>
@@ -348,7 +352,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                   aria-label="Open filter drawer"
                   title="Filters"
                 >
-                  <span className="material-symbols-outlined text-[18px] text-emerald-800">tune</span>
+                  <SlidersHorizontal className="w-4 h-4 text-emerald-800" />
                   {totalActiveFilters > 0 && (
                     <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#18392B] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                       {totalActiveFilters}
@@ -373,7 +377,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                     title={`Remove ${selectedPartner}`}
                   >
                     <span>Store: {selectedPartner}</span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
+                    <X className="w-3 h-3" />
                   </button>
                 )}
 
@@ -388,7 +392,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                       Price:{" "}
                       {priceOptions.find((p) => p.value === priceRange)?.label || priceRange}
                     </span>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
+                    <X className="w-3 h-3" />
                   </button>
                 )}
 
@@ -405,9 +409,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
             {/* Products Grid or Empty State */}
             {filteredProducts.length === 0 ? (
               <div className="text-center py-16 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-3">
-                <span className="material-symbols-outlined text-[48px] text-muted-olive">
-                  search_off
-                </span>
+                <SearchX className="w-12 h-12 text-muted-olive" />
                 <h3 className="font-headline-sm text-base font-bold text-primary">
                   No products found
                 </h3>
@@ -451,9 +453,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
               {/* Drawer Header */}
               <div className="p-4 bg-surface-subtle border-b border-border-warm flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[22px]">
-                    tune
-                  </span>
+                  <SlidersHorizontal className="w-5 h-5 text-primary" />
                   <h3 className="font-headline-sm text-base font-bold text-primary">
                     Filter & Sort
                   </h3>
@@ -469,7 +469,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                   aria-label="Close filters"
                   className="p-1.5 rounded-lg text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[22px]">close</span>
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
@@ -494,7 +494,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                       >
                         <span>{opt.label}</span>
                         {sortBy === opt.value && (
-                          <span className="material-symbols-outlined text-[16px]">check</span>
+                          <Check className="w-4 h-4 text-primary" />
                         )}
                       </button>
                     ))}
@@ -578,9 +578,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                         >
                           <span>{opt.label}</span>
                           {isSelected && (
-                            <span className="material-symbols-outlined text-primary text-[16px]">
-                              check
-                            </span>
+                            <Check className="w-4 h-4 text-primary" />
                           )}
                         </button>
                       );
@@ -628,13 +626,13 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-700 transition-colors cursor-pointer z-10"
               aria-label="Close pop-up"
             >
-              <span className="material-symbols-outlined text-[18px]">close</span>
+              <X className="w-4 h-4" />
             </button>
 
             {/* Partner & Category Header */}
             <div className="flex items-center gap-2 mb-2 pr-8">
-              <span className="px-2 py-0.5 rounded-md bg-charcoal-deep text-white text-[10px] font-bold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[12px] text-bamboo-tan">storefront</span>
+              <span className="px-2 py-0.5 rounded-md bg-charcoal-deep text-white text-[10px] font-bold flex items-center gap-1.5">
+                <Store className="w-3 h-3 text-bamboo-tan" />
                 <span>{activeModalProduct.affiliatePartner}</span>
               </span>
               <span className="text-[10px] text-success-leaf font-bold uppercase tracking-wider truncate">
@@ -666,18 +664,16 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
 
             {/* Rating */}
             <div className="flex items-center gap-1 text-xs text-neutral-600 mb-3">
-              <div className="flex items-center text-bamboo-tan">
+              <div className="flex items-center text-amber-500">
                 {[...Array(5)].map((_, i) => (
-                  <span
+                  <Star
                     key={i}
-                    className="material-symbols-outlined text-[13px]"
-                    style={{
-                      fontVariationSettings:
-                        i < Math.floor(activeModalProduct.rating) ? "'FILL' 1" : "'FILL' 0",
-                    }}
-                  >
-                    star
-                  </span>
+                    className={`w-3.5 h-3.5 ${
+                      i < Math.floor(activeModalProduct.rating)
+                        ? "fill-amber-400 text-amber-400"
+                        : "text-neutral-300"
+                    }`}
+                  />
                 ))}
               </div>
               <span className="font-bold text-primary">{activeModalProduct.rating}</span>
@@ -728,7 +724,7 @@ export function AffiliateShowcaseView({ products }: AffiliateShowcaseViewProps) 
                 className="flex-1 py-2.5 px-4 rounded-xl bg-primary hover:bg-success-leaf text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
               >
                 <span>Buy Now</span>
-                <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>

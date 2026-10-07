@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Product } from "@/types/product";
 import { ProductCard } from "@/components/product/product-card";
+import { ArrowRight } from "lucide-react";
 
 export function FeaturedProductsSection({ products }: { products: Product[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -69,9 +70,7 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
             className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-surface-container text-primary font-semibold text-sm sm:text-base hover:bg-primary hover:text-on-primary shadow-sm transition-all duration-200"
           >
             <span>Explore Entire Catalog</span>
-            <span className="material-symbols-outlined text-[20px]">
-              arrow_forward
-            </span>
+            <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
       </div>

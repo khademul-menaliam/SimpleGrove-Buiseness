@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { Headphones, CheckCircle2, AlertCircle, UploadCloud, ShieldCheck, Send } from "lucide-react";
 
 export function CustomOrderForm() {
   const [fullName, setFullName] = useState("");
@@ -78,17 +79,13 @@ export function CustomOrderForm() {
             Send Us a Message / Inquire
           </h2>
         </div>
-        <span className="material-symbols-outlined text-bamboo-tan text-[36px]">
-          support_agent
-        </span>
+        <Headphones className="w-8 h-8 text-bamboo-tan" />
       </div>
 
       {submitted ? (
         <div className="p-8 rounded-2xl bg-success-leaf/10 border border-success-leaf/20 text-center space-y-4">
           <div className="w-16 h-16 rounded-full bg-success-leaf/20 text-success-leaf flex items-center justify-center mx-auto">
-            <span className="material-symbols-outlined text-[36px]">
-              check_circle
-            </span>
+            <CheckCircle2 className="w-9 h-9" />
           </div>
           <h3 className="font-headline-sm text-xl font-bold text-primary">
             Request Successfully Received!
@@ -135,7 +132,7 @@ export function CustomOrderForm() {
 
           {errorMessage && (
             <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-center gap-2">
-              <span className="material-symbols-outlined text-[16px]">error</span>
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -230,9 +227,7 @@ export function CustomOrderForm() {
                 className="hidden"
               />
               <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary group-hover:scale-110 transition-transform mb-1.5">
-                <span className="material-symbols-outlined text-[22px]">
-                  cloud_upload
-                </span>
+                <UploadCloud className="w-5 h-5" />
               </div>
               <p className="font-semibold text-xs sm:text-sm text-primary mb-0.5">
                 {fileName ? `Selected: ${fileName}` : "Click or drag to attach photo/file"}
@@ -245,9 +240,7 @@ export function CustomOrderForm() {
 
           {/* Notice Callout */}
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-surface-container-low text-primary border border-border-warm/60">
-            <span className="material-symbols-outlined text-[18px] text-success-leaf shrink-0 mt-0.5">
-              verified
-            </span>
+            <ShieldCheck className="w-4 h-4 text-success-leaf shrink-0 mt-0.5" />
             <p className="text-xs text-on-surface-variant leading-relaxed">
               <strong className="font-semibold text-primary">Instant Confirmation:</strong>{" "}
               Our customer care team responds to all inquiries via WhatsApp or direct phone call.
@@ -272,7 +265,7 @@ export function CustomOrderForm() {
             ) : (
               <>
                 <span>Send Inquiry Message</span>
-                <span className="material-symbols-outlined text-[20px]">send</span>
+                <Send className="w-4 h-4" />
               </>
             )}
           </button>

@@ -9,6 +9,17 @@ import { useAuth } from "@/context/auth-context";
 import { formatPrice } from "@/lib/utils";
 import { analytics } from "@/lib/analytics/events";
 import { CustomerShippingAddress, Order } from "@/types/order";
+import {
+  CheckCircle2,
+  ShoppingCart,
+  Store,
+  Plus,
+  Minus,
+  Trash2,
+  ArrowRight,
+  Edit2,
+  ArrowLeft,
+} from "lucide-react";
 
 export function CheckoutClient() {
   const {
@@ -144,7 +155,7 @@ export function CheckoutClient() {
       <div className="max-w-xl mx-auto px-4 py-12 text-center">
         <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/70 shadow-sm space-y-6">
           <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
-            <span className="material-symbols-outlined text-[36px]">check_circle</span>
+            <CheckCircle2 className="w-9 h-9" />
           </div>
 
           <div>
@@ -216,7 +227,7 @@ export function CheckoutClient() {
     return (
       <div className="max-w-lg mx-auto px-4 py-20 text-center space-y-4">
         <div className="w-14 h-14 rounded-full bg-stone-100 text-stone-500 flex items-center justify-center mx-auto">
-          <span className="material-symbols-outlined text-[28px]">remove_shopping_cart</span>
+          <ShoppingCart className="w-7 h-7" />
         </div>
         <h2 className="text-xl font-bold text-primary">
           Your Cart is Empty
@@ -228,7 +239,7 @@ export function CheckoutClient() {
           href="/shop"
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity shadow-xs"
         >
-          <span className="material-symbols-outlined text-[16px]">storefront</span>
+          <Store className="w-4 h-4" />
           <span>Explore Products</span>
         </Link>
       </div>
@@ -305,7 +316,7 @@ export function CheckoutClient() {
                   href="/shop"
                   className="text-xs font-semibold text-stone-600 hover:text-primary transition-colors flex items-center gap-1"
                 >
-                  <span className="material-symbols-outlined text-[14px]">add</span>
+                  <Plus className="w-3.5 h-3.5" />
                   <span>Add More</span>
                 </Link>
               </div>
@@ -350,7 +361,7 @@ export function CheckoutClient() {
                               onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
                               className="w-4 h-4 rounded flex items-center justify-center text-primary hover:bg-stone-200/60 transition-colors cursor-pointer"
                             >
-                              <span className="material-symbols-outlined text-[11px] leading-none">remove</span>
+                              <Minus className="w-3 h-3" />
                             </button>
                             <span className="w-6 text-center font-bold text-xs text-primary leading-none">
                               {item.quantity}
@@ -361,7 +372,7 @@ export function CheckoutClient() {
                               onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
                               className="w-4 h-4 rounded flex items-center justify-center text-primary hover:bg-stone-200/60 transition-colors cursor-pointer"
                             >
-                              <span className="material-symbols-outlined text-[11px] leading-none">add</span>
+                              <Plus className="w-3 h-3" />
                             </button>
                           </div>
 
@@ -369,9 +380,9 @@ export function CheckoutClient() {
                             type="button"
                             onClick={() => removeItem(item.product.id)}
                             aria-label="Remove item"
-                            className="text-[11px] text-stone-400 hover:text-red-500 flex items-center gap-0.5 transition-colors cursor-pointer"
+                            className="text-[11px] text-stone-400 hover:text-red-500 flex items-center gap-1 transition-colors cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-[14px]">delete</span>
+                            <Trash2 className="w-3.5 h-3.5" />
                             <span>Remove</span>
                           </button>
                         </div>
@@ -452,7 +463,7 @@ export function CheckoutClient() {
               className="w-full py-3.5 px-6 rounded-xl bg-primary text-white font-bold text-sm sm:text-base hover:opacity-90 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <span>Continue to Delivery Info</span>
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
 
             <p className="text-center text-[11px] text-stone-400">
@@ -482,7 +493,7 @@ export function CheckoutClient() {
                 onClick={() => setStep(1)}
                 className="text-xs font-semibold text-stone-600 hover:text-primary transition-colors flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-stone-200/60 shrink-0 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[13px]">edit</span>
+                <Edit2 className="w-3 h-3" />
                 <span>Edit Items</span>
               </button>
             </div>
@@ -594,16 +605,16 @@ export function CheckoutClient() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="w-1/3 py-3.5 px-3 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs sm:text-sm hover:bg-stone-200 transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                className="w-1/3 py-3.5 px-3 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs sm:text-sm hover:bg-stone-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[15px]">arrow_back</span>
+                <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
               </button>
 
               <button
                 type="submit"
                 disabled={isSubmitting || items.length === 0}
-                className="w-2/3 py-3.5 px-4 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-98"
+                className="w-2/3 py-3.5 px-4 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-98"
               >
                 {isSubmitting ? (
                   <div className="flex items-center gap-2">
@@ -612,7 +623,7 @@ export function CheckoutClient() {
                   </div>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                    <CheckCircle2 className="w-4 h-4" />
                     <span>Confirm Order ({formatPrice(total, { locale: "en" })})</span>
                   </>
                 )}

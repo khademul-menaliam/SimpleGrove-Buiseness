@@ -11,6 +11,41 @@ import { formatPrice } from "@/lib/utils";
 import { products } from "@/data/products";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
 import { Order } from "@/types/order";
+import {
+  BadgeCheck,
+  Phone,
+  Mail,
+  Store,
+  LogOut,
+  Receipt,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  ShoppingBag,
+  Heart,
+  Settings,
+  RefreshCw,
+  Package,
+  ShoppingCart,
+  Check,
+  Copy,
+  Truck,
+  ChevronDown,
+  RotateCcw,
+  MessageSquare,
+  X,
+  Plus,
+  Lock,
+  Shield,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Save,
+  Headphones,
+  ShieldCheck,
+  ArrowRight,
+  AlertCircle,
+} from "lucide-react";
 
 export function AccountDashboardClient() {
   const router = useRouter();
@@ -297,7 +332,7 @@ export function AccountDashboardClient() {
                   {user?.name || "Customer Account"}
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-bamboo-tan/20 text-bamboo-tan border border-bamboo-tan/30 text-[10px] font-bold uppercase tracking-wider">
-                  <span className="material-symbols-outlined text-[12px]">verified</span>
+                  <BadgeCheck className="w-3 h-3 text-bamboo-tan" />
                   <span>Verified</span>
                 </span>
               </div>
@@ -305,14 +340,14 @@ export function AccountDashboardClient() {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
                 {user?.phone && (
                   <span className="flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px] text-bamboo-tan">call</span>
+                    <Phone className="w-3.5 h-3.5 text-bamboo-tan" />
                     <span>{user.phone}</span>
                   </span>
                 )}
                 {user?.phone && user?.email && <span className="text-white/40">•</span>}
                 {user?.email && (
                   <span className="flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px] text-bamboo-tan">mail</span>
+                    <Mail className="w-3.5 h-3.5 text-bamboo-tan" />
                     <span>{user.email}</span>
                   </span>
                 )}
@@ -326,7 +361,7 @@ export function AccountDashboardClient() {
               href="/shop"
               className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-all flex items-center gap-1.5"
             >
-              <span className="material-symbols-outlined text-[16px]">storefront</span>
+              <Store className="w-4 h-4" />
               <span>Shop</span>
             </Link>
 
@@ -335,7 +370,7 @@ export function AccountDashboardClient() {
               onClick={handleLogout}
               className="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 hover:text-white text-xs font-semibold border border-rose-400/25 transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]">logout</span>
+              <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
             </button>
           </div>
@@ -361,7 +396,7 @@ export function AccountDashboardClient() {
                 : "bg-primary/10 text-primary"
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+            <Receipt className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <p
@@ -392,7 +427,7 @@ export function AccountDashboardClient() {
                 : "bg-amber-100 text-amber-700"
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">pending_actions</span>
+            <Clock className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <p
@@ -425,7 +460,7 @@ export function AccountDashboardClient() {
                 : "bg-emerald-100 text-emerald-700"
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">task_alt</span>
+            <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <p
@@ -458,7 +493,7 @@ export function AccountDashboardClient() {
                 : "bg-rose-100 text-rose-700"
             }`}
           >
-            <span className="material-symbols-outlined text-[20px]">cancel</span>
+            <XCircle className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <p
@@ -486,7 +521,7 @@ export function AccountDashboardClient() {
               : "text-neutral-600 hover:text-neutral-900 hover:bg-surface-subtle"
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">shopping_bag</span>
+          <ShoppingBag className="w-4 h-4" />
           <span>My Orders ({orders.length})</span>
         </button>
 
@@ -499,7 +534,7 @@ export function AccountDashboardClient() {
               : "text-neutral-600 hover:text-neutral-900 hover:bg-surface-subtle"
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">favorite</span>
+          <Heart className="w-4 h-4" />
           <span>Saved Wishlist ({wishlist.length})</span>
         </button>
 
@@ -512,7 +547,7 @@ export function AccountDashboardClient() {
               : "text-neutral-600 hover:text-neutral-900 hover:bg-surface-subtle"
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">settings</span>
+          <Settings className="w-4 h-4" />
           <span>Profile & Address</span>
         </button>
       </div>
@@ -538,7 +573,7 @@ export function AccountDashboardClient() {
                 className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <span>Show All</span>
-                <span className="material-symbols-outlined text-[14px]">refresh</span>
+                <RefreshCw className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
@@ -551,7 +586,7 @@ export function AccountDashboardClient() {
           ) : filteredOrders.length === 0 ? (
             <div className="bg-surface-card rounded-2xl p-10 sm:p-14 text-center border border-border-warm shadow-xs flex flex-col items-center gap-3">
               <div className="w-14 h-14 rounded-2xl bg-surface-subtle flex items-center justify-center text-muted-olive">
-                <span className="material-symbols-outlined text-[32px]">inventory_2</span>
+                <Package className="w-8 h-8" />
               </div>
               <h3 className="font-bold text-base text-neutral-800">
                 {orderStatusFilter === "all"
@@ -565,7 +600,7 @@ export function AccountDashboardClient() {
                 href="/shop"
                 className="mt-2 px-5 py-2.5 bg-primary hover:bg-forest-deep text-white text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-2"
               >
-                <span className="material-symbols-outlined text-[16px]">shopping_cart</span>
+                <ShoppingCart className="w-4 h-4" />
                 <span>Start Shopping</span>
               </Link>
             </div>
@@ -579,18 +614,18 @@ export function AccountDashboardClient() {
                     ? {
                         label: "Delivered",
                         cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
-                        icon: "check_circle",
+                        icon: <CheckCircle2 className="w-3.5 h-3.5" />,
                       }
                     : order.orderStatus === "cancelled"
                     ? {
                         label: "Cancelled",
                         cls: "bg-rose-50 text-rose-700 border-rose-200",
-                        icon: "cancel",
+                        icon: <XCircle className="w-3.5 h-3.5" />,
                       }
                     : {
                         label: "In Progress",
                         cls: "bg-amber-50 text-amber-700 border-amber-200",
-                        icon: "local_shipping",
+                        icon: <Truck className="w-3.5 h-3.5" />,
                       };
 
                 const paymentLabel =
@@ -616,16 +651,18 @@ export function AccountDashboardClient() {
                           className="flex items-center gap-1 font-mono font-bold text-primary text-xs sm:text-sm bg-surface-card px-2.5 py-1 rounded-lg border border-border-warm hover:bg-surface-subtle transition-colors cursor-pointer"
                         >
                           <span>{order.orderNumber}</span>
-                          <span className="material-symbols-outlined text-[14px] text-muted-olive">
-                            {copiedOrderId === order.orderNumber ? "check" : "content_copy"}
-                          </span>
+                          {copiedOrderId === order.orderNumber ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5 text-muted-olive" />
+                          )}
                         </button>
 
                         {/* Status Badge */}
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border flex items-center gap-1 ${statusBadge.cls}`}
                         >
-                          <span className="material-symbols-outlined text-[13px]">{statusBadge.icon}</span>
+                          {statusBadge.icon}
                           <span>{statusBadge.label}</span>
                         </span>
 
@@ -686,8 +723,8 @@ export function AccountDashboardClient() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           {/* Shipping Info Card */}
                           <div className="p-3.5 rounded-xl bg-surface-card border border-border-warm space-y-1">
-                            <span className="text-xs font-bold text-primary flex items-center gap-1 mb-1.5">
-                              <span className="material-symbols-outlined text-[16px] text-wood-brown">local_shipping</span>
+                            <span className="text-xs font-bold text-primary flex items-center gap-1.5 mb-1.5">
+                              <Truck className="w-4 h-4 text-wood-brown" />
                               <span>Delivery Information</span>
                             </span>
                             <p className="font-semibold text-neutral-800">{order.customer.fullName}</p>
@@ -703,8 +740,8 @@ export function AccountDashboardClient() {
 
                           {/* Pricing Summary Card */}
                           <div className="p-3.5 rounded-xl bg-surface-card border border-border-warm space-y-1.5">
-                            <span className="text-xs font-bold text-primary flex items-center gap-1 mb-1.5">
-                              <span className="material-symbols-outlined text-[16px] text-wood-brown">receipt</span>
+                            <span className="text-xs font-bold text-primary flex items-center gap-1.5 mb-1.5">
+                              <Receipt className="w-4 h-4 text-wood-brown" />
                               <span>Payment Summary</span>
                             </span>
                             <div className="flex justify-between text-xs py-0.5 text-neutral-600">
@@ -740,13 +777,11 @@ export function AccountDashboardClient() {
                         className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <span>{isExpanded ? "Hide Details" : "View Order Details"}</span>
-                        <span
-                          className={`material-symbols-outlined text-[16px] transition-transform ${
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${
                             isExpanded ? "rotate-180" : ""
                           }`}
-                        >
-                          expand_more
-                        </span>
+                        />
                       </button>
 
                       <div className="flex items-center gap-2">
@@ -754,9 +789,9 @@ export function AccountDashboardClient() {
                         <button
                           type="button"
                           onClick={() => handleReorder(order)}
-                          className="px-3 py-1.5 rounded-lg bg-primary hover:bg-forest-deep text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-primary hover:bg-forest-deep text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <span className="material-symbols-outlined text-[14px]">replay</span>
+                          <RotateCcw className="w-3.5 h-3.5" />
                           <span>Buy Again</span>
                         </button>
 
@@ -767,9 +802,9 @@ export function AccountDashboardClient() {
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-surface-card hover:bg-surface-subtle text-neutral-700 hover:text-emerald-700 border border-border-warm text-xs font-semibold flex items-center gap-1 transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-surface-card hover:bg-surface-subtle text-neutral-700 hover:text-emerald-700 border border-border-warm text-xs font-semibold flex items-center gap-1.5 transition-colors"
                         >
-                          <span className="material-symbols-outlined text-[14px] text-emerald-600">chat</span>
+                          <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
                           <span>Need Help?</span>
                         </a>
                       </div>
@@ -788,7 +823,7 @@ export function AccountDashboardClient() {
           {wishlistProducts.length === 0 ? (
             <div className="bg-surface-card rounded-2xl p-10 sm:p-14 text-center border border-border-warm shadow-xs flex flex-col items-center gap-3">
               <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[32px]">favorite_border</span>
+                <Heart className="w-8 h-8 text-rose-500" />
               </div>
               <h3 className="font-bold text-base text-neutral-800">Your Wishlist is Empty</h3>
               <p className="text-xs text-muted-olive max-w-sm">
@@ -799,7 +834,7 @@ export function AccountDashboardClient() {
                 className="mt-2 px-5 py-2.5 bg-primary hover:bg-forest-deep text-white text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-2"
               >
                 <span>Browse Shop Catalog</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           ) : (
@@ -817,7 +852,7 @@ export function AccountDashboardClient() {
                       aria-label="Remove from wishlist"
                       className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/90 text-rose-600 hover:bg-rose-50 border border-border-warm flex items-center justify-center transition-colors z-10 shadow-xs cursor-pointer"
                     >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
+                      <X className="w-4 h-4" />
                     </button>
 
                     <div className="flex items-start gap-3">
@@ -865,9 +900,11 @@ export function AccountDashboardClient() {
                             : "bg-neutral-100 text-neutral-400 cursor-not-allowed border border-neutral-200"
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[16px]">
-                          {isJustAdded ? "check" : "add_shopping_cart"}
-                        </span>
+                        {isJustAdded ? (
+                          <Check className="w-4 h-4" />
+                        ) : (
+                          <Plus className="w-4 h-4" />
+                        )}
                         <span>{isJustAdded ? "Added!" : "Add to Cart"}</span>
                       </button>
 
@@ -913,9 +950,11 @@ export function AccountDashboardClient() {
                     : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-700"
                 }`}
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  {profileMsg.isError ? "error" : "check_circle"}
-                </span>
+                {profileMsg.isError ? (
+                  <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                )}
                 <span>{profileMsg.text}</span>
               </div>
             )}
@@ -979,7 +1018,7 @@ export function AccountDashboardClient() {
               <div className="pt-4 border-t border-border-warm/60 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-neutral-800 flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[18px] text-primary">lock_reset</span>
+                    <KeyRound className="w-4 h-4 text-primary" />
                     <span>Security & Password</span>
                   </span>
                   <span
@@ -989,7 +1028,7 @@ export function AccountDashboardClient() {
                         : "bg-surface-subtle text-neutral-700 border-border-warm"
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[13px]">shield</span>
+                    <Shield className="w-3 h-3" />
                     <span>
                       {isLockedOut ? "Temporarily Locked" : `${attemptsLeft} attempt${attemptsLeft === 1 ? "" : "s"} allowed`}
                     </span>
@@ -998,7 +1037,7 @@ export function AccountDashboardClient() {
 
                 {isLockedOut && (
                   <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px] shrink-0 text-rose-600">lock_clock</span>
+                    <Clock className="w-4 h-4 shrink-0 text-rose-600" />
                     <span>
                       Password change is locked for 5 minutes due to 3 incorrect attempts.
                     </span>
@@ -1025,9 +1064,11 @@ export function AccountDashboardClient() {
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-800 cursor-pointer"
                       title={showCurrentPassword ? "Hide password" : "Show password"}
                     >
-                      <span className="material-symbols-outlined text-[18px]">
-                        {showCurrentPassword ? "visibility_off" : "visibility"}
-                      </span>
+                      {showCurrentPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -1052,9 +1093,11 @@ export function AccountDashboardClient() {
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-800 cursor-pointer"
                       title={showNewPassword ? "Hide password" : "Show password"}
                     >
-                      <span className="material-symbols-outlined text-[18px]">
-                        {showNewPassword ? "visibility_off" : "visibility"}
-                      </span>
+                      {showNewPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
 
@@ -1102,9 +1145,11 @@ export function AccountDashboardClient() {
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-800 cursor-pointer"
                         title={showConfirmPassword ? "Hide password" : "Show password"}
                       >
-                        <span className="material-symbols-outlined text-[18px]">
-                          {showConfirmPassword ? "visibility_off" : "visibility"}
-                        </span>
+                        {showConfirmPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
                       </button>
                     </div>
                     {confirmPassword && confirmPassword !== newPassword && (
@@ -1114,7 +1159,7 @@ export function AccountDashboardClient() {
                     )}
                     {confirmPassword && confirmPassword === newPassword && (
                       <p className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Passwords match!</span>
                       </p>
                     )}
@@ -1134,7 +1179,7 @@ export function AccountDashboardClient() {
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[16px]">save</span>
+                    <Save className="w-4 h-4" />
                     <span>Save Profile Changes</span>
                   </>
                 )}
@@ -1146,7 +1191,7 @@ export function AccountDashboardClient() {
           <div className="space-y-4">
             <div className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">support_agent</span>
+                <Headphones className="w-4 h-4" />
                 <span>Direct Support</span>
               </h3>
               <p className="text-xs text-muted-olive leading-relaxed">
@@ -1157,7 +1202,7 @@ export function AccountDashboardClient() {
                   href={`tel:${siteConfig.hotline}`}
                   className="w-full py-2.5 px-3 rounded-xl bg-primary hover:bg-forest-deep text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px]">call</span>
+                  <Phone className="w-4 h-4" />
                   <span>{siteConfig.hotline}</span>
                 </a>
                 <a
@@ -1166,7 +1211,7 @@ export function AccountDashboardClient() {
                   rel="noopener noreferrer"
                   className="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px]">chat</span>
+                  <MessageSquare className="w-4 h-4" />
                   <span>WhatsApp Chat</span>
                 </a>
               </div>
@@ -1174,7 +1219,7 @@ export function AccountDashboardClient() {
 
             <div className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">security</span>
+                <ShieldCheck className="w-4 h-4" />
                 <span>Account Protection</span>
               </h3>
               <p className="text-xs text-muted-olive leading-relaxed">
@@ -1184,7 +1229,7 @@ export function AccountDashboardClient() {
                 <div className="flex items-center justify-between">
                   <span className="text-neutral-600">Member Status:</span>
                   <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 text-[11px] flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[13px]">verified</span>
+                    <BadgeCheck className="w-3.5 h-3.5" />
                     <span>Active Member</span>
                   </span>
                 </div>
@@ -1195,7 +1240,7 @@ export function AccountDashboardClient() {
                 <div className="flex items-center justify-between">
                   <span className="text-neutral-600">Security:</span>
                   <span className="font-medium text-emerald-700 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">lock</span>
+                    <Lock className="w-3.5 h-3.5" />
                     <span>3-Attempt Protected</span>
                   </span>
                 </div>

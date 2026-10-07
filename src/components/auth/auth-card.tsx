@@ -1,6 +1,27 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import {
+  LogIn,
+  KeyRound,
+  MailCheck,
+  UserPlus,
+  Lock,
+  Unlock,
+  UserCheck,
+  AlertCircle,
+  CheckCircle2,
+  User,
+  Eye,
+  EyeOff,
+  Send,
+  ArrowLeft,
+  Edit3,
+  ShieldCheck,
+  Phone,
+  Mail,
+  Badge,
+} from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 
 interface AuthCardProps {
@@ -276,15 +297,15 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
       <div className="bg-[#1B4332] text-white p-5 sm:p-6 text-center relative overflow-hidden">
         <div className="relative z-10">
           <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center mx-auto mb-2.5 text-bamboo-tan shadow-inner">
-            <span className="material-symbols-outlined text-[26px]">
-              {mode === "login"
-                ? "login"
-                : mode === "forgot_password"
-                ? "lock_reset"
-                : regStep === "otp"
-                ? "mark_email_read"
-                : "person_add"}
-            </span>
+            {mode === "login" ? (
+              <LogIn className="w-6 h-6 text-emerald-300" />
+            ) : mode === "forgot_password" ? (
+              <KeyRound className="w-6 h-6 text-emerald-300" />
+            ) : regStep === "otp" ? (
+              <MailCheck className="w-6 h-6 text-emerald-300" />
+            ) : (
+              <UserPlus className="w-6 h-6 text-emerald-300" />
+            )}
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
             {mode === "login"
@@ -330,7 +351,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               : "text-neutral-600 hover:text-neutral-900 hover:bg-white/60"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">lock_open</span>
+          <Unlock className="w-4 h-4" />
           <span>Log In</span>
         </button>
 
@@ -347,7 +368,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               : "text-neutral-600 hover:text-neutral-900 hover:bg-white/60"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
+          <UserCheck className="w-4 h-4" />
           <span>Register</span>
         </button>
       </div>
@@ -356,7 +377,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
         {/* Error Alert */}
         {errorMessage && (
           <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-start gap-2 animate-fade-in">
-            <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+            <AlertCircle className="w-4.5 h-4.5 shrink-0 text-rose-600" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -364,7 +385,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
         {/* Success Alert */}
         {successMessage && (
           <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs font-semibold flex items-start gap-2 animate-fade-in">
-            <span className="material-symbols-outlined text-[18px] shrink-0">check_circle</span>
+            <CheckCircle2 className="w-4.5 h-4.5 shrink-0 text-emerald-600" />
             <span>{successMessage}</span>
           </div>
         )}
@@ -379,9 +400,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               </label>
               <div className="relative flex items-center">
                 <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                    person
-                  </span>
+                  <User className="w-4.5 h-4.5 text-gray-500" />
                 </div>
                 <input
                   type="text"
@@ -415,9 +434,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               </div>
               <div className="relative flex items-center">
                 <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                    lock
-                  </span>
+                  <Lock className="w-4.5 h-4.5 text-gray-500" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -433,9 +450,11 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   className="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-muted-olive hover:text-primary transition-colors cursor-pointer"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                    {showPassword ? "visibility_off" : "visibility"}
-                  </span>
+                  {showPassword ? (
+                    <EyeOff className="w-4.5 h-4.5 text-gray-500" />
+                  ) : (
+                    <Eye className="w-4.5 h-4.5 text-gray-500" />
+                  )}
                 </button>
               </div>
             </div>
@@ -452,7 +471,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-[18px]">login</span>
+                  <LogIn className="w-4.5 h-4.5" />
                   <span>Log In to Account</span>
                 </>
               )}
@@ -501,9 +520,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </label>
                 <div className="relative flex items-center">
                   <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                      mail
-                    </span>
+                    <Mail className="w-4.5 h-4.5 text-gray-500" />
                   </div>
                   <input
                     type="email"
@@ -528,7 +545,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[18px]">send</span>
+                    <Send className="w-4.5 h-4.5" />
                     <span>Send Password Reset Code</span>
                   </>
                 )}
@@ -544,7 +561,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   }}
                   className="text-xs text-muted-olive hover:text-primary font-semibold flex items-center justify-center gap-1 mx-auto cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                  <ArrowLeft className="w-4 h-4" />
                   <span>Back to Log In</span>
                 </button>
               </div>
@@ -615,7 +632,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                    <CheckCircle2 className="w-4.5 h-4.5" />
                     <span>Set New Password & Log In</span>
                   </>
                 )}
@@ -630,7 +647,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                   }}
                   className="text-xs text-muted-olive hover:text-primary font-semibold flex items-center justify-center gap-1 mx-auto cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                  <ArrowLeft className="w-4 h-4" />
                   <span>Change Email</span>
                 </button>
               </div>
@@ -648,9 +665,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </label>
                 <div className="relative flex items-center">
                   <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                      badge
-                    </span>
+                    <Badge className="w-4.5 h-4.5 text-gray-500" />
                   </div>
                   <input
                     type="text"
@@ -669,9 +684,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </label>
                 <div className="relative flex items-center">
                   <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                      call
-                    </span>
+                    <Phone className="w-4.5 h-4.5 text-gray-500" />
                   </div>
                   <input
                     type="tel"
@@ -692,9 +705,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               </label>
               <div className="relative flex items-center">
                 <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                  <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                    mail
-                  </span>
+                  <Mail className="w-4.5 h-4.5 text-gray-500" />
                 </div>
                 <input
                   type="email"
@@ -716,9 +727,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </label>
                 <div className="relative flex items-center">
                   <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                      lock
-                    </span>
+                    <Lock className="w-4.5 h-4.5 text-gray-500" />
                   </div>
                   <input
                     type={showPassword ? "text" : "password"}
@@ -734,9 +743,11 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                     className="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-muted-olive hover:text-primary transition-colors cursor-pointer"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    <span className="material-symbols-outlined text-[18px] leading-none select-none">
-                      {showPassword ? "visibility_off" : "visibility"}
-                    </span>
+                    {showPassword ? (
+                      <EyeOff className="w-4.5 h-4.5 text-gray-500" />
+                    ) : (
+                      <Eye className="w-4.5 h-4.5 text-gray-500" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -748,9 +759,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </label>
                 <div className="relative flex items-center">
                   <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <span className="material-symbols-outlined text-[20px] leading-none select-none">
-                      lock_reset
-                    </span>
+                    <KeyRound className="w-4.5 h-4.5 text-gray-500" />
                   </div>
                   <input
                     type={showPassword ? "text" : "password"}
@@ -776,7 +785,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
+                  <UserPlus className="w-4.5 h-4.5" />
                   <span>Continue Registration</span>
                 </>
               )}
@@ -786,9 +795,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           /* ================= REGISTER STEP 2: OTP VERIFICATION ================= */
           <form onSubmit={handleCompleteRegistration} className="space-y-4 animate-fade-in">
             <div className="p-4 rounded-2xl bg-surface-subtle border border-border-warm text-center space-y-1">
-              <span className="material-symbols-outlined text-[26px] text-wood-brown">
-                mark_email_read
-              </span>
+              <MailCheck className="w-7 h-7 text-wood-brown mx-auto" />
               <p className="text-xs font-semibold text-neutral-800">
                 We sent a 6-digit verification code to:
               </p>
@@ -822,7 +829,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 }}
                 className="text-muted-olive hover:text-primary font-semibold flex items-center gap-1 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">edit</span>
+                <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit Information</span>
               </button>
 
@@ -850,7 +857,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-[18px]">verified_user</span>
+                  <ShieldCheck className="w-4.5 h-4.5" />
                   <span>Complete Registration</span>
                 </>
               )}

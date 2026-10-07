@@ -6,6 +6,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
+import {
+  ShoppingBag,
+  X,
+  ShoppingCart,
+  Trash2,
+  Minus,
+  Plus,
+  ArrowRight,
+} from "lucide-react";
 
 export function CartDrawer() {
   const router = useRouter();
@@ -35,19 +44,17 @@ export function CartDrawer() {
           {/* Drawer Header */}
           <div className="p-4 sm:p-6 bg-surface-subtle border-b border-border-warm flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[24px]">
-                shopping_bag
-              </span>
+              <ShoppingBag className="w-6 h-6 text-primary" />
               <h2 className="font-headline-sm text-lg font-bold text-primary">
                 {`Your Shopping Cart (${itemCount})`}
               </h2>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="p-1.5 rounded-lg text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors"
+              className="p-1.5 rounded-lg text-muted-olive hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
               aria-label="Close cart"
             >
-              <span className="material-symbols-outlined text-[22px]">close</span>
+              <X className="w-5 h-5" />
             </button>
           </div>
 
@@ -56,9 +63,7 @@ export function CartDrawer() {
             {items.length === 0 ? (
               <div className="text-center py-12 flex flex-col items-center gap-3">
                 <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-muted-olive">
-                  <span className="material-symbols-outlined text-[32px]">
-                    remove_shopping_cart
-                  </span>
+                  <ShoppingCart className="w-8 h-8 text-muted-olive" />
                 </div>
                 <h3 className="font-headline-sm text-base text-primary font-semibold">
                   Your cart is empty
@@ -104,13 +109,11 @@ export function CartDrawer() {
                         </Link>
                         <button
                           onClick={() => removeItem(item.product.id)}
-                          className="text-muted-olive hover:text-error transition-colors"
+                          className="text-muted-olive hover:text-error transition-colors p-1 cursor-pointer"
                           title="Remove item"
                           aria-label="Remove item"
                         >
-                          <span className="material-symbols-outlined text-[18px]">
-                            delete
-                          </span>
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                       <span className="text-xs text-muted-olive">
@@ -125,12 +128,10 @@ export function CartDrawer() {
                           onClick={() =>
                             updateQuantity(item.product.id, item.quantity - 1)
                           }
-                          className="w-7 h-7 flex items-center justify-center text-primary hover:bg-surface-container transition-colors"
+                          className="w-7 h-7 flex items-center justify-center text-primary hover:bg-surface-container transition-colors cursor-pointer"
                           aria-label="Decrease quantity"
                         >
-                          <span className="material-symbols-outlined text-[16px]">
-                            remove
-                          </span>
+                          <Minus className="w-3.5 h-3.5" />
                         </button>
                         <span className="w-8 text-center text-xs font-bold text-primary">
                           {item.quantity}
@@ -139,12 +140,10 @@ export function CartDrawer() {
                           onClick={() =>
                             updateQuantity(item.product.id, item.quantity + 1)
                           }
-                          className="w-7 h-7 flex items-center justify-center text-primary hover:bg-surface-container transition-colors"
+                          className="w-7 h-7 flex items-center justify-center text-primary hover:bg-surface-container transition-colors cursor-pointer"
                           aria-label="Increase quantity"
                         >
-                          <span className="material-symbols-outlined text-[16px]">
-                            add
-                          </span>
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
@@ -192,10 +191,8 @@ export function CartDrawer() {
                     </div>
                   ) : (
                     <>
-                      <span className="material-symbols-outlined text-[20px]">
-                        shopping_cart_checkout
-                      </span>
                       <span>Proceed to Checkout</span>
+                      <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>

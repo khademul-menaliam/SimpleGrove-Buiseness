@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { Home, History, Trash2, SearchX } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { Product } from "@/types/product";
 import { products as staticProducts } from "@/data/products";
@@ -24,7 +25,7 @@ export default function RecentlyViewedPage() {
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-olive mb-6">
         <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-          <span className="material-symbols-outlined text-[16px]">home</span>
+          <Home className="w-3.5 h-3.5" />
           <span>Home</span>
         </Link>
         <span className="opacity-40">/</span>
@@ -41,9 +42,7 @@ export default function RecentlyViewedPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border-warm mb-8">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-primary text-xs font-semibold uppercase tracking-wider mb-2 border border-border-warm">
-            <span className="material-symbols-outlined text-[15px] text-secondary">
-              history
-            </span>
+            <History className="w-3.5 h-3.5 text-secondary" />
             <span>Browsing History</span>
           </div>
           <h1 className="font-headline-lg text-2xl sm:text-3xl lg:text-4xl font-bold text-primary tracking-tight">
@@ -58,11 +57,9 @@ export default function RecentlyViewedPage() {
           <button
             type="button"
             onClick={clearRecentlyViewed}
-            className="px-3.5 py-2.5 rounded-xl bg-surface-subtle text-muted-olive hover:text-error text-xs sm:text-sm font-medium transition-colors border border-border-warm flex items-center gap-1 active:scale-95 self-start sm:self-auto"
+            className="px-3.5 py-2.5 rounded-xl bg-surface-subtle text-muted-olive hover:text-error text-xs sm:text-sm font-medium transition-colors border border-border-warm flex items-center gap-1.5 active:scale-95 self-start sm:self-auto"
           >
-            <span className="material-symbols-outlined text-[18px]">
-              delete_sweep
-            </span>
+            <Trash2 className="w-4 h-4" />
             <span>Clear History</span>
           </button>
         )}
@@ -78,9 +75,7 @@ export default function RecentlyViewedPage() {
       ) : recentProducts.length === 0 ? (
         <div className="text-center py-20 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-4 max-w-2xl mx-auto shadow-sm">
           <div className="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center text-muted-olive">
-            <span className="material-symbols-outlined text-[42px] text-muted-olive/80">
-              manage_search
-            </span>
+            <SearchX className="w-10 h-10 text-muted-olive/80" />
           </div>
           <h2 className="font-headline-sm text-xl sm:text-2xl font-bold text-primary">
             No recently viewed products

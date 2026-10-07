@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
+import { Home, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 export default function CartPage() {
   const router = useRouter();
@@ -25,8 +26,8 @@ export default function CartPage() {
   return (
     <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-12 w-full">
       <nav className="flex items-center gap-2 text-xs text-muted-olive mb-6">
-        <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-          <span className="material-symbols-outlined text-[16px]">home</span>
+        <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1.5">
+          <Home className="w-3.5 h-3.5" />
           <span>Home</span>
         </Link>
         <span className="opacity-40">/</span>
@@ -40,9 +41,7 @@ export default function CartPage() {
       {items.length === 0 ? (
         <div className="text-center py-20 bg-surface-card rounded-2xl border border-border-warm p-8 flex flex-col items-center gap-4">
           <div className="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center text-muted-olive">
-            <span className="material-symbols-outlined text-[40px]">
-              remove_shopping_cart
-            </span>
+            <ShoppingCart className="w-10 h-10 text-muted-olive" />
           </div>
           <h2 className="font-headline-sm text-xl font-bold text-primary">
             Your cart is currently empty
@@ -95,11 +94,9 @@ export default function CartPage() {
                           updateQuantity(item.product.id, item.quantity - 1)
                         }
                         aria-label="Decrease quantity"
-                        className="w-8 h-8 flex items-center justify-center text-primary hover:bg-surface-container rounded-lg transition-colors"
+                        className="w-8 h-8 flex items-center justify-center text-primary hover:bg-surface-container rounded-lg transition-colors cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[18px]">
-                          remove
-                        </span>
+                        <Minus className="w-4 h-4" />
                       </button>
                       <span className="w-10 text-center text-sm font-bold text-primary">
                         {item.quantity}
@@ -109,11 +106,9 @@ export default function CartPage() {
                           updateQuantity(item.product.id, item.quantity + 1)
                         }
                         aria-label="Increase quantity"
-                        className="w-8 h-8 flex items-center justify-center text-primary hover:bg-surface-container rounded-lg transition-colors"
+                        className="w-8 h-8 flex items-center justify-center text-primary hover:bg-surface-container rounded-lg transition-colors cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[18px]">
-                          add
-                        </span>
+                        <Plus className="w-4 h-4" />
                       </button>
                     </div>
 
@@ -125,13 +120,11 @@ export default function CartPage() {
                     {/* Remove */}
                     <button
                       onClick={() => removeItem(item.product.id)}
-                      className="text-muted-olive hover:text-error transition-colors p-1"
+                      className="text-muted-olive hover:text-error transition-colors p-1 cursor-pointer"
                       title="Remove item"
                       aria-label="Remove item"
                     >
-                      <span className="material-symbols-outlined text-[20px]">
-                        delete
-                      </span>
+                      <Trash2 className="w-5 h-5" />
                     </button>
                   </div>
                 </div>

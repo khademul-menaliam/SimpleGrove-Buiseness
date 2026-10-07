@@ -2,6 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
+import { Home, ArrowRight } from "lucide-react";
 import { productService } from "@/services/product-service";
 import { ProductDetailClient } from "@/components/product/product-detail-client";
 import { ProductCard } from "@/components/product/product-card";
@@ -81,7 +82,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <div className="w-full bg-surface-subtle py-2 sm:py-3 border-b border-border-warm/60">
         <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 flex items-center gap-1.5 sm:gap-2 font-body-sm text-[11px] sm:text-sm text-muted-olive">
           <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-            <span className="material-symbols-outlined text-[15px] sm:text-[16px]">home</span>
+            <Home className="w-3.5 h-3.5" />
             <span>Home</span>
           </Link>
           <span className="opacity-50">/</span>
@@ -119,7 +120,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 className="text-primary font-semibold text-sm hover:text-success-leaf flex items-center gap-1 transition-colors"
               >
                 <span>View All</span>
-                <span className="material-symbols-outlined text-[18px]">east</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
+import { AlertTriangle, Home, Store, ArrowRight } from "lucide-react";
 import { cmsService } from "@/services/cms-service";
 import { productService } from "@/services/product-service";
 import { ProductCard } from "@/components/product/product-card";
@@ -43,7 +44,7 @@ export default async function NotFound() {
         <div className="absolute top-0 right-1/2 translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-destructive/10 text-destructive text-xs font-bold uppercase tracking-wider mb-6 border border-destructive/20">
-          <span className="material-symbols-outlined text-[16px]">error_outline</span>
+          <AlertTriangle className="w-4 h-4" />
           <span>{notFoundConfig.badge.en}</span>
         </div>
 
@@ -65,7 +66,7 @@ export default async function NotFound() {
             href={notFoundConfig.primaryButtonLink || "/"}
             className="px-6 py-3.5 rounded-xl bg-primary text-on-primary font-bold text-sm shadow hover:bg-forest-deep transition-all flex items-center gap-2 cursor-pointer active:scale-95"
           >
-            <span className="material-symbols-outlined text-[18px]">home</span>
+            <Home className="w-4 h-4" />
             <span>{notFoundConfig.primaryButtonText.en}</span>
           </Link>
 
@@ -73,7 +74,7 @@ export default async function NotFound() {
             href={notFoundConfig.secondaryButtonLink || "/shop"}
             className="px-6 py-3.5 rounded-xl bg-surface-subtle text-primary font-bold text-sm border border-border-warm hover:bg-surface-container transition-all flex items-center gap-2 active:scale-95"
           >
-            <span className="material-symbols-outlined text-[18px]">storefront</span>
+            <Store className="w-4 h-4" />
             <span>{notFoundConfig.secondaryButtonText.en}</span>
           </Link>
         </div>
@@ -123,7 +124,7 @@ export default async function NotFound() {
               className="text-xs sm:text-sm text-primary font-bold hover:underline flex items-center gap-1"
             >
               <span>View All</span>
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 

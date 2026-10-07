@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { X } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { AuthCard } from "./auth-card";
 
@@ -19,7 +20,7 @@ export function AuthModal() {
           className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-white text-neutral-800 hover:bg-neutral-100 shadow-xl flex items-center justify-center transition-transform hover:scale-105 z-20 cursor-pointer border border-border-warm"
           aria-label="Close"
         >
-          <span className="material-symbols-outlined text-[20px]">close</span>
+          <X className="w-5 h-5 text-gray-700" />
         </button>
 
         <AuthCard defaultMode={authModalMode} onSuccess={closeAuthModal} />

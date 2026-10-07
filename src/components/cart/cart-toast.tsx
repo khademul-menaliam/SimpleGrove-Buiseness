@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import { useCart } from "@/context/cart-context";
+import { CheckCircle2, X } from "lucide-react";
 
 export function CartToast() {
   const { cartNotification, clearNotification, setIsCartOpen } = useCart();
@@ -45,12 +46,7 @@ export function CartToast() {
           />
         </div>
         <div className="flex items-center gap-1.5 min-w-0">
-          <span
-            className="material-symbols-outlined text-success-leaf text-[16px] shrink-0"
-            style={{ fontVariationSettings: "'FILL' 1" }}
-          >
-            check_circle
-          </span>
+          <CheckCircle2 className="w-4 h-4 text-success-leaf shrink-0" />
           <span className="text-xs font-bold text-neutral-800 truncate">
             Added to Cart
           </span>
@@ -71,7 +67,7 @@ export function CartToast() {
           aria-label="Dismiss notification"
           className="w-5 h-5 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[15px]">close</span>
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
     </aside>
