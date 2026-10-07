@@ -60,7 +60,9 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
   const [formData, setFormData] = useState(initialFormState);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+  const [newGalleryUrlInput, setNewGalleryUrlInput] = useState("");
   const [newOptionName, setNewOptionName] = useState("");
   const [newOptionValuesInput, setNewOptionValuesInput] = useState<Record<number, string>>({});
 
@@ -226,19 +228,108 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
     }
   };
 
-  // Image Upload
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Image Upload - Cover Photo
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploading(true);
-    const res = await uploadImage(file, "simplegrove/products");
-    if (res.success && res.url) {
-      setFormData((prev) => ({ ...prev, imageUrl: res.url || "" }));
-      showNotification("success", "Cover photo uploaded!");
-    } else {
+    setIsUploadingCover(true);
+    try {
+      const res = await uploadImage(file, "simplegrove/products");
+      if (res.success && res.url) {
+        setFormData((prev) => ({ ...prev, imageUrl: res.url || "" }));
+        showNotification("success", "Cover photo uploaded!");
+      } else {
+        showNotification("error", "Image upload failed");
+      }
+    } catch {
       showNotification("error", "Image upload failed");
+    } finally {
+      setIsUploadingCover(false);
+      e.target.value = "";
     }
-    setIsUploading(false);
+  };
+
+  // Image Upload - Multiple Gallery Photos
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setIsUploadingGallery(true);
+    try {
+      const uploadPromises = Array.from(files).map((file) =>
+        uploadImage(file, "simplegrove/products")
+      );
+      const results = await Promise.all(uploadPromises);
+      const successfulUrls = results
+        .filter((r) => r.success && r.url)
+        .map((r) => r.url as string);
+
+      if (successfulUrls.length > 0) {
+        setFormData((prev) => {
+          if (!prev.imageUrl) {
+            return {
+              ...prev,
+              imageUrl: successfulUrls[0],
+              galleryImages: [...prev.galleryImages, ...successfulUrls.slice(1)],
+            };
+          }
+          return {
+            ...prev,
+            galleryImages: [...prev.galleryImages, ...successfulUrls],
+          };
+        });
+        showNotification(
+          "success",
+          `Added ${successfulUrls.length} photo${successfulUrls.length > 1 ? "s" : ""} to gallery!`
+        );
+      } else {
+        showNotification("error", "Failed to upload images");
+      }
+    } catch {
+      showNotification("error", "Error uploading images");
+    } finally {
+      setIsUploadingGallery(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    const url = newGalleryUrlInput.trim();
+    if (!url) return;
+    if (!formData.imageUrl) {
+      setFormData((prev) => ({ ...prev, imageUrl: url }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        galleryImages: [...prev.galleryImages, url],
+      }));
+    }
+    setNewGalleryUrlInput("");
+    showNotification("success", "Image added to gallery!");
+  };
+
+  const handleRemoveGalleryImage = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      galleryImages: prev.galleryImages.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleSetAsCover = (index: number) => {
+    setFormData((prev) => {
+      const selectedUrl = prev.galleryImages[index];
+      const oldCover = prev.imageUrl;
+      const newGallery = prev.galleryImages.filter((_, i) => i !== index);
+      if (oldCover) {
+        newGallery.unshift(oldCover);
+      }
+      return {
+        ...prev,
+        imageUrl: selectedUrl,
+        galleryImages: newGallery,
+      };
+    });
+    showNotification("success", "Cover photo updated!");
   };
 
   // Feature Bullet points
@@ -1078,56 +1169,194 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
               </div>
             </div>
 
-            {/* 2. Media & Cover Image Card */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs space-y-3.5">
-              <h3 className="font-bold text-sm text-primary">Cover Photo</h3>
-
-              {formData.imageUrl ? (
-                <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-border-warm bg-surface-subtle group">
-                  <img src={formData.imageUrl} alt="Product Cover" className="w-full h-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, imageUrl: "" })}
-                    className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-error cursor-pointer transition-colors"
-                    title="Remove image"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">delete</span>
-                  </button>
+            {/* 2. Media & Images Card (Compact Cover + Multiple Gallery) */}
+            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-sm text-primary flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[18px] text-bamboo-tan">photo_library</span>
+                    <span>Product Photos</span>
+                  </h3>
+                  <p className="text-[11px] text-muted-olive">Cover image & multi-photo gallery</p>
                 </div>
-              ) : (
-                <div className="w-full aspect-square rounded-xl border-2 border-dashed border-border-warm flex flex-col items-center justify-center p-4 text-center text-muted-olive bg-surface-subtle">
-                  <span className="material-symbols-outlined text-[36px] text-muted-olive/60">add_photo_alternate</span>
-                  <p className="text-xs font-semibold mt-2">No photo selected</p>
-                  <p className="text-[10px] text-muted-olive/80">Upload or paste an image URL below</p>
-                </div>
-              )}
-
-              {/* File Upload Button */}
-              <label className="w-full py-2 px-3 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-all cursor-pointer flex items-center justify-center gap-1.5">
-                {isUploading ? (
-                  <>
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Uploading...</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-[18px]">upload</span>
-                    <span>Upload Image File</span>
-                  </>
+                {formData.galleryImages.length > 0 && (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-subtle border border-border-warm text-primary">
+                    1 Cover + {formData.galleryImages.length} Gallery
+                  </span>
                 )}
-                <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-              </label>
+              </div>
 
-              {/* Or paste URL */}
-              <div>
-                <label className="block text-[11px] font-semibold text-muted-olive mb-1">Or Image URL</label>
-                <input
-                  type="text"
-                  placeholder="https://..."
-                  value={formData.imageUrl}
-                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-[11px] font-mono"
-                />
+              {/* Cover Photo Sub-Section */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block font-semibold text-primary text-xs">
+                    Primary Cover Photo <span className="text-muted-olive font-normal">(Storefront Main)</span>
+                  </label>
+                  {formData.imageUrl && (
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                      ★ Active Cover
+                    </span>
+                  )}
+                </div>
+
+                {formData.imageUrl ? (
+                  <div className="relative w-full h-36 rounded-xl overflow-hidden border border-border-warm bg-surface-subtle group flex items-center justify-center">
+                    <img
+                      src={formData.imageUrl}
+                      alt="Product Cover"
+                      className="w-full h-full object-contain p-1.5 transition-transform group-hover:scale-102"
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, imageUrl: "" })}
+                        className="px-2.5 py-1 rounded-lg bg-error/90 text-white hover:bg-error cursor-pointer text-xs font-semibold flex items-center gap-1 shadow-sm"
+                        title="Remove cover photo"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">delete</span>
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full h-28 rounded-xl border-2 border-dashed border-border-warm flex flex-col items-center justify-center p-3 text-center text-muted-olive bg-surface-subtle">
+                    <span className="material-symbols-outlined text-[26px] text-muted-olive/60">add_photo_alternate</span>
+                    <p className="text-xs font-semibold mt-1">No cover photo selected</p>
+                    <p className="text-[10px] text-muted-olive/80">Upload file or enter URL below</p>
+                  </div>
+                )}
+
+                {/* Cover File Upload Button & URL */}
+                <div className="grid grid-cols-1 gap-1.5">
+                  <label className="w-full py-2 px-3 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    {isUploadingCover ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>Uploading Cover...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="material-symbols-outlined text-[16px]">upload</span>
+                        <span>{formData.imageUrl ? "Replace Cover File" : "Upload Cover File"}</span>
+                      </>
+                    )}
+                    <input type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} />
+                  </label>
+
+                  <input
+                    type="text"
+                    placeholder="Or paste Cover Image URL..."
+                    value={formData.imageUrl}
+                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-[11px] font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="border-t border-border-warm pt-3 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="block font-semibold text-primary text-xs">
+                    Additional Gallery Photos <span className="text-muted-olive font-normal">({formData.galleryImages.length})</span>
+                  </label>
+                  <span className="text-[10px] text-muted-olive">Multi-angle slider</span>
+                </div>
+
+                {/* Multi-File Upload & Add URL */}
+                <div className="space-y-1.5">
+                  <label className="w-full py-2 px-3 rounded-xl border border-border-warm bg-surface-subtle hover:bg-surface-container text-primary text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    {isUploadingGallery ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                        <span>Uploading Photos...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="material-symbols-outlined text-[16px] text-bamboo-tan">add_photo_alternate</span>
+                        <span>Upload Multiple Photos</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleGalleryUpload}
+                    />
+                  </label>
+
+                  {/* Add URL Row */}
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      placeholder="Paste additional image URL..."
+                      value={newGalleryUrlInput}
+                      onChange={(e) => setNewGalleryUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddGalleryUrl();
+                        }
+                      }}
+                      className="flex-1 px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-[11px] font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddGalleryUrl}
+                      className="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold hover:bg-primary-container cursor-pointer shrink-0"
+                    >
+                      + Add
+                    </button>
+                  </div>
+                </div>
+
+                {/* Gallery Thumbnails Grid */}
+                {formData.galleryImages.length > 0 ? (
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] text-muted-olive">Click ★ to make primary cover or ✕ to delete:</p>
+                    <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 bg-surface-subtle/60 rounded-xl border border-border-warm">
+                      {formData.galleryImages.map((url, idx) => (
+                        <div
+                          key={idx}
+                          className="relative aspect-square rounded-lg overflow-hidden border border-border-warm bg-surface-card group"
+                        >
+                          <img
+                            src={url}
+                            alt={`Gallery ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <span className="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-black/60 text-white font-mono text-[9px] font-bold">
+                            #{idx + 1}
+                          </span>
+
+                          {/* Hover Actions */}
+                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
+                            <button
+                              type="button"
+                              onClick={() => handleSetAsCover(idx)}
+                              className="w-full py-0.5 px-1 rounded bg-white text-primary hover:bg-bamboo-tan text-[9px] font-bold flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
+                              title="Set as Main Cover Photo"
+                            >
+                              <span>★ Cover</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveGalleryImage(idx)}
+                              className="w-full py-0.5 px-1 rounded bg-error/90 text-white hover:bg-error text-[9px] font-bold flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
+                              title="Remove Photo"
+                            >
+                              <span>✕ Delete</span>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-2.5 rounded-xl border border-dashed border-border-warm bg-surface-subtle/50 text-center">
+                    <p className="text-[11px] text-muted-olive">No extra gallery photos added yet.</p>
+                  </div>
+                )}
               </div>
             </div>
 

@@ -362,7 +362,28 @@ export const productService = {
           .single();
 
         if (!error && data) {
+          // Sync images if updated
+          let currentImages = data.product_images || [];
+          if (updates.images && Array.isArray(updates.images)) {
+            await supabaseServer.from("product_images").delete().eq("product_id", id);
+            if (updates.images.length > 0) {
+              const imageRecords = updates.images.map((img: any, idx: number) => ({
+                id: img.id || `img-${id}-${idx}`,
+                product_id: id,
+                url: typeof img === "string" ? img : img.url,
+                alt: (typeof img === "object" && img.alt) || data.name || "Product Image",
+                is_primary: idx === 0,
+                sort_order: idx,
+              }));
+              await supabaseServer.from("product_images").insert(imageRecords);
+              currentImages = imageRecords;
+            } else {
+              currentImages = [];
+            }
+          }
+
           // Sync variants if updated
+          let currentVariants = data.product_variants || [];
           if (updates.hasVariants !== undefined && updates.variants) {
             await supabaseServer.from("product_variants").delete().eq("product_id", id);
             if (updates.variants.length > 0) {
@@ -379,10 +400,13 @@ export const productService = {
                 is_active: v.isActive !== false,
               }));
               await supabaseServer.from("product_variants").insert(variantRecords);
+              currentVariants = variantRecords;
+            } else {
+              currentVariants = [];
             }
           }
 
-          const updatedProd = mapDbRowToProduct(data, data.product_images, data.product_variants);
+          const updatedProd = mapDbRowToProduct(data, currentImages, currentVariants);
           if (cachedAllProducts) {
             const idx = cachedAllProducts.findIndex((p) => p.id === id);
             if (idx !== -1) cachedAllProducts[idx] = updatedProd;
