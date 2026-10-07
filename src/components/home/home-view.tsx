@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
+import { Flame, Star, ArrowRight, ShieldCheck, CreditCard, Truck, RotateCcw } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
@@ -49,7 +50,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-gray-100">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-emerald-600 text-[24px]">local_fire_department</span>
+                  <Flame className="w-6 h-6 text-emerald-600 fill-emerald-600" />
                   <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
                     Flash Sale & Special Offers
                   </h2>
@@ -65,10 +66,10 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </div>
                 <Link
                   href="/flash-sale"
-                  className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1 shrink-0"
+                  className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5 shrink-0"
                 >
                   <span>View All Deals</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -89,17 +90,17 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
             <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-amber-500 text-[22px]">star</span>
+                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
                 <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
                   Best Selling Products
                 </h2>
               </div>
               <Link
                 href="/best-sellers"
-                className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1"
+                className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5"
               >
                 <span>View All</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
@@ -129,10 +130,10 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
             <Link
               href="/shop"
-              className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1 shrink-0"
+              className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5 shrink-0"
             >
               <span>View All ({products.length})</span>
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -150,7 +151,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all duration-200 shadow-sm active:scale-98 inline-flex items-center gap-2 cursor-pointer"
             >
               <span>Visit Shop to See All {products.length} Products</span>
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <ArrowRight className="w-4.5 h-4.5" />
             </Link>
           </div>
         </div>
@@ -161,7 +162,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-2xl p-4 border border-gray-200/80">
           <div className="flex items-center gap-3 p-2">
             <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]">verified</span>
+              <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs sm:text-sm font-bold text-gray-900">100% Authentic</p>
@@ -171,7 +172,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
           <div className="flex items-center gap-3 p-2">
             <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]">payments</span>
+              <CreditCard className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs sm:text-sm font-bold text-gray-900">Cash on Delivery</p>
@@ -181,7 +182,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
           <div className="flex items-center gap-3 p-2">
             <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]">local_shipping</span>
+              <Truck className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs sm:text-sm font-bold text-gray-900">Fast Express Shipping</p>
@@ -191,7 +192,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
           <div className="flex items-center gap-3 p-2">
             <div className="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]">published_with_changes</span>
+              <RotateCcw className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs sm:text-sm font-bold text-gray-900">7 Days Return</p>

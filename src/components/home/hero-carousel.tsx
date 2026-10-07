@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { FullCmsData } from "@/types/cms";
 
 interface HeroCarouselProps {
@@ -31,7 +32,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
       imageUrl: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1600&q=80",
       ctaText: "Explore Drinkware",
       ctaLink: "/shop?category=drinkware",
-      badgeColor: "bg-orange-600 text-white",
+      badgeColor: "bg-emerald-600 text-white",
     },
     {
       id: "slide-3",
@@ -41,7 +42,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
       imageUrl: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1600&q=80",
       ctaText: "Shop All Gadgets",
       ctaLink: "/shop?category=trending",
-      badgeColor: "bg-primary text-white",
+      badgeColor: "bg-emerald-600 text-white",
     },
   ];
 
@@ -110,9 +111,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                     className="inline-flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-white text-gray-900 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-transform active:scale-95 shadow-md"
                   >
                     <span>{slide.ctaText}</span>
-                    <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
-                      arrow_forward
-                    </span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     href="/flash-sale"
@@ -133,7 +132,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
           aria-label="Previous Slide"
           className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
         >
-          <span className="material-symbols-outlined text-[18px] sm:text-[22px]">chevron_left</span>
+          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
 
         {/* Right Arrow Button */}
@@ -143,7 +142,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
           aria-label="Next Slide"
           className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
         >
-          <span className="material-symbols-outlined text-[18px] sm:text-[22px]">chevron_right</span>
+          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
 
         {/* Slider Dots Indicator */}

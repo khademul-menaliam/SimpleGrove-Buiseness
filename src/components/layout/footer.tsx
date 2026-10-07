@@ -3,6 +3,16 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import {
+  ShieldCheck,
+  MapPin,
+  Phone,
+  Mail,
+  ChevronRight,
+  Globe,
+  Camera,
+  Video,
+} from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { footerNavigation } from "@/config/navigation";
 import { categories as defaultCategories } from "@/data/categories";
@@ -64,15 +74,10 @@ export function Footer() {
           href: `/shop?category=${cat.slug}`,
         }))
       : footerNavigation.categories;
+
   return (
     <footer className="w-full bg-primary text-on-primary pt-14 pb-8 border-t border-primary-container">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Responsive Grid:
-            - Mobile (< md): Brand -> Categories -> Support -> Contact
-            - Tablet & Desktop (>= md):
-                Row 1: Brand Info (Left) + Contact & Address (Right)
-                Row 2: Product Categories (Left) + Customer Support (Right)
-        */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8 lg:gap-12 mb-8 md:mb-12">
           {/* Brand Info */}
           <div className="order-1 md:order-1 flex flex-col gap-3">
@@ -97,12 +102,12 @@ export function Footer() {
             </p>
 
             <div className="flex items-center gap-2 text-bamboo-tan text-xs font-medium pt-1">
-              <span className="material-symbols-outlined text-[18px]">verified</span>
+              <ShieldCheck className="w-4.5 h-4.5" />
               <span>100% Safe Food-Grade Materials & Quality Guarantee</span>
             </div>
           </div>
 
-          {/* Contact & Address (Aligned with Brand Info on md/lg, 4th on mobile) */}
+          {/* Contact & Address */}
           <div className="order-4 md:order-2 w-fit md:w-auto flex flex-col gap-2.5 pt-4 md:pt-0 border-t border-primary-container/40 md:border-t-0">
             <h3 className="text-base sm:text-lg font-bold text-on-primary tracking-normal mb-0.5">
               Contact & Address
@@ -110,7 +115,7 @@ export function Footer() {
             <div className="flex flex-col items-start gap-2 text-sm text-on-primary-container">
               <div className="flex items-start gap-2.5">
                 <span className="w-5 h-5 flex items-center justify-center shrink-0 text-bamboo-tan mt-0.5">
-                  <span className="material-symbols-outlined text-[18px]">location_on</span>
+                  <MapPin className="w-4.5 h-4.5" />
                 </span>
                 <div className="flex flex-col leading-snug">
                   <span>{siteSettings?.streetAddress || `${siteConfig.address.street}, ${siteConfig.address.area}`}</span>
@@ -119,7 +124,7 @@ export function Footer() {
               </div>
               <p className="flex items-center gap-2.5">
                 <span className="w-5 h-5 flex items-center justify-center shrink-0 text-bamboo-tan">
-                  <span className="material-symbols-outlined text-[18px]">call</span>
+                  <Phone className="w-4.5 h-4.5" />
                 </span>
                 <a
                   href={`tel:${siteSettings?.hotline || siteConfig.hotline}`}
@@ -147,7 +152,7 @@ export function Footer() {
               </p>
               <p className="flex items-center gap-2.5">
                 <span className="w-5 h-5 flex items-center justify-center shrink-0 text-bamboo-tan">
-                  <span className="material-symbols-outlined text-[18px]">mail</span>
+                  <Mail className="w-4.5 h-4.5" />
                 </span>
                 <a
                   href={`mailto:${siteConfig.email}`}
@@ -177,7 +182,7 @@ export function Footer() {
                       aria-label="Facebook"
                       className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary hover:bg-success-leaf transition-colors"
                     >
-                      <span className="material-symbols-outlined text-[18px]">public</span>
+                      <Globe className="w-4.5 h-4.5" />
                     </a>
                   )}
                   {siteConfig.social.instagram && (
@@ -188,7 +193,7 @@ export function Footer() {
                       aria-label="Instagram"
                       className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary hover:bg-success-leaf transition-colors"
                     >
-                      <span className="material-symbols-outlined text-[18px]">photo_camera</span>
+                      <Camera className="w-4.5 h-4.5" />
                     </a>
                   )}
                   {siteConfig.social.youtube && (
@@ -199,7 +204,7 @@ export function Footer() {
                       aria-label="YouTube"
                       className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary hover:bg-success-leaf transition-colors"
                     >
-                      <span className="material-symbols-outlined text-[18px]">smart_display</span>
+                      <Video className="w-4.5 h-4.5" />
                     </a>
                   )}
                 </div>
@@ -207,7 +212,7 @@ export function Footer() {
             )}
           </div>
 
-          {/* Product Categories (Aligned with Customer Support on md/lg, 2nd on mobile) */}
+          {/* Product Categories */}
           <div className="order-2 md:order-3 w-fit md:w-auto flex flex-col gap-2.5 pt-4 md:pt-0 border-t border-primary-container/40 md:border-t-0">
             <h3 className="text-base sm:text-lg font-bold text-on-primary tracking-normal mb-0.5">
               Product Categories
@@ -219,14 +224,14 @@ export function Footer() {
                   href={cat.href}
                   className="w-fit inline-flex items-center gap-1.5 text-sm text-on-primary-container hover:text-on-primary transition-colors focus:outline-none focus:underline"
                 >
-                  <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-bamboo-tan" />
                   <span>{cat.title}</span>
                 </Link>
               ))}
             </nav>
           </div>
 
-          {/* Customer Support (Aligned with Product Categories on md/lg, 3rd on mobile) */}
+          {/* Customer Support */}
           <div className="order-3 md:order-4 w-fit md:w-auto flex flex-col gap-2.5 pt-4 md:pt-0 border-t border-primary-container/40 md:border-t-0">
             <h3 className="text-base sm:text-lg font-bold text-on-primary tracking-normal mb-0.5">
               Customer Support
@@ -238,7 +243,7 @@ export function Footer() {
                   href={item.href}
                   className="w-fit inline-flex items-center gap-1.5 text-sm text-on-primary-container hover:text-on-primary transition-colors focus:outline-none focus:underline"
                 >
-                  <span className="material-symbols-outlined text-[14px] text-bamboo-tan">chevron_right</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-bamboo-tan" />
                   <span>{item.title}</span>
                 </Link>
               ))}

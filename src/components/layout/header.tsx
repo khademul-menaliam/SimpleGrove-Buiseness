@@ -4,6 +4,21 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  Phone,
+  Truck,
+  Search,
+  Heart,
+  ShoppingCart,
+  Menu,
+  X,
+  ChevronDown,
+  ChevronUp,
+  User,
+  HelpCircle,
+  Grid,
+  ArrowRight,
+} from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { mainNavigation } from "@/config/navigation";
 import { useCart } from "@/context/cart-context";
@@ -50,7 +65,6 @@ function HeaderContent() {
     }
     loadDynamicCategories();
 
-    // Listen for category updates from admin panel or cross-tab events
     const handleCategoriesUpdated = () => {
       loadDynamicCategories();
     };
@@ -128,7 +142,6 @@ function HeaderContent() {
       .slice(0, 5);
   }, [searchQuery]);
 
-  // Active link check helper
   const isNavActive = (href: string) => {
     if (href === "/") {
       return pathname === "/";
@@ -161,9 +174,7 @@ function HeaderContent() {
           {/* Left: Hotline & COD Assurance */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[14px] sm:text-[15px] text-bamboo-tan">
-                phone_in_talk
-              </span>
+              <Phone className="w-3.5 h-3.5 text-bamboo-tan" />
               <a
                 href={`tel:${siteConfig.hotline}`}
                 className="hover:underline font-bold"
@@ -180,22 +191,22 @@ function HeaderContent() {
 
           {/* Center / Assurance */}
           <div className="hidden lg:flex items-center gap-2 text-on-primary/90">
-            <span>⚡ Cash on Delivery & Free Returns Nationwide</span>
+            <span>⚡ 100% Authentic Products • Fast Nationwide Delivery</span>
           </div>
 
-          {/* Right: Quick Utility Links (Track Order, Outlets, WhatsApp) */}
+          {/* Right: Quick Utility Links (Track Order, WhatsApp) */}
           <div className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/account"
               onClick={closeAllMenus}
-              className="hover:text-bamboo-tan transition-colors flex items-center gap-1 font-medium"
+              className="hover:text-bamboo-tan transition-colors flex items-center gap-1.5 font-medium"
             >
-              <span className="material-symbols-outlined text-[14px]">local_shipping</span>
+              <Truck className="w-3.5 h-3.5" />
               <span>Track Order</span>
             </Link>
             <span className="opacity-40">|</span>
             <a
-              className="flex items-center gap-1 text-bamboo-tan hover:text-on-primary transition-colors font-semibold"
+              className="flex items-center gap-1.5 text-bamboo-tan hover:text-on-primary transition-colors font-semibold"
               href={siteConfig.whatsappUrl}
               rel="noopener noreferrer"
               target="_blank"
@@ -224,9 +235,11 @@ function HeaderContent() {
               className="lg:hidden p-1.5 sm:p-2 rounded-xl text-primary hover:bg-stone-100 transition-colors outline-none focus:outline-none focus:ring-0 select-none cursor-pointer shrink-0"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
-              <span className="material-symbols-outlined text-[22px] sm:text-[24px]">
-                {mobileMenuOpen ? "close" : "menu"}
-              </span>
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
             </button>
 
             <Link
@@ -254,7 +267,7 @@ function HeaderContent() {
               <div className="w-full flex items-center bg-surface-subtle rounded-xl border border-border-warm/90 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all shadow-2xs overflow-hidden">
                 {/* Search Icon */}
                 <div className="pl-3.5 pr-1 flex items-center pointer-events-none text-muted-olive">
-                  <span className="material-symbols-outlined text-[20px]">search</span>
+                  <Search className="w-4.5 h-4.5" />
                 </div>
 
                 {/* Main Search Input */}
@@ -275,7 +288,7 @@ function HeaderContent() {
                       aria-label="Clear search"
                       className="absolute right-2 text-muted-olive hover:text-primary cursor-pointer p-1"
                     >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -286,7 +299,7 @@ function HeaderContent() {
                   aria-label="Search"
                   className="h-10 px-4 bg-primary text-on-primary hover:bg-success-leaf font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
-                  <span className="material-symbols-outlined text-[18px]">search</span>
+                  <Search className="w-4 h-4" />
                   <span className="hidden xl:inline">Search</span>
                 </button>
               </div>
@@ -351,7 +364,7 @@ function HeaderContent() {
                     className="text-xs text-primary font-bold hover:underline cursor-pointer inline-flex items-center gap-1"
                   >
                     <span>View all matching results in Shop</span>
-                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -367,9 +380,7 @@ function HeaderContent() {
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
               className="lg:hidden w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
             >
-              <span className="material-symbols-outlined text-[19px] sm:text-[22px]">
-                {mobileSearchOpen ? "close" : "search"}
-              </span>
+              {mobileSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
             </button>
 
             {/* Wishlist Link */}
@@ -380,7 +391,7 @@ function HeaderContent() {
               className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center text-primary hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary border border-border-warm/60 shadow-2xs shrink-0"
               title="Wishlist"
             >
-              <span className="material-symbols-outlined text-[19px] sm:text-[22px]">favorite</span>
+              <Heart className="w-5 h-5" />
               {wishlist.length > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-4 h-4 px-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] sm:text-[10px] flex items-center justify-center font-bold shadow-xs">
                   {wishlist.length}
@@ -397,9 +408,7 @@ function HeaderContent() {
                 onClick={closeAllMenus}
                 className="relative w-8.5 h-8.5 sm:w-auto sm:h-9 md:h-10 sm:px-2.5 md:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary shrink-0"
               >
-                <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary shrink-0">
-                  account_circle
-                </span>
+                <User className="w-4.5 h-4.5 text-primary shrink-0" />
                 <span className="hidden md:inline text-xs max-w-[80px] truncate">
                   {user.name.split(" ")[0]}
                 </span>
@@ -412,9 +421,7 @@ function HeaderContent() {
                 aria-label="Login or Register"
                 className="relative w-8.5 h-8.5 sm:w-auto sm:h-9 md:h-10 sm:px-2.5 md:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-surface-subtle hover:bg-surface-container text-primary font-bold text-xs transition-colors border border-border-warm/80 shadow-2xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shrink-0"
               >
-                <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-primary shrink-0">
-                  person
-                </span>
+                <User className="w-4.5 h-4.5 text-primary shrink-0" />
                 <span className="hidden md:inline text-xs whitespace-nowrap">
                   Log In
                 </span>
@@ -428,9 +435,7 @@ function HeaderContent() {
               onClick={() => setIsCartOpen(true)}
               className="relative w-8.5 h-8.5 sm:w-auto sm:h-9 md:h-10 sm:px-2.5 md:px-3 rounded-xl bg-primary text-on-primary hover:bg-success-leaf transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer shrink-0"
             >
-              <span className="material-symbols-outlined text-[19px] sm:text-[20px] text-on-primary">
-                shopping_bag
-              </span>
+              <ShoppingCart className="w-4.5 h-4.5 text-on-primary" />
               <span className="hidden sm:inline font-bold text-xs whitespace-nowrap">
                 Cart {itemCount > 0 ? `(${itemCount})` : ""}
               </span>
@@ -451,9 +456,7 @@ function HeaderContent() {
           <div className="lg:hidden bg-surface-card border-t border-border-warm px-3 py-2.5 animate-fade-in shadow-lg">
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
               <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3 top-2.5 text-muted-olive text-[18px]">
-                  search
-                </span>
+                <Search className="w-4.5 h-4.5 absolute left-3 top-2.5 text-muted-olive" />
                 <input
                   ref={mobileSearchInputRef}
                   type="text"
@@ -469,7 +472,7 @@ function HeaderContent() {
                     onClick={() => setSearchQuery("")}
                     className="absolute right-2.5 top-2.5 text-muted-olive"
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
@@ -496,11 +499,9 @@ function HeaderContent() {
                 type="button"
                 className="h-8 px-3.5 rounded-lg bg-primary text-on-primary font-bold text-xs inline-flex items-center gap-1.5 shadow-2xs hover:bg-success-leaf transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">menu</span>
+                <Menu className="w-4 h-4" />
                 <span>All Categories</span>
-                <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover/category-menu:rotate-180">
-                  expand_more
-                </span>
+                <ChevronDown className="w-4 h-4 transition-transform duration-200 group-hover/category-menu:rotate-180" />
               </button>
 
               {/* Desktop Categories Dropdown Panel */}
@@ -510,12 +511,10 @@ function HeaderContent() {
                     {/* Header */}
                     <div className="flex items-center justify-between px-1.5 pt-0.5 text-xs font-bold text-primary">
                       <span className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[18px] text-emerald-700">grid_view</span>
+                        <Grid className="w-4 h-4 text-emerald-700" />
                         <span className="text-xs sm:text-sm font-bold text-stone-900">Categories & Subcategories</span>
                       </span>
-                      <span className="material-symbols-outlined text-[18px] text-stone-500">
-                        keyboard_arrow_up
-                      </span>
+                      <ChevronUp className="w-4 h-4 text-stone-500" />
                     </div>
 
                     {/* Single Column Clean Structured Stack */}
@@ -538,7 +537,6 @@ function HeaderContent() {
                                 hasSubs ? "cursor-pointer hover:bg-stone-50/70" : ""
                               }`}
                             >
-                              {/* Only clicking the wording (icon + text) navigates to category */}
                               <Link
                                 href={`/shop?category=${cat.slug}`}
                                 prefetch={true}
@@ -549,24 +547,21 @@ function HeaderContent() {
                                 className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-stone-800 hover:text-emerald-700 transition-colors group/cat"
                               >
                                 <span className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover/cat:bg-emerald-600 group-hover/cat:text-white transition-colors">
-                                  <span className="material-symbols-outlined text-[17px]">{cat.icon || "category"}</span>
+                                  <Grid className="w-4 h-4" />
                                 </span>
                                 <span className="truncate group-hover/cat:underline underline-offset-2">{cat.name}</span>
                               </Link>
 
-                              {/* Clicking remaining whitespace / arrow toggles subcategories */}
                               {hasSubs && (
                                 <div
                                   className="flex-1 flex items-center justify-end pl-2 text-stone-400 hover:text-emerald-700"
                                   aria-label={`Toggle ${cat.name} subcategories`}
                                 >
-                                  <span
-                                    className={`material-symbols-outlined text-[19px] transition-transform duration-200 ${
+                                  <ChevronDown
+                                    className={`w-4 h-4 transition-transform duration-200 ${
                                       isExpanded ? "rotate-180 text-emerald-700" : "text-stone-400"
                                     }`}
-                                  >
-                                    expand_more
-                                  </span>
+                                  />
                                 </div>
                               )}
                             </div>
@@ -601,7 +596,7 @@ function HeaderContent() {
                       className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold hover:bg-success-leaf transition-colors shadow-2xs mt-1"
                     >
                       <span>View All Catalog Items</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>
@@ -655,7 +650,7 @@ function HeaderContent() {
               prefetch={true}
               className="h-8 px-2.5 rounded-lg hover:text-primary hover:bg-stone-200/50 transition-colors inline-flex items-center gap-1.5 text-stone-600 font-semibold"
             >
-              <span className="material-symbols-outlined text-[15px] text-primary">help_outline</span>
+              <HelpCircle className="w-4 h-4 text-primary" />
               <span>Need Help?</span>
             </Link>
           </div>
@@ -698,13 +693,13 @@ function HeaderContent() {
                 className="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-900 hover:bg-stone-200 flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Close menu"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
 
             {/* Scrollable Navigation Body */}
             <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-              {/* Dynamic Categories & Subcategories Accordion (No category count) */}
+              {/* Dynamic Categories & Subcategories Accordion */}
               <div className="rounded-xl border border-stone-200/80 overflow-hidden bg-stone-50/40">
                 <button
                   type="button"
@@ -712,156 +707,146 @@ function HeaderContent() {
                   className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold text-primary hover:bg-stone-100/70 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px] text-emerald-700">grid_view</span>
+                    <Grid className="w-4 h-4 text-emerald-700" />
                     <span>Categories & Subcategories</span>
                   </span>
-                  <span
-                    className={`material-symbols-outlined text-[18px] text-stone-400 transition-transform duration-200 ${
+                  <ChevronDown
+                    className={`w-4 h-4 text-stone-400 transition-transform duration-200 ${
                       mobileCategoryExpanded ? "rotate-180" : ""
                     }`}
-                  >
-                    keyboard_arrow_down
-                  </span>
+                  />
                 </button>
 
-              {mobileCategoryExpanded && (
-                <div className="p-2 pt-0 flex flex-col gap-1.5">
-                  {categoriesList.map((cat) => {
-                    const isExpanded = expandedMobileCatId === cat.id;
-                    const hasSub = cat.subcategories && cat.subcategories.length > 0;
-                    return (
-                      <div key={cat.id} className="rounded-2xl border border-stone-200/90 overflow-hidden bg-white shadow-2xs hover:border-emerald-300/90 transition-all">
-                        <div
-                          onClick={() => {
-                            if (hasSub) {
-                              setExpandedMobileCatId(isExpanded ? null : cat.id);
-                            }
-                          }}
-                          className={`flex items-center justify-between px-3 py-2.5 transition-colors ${
-                            hasSub ? "cursor-pointer hover:bg-stone-50/70" : ""
-                          }`}
-                        >
-                          {/* Only clicking the wording (icon + name) navigates to category */}
-                          <Link
-                            href={`/shop?category=${cat.slug}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              closeAllMenus();
+                {mobileCategoryExpanded && (
+                  <div className="p-2 pt-0 flex flex-col gap-1.5">
+                    {categoriesList.map((cat) => {
+                      const isExpanded = expandedMobileCatId === cat.id;
+                      const hasSub = cat.subcategories && cat.subcategories.length > 0;
+                      return (
+                        <div key={cat.id} className="rounded-2xl border border-stone-200/90 overflow-hidden bg-white shadow-2xs hover:border-emerald-300/90 transition-all">
+                          <div
+                            onClick={() => {
+                              if (hasSub) {
+                                setExpandedMobileCatId(isExpanded ? null : cat.id);
+                              }
                             }}
-                            className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-stone-800 hover:text-emerald-700 transition-colors group/catname"
+                            className={`flex items-center justify-between px-3 py-2.5 transition-colors ${
+                              hasSub ? "cursor-pointer hover:bg-stone-50/70" : ""
+                            }`}
                           >
-                            <span className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover/catname:bg-emerald-600 group-hover/catname:text-white transition-colors">
-                              <span className="material-symbols-outlined text-[17px]">{cat.icon || "category"}</span>
-                            </span>
-                            <span className="truncate group-hover/catname:underline underline-offset-2">{cat.name}</span>
-                          </Link>
-
-                          {/* Clicking remaining whitespace / arrow toggles subcategories */}
-                          {hasSub && (
-                            <div
-                              className="flex-1 flex items-center justify-end pl-2 text-stone-400 hover:text-emerald-700"
-                              aria-label={`Toggle ${cat.name} subcategories`}
+                            <Link
+                              href={`/shop?category=${cat.slug}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                closeAllMenus();
+                              }}
+                              className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-stone-800 hover:text-emerald-700 transition-colors group/catname"
                             >
-                              <span
-                                className={`material-symbols-outlined text-[19px] transition-transform duration-200 ${
-                                  isExpanded ? "rotate-180 text-emerald-700" : "text-stone-400"
-                                }`}
-                              >
-                                expand_more
+                              <span className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover/catname:bg-emerald-600 group-hover/catname:text-white transition-colors">
+                                <Grid className="w-4 h-4" />
                               </span>
+                              <span className="truncate group-hover/catname:underline underline-offset-2">{cat.name}</span>
+                            </Link>
+
+                            {hasSub && (
+                              <div
+                                className="flex-1 flex items-center justify-end pl-2 text-stone-400 hover:text-emerald-700"
+                                aria-label={`Toggle ${cat.name} subcategories`}
+                              >
+                                <ChevronDown
+                                  className={`w-4 h-4 transition-transform duration-200 ${
+                                    isExpanded ? "rotate-180 text-emerald-700" : "text-stone-400"
+                                  }`}
+                                />
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Subcategories list when expanded */}
+                          {hasSub && isExpanded && (
+                            <div className="px-4 pb-3 pt-1 border-t border-stone-100 bg-white flex flex-col gap-2 animate-fade-in">
+                              {cat.subcategories.map((sub) => (
+                                <Link
+                                  key={sub.id}
+                                  href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
+                                  onClick={closeAllMenus}
+                                  className="text-xs font-medium text-stone-600 hover:text-emerald-700 flex items-center gap-2.5 py-0.5 transition-colors group/sub"
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 group-hover/sub:bg-emerald-600 transition-colors" />
+                                  <span className="group-hover/sub:translate-x-0.5 transition-transform duration-150 truncate">{sub.name}</span>
+                                </Link>
+                              ))}
                             </div>
                           )}
                         </div>
+                      );
+                    })}
 
-                        {/* Subcategories list when expanded */}
-                        {hasSub && isExpanded && (
-                          <div className="px-4 pb-3 pt-1 border-t border-stone-100 bg-white flex flex-col gap-2 animate-fade-in">
-                            {cat.subcategories.map((sub) => (
-                              <Link
-                                key={sub.id}
-                                href={`/shop?category=${cat.slug}&subCategory=${sub.slug}`}
-                                onClick={closeAllMenus}
-                                className="text-xs font-medium text-stone-600 hover:text-emerald-700 flex items-center gap-2.5 py-0.5 transition-colors group/sub"
-                              >
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 group-hover/sub:bg-emerald-600 transition-colors" />
-                                <span className="group-hover/sub:translate-x-0.5 transition-transform duration-150 truncate">{sub.name}</span>
-                              </Link>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                    <Link
+                      href="/shop"
+                      onClick={closeAllMenus}
+                      className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold hover:bg-success-leaf transition-colors shadow-2xs mt-1"
+                    >
+                      <span>View All Catalog Items</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                )}
+              </div>
 
-                  <Link
-                    href="/shop"
-                    onClick={closeAllMenus}
-                    className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold hover:bg-success-leaf transition-colors shadow-2xs mt-1"
-                  >
-                    <span>View All Catalog Items</span>
-                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                  </Link>
-                </div>
-              )}
-            </div>
+              {/* Navigation Links */}
+              <nav aria-label="Mobile Navigation Links" className="flex flex-col divide-y divide-stone-100">
+                {mainNavigation.map((item) => {
+                  if (item.title === "Categories") return null;
+                  const active = isNavActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeAllMenus}
+                      className={`flex items-center justify-between py-2.5 px-2 text-xs font-bold transition-colors ${
+                        active
+                          ? "text-emerald-800 font-extrabold"
+                          : "text-stone-700 hover:text-primary"
+                      }`}
+                    >
+                      <span>{item.title}</span>
+                      {item.badge && (
+                        <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[10px] font-semibold">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
 
-            {/* Simple Clean Navigation Links */}
-            <nav aria-label="Mobile Navigation Links" className="flex flex-col divide-y divide-stone-100">
-              {mainNavigation.map((item) => {
-                if (item.title === "Categories") return null;
-                const active = isNavActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeAllMenus}
-                    className={`flex items-center justify-between py-2.5 px-2 text-xs font-bold transition-colors ${
-                      active
-                        ? "text-emerald-800 font-extrabold"
-                        : "text-stone-700 hover:text-primary"
-                    }`}
-                  >
-                    <span>{item.title}</span>
-                    {item.badge && (
-                      <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[10px] font-semibold">
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
+              {/* Quick Links Row: Wishlist & Track Order */}
+              <div className="pt-2 border-t border-stone-100 grid grid-cols-2 gap-2">
+                <Link
+                  href="/wishlist"
+                  onClick={closeAllMenus}
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/50 hover:bg-stone-100/70 transition-colors"
+                >
+                  <Heart className="w-4.5 h-4.5 text-rose-500" />
+                  <div>
+                    <p className="text-xs font-bold text-primary">Wishlist</p>
+                    <p className="text-[10px] text-stone-500">{wishlist.length} item(s)</p>
+                  </div>
+                </Link>
 
-            {/* Quick Links Row: Wishlist & Track Order */}
-            <div className="pt-2 border-t border-stone-100 grid grid-cols-2 gap-2">
-              <Link
-                href="/wishlist"
-                onClick={closeAllMenus}
-                className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/50 hover:bg-stone-100/70 transition-colors"
-              >
-                <span className="material-symbols-outlined text-rose-500 text-[18px]">
-                  favorite
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-primary">Wishlist</p>
-                  <p className="text-[10px] text-stone-500">{wishlist.length} item(s)</p>
-                </div>
-              </Link>
-
-              <Link
-                href="/account"
-                onClick={closeAllMenus}
-                className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/50 hover:bg-stone-100/70 transition-colors"
-              >
-                <span className="material-symbols-outlined text-emerald-700 text-[18px]">
-                  local_shipping
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-primary">Track Order</p>
-                  <p className="text-[10px] text-stone-500">Live courier</p>
-                </div>
-              </Link>
-            </div>
+                <Link
+                  href="/account"
+                  onClick={closeAllMenus}
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/50 hover:bg-stone-100/70 transition-colors"
+                >
+                  <Truck className="w-4.5 h-4.5 text-emerald-700" />
+                  <div>
+                    <p className="text-xs font-bold text-primary">Track Order</p>
+                    <p className="text-[10px] text-stone-500">Live courier</p>
+                  </div>
+                </Link>
+              </div>
 
               {/* Contact Actions: Call Hotline & WhatsApp */}
               <div className="pt-2 border-t border-stone-100 grid grid-cols-2 gap-2">
@@ -869,7 +854,7 @@ function HeaderContent() {
                   href={`tel:${siteConfig.hotline}`}
                   className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-stone-100 text-primary hover:bg-stone-200/80 text-xs font-bold transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-emerald-700">call</span>
+                  <Phone className="w-4 h-4 text-emerald-700" />
                   <span>Call Hotline</span>
                 </a>
                 <a

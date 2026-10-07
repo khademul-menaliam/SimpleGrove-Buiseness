@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Flame, Gift, LayoutGrid, Tag } from "lucide-react";
 import { Category } from "@/types/category";
 
 interface CategoryIconBarProps {
@@ -14,8 +15,7 @@ interface QuickCategoryItem {
   name: string;
   href: string;
   imageUrl?: string;
-  icon?: string;
-  iconColor?: string;
+  lucideIcon?: React.ReactNode;
   badge?: string;
   badgeBg?: string;
 }
@@ -37,8 +37,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
       id: "quick-flash",
       name: "Flash Sale",
       href: "/flash-sale",
-      icon: "local_fire_department",
-      iconColor: "text-emerald-600",
+      lucideIcon: <Flame className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-600 fill-emerald-600" />,
       badge: "HOT",
       badgeBg: "bg-emerald-600",
     },
@@ -46,8 +45,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
       id: "quick-combos",
       name: "Combo Offers",
       href: "/combo-offers",
-      icon: "redeem",
-      iconColor: "text-amber-600",
+      lucideIcon: <Gift className="w-6 h-6 sm:w-7 sm:h-7 text-amber-600" />,
       badge: "SAVE",
       badgeBg: "bg-amber-600",
     },
@@ -56,15 +54,13 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
       name: formatCatName(c.name),
       href: `/shop?category=${c.slug}`,
       imageUrl: c.imageUrl,
-      icon: c.icon || "category",
-      iconColor: "text-gray-700",
+      lucideIcon: <Tag className="w-6 h-6 sm:w-7 sm:h-7 text-gray-700" />,
     })),
     {
       id: "quick-all",
       name: "All Shop",
       href: "/shop",
-      icon: "apps",
-      iconColor: "text-emerald-600",
+      lucideIcon: <LayoutGrid className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-600" />,
     },
   ];
 
@@ -92,13 +88,9 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
                     />
                   </div>
                 ) : (
-                  <span
-                    className={`material-symbols-outlined text-[24px] sm:text-[28px] ${
-                      item.iconColor || "text-gray-700"
-                    } group-hover:scale-110 transition-transform duration-200`}
-                  >
-                    {item.icon || "category"}
-                  </span>
+                  <div className="group-hover:scale-110 transition-transform duration-200 flex items-center justify-center">
+                    {item.lucideIcon}
+                  </div>
                 )}
               </div>
 

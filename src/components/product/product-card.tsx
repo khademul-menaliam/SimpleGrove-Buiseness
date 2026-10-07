@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { Heart, ShoppingCart, Check, Zap, ExternalLink, Loader2 } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
@@ -70,7 +71,6 @@ export function ProductCard({
     addRecentlyViewed(product.id);
   };
 
-  // Compute discount percentage if compareAtPrice is higher
   const discountPercent = useMemo(() => {
     if (effective.originalPrice && effective.originalPrice > effective.price) {
       return Math.round(((effective.originalPrice - effective.price) / effective.originalPrice) * 100);
@@ -115,7 +115,7 @@ export function ProductCard({
           </Link>
         )}
 
-        {/* Top-Left: Clean Discount Badge (Vibrant Green) */}
+        {/* Top-Left: Clean Discount Badge */}
         {discountPercent > 0 ? (
           <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white font-bold text-[10px] sm:text-xs shadow-xs pointer-events-none">
             -{discountPercent}%
@@ -126,7 +126,7 @@ export function ProductCard({
           </span>
         ) : null}
 
-        {/* Top-Right: Wishlist Button */}
+        {/* Top-Right: Wishlist Button (Instant SVG) */}
         <button
           type="button"
           aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
@@ -135,12 +135,7 @@ export function ProductCard({
             isWish ? "text-emerald-600" : "text-gray-400 hover:text-emerald-600"
           }`}
         >
-          <span
-            className="material-symbols-outlined text-[16px]"
-            style={{ fontVariationSettings: isWish ? "'FILL' 1" : "'FILL' 0" }}
-          >
-            favorite
-          </span>
+          <Heart className={`w-4 h-4 ${isWish ? "fill-emerald-600" : ""}`} />
         </button>
       </div>
 
@@ -179,17 +174,17 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* 3. CLEAN ACTION BUTTONS (Green Order Now + Neutral/Green Add to Cart) */}
+        {/* 3. ACTION BUTTONS (Instant SVG Icons) */}
         <div className="pt-2 border-t border-gray-100 flex items-center gap-1.5">
           {product.isAffiliate ? (
             <a
               href={product.affiliateUrl || "#"}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              className="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-2xs"
+              className="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <span>Buy on Partner</span>
-              <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
           ) : product.inStock ? (
             <div className="grid grid-cols-2 gap-1.5 w-full">
@@ -198,30 +193,32 @@ export function ProductCard({
                 type="button"
                 onClick={handleQuickAdd}
                 title="Add to Cart"
-                className={`py-1.5 px-1 rounded-lg border font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer ${
+                className={`py-1.5 px-1 rounded-lg border font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
                   isAdded
                     ? "bg-gray-900 text-white border-gray-900 shadow-2xs"
                     : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 active:scale-95"
                 }`}
               >
-                <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
-                  {isAdded ? "check" : "shopping_cart"}
-                </span>
+                {isAdded ? (
+                  <Check className="w-3.5 h-3.5 text-white" />
+                ) : (
+                  <ShoppingCart className="w-3.5 h-3.5 text-emerald-700" />
+                )}
                 <span>{isAdded ? "Added" : "Add to Cart"}</span>
               </button>
 
-              {/* Button 2: Order Now (Vibrant Green Button) */}
+              {/* Button 2: Order Now */}
               <button
                 type="button"
                 onClick={handleDirectOrder}
                 disabled={isBuying}
-                className="py-1.5 px-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs transition-all duration-150 flex items-center justify-center gap-1 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80"
+                className="py-1.5 px-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs transition-all duration-150 flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80"
               >
                 {isBuying ? (
-                  <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[14px] sm:text-[15px]">bolt</span>
+                    <Zap className="w-3.5 h-3.5 fill-white" />
                     <span>Order Now</span>
                   </>
                 )}
