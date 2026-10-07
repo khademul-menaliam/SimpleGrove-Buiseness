@@ -197,6 +197,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={true}
                   onClick={() => setIsSidebarOpen(false)}
                   className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-all ${
                     isActive

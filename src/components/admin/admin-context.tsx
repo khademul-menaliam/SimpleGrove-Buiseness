@@ -25,8 +25,18 @@ export function AdminProvider({
   initialPendingOrders?: number;
 }) {
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("sg_admin_logged_in") === "true";
+    }
+    return false;
+  });
+  const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("sg_admin_logged_in") !== "true";
+    }
+    return true;
+  });
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(initialPendingOrders);
 
@@ -38,6 +48,10 @@ export function AdminProvider({
         const data = await res.json();
         if (data.authenticated) {
           setIsAuthenticated(true);
+          localStorage.setItem("sg_admin_logged_in", "true");
+        } else {
+          setIsAuthenticated(false);
+          localStorage.removeItem("sg_admin_logged_in");
         }
       } catch (err) {
         console.error("Auth check error:", err);
@@ -63,6 +77,7 @@ export function AdminProvider({
       const data = await res.json();
       if (data.success) {
         setIsAuthenticated(true);
+        localStorage.setItem("sg_admin_logged_in", "true");
         router.refresh();
         return { success: true };
       } else {
@@ -77,6 +92,7 @@ export function AdminProvider({
     try {
       await fetch("/api/admin/auth", { method: "DELETE" });
       setIsAuthenticated(false);
+      localStorage.removeItem("sg_admin_logged_in");
       router.refresh();
     } catch (err) {
       console.error("Logout error:", err);
