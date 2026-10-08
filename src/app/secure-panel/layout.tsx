@@ -1,5 +1,6 @@
 import React from "react";
 import { Metadata } from "next";
+import { cookies } from "next/headers";
 import { orderService } from "@/services/order-service";
 import { AdminProvider } from "@/components/admin/admin-context";
 import { AdminLayoutShell } from "@/components/admin/admin-layout-shell";
@@ -19,6 +20,9 @@ export default async function SecurePanelLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const isAuthenticated = cookieStore.get("sg_admin_session")?.value === "authenticated_admin_simplegrove";
+
   let pendingCount = 0;
   try {
     const orders = await orderService.getAllOrders();
@@ -28,8 +32,9 @@ export default async function SecurePanelLayout({
   }
 
   return (
-    <AdminProvider initialPendingOrders={pendingCount}>
+    <AdminProvider initialPendingOrders={pendingCount} initialAuthenticated={isAuthenticated}>
       <AdminLayoutShell>{children}</AdminLayoutShell>
     </AdminProvider>
   );
 }
+

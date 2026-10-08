@@ -20,23 +20,15 @@ const AdminContext = createContext<AdminContextType | undefined>(undefined);
 export function AdminProvider({
   children,
   initialPendingOrders = 0,
+  initialAuthenticated = false,
 }: {
   children: React.ReactNode;
   initialPendingOrders?: number;
+  initialAuthenticated?: boolean;
 }) {
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("sg_admin_logged_in") === "true";
-    }
-    return false;
-  });
-  const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("sg_admin_logged_in") !== "true";
-    }
-    return true;
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(initialAuthenticated);
+  const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(initialPendingOrders);
 
@@ -59,8 +51,11 @@ export function AdminProvider({
         setIsLoadingAuth(false);
       }
     }
-    checkAuth();
-  }, []);
+
+    if (!initialAuthenticated) {
+      checkAuth();
+    }
+  }, [initialAuthenticated]);
 
   const showNotification = (type: "success" | "error", text: string) => {
     setStatusMessage({ type, text });
