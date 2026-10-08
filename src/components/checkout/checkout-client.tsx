@@ -72,7 +72,7 @@ export function CheckoutClient() {
       return;
     }
     if (!isAuthenticated || !user) {
-      openAuthModal("register");
+      openAuthModal("login");
       return;
     }
     setStep(2);
@@ -113,9 +113,9 @@ export function CheckoutClient() {
       return;
     }
 
-    // If user is not logged in yet, prompt register/login modal and stay right on Step 2 after authentication
+    // If user is not logged in yet, prompt login modal and stay right on Step 2 after authentication
     if (!isAuthenticated || !user) {
-      openAuthModal("register");
+      openAuthModal("login");
       return;
     }
 
@@ -500,22 +500,22 @@ export function CheckoutClient() {
               </button>
             </div>
 
-            {/* If NOT Logged In: Informative Banner prompting Quick Register / Login */}
+            {/* If NOT Logged In: Informative Banner prompting Quick Log In / Register */}
             {!isAuthenticated && (
               <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
                 <Lock className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
                 <div className="text-xs flex-1">
                   <h3 className="font-bold text-emerald-950">Quick Sign In / Register to Complete Order</h3>
                   <p className="text-emerald-900/80 mt-0.5">
-                    Your {items.length} cart items and delivery details are preserved. Register or log in to confirm your order and track live shipments.
+                    Your {items.length} cart items and delivery details are preserved. Log in or create an account to confirm your order and track live shipments.
                   </p>
                   <button
                     type="button"
-                    onClick={() => openAuthModal("register")}
+                    onClick={() => openAuthModal("login")}
                     className="mt-2.5 px-4 py-1.5 rounded-xl bg-primary hover:opacity-90 text-white font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Register / Log In (Keeps Your Progress)</span>
+                    <span>Log In / Register (Keeps Your Progress)</span>
                   </button>
                 </div>
               </div>
@@ -646,7 +646,7 @@ export function CheckoutClient() {
               ) : !isAuthenticated ? (
                 <>
                   <Lock className="w-5 h-5 text-bamboo-tan" />
-                  <span>Register / Log In to Confirm Order ({formatPrice(total, { locale: "en" })})</span>
+                  <span>Log In / Register to Confirm Order ({formatPrice(total, { locale: "en" })})</span>
                 </>
               ) : (
                 <>

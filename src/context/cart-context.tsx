@@ -1,16 +1,48 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { Product } from "@/types/product";
 import { CartItem } from "@/types/cart";
 import { siteConfig } from "@/config/site";
 import { analytics } from "@/lib/analytics/events";
 import { getEffectivePrice } from "@/lib/pricing";
+import { useAuth } from "@/context/auth-context";
 
 export interface CartNotification {
   id: string;
   product: Product;
   quantity: number;
+}
+
+function mergeCartItems(existingItems: CartItem[], guestItems: CartItem[]): CartItem[] {
+  const mergedMap = new Map<string, CartItem>();
+
+  for (const item of existingItems) {
+    if (item?.product?.id) {
+      mergedMap.set(item.product.id, { ...item });
+    }
+  }
+
+  for (const guestItem of guestItems) {
+    if (guestItem?.product?.id) {
+      const existing = mergedMap.get(guestItem.product.id);
+      if (existing) {
+        mergedMap.set(guestItem.product.id, {
+          ...existing,
+          quantity: existing.quantity + guestItem.quantity,
+        });
+      } else {
+        mergedMap.set(guestItem.product.id, { ...guestItem });
+      }
+    }
+  }
+
+  return Array.from(mergedMap.values());
+}
+
+function mergeWishlists(existingWishlist: string[], guestWishlist: string[]): string[] {
+  const set = new Set([...existingWishlist, ...guestWishlist]);
+  return Array.from(set);
 }
 
 interface CartContextType {
@@ -44,6 +76,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState("");
@@ -51,13 +84,42 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
+  const prevUserIdRef = useRef<string | null | undefined>(undefined);
 
   // Sync state with localStorage once after mount
   useEffect(() => {
     const handleHydration = () => {
       try {
-        const savedCart = localStorage.getItem("sg_cart") || localStorage.getItem("bhd_cart");
-        const savedWishlist = localStorage.getItem("sg_wishlist") || localStorage.getItem("bhd_wishlist");
+        const storedUserRaw = localStorage.getItem("sg_customer_user");
+        let initialUserId: string | null = null;
+        if (storedUserRaw) {
+          try {
+            const parsedUser = JSON.parse(storedUserRaw);
+            initialUserId = parsedUser?.id || null;
+          } catch {
+            // ignore
+          }
+        }
+
+        let savedCart: string | null = null;
+        let savedWishlist: string | null = null;
+
+        if (initialUserId) {
+          savedCart =
+            localStorage.getItem(`sg_user_cart_${initialUserId}`) ||
+            localStorage.getItem("sg_cart");
+          savedWishlist =
+            localStorage.getItem(`sg_user_wishlist_${initialUserId}`) ||
+            localStorage.getItem("sg_wishlist");
+        } else {
+          savedCart =
+            localStorage.getItem("sg_guest_cart") ||
+            localStorage.getItem("sg_cart");
+          savedWishlist =
+            localStorage.getItem("sg_guest_wishlist") ||
+            localStorage.getItem("sg_wishlist");
+        }
+
         const savedRecent = localStorage.getItem("sg_recently_viewed");
         const savedCoupon = localStorage.getItem("sg_coupon");
 
@@ -92,15 +154,84 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return () => cancelAnimationFrame(animFrame);
   }, []);
 
+  // Handle Auth Transitions (Guest -> Login Merge, and Logged In -> Logout Clear)
+  useEffect(() => {
+    if (!isHydrated) return;
+
+    if (prevUserIdRef.current === undefined) {
+      prevUserIdRef.current = user?.id || null;
+      return;
+    }
+
+    const prevUserId = prevUserIdRef.current;
+    const currentUserId = user?.id || null;
+
+    if (prevUserId === currentUserId) return;
+
+    // CASE 1: Guest -> Logged In (LOGIN / REGISTER) => Merge carts
+    if (!prevUserId && currentUserId) {
+      try {
+        const savedUserCartRaw = localStorage.getItem(`sg_user_cart_${currentUserId}`);
+        const userSavedItems: CartItem[] = savedUserCartRaw ? JSON.parse(savedUserCartRaw) : [];
+
+        // Merge current guest items into user's existing account cart
+        const mergedItems = mergeCartItems(userSavedItems, items);
+        setItems(mergedItems);
+        localStorage.setItem(`sg_user_cart_${currentUserId}`, JSON.stringify(mergedItems));
+        localStorage.setItem("sg_cart", JSON.stringify(mergedItems));
+        localStorage.removeItem("sg_guest_cart");
+
+        // Merge Wishlist
+        const savedUserWishlistRaw = localStorage.getItem(`sg_user_wishlist_${currentUserId}`);
+        const userSavedWishlist: string[] = savedUserWishlistRaw ? JSON.parse(savedUserWishlistRaw) : [];
+        const mergedWishlist = mergeWishlists(userSavedWishlist, wishlist);
+        setWishlist(mergedWishlist);
+        localStorage.setItem(`sg_user_wishlist_${currentUserId}`, JSON.stringify(mergedWishlist));
+        localStorage.setItem("sg_wishlist", JSON.stringify(mergedWishlist));
+        localStorage.removeItem("sg_guest_wishlist");
+      } catch (err) {
+        console.warn("Error merging user cart on login:", err);
+      }
+    }
+
+    // CASE 2: Logged In -> Guest (LOGOUT) => Keep user cart safe, reset active guest screen to empty
+    if (prevUserId && !currentUserId) {
+      try {
+        localStorage.setItem(`sg_user_cart_${prevUserId}`, JSON.stringify(items));
+        localStorage.setItem(`sg_user_wishlist_${prevUserId}`, JSON.stringify(wishlist));
+      } catch {
+        // ignore
+      }
+
+      setItems([]);
+      setWishlist([]);
+      try {
+        localStorage.removeItem("sg_guest_cart");
+        localStorage.removeItem("sg_guest_wishlist");
+        localStorage.removeItem("sg_cart");
+        localStorage.removeItem("sg_wishlist");
+      } catch {
+        // ignore
+      }
+    }
+
+    prevUserIdRef.current = currentUserId;
+  }, [user?.id, isHydrated]);
+
   // Save changes to localStorage whenever state updates (after hydration)
   useEffect(() => {
     if (!isHydrated) return;
     try {
+      if (user?.id) {
+        localStorage.setItem(`sg_user_cart_${user.id}`, JSON.stringify(items));
+      } else {
+        localStorage.setItem("sg_guest_cart", JSON.stringify(items));
+      }
       localStorage.setItem("sg_cart", JSON.stringify(items));
     } catch {
       // ignore storage errors
     }
-  }, [items, isHydrated]);
+  }, [items, isHydrated, user?.id]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -114,11 +245,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isHydrated) return;
     try {
+      if (user?.id) {
+        localStorage.setItem(`sg_user_wishlist_${user.id}`, JSON.stringify(wishlist));
+      } else {
+        localStorage.setItem("sg_guest_wishlist", JSON.stringify(wishlist));
+      }
       localStorage.setItem("sg_wishlist", JSON.stringify(wishlist));
     } catch {
       // ignore storage errors
     }
-  }, [wishlist, isHydrated]);
+  }, [wishlist, isHydrated, user?.id]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -188,7 +324,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = React.useCallback(() => {
     setItems([]);
-  }, []);
+    try {
+      if (user?.id) {
+        localStorage.removeItem(`sg_user_cart_${user.id}`);
+      }
+      localStorage.removeItem("sg_guest_cart");
+      localStorage.removeItem("sg_cart");
+    } catch {
+      // ignore
+    }
+  }, [user?.id]);
 
   const toggleWishlist = React.useCallback((productId: string) => {
     setWishlist((prev) =>

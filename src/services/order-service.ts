@@ -304,53 +304,56 @@ export const orderService = {
       updatedAt: new Date().toISOString(),
     };
 
-    // Immediately update in-memory cache for 0ms response
+    // Immediately update in-memory cache for instant 0ms response
     cachedOrders = [newOrder, ...cachedOrders];
     fallbackOrders = [newOrder, ...fallbackOrders];
 
     if (isDbConfigured()) {
-      try {
-        const orderRow = {
-          id,
-          order_number: orderNumber,
-          user_id: input.userId || null,
-          customer_name: input.customer.fullName,
-          customer_phone: input.customer.phone,
-          customer_email: input.customer.email || null,
-          customer_address: input.customer.fullAddress,
-          delivery_area: input.customer.deliveryArea,
-          special_notes: input.customer.specialNotes || null,
-          subtotal,
-          discount_amount: 0,
-          delivery_fee: deliveryFee,
-          total_amount: totalAmount,
-          payment_method: input.paymentMethod || "cash_on_delivery",
-          payment_status: input.paymentMethod === "cash_on_delivery" ? "pending" : "paid",
-          order_status: "pending",
-          applied_coupon: input.couponCode || null,
-          created_at: newOrder.createdAt,
-          updated_at: newOrder.updatedAt,
-        };
+      // Execute database persistence asynchronously in background so customer gets instant response
+      void (async () => {
+        try {
+          const orderRow = {
+            id,
+            order_number: orderNumber,
+            user_id: input.userId || null,
+            customer_name: input.customer.fullName,
+            customer_phone: input.customer.phone,
+            customer_email: input.customer.email || null,
+            customer_address: input.customer.fullAddress,
+            delivery_area: input.customer.deliveryArea,
+            special_notes: input.customer.specialNotes || null,
+            subtotal,
+            discount_amount: 0,
+            delivery_fee: deliveryFee,
+            total_amount: totalAmount,
+            payment_method: input.paymentMethod || "cash_on_delivery",
+            payment_status: input.paymentMethod === "cash_on_delivery" ? "pending" : "paid",
+            order_status: "pending",
+            applied_coupon: input.couponCode || null,
+            created_at: newOrder.createdAt,
+            updated_at: newOrder.updatedAt,
+          };
 
-        const { error: orderError } = await supabaseServer.from("orders").insert(orderRow);
+          const { error: orderError } = await supabaseServer.from("orders").insert(orderRow);
 
-        if (!orderError) {
-          const itemRows = orderItems.map((item) => ({
-            id: item.id,
-            order_id: id,
-            product_id: item.productId,
-            product_name: item.productName,
-            product_image: item.productImage,
-            price: item.price,
-            quantity: item.quantity,
-            total: item.total,
-          }));
+          if (!orderError) {
+            const itemRows = orderItems.map((item) => ({
+              id: item.id,
+              order_id: id,
+              product_id: item.productId,
+              product_name: item.productName,
+              product_image: item.productImage,
+              price: item.price,
+              quantity: item.quantity,
+              total: item.total,
+            }));
 
-          await supabaseServer.from("order_items").insert(itemRows);
+            await supabaseServer.from("order_items").insert(itemRows);
+          }
+        } catch (err) {
+          console.error("Background database order insertion failed:", err);
         }
-      } catch (err) {
-        console.error("Database order insertion failed:", err);
-      }
+      })();
     }
 
     return { order: newOrder, success: true };

@@ -90,9 +90,14 @@ function mapRowToUser(row: DbUserRow): User {
 
 export const userService = {
   /**
-   * Find user by unique ID
+   * Find user by unique ID with 0ms in-memory cache
    */
   async getUserById(id: string): Promise<User | null> {
+    const foundInMemory = inMemoryUsers.find((u) => u.id === id);
+    if (foundInMemory) {
+      return mapRowToUser(foundInMemory);
+    }
+
     if (isDbConfigured()) {
       try {
         const { data, error } = await supabaseServer
@@ -102,15 +107,16 @@ export const userService = {
           .maybeSingle();
 
         if (data && !error) {
-          return mapRowToUser(data as DbUserRow);
+          const userRow = data as DbUserRow;
+          inMemoryUsers.push(userRow);
+          return mapRowToUser(userRow);
         }
       } catch (err) {
         console.warn("Supabase getUserById fallback:", err);
       }
     }
 
-    const found = inMemoryUsers.find((u) => u.id === id);
-    return found ? mapRowToUser(found) : null;
+    return null;
   },
 
   /**
@@ -121,6 +127,20 @@ export const userService = {
     const isEmail = raw.includes("@");
     const normalized = isEmail ? normalizeEmail(raw) : normalizePhone(raw);
 
+    const foundInMemory = inMemoryUsers.find((u) => {
+      if (isEmail) {
+        return u.email && normalizeEmail(u.email) === normalized;
+      }
+      return normalizePhone(u.phone) === normalized;
+    });
+
+    if (foundInMemory) {
+      return {
+        ...mapRowToUser(foundInMemory),
+        passwordHash: foundInMemory.password_hash,
+      };
+    }
+
     if (isDbConfigured()) {
       try {
         const query = supabaseServer.from("users").select("*");
@@ -130,6 +150,12 @@ export const userService = {
 
         if (data && !error) {
           const row = data as DbUserRow;
+          const existingIdx = inMemoryUsers.findIndex((u) => u.id === row.id);
+          if (existingIdx >= 0) {
+            inMemoryUsers[existingIdx] = row;
+          } else {
+            inMemoryUsers.push(row);
+          }
           return {
             ...mapRowToUser(row),
             passwordHash: row.password_hash,
