@@ -44,42 +44,46 @@ import {
   Receipt,
   ShoppingCart,
   Sparkles,
+  Menu,
+  X,
+  Lock,
 } from "lucide-react";
 
 type DashboardTab = "overview" | "orders" | "wishlist" | "profile" | "security" | "support";
+
+interface NavItemConfig {
+  id: DashboardTab;
+  label: string;
+  sublabel: string;
+  icon: React.ElementType;
+  badge?: number;
+}
 
 export function AccountDashboardClient() {
   const router = useRouter();
   const isMounted = useIsMounted();
   const { wishlist, toggleWishlist, addItem, itemCount, setIsCartOpen } = useCart();
-  const { user, isAuthenticated, isLoading: isAuthLoading, openAuthModal, logout, updateProfile } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading, login, register, logout, updateProfile } = useAuth();
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>("all");
   const [orders, setOrders] = useState<Order[]>([]);
-  const [loadingOrders, setLoadingOrders] = useState(true);
+  const [loadingOrders, setLoadingOrders] = useState(false);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
 
-  const isLoggingOutRef = React.useRef(false);
-
-  // Auto-redirect unauthenticated users to home and open login modal
-  useEffect(() => {
-    if (isMounted && !isAuthLoading && !isAuthenticated) {
-      if (isLoggingOutRef.current) {
-        return;
-      }
-      router.replace("/");
-      openAuthModal("login");
-    }
-  }, [isMounted, isAuthLoading, isAuthenticated, router, openAuthModal]);
-
-  const handleLogout = async () => {
-    isLoggingOutRef.current = true;
-    router.replace("/");
-    await logout();
-  };
+  // In-page login states for unauthenticated users
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authIdentifier, setAuthIdentifier] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [regName, setRegName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   // Profile form states
   const [editName, setEditName] = useState("");
@@ -92,7 +96,6 @@ export function AccountDashboardClient() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [attemptsLeft, setAttemptsLeft] = useState(3);
   const [isLockedOut, setIsLockedOut] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState<{ text: string; isError: boolean } | null>(null);
@@ -127,6 +130,38 @@ export function AccountDashboardClient() {
     }
   }, [user]);
 
+  const handleInlineLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthSubmitting(true);
+    const res = await login(authIdentifier, authPassword);
+    setAuthSubmitting(false);
+    if (!res.success) {
+      setAuthError(res.message || "Invalid credentials. Please check phone/email and password.");
+    }
+  };
+
+  const handleInlineRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthSubmitting(true);
+    const res = await register({
+      name: regName,
+      email: regEmail,
+      phone: regPhone,
+      password: regPassword,
+    });
+    setAuthSubmitting(false);
+    if (!res.success) {
+      setAuthError(res.message || "Registration failed. Please check your information.");
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/");
+  };
+
   // Password Strength Meter
   const getPasswordStrength = (pass: string) => {
     if (!pass) return { score: 0, label: "", color: "", width: "w-0" };
@@ -136,12 +171,11 @@ export function AccountDashboardClient() {
     if (/[a-zA-Z]/.test(pass) && /[0-9]/.test(pass)) score += 1;
     if (/[^A-Za-z0-9]/.test(pass)) score += 1;
 
-    if (score <= 1) return { score: 1, label: "Weak (add letters & digits)", color: "bg-rose-500", text: "text-rose-600", width: "w-1/3" };
+    if (score <= 1) return { score: 1, label: "Weak", color: "bg-rose-500", text: "text-rose-600", width: "w-1/3" };
     if (score === 2 || score === 3) return { score: 2, label: "Medium", color: "bg-amber-500", text: "text-amber-600", width: "w-2/3" };
     return { score: 3, label: "Strong", color: "bg-emerald-600", text: "text-emerald-600", width: "w-full" };
   };
 
-  // Handle Profile Update
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSavingProfile(true);
@@ -162,7 +196,6 @@ export function AccountDashboardClient() {
     }
   };
 
-  // Handle Password Change
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setSecurityMsg(null);
@@ -187,7 +220,7 @@ export function AccountDashboardClient() {
 
     if (newPassword.length < 6 || !/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
       setSecurityMsg({
-        text: "New password must be at least 6 characters long and contain both letters and numbers.",
+        text: "New password must be at least 6 characters with both letters and numbers.",
         isError: true,
       });
       return;
@@ -211,20 +244,16 @@ export function AccountDashboardClient() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setAttemptsLeft(3);
       setIsLockedOut(false);
     } else {
       if (result.isLocked) {
         setIsLockedOut(true);
-        setAttemptsLeft(0);
-      } else if (result.remainingAttempts !== undefined) {
-        setAttemptsLeft(result.remainingAttempts);
       }
       setSecurityMsg({ text: result.message || "Failed to update password.", isError: true });
     }
   };
 
-  // Filtered orders list
+  // Filtered orders
   const filteredOrders = orders.filter((order) => {
     if (orderStatusFilter === "all") return true;
     if (orderStatusFilter === "delivered") return order.orderStatus === "delivered";
@@ -239,7 +268,6 @@ export function AccountDashboardClient() {
     return true;
   });
 
-  // Orders statistics
   const totalOrdersCount = orders.length;
   const completedOrdersCount = orders.filter((o) => o.orderStatus === "delivered").length;
   const processingOrdersCount = orders.filter(
@@ -254,7 +282,6 @@ export function AccountDashboardClient() {
     .filter((o) => o.orderStatus !== "cancelled")
     .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
 
-  // Active / Latest order for tracker
   const activeOrder = orders.find(
     (o) =>
       o.orderStatus === "processing" ||
@@ -298,7 +325,6 @@ export function AccountDashboardClient() {
     }
   };
 
-  // Helper initials
   const getUserInitials = (name?: string) => {
     if (!name) return "U";
     const parts = name.trim().split(" ");
@@ -306,85 +332,238 @@ export function AccountDashboardClient() {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
 
-  if (!isMounted || isAuthLoading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-[#faf8f5]">
-        <div className="w-10 h-10 border-3 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-xs font-semibold text-primary">Loading Account Dashboard...</p>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-[#faf8f5]">
-        <div className="w-10 h-10 border-3 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-xs font-semibold text-primary">Redirecting...</p>
-      </div>
-    );
-  }
-
-  // Sidebar Menu Items
-  const navItems: { id: DashboardTab; label: string; icon: React.ElementType; badge?: number }[] = [
-    { id: "overview", label: "Dashboard Overview", icon: LayoutDashboard },
-    { id: "orders", label: "My Orders & Tracking", icon: ShoppingBag, badge: totalOrdersCount },
-    { id: "wishlist", label: "Saved Wishlist", icon: Heart, badge: wishlist.length },
-    { id: "profile", label: "Personal Info & Address", icon: User },
-    { id: "security", label: "Password & Security", icon: ShieldCheck },
-    { id: "support", label: "Help & Customer Care", icon: Headphones },
+  // Nav Items
+  const navItems: NavItemConfig[] = [
+    { id: "overview", label: "Dashboard Overview", sublabel: "Summary & activity", icon: LayoutDashboard },
+    { id: "orders", label: "My Orders & Tracking", sublabel: "Live parcels & receipts", icon: ShoppingBag, badge: totalOrdersCount },
+    { id: "wishlist", label: "Saved Wishlist", sublabel: "Saved items to buy", icon: Heart, badge: wishlist.length },
+    { id: "profile", label: "Personal Info & Address", sublabel: "Delivery details", icon: User },
+    { id: "security", label: "Password & Security", sublabel: "Password & safety", icon: ShieldCheck },
+    { id: "support", label: "Help & Customer Care", sublabel: "WhatsApp & hotline", icon: Headphones },
   ];
 
+  const selectTab = (tab: DashboardTab) => {
+    setActiveTab(tab);
+    setIsMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Hydration safety mount guard
+  if (!isMounted) {
+    return (
+      <div className="min-h-[70vh] bg-[#faf8f5] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------
+  // 1. UNAUTHENTICATED STATE: Clean, Direct In-Page Sign In
+  // -------------------------------------------------------------
+  if (!isAuthenticated && !user) {
+    return (
+      <div className="min-h-[75vh] flex items-center justify-center px-4 py-10 bg-[#faf8f5]">
+        <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 border border-border-warm shadow-sm space-y-6">
+          <div className="text-center space-y-1.5">
+            <Link href="/" className="inline-block font-serif font-black text-2xl text-neutral-900">
+              Simple<span className="text-primary font-normal">Grove</span>
+            </Link>
+            <h1 className="text-lg font-bold text-neutral-900">
+              {authMode === "login" ? "Sign In to Your Account" : "Create a Customer Account"}
+            </h1>
+            <p className="text-xs text-neutral-500">
+              {authMode === "login"
+                ? "Track active orders, view receipts, and manage saved items."
+                : "Join SimpleGrove for fast checkouts and live parcel tracking."}
+            </p>
+          </div>
+
+          {authError && (
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{authError}</span>
+            </div>
+          )}
+
+          {authMode === "login" ? (
+            <form onSubmit={handleInlineLogin} className="space-y-4 text-xs">
+              <div className="space-y-1.5">
+                <label className="font-bold text-neutral-700">Phone Number or Email</label>
+                <input
+                  type="text"
+                  required
+                  value={authIdentifier}
+                  onChange={(e) => setAuthIdentifier(e.target.value)}
+                  placeholder="01712345678 or name@example.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="font-bold text-neutral-700">Password</label>
+                <input
+                  type="password"
+                  required
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={authSubmitting}
+                className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {authSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5 text-bamboo-tan" />}
+                <span>{authSubmitting ? "Signing in..." : "Sign In to Dashboard"}</span>
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleInlineRegister} className="space-y-3.5 text-xs">
+              <div className="space-y-1">
+                <label className="font-bold text-neutral-700">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  placeholder="Your Name"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-neutral-700">Mobile Number</label>
+                <input
+                  type="tel"
+                  required
+                  value={regPhone}
+                  onChange={(e) => setRegPhone(e.target.value)}
+                  placeholder="01XXXXXXXXX"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-neutral-700">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-neutral-700">Password</label>
+                <input
+                  type="password"
+                  required
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={authSubmitting}
+                className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {authSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-bamboo-tan" />}
+                <span>{authSubmitting ? "Creating Account..." : "Create Account"}</span>
+              </button>
+            </form>
+          )}
+
+          <div className="pt-3 border-t border-border-warm flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthError(null);
+                setAuthMode(authMode === "login" ? "register" : "login");
+              }}
+              className="text-primary font-bold hover:underline cursor-pointer"
+            >
+              {authMode === "login" ? "Don't have an account? Register" : "Already have an account? Sign In"}
+            </button>
+
+            <Link href="/shop" className="text-neutral-500 hover:text-neutral-800">
+              Return to Shop
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------
+  // 2. AUTHENTICATED STATE: Clean, Optimized Dashboard
+  // -------------------------------------------------------------
   return (
-    <div className="min-h-screen bg-[#faf8f5] flex flex-col">
-      {/* ========================================================= */}
-      {/* DEDICATED DASHBOARD TOP APP BAR (Replaces public navbar) */}
-      {/* ========================================================= */}
-      <header className="sticky top-0 z-40 bg-surface-card border-b border-border-warm shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Brand Logo & Portal Badge */}
+    <div className="min-h-screen bg-[#faf8f5] flex flex-col text-neutral-900 selection:bg-neutral-900 selection:text-white">
+      {/* Dedicated Top App Bar */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-border-warm shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          
+          {/* Left: Menu Trigger (Mobile/Tablet) + Logo */}
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5 group">
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-subtle hover:bg-neutral-200 text-neutral-800 text-xs font-bold border border-border-warm transition-all cursor-pointer"
+              title="Open Navigation Menu"
+            >
+              <Menu className="w-4 h-4 text-neutral-700" />
+              <span>Menu</span>
+            </button>
+
+            <Link href="/" className="flex items-center gap-2 group">
               <span className="font-serif font-black text-xl tracking-tight text-neutral-900 group-hover:text-primary transition-colors">
                 Simple<span className="text-primary font-normal">Grove</span>
               </span>
             </Link>
 
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold border border-primary/20">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold border border-primary/20">
               <Sparkles className="w-3 h-3 text-bamboo-tan" />
               <span>Customer Portal</span>
             </span>
           </div>
 
-          {/* Top Right Quick Actions */}
+          {/* Right: Quick Store & Sign Out */}
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-subtle hover:bg-neutral-200 text-xs font-bold text-neutral-800 transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-subtle hover:bg-neutral-200 text-xs font-bold text-neutral-800 transition-all border border-border-warm"
             >
               <Store className="w-3.5 h-3.5 text-neutral-600" />
-              <span>Back to Store</span>
+              <span className="hidden sm:inline">Back to Store</span>
+              <span className="sm:hidden">Store</span>
             </Link>
 
-            {/* Cart shortcut */}
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 rounded-xl bg-surface-subtle hover:bg-neutral-200 text-neutral-700 transition-all cursor-pointer"
+              className="relative p-2 rounded-xl bg-surface-subtle hover:bg-neutral-200 text-neutral-700 transition-all cursor-pointer border border-border-warm"
               title="View Cart"
             >
               <ShoppingCart className="w-4 h-4" />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-white text-[9px] font-black flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-white text-[9px] font-black flex items-center justify-center shadow-xs">
                   {itemCount}
                 </span>
               )}
             </button>
 
-            {/* Sign Out Shortcut */}
             <button
               type="button"
               onClick={handleLogout}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5 text-rose-500" />
               <span>Sign Out</span>
@@ -393,78 +572,36 @@ export function AccountDashboardClient() {
         </div>
       </header>
 
-      {/* Main Container */}
-      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* Top Mobile Tab Bar */}
-        <div className="lg:hidden mb-6 bg-surface-card rounded-2xl p-2 border border-border-warm shadow-xs overflow-x-auto scrollbar-none flex items-center gap-1.5">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
-                    ? "bg-primary text-white shadow-sm font-bold"
-                    : "text-neutral-600 hover:text-neutral-900 hover:bg-surface-subtle"
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? "text-bamboo-tan" : "text-neutral-500"}`} />
-                <span>{item.label}</span>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      isActive ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      {/* Mobile/Tablet Left Slide-Over Drawer */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-neutral-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
 
-        {/* Dashboard Grid: Left Sidebar + Right Content Area */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* ========================================================= */}
-          {/* LEFT SIDEBAR (Desktop Sticky Menu & Profile Card) */}
-          {/* ========================================================= */}
-          <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 space-y-5 sticky top-24">
-            {/* User Profile Mini Card */}
-            <div className="bg-gradient-to-br from-[#0c1222] via-[#0f172a] to-[#1e293b] text-white rounded-2xl p-5 border border-slate-800 shadow-md">
-              <div className="flex items-center gap-3.5">
-                <div className="w-13 h-13 rounded-2xl bg-white/10 border border-white/20 text-bamboo-tan flex items-center justify-center font-bold text-lg shadow-inner shrink-0">
+          <div className="relative mr-auto w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-250">
+            <div className="p-5 border-b border-neutral-200 flex items-center justify-between bg-[#0c1222] text-white">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 text-bamboo-tan flex items-center justify-center font-bold text-base">
                   {getUserInitials(user?.name)}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-bold text-sm text-white truncate">{user?.name || "Customer"}</h3>
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-bold shrink-0">
-                      Active
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/70 truncate">{user?.email || user?.phone || "Customer Account"}</p>
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-white truncate">{user?.name || "Customer Account"}</div>
+                  <div className="text-xs text-white/70 truncate">{user?.phone || user?.email || "Signed In"}</div>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-2 gap-2 text-center text-xs">
-                <div className="bg-white/5 rounded-xl p-2">
-                  <div className="font-extrabold text-white text-sm">{totalOrdersCount}</div>
-                  <div className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Orders</div>
-                </div>
-                <div className="bg-white/5 rounded-xl p-2">
-                  <div className="font-extrabold text-bamboo-tan text-sm">{wishlist.length}</div>
-                  <div className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">Wishlist</div>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Navigation Menu Links */}
-            <nav className="bg-surface-card rounded-2xl p-3 border border-border-warm shadow-xs space-y-1">
+            <div className="flex-1 overflow-y-auto p-4 space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -472,19 +609,113 @@ export function AccountDashboardClient() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    onClick={() => selectTab(item.id)}
+                    className={`w-full flex items-center justify-between p-3 rounded-xl text-left transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-primary text-white shadow-sm font-bold"
+                        : "hover:bg-neutral-100 text-neutral-700"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon className={`w-4 h-4 ${isActive ? "text-bamboo-tan" : "text-neutral-500"}`} />
+                      <span className="text-xs font-semibold truncate">{item.label}</span>
+                    </div>
+
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          isActive ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="p-4 border-t border-neutral-200 bg-neutral-50 space-y-2">
+              <Link
+                href="/shop"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white border border-neutral-200 text-xs font-bold text-neutral-800 shadow-xs"
+              >
+                <Store className="w-4 h-4 text-neutral-600" />
+                <span>Continue Shopping</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleLogout();
+                }}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200/70 transition-all cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 text-rose-600" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Container */}
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          
+          {/* Left Desktop Sticky Sidebar */}
+          <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 space-y-4 sticky top-24">
+            <div className="bg-gradient-to-br from-[#0c1222] via-[#0f172a] to-[#1e293b] text-white rounded-2xl p-5 border border-slate-800 shadow-md">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 text-bamboo-tan flex items-center justify-center font-bold text-base shadow-inner shrink-0">
+                  {getUserInitials(user?.name)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="font-bold text-sm text-white truncate">{user?.name || "Customer"}</h3>
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-bold">
+                      Active
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/70 truncate mt-0.5">{user?.phone || user?.email}</p>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-2 gap-2 text-center text-xs">
+                <div className="bg-white/5 rounded-xl p-2">
+                  <div className="font-extrabold text-white text-sm">{totalOrdersCount}</div>
+                  <div className="text-[10px] text-white/60 uppercase font-semibold">Orders</div>
+                </div>
+                <div className="bg-white/5 rounded-xl p-2">
+                  <div className="font-extrabold text-bamboo-tan text-sm">{wishlist.length}</div>
+                  <div className="text-[10px] text-white/60 uppercase font-semibold">Wishlist</div>
+                </div>
+              </div>
+            </div>
+
+            <nav className="bg-white rounded-2xl p-3 border border-border-warm shadow-xs space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => selectTab(item.id)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       isActive
                         ? "bg-primary text-white shadow-sm font-bold"
                         : "text-neutral-700 hover:text-neutral-900 hover:bg-surface-subtle"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 ${isActive ? "text-bamboo-tan" : "text-neutral-500"}`} />
-                      <span>{item.label}</span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-bamboo-tan" : "text-neutral-500"}`} />
+                      <span className="truncate">{item.label}</span>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {item.badge !== undefined && item.badge > 0 && (
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -500,10 +731,10 @@ export function AccountDashboardClient() {
                 );
               })}
 
-              <div className="pt-3 mt-3 border-t border-border-warm space-y-1">
+              <div className="pt-2.5 mt-2.5 border-t border-border-warm space-y-1">
                 <Link
                   href="/shop"
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-surface-subtle transition-all"
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-surface-subtle transition-all"
                 >
                   <Store className="w-4 h-4 text-neutral-500" />
                   <span>Continue Shopping</span>
@@ -512,139 +743,102 @@ export function AccountDashboardClient() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 text-rose-500" />
                   <span>Sign Out</span>
                 </button>
               </div>
             </nav>
-
-            {/* Need Help Card */}
-            <div className="bg-primary/5 rounded-2xl p-4 border border-primary/15 flex items-start gap-3">
-              <Headphones className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <div className="text-xs">
-                <h4 className="font-bold text-neutral-900">Need Immediate Help?</h4>
-                <p className="text-neutral-600 mt-0.5 text-[11px]">Chat with our support desk anytime for order tracking or returns.</p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("support")}
-                  className="mt-2 text-primary font-bold text-[11px] inline-flex items-center gap-1 hover:underline cursor-pointer"
-                >
-                  Contact Support <ArrowRight className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
           </aside>
 
-          {/* ========================================================= */}
-          {/* RIGHT MAIN CONTENT AREA */}
-          {/* ========================================================= */}
+          {/* Right Content Area */}
           <main className="lg:col-span-8 xl:col-span-9 space-y-6">
 
-            {/* ------------------------------------------------------------- */}
             {/* TAB 1: OVERVIEW */}
-            {/* ------------------------------------------------------------- */}
             {activeTab === "overview" && (
               <div className="space-y-6">
-                {/* Welcome Header */}
-                <div className="bg-surface-card rounded-2xl p-6 border border-border-warm shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-white rounded-2xl p-5 sm:p-6 border border-border-warm shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-neutral-900">
-                      Welcome back, {user?.name ? user.name.split(" ")[0] : "there"}!
+                    <h2 className="text-xl font-bold text-neutral-900">
+                      Welcome, {user?.name ? user.name.split(" ")[0] : "there"}!
                     </h2>
-                    <p className="text-xs text-neutral-500 mt-1">
-                      Here is what is happening with your orders, saved items, and account activity today.
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      Monitor your parcels in real-time, view verified receipts, or manage profile details.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("orders")}
-                      className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
-                    >
-                      <ShoppingBag className="w-4 h-4 text-bamboo-tan" />
-                      <span>View Orders</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => selectTab("orders")}
+                    className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-all flex items-center gap-1.5 shadow-sm cursor-pointer self-start sm:self-auto"
+                  >
+                    <ShoppingBag className="w-4 h-4 text-bamboo-tan" />
+                    <span>View Orders</span>
+                  </button>
                 </div>
 
                 {/* Key Metrics 4-Card Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div
                     onClick={() => {
                       setOrderStatusFilter("all");
-                      setActiveTab("orders");
+                      selectTab("orders");
                     }}
-                    className="bg-surface-card p-4 rounded-2xl border border-border-warm shadow-xs hover:border-primary/40 transition-all cursor-pointer group"
+                    className="bg-white p-4 rounded-2xl border border-border-warm shadow-xs hover:border-primary/40 transition-all cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Total Orders</span>
-                      <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
-                        <ShoppingBag className="w-4 h-4" />
-                      </div>
+                      <span className="text-[11px] font-bold text-neutral-500 uppercase">Total Orders</span>
+                      <ShoppingBag className="w-4 h-4 text-primary" />
                     </div>
-                    <div className="mt-3 text-2xl font-black text-neutral-900">{totalOrdersCount}</div>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">Lifetime purchases</p>
+                    <div className="mt-2 text-2xl font-black text-neutral-900">{totalOrdersCount}</div>
                   </div>
 
                   <div
                     onClick={() => {
                       setOrderStatusFilter("processing");
-                      setActiveTab("orders");
+                      selectTab("orders");
                     }}
-                    className="bg-surface-card p-4 rounded-2xl border border-border-warm shadow-xs hover:border-amber-400/50 transition-all cursor-pointer group"
+                    className="bg-white p-4 rounded-2xl border border-border-warm shadow-xs hover:border-amber-400 transition-all cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">In Progress</span>
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                        <Truck className="w-4 h-4" />
-                      </div>
+                      <span className="text-[11px] font-bold text-neutral-500 uppercase">In Progress</span>
+                      <Truck className="w-4 h-4 text-amber-600" />
                     </div>
-                    <div className="mt-3 text-2xl font-black text-amber-600">{processingOrdersCount}</div>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">Being prepared & shipped</p>
+                    <div className="mt-2 text-2xl font-black text-amber-600">{processingOrdersCount}</div>
                   </div>
 
                   <div
                     onClick={() => {
                       setOrderStatusFilter("delivered");
-                      setActiveTab("orders");
+                      selectTab("orders");
                     }}
-                    className="bg-surface-card p-4 rounded-2xl border border-border-warm shadow-xs hover:border-emerald-400/50 transition-all cursor-pointer group"
+                    className="bg-white p-4 rounded-2xl border border-border-warm shadow-xs hover:border-emerald-400 transition-all cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Delivered</span>
-                      <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                        <CheckCircle2 className="w-4 h-4" />
-                      </div>
+                      <span className="text-[11px] font-bold text-neutral-500 uppercase">Delivered</span>
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     </div>
-                    <div className="mt-3 text-2xl font-black text-emerald-600">{completedOrdersCount}</div>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">Successfully received</p>
+                    <div className="mt-2 text-2xl font-black text-emerald-600">{completedOrdersCount}</div>
                   </div>
 
-                  <div className="bg-surface-card p-4 rounded-2xl border border-border-warm shadow-xs">
+                  <div className="bg-white p-4 rounded-2xl border border-border-warm shadow-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Total Spent</span>
-                      <div className="w-8 h-8 rounded-xl bg-bamboo-tan/20 text-neutral-900 flex items-center justify-center">
-                        <Receipt className="w-4 h-4 text-primary" />
-                      </div>
+                      <span className="text-[11px] font-bold text-neutral-500 uppercase">Total Spent</span>
+                      <Receipt className="w-4 h-4 text-primary" />
                     </div>
-                    <div className="mt-3 text-xl font-black text-neutral-900 truncate">{formatPrice(totalSpent)}</div>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">Net fulfilled orders</p>
+                    <div className="mt-2 text-lg font-black text-neutral-900 truncate">{formatPrice(totalSpent)}</div>
                   </div>
                 </div>
 
-                {/* Active Shipment Tracker Card */}
+                {/* Active Shipment Tracker */}
                 {activeOrder ? (
-                  <div className="bg-surface-card rounded-2xl p-6 border border-border-warm shadow-xs space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                          <Truck className="w-5 h-5" />
-                        </div>
+                  <div className="bg-white rounded-2xl p-5 sm:p-6 border border-border-warm shadow-xs space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100">
+                      <div className="flex items-center gap-3">
+                        <Truck className="w-5 h-5 text-primary" />
                         <div>
                           <h3 className="font-bold text-sm text-neutral-900">
-                            {activeOrder.orderStatus === "delivered" ? "Latest Delivered Order" : "Active Shipment Tracking"}
+                            {activeOrder.orderStatus === "delivered" ? "Latest Delivered Order" : "Active Shipment Tracker"}
                           </h3>
                           <p className="text-xs text-neutral-500">Order #{activeOrder.orderNumber}</p>
                         </div>
@@ -654,19 +848,18 @@ export function AccountDashboardClient() {
                         type="button"
                         onClick={() => {
                           setExpandedOrderId(activeOrder.id);
-                          setActiveTab("orders");
+                          selectTab("orders");
                         }}
                         className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
                       >
-                        Full Details <ChevronRight className="w-3.5 h-3.5" />
+                        Details <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    {/* Step Progress Bar */}
-                    <div className="pt-2 pb-1">
+                    <div className="py-1">
                       <div className="grid grid-cols-4 gap-2 text-center text-xs">
                         {[
-                          { key: "pending", label: "Order Placed" },
+                          { key: "pending", label: "Placed" },
                           { key: "confirmed", label: "Confirmed" },
                           { key: "shipped", label: "Shipped" },
                           { key: "delivered", label: "Delivered" },
@@ -677,13 +870,11 @@ export function AccountDashboardClient() {
                           const isCurrent = currentIdx === idx;
 
                           return (
-                            <div key={step.key} className="space-y-2">
-                              <div className="relative flex items-center justify-center">
+                            <div key={step.key} className="space-y-1.5">
+                              <div className="flex items-center justify-center">
                                 <div
-                                  className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs z-10 transition-all ${
-                                    isDone
-                                      ? "bg-primary text-white shadow-xs"
-                                      : "bg-surface-subtle text-neutral-400 border border-border-warm"
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs ${
+                                    isDone ? "bg-primary text-white" : "bg-neutral-100 text-neutral-400"
                                   }`}
                                 >
                                   {isDone ? <Check className="w-3.5 h-3.5" /> : idx + 1}
@@ -701,66 +892,39 @@ export function AccountDashboardClient() {
                         })}
                       </div>
                     </div>
-
-                    <div className="bg-surface-subtle rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-neutral-500 shrink-0" />
-                        <span className="text-neutral-600 truncate max-w-sm">
-                          {activeOrder.customer?.fullAddress || "Delivery address verified"}
-                        </span>
-                      </div>
-                      <div className="font-bold text-neutral-900">{formatPrice(activeOrder.totalAmount)}</div>
-                    </div>
                   </div>
-                ) : (
-                  <div className="bg-surface-card rounded-2xl p-8 border border-border-warm text-center space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
-                      <ShoppingBag className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-bold text-base text-neutral-900">No Orders Placed Yet</h3>
-                    <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-                      Explore our collection of authentic products and place your first order.
-                    </p>
-                    <Link
-                      href="/shop"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-sm transition-all"
-                    >
-                      <Store className="w-4 h-4" />
-                      <span>Start Shopping</span>
-                    </Link>
-                  </div>
-                )}
+                ) : null}
 
                 {/* Quick Navigation Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div
-                    onClick={() => setActiveTab("wishlist")}
-                    className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center justify-between"
+                    onClick={() => selectTab("wishlist")}
+                    className="bg-white rounded-2xl p-4 border border-border-warm shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center justify-between"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
                         <Heart className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-sm text-neutral-900">Saved Wishlist</h4>
-                        <p className="text-xs text-neutral-500">{wishlist.length} products saved for later</p>
+                        <h4 className="font-bold text-xs text-neutral-900">Saved Wishlist</h4>
+                        <p className="text-[11px] text-neutral-500">{wishlist.length} saved products</p>
                       </div>
                     </div>
                     <ChevronRight className="w-4 h-4 text-neutral-400" />
                   </div>
 
                   <div
-                    onClick={() => setActiveTab("profile")}
-                    className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center justify-between"
+                    onClick={() => selectTab("profile")}
+                    className="bg-white rounded-2xl p-4 border border-border-warm shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center justify-between"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
                         <User className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-sm text-neutral-900">Default Shipping Address</h4>
-                        <p className="text-xs text-neutral-500 truncate max-w-[180px]">
-                          {user?.defaultAddress ? "Saved & verified" : "Set your delivery address"}
+                        <h4 className="font-bold text-xs text-neutral-900">Default Shipping Address</h4>
+                        <p className="text-[11px] text-neutral-500 truncate max-w-[170px]">
+                          {user?.defaultAddress ? "Saved & active" : "Add address"}
                         </p>
                       </div>
                     </div>
@@ -770,28 +934,20 @@ export function AccountDashboardClient() {
               </div>
             )}
 
-            {/* ------------------------------------------------------------- */}
-            {/* TAB 2: ORDERS & TRACKING */}
-            {/* ------------------------------------------------------------- */}
+            {/* TAB 2: ORDERS */}
             {activeTab === "orders" && (
-              <div className="space-y-6">
-                {/* Orders Header + Status Filters */}
-                <div className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h2 className="text-lg font-black text-neutral-900">My Orders & Shipment Tracking</h2>
-                      <p className="text-xs text-neutral-500">Track current parcels, view invoices, or re-order past items.</p>
-                    </div>
-
-                    <span className="text-xs font-bold text-neutral-500 bg-surface-subtle px-3 py-1 rounded-full border border-border-warm self-start sm:self-auto">
-                      Total: {filteredOrders.length} {filteredOrders.length === 1 ? "Order" : "Orders"}
+              <div className="space-y-4">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-border-warm shadow-xs space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-neutral-900">My Orders & Tracking</h2>
+                    <span className="text-xs font-semibold text-neutral-500">
+                      Total: {filteredOrders.length}
                     </span>
                   </div>
 
-                  {/* Filter Pill Buttons */}
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-warm">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-neutral-100">
                     {[
-                      { key: "all", label: `All Orders (${totalOrdersCount})` },
+                      { key: "all", label: `All (${totalOrdersCount})` },
                       { key: "processing", label: `In Progress (${processingOrdersCount})` },
                       { key: "delivered", label: `Delivered (${completedOrdersCount})` },
                       { key: "cancelled", label: `Cancelled (${cancelledOrdersCount})` },
@@ -802,8 +958,8 @@ export function AccountDashboardClient() {
                         onClick={() => setOrderStatusFilter(filter.key)}
                         className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                           orderStatusFilter === filter.key
-                            ? "bg-primary text-white shadow-xs font-bold"
-                            : "bg-surface-subtle text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60"
+                            ? "bg-primary text-white shadow-2xs font-bold"
+                            : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
                         }`}
                       >
                         {filter.label}
@@ -812,27 +968,22 @@ export function AccountDashboardClient() {
                   </div>
                 </div>
 
-                {/* Orders List */}
                 {loadingOrders ? (
-                  <div className="bg-surface-card rounded-2xl p-10 text-center border border-border-warm">
-                    <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                    <p className="text-xs font-semibold text-neutral-600">Loading your orders...</p>
+                  <div className="bg-white rounded-2xl p-10 text-center border border-border-warm">
+                    <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                    <p className="text-xs text-neutral-600 font-semibold">Loading orders...</p>
                   </div>
                 ) : filteredOrders.length === 0 ? (
-                  <div className="bg-surface-card rounded-2xl p-12 text-center border border-border-warm space-y-3">
+                  <div className="bg-white rounded-2xl p-10 text-center border border-border-warm space-y-3">
                     <Package className="w-10 h-10 text-neutral-400 mx-auto" />
                     <h3 className="font-bold text-neutral-900 text-sm">No Orders Found</h3>
-                    <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-                      {orderStatusFilter === "all"
-                        ? "You have not placed any orders yet."
-                        : `You have no ${orderStatusFilter} orders.`}
-                    </p>
+                    <p className="text-xs text-neutral-500">You currently have no orders in this status.</p>
                     <Link
                       href="/shop"
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-sm transition-all"
                     >
-                      <Store className="w-4 h-4" />
-                      <span>Browse Products</span>
+                      <Store className="w-3.5 h-3.5" />
+                      <span>Explore Catalog</span>
                     </Link>
                   </div>
                 ) : (
@@ -840,39 +991,9 @@ export function AccountDashboardClient() {
                     {filteredOrders.map((order) => {
                       const isExpanded = expandedOrderId === order.id;
 
-                      const getStatusBadge = (status: string) => {
-                        switch (status) {
-                          case "delivered":
-                            return (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                Delivered
-                              </span>
-                            );
-                          case "cancelled":
-                            return (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
-                                <XCircle className="w-3.5 h-3.5" />
-                                Cancelled
-                              </span>
-                            );
-                          default:
-                            return (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
-                                <Clock className="w-3.5 h-3.5" />
-                                Processing
-                              </span>
-                            );
-                        }
-                      };
-
                       return (
-                        <div
-                          key={order.id}
-                          className="bg-surface-card rounded-2xl border border-border-warm shadow-xs overflow-hidden transition-all"
-                        >
-                          {/* Order Header Summary Row */}
-                          <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-subtle/50 border-b border-border-warm">
+                        <div key={order.id} className="bg-white rounded-2xl border border-border-warm shadow-xs overflow-hidden">
+                          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-50/60 border-b border-border-warm">
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-extrabold text-sm text-neutral-900">
@@ -881,8 +1002,8 @@ export function AccountDashboardClient() {
                                 <button
                                   type="button"
                                   onClick={() => handleCopyOrderId(order.orderNumber)}
-                                  className="text-neutral-400 hover:text-primary transition-colors p-1"
-                                  title="Copy Order Number"
+                                  className="text-neutral-400 hover:text-primary transition-colors p-0.5"
+                                  title="Copy Order ID"
                                 >
                                   {copiedOrderId === order.orderNumber ? (
                                     <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -890,37 +1011,38 @@ export function AccountDashboardClient() {
                                     <Copy className="w-3.5 h-3.5" />
                                   )}
                                 </button>
-                                {getStatusBadge(order.orderStatus)}
+                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                                  {order.orderStatus.toUpperCase()}
+                                </span>
                               </div>
-                              <p className="text-xs text-neutral-500">
-                                Placed on {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                              <p className="text-[11px] text-neutral-500">
+                                {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                               </p>
                             </div>
 
                             <div className="flex items-center gap-3">
                               <div className="text-right">
-                                <div className="text-xs text-neutral-400 font-semibold">Total Amount</div>
-                                <div className="font-extrabold text-base text-neutral-900">{formatPrice(order.totalAmount)}</div>
+                                <div className="text-[10px] text-neutral-400 font-semibold uppercase">Total</div>
+                                <div className="font-black text-sm text-neutral-900">{formatPrice(order.totalAmount)}</div>
                               </div>
 
                               <button
                                 type="button"
                                 onClick={() => toggleOrderDetails(order.id)}
-                                className="px-3 py-1.5 rounded-xl border border-border-warm bg-surface-card hover:bg-surface-subtle text-xs font-bold text-neutral-700 transition-all flex items-center gap-1 cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl border border-border-warm bg-white hover:bg-neutral-100 text-xs font-bold text-neutral-700 flex items-center gap-1 cursor-pointer"
                               >
-                                <span>{isExpanded ? "Hide Details" : "View Details"}</span>
+                                <span>{isExpanded ? "Hide" : "Details"}</span>
                                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                               </button>
                             </div>
                           </div>
 
-                          {/* Items Preview List */}
-                          <div className="p-5 space-y-4">
-                            <div className="divide-y divide-border-warm">
+                          <div className="p-4 space-y-3">
+                            <div className="divide-y divide-neutral-100">
                               {order.items.map((item, idx) => (
-                                <div key={idx} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                                <div key={idx} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-12 h-12 rounded-xl bg-surface-subtle border border-border-warm overflow-hidden shrink-0 relative">
+                                    <div className="w-11 h-11 rounded-xl bg-neutral-100 border border-border-warm overflow-hidden shrink-0 relative">
                                       {item.productImage ? (
                                         <Image
                                           src={item.productImage}
@@ -930,7 +1052,7 @@ export function AccountDashboardClient() {
                                         />
                                       ) : (
                                         <div className="w-full h-full flex items-center justify-center text-neutral-400">
-                                          <Package className="w-5 h-5" />
+                                          <Package className="w-4 h-4" />
                                         </div>
                                       )}
                                     </div>
@@ -942,68 +1064,42 @@ export function AccountDashboardClient() {
                                     </div>
                                   </div>
 
-                                  <div className="text-right font-extrabold text-xs text-neutral-900 shrink-0">
+                                  <div className="text-right font-black text-xs text-neutral-900 shrink-0">
                                     {formatPrice(item.price * item.quantity)}
                                   </div>
                                 </div>
                               ))}
                             </div>
 
-                            {/* Actions Bar */}
-                            <div className="pt-3 border-t border-border-warm flex flex-wrap items-center justify-between gap-3">
-                              <div className="text-xs text-neutral-500 flex items-center gap-1.5">
-                                <Truck className="w-4 h-4 text-neutral-400" />
-                                <span>Delivery: {order.customer?.deliveryArea === "inside_dhaka" ? "Inside Dhaka" : "Outside Dhaka"}</span>
-                              </div>
+                            <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
+                              <span className="text-[11px] text-neutral-500">
+                                Delivery: {order.customer?.deliveryArea === "inside_dhaka" ? "Inside Dhaka" : "Outside Dhaka"}
+                              </span>
 
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handleReorder(order)}
-                                  className="px-3.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                                >
-                                  <RotateCcw className="w-3.5 h-3.5" />
-                                  <span>Reorder Items</span>
-                                </button>
-                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleReorder(order)}
+                                className="px-3 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Reorder</span>
+                              </button>
                             </div>
                           </div>
 
-                          {/* Expanded Full Details / Invoice Section */}
                           {isExpanded && (
-                            <div className="p-5 bg-surface-subtle/80 border-t border-border-warm space-y-4 text-xs">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                  <h5 className="font-bold text-neutral-900 text-xs uppercase tracking-wider">
-                                    Shipping Details
-                                  </h5>
-                                  <p className="text-neutral-700 font-semibold">{order.customer?.fullName}</p>
-                                  <p className="text-neutral-600">{order.customer?.phone}</p>
+                            <div className="p-4 bg-neutral-50/80 border-t border-neutral-200 text-xs space-y-2">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <h5 className="font-bold text-neutral-800 text-[11px] uppercase">Shipping Address</h5>
+                                  <p className="text-neutral-700">{order.customer?.fullName} ({order.customer?.phone})</p>
                                   <p className="text-neutral-600">{order.customer?.fullAddress}</p>
-                                  {order.customer?.city && (
-                                    <p className="text-neutral-600">{order.customer.city}</p>
-                                  )}
                                 </div>
-
-                                <div className="space-y-1 sm:text-right">
-                                  <h5 className="font-bold text-neutral-900 text-xs uppercase tracking-wider">
-                                    Payment Breakdown
-                                  </h5>
-                                  <div className="flex justify-between sm:justify-end gap-4 text-neutral-600">
-                                    <span>Subtotal:</span>
-                                    <span>{formatPrice(order.subtotal || order.totalAmount - (order.deliveryFee || 0))}</span>
-                                  </div>
-                                  <div className="flex justify-between sm:justify-end gap-4 text-neutral-600">
-                                    <span>Delivery Fee:</span>
-                                    <span>{formatPrice(order.deliveryFee || 0)}</span>
-                                  </div>
-                                  <div className="flex justify-between sm:justify-end gap-4 font-black text-neutral-900 text-sm pt-1 border-t border-border-warm">
-                                    <span>Total Amount:</span>
-                                    <span>{formatPrice(order.totalAmount)}</span>
-                                  </div>
-                                  <p className="text-[10px] text-neutral-500 uppercase tracking-wider font-semibold mt-1">
-                                    Payment Method: {order.paymentMethod === "cash_on_delivery" ? "Cash on Delivery" : order.paymentMethod.toUpperCase()}
-                                  </p>
+                                <div className="sm:text-right">
+                                  <h5 className="font-bold text-neutral-800 text-[11px] uppercase">Payment</h5>
+                                  <p className="text-neutral-600">Subtotal: {formatPrice(order.subtotal || order.totalAmount - (order.deliveryFee || 0))}</p>
+                                  <p className="text-neutral-600">Delivery Fee: {formatPrice(order.deliveryFee || 0)}</p>
+                                  <p className="font-black text-neutral-900">Total: {formatPrice(order.totalAmount)}</p>
                                 </div>
                               </div>
                             </div>
@@ -1016,114 +1112,74 @@ export function AccountDashboardClient() {
               </div>
             )}
 
-            {/* ------------------------------------------------------------- */}
-            {/* TAB 3: SAVED WISHLIST */}
-            {/* ------------------------------------------------------------- */}
+            {/* TAB 3: WISHLIST */}
             {activeTab === "wishlist" && (
-              <div className="space-y-6">
-                <div className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-black text-neutral-900">Saved Wishlist</h2>
-                    <p className="text-xs text-neutral-500">Products you have marked to purchase or track.</p>
-                  </div>
-                  <span className="text-xs font-bold text-neutral-500 bg-surface-subtle px-3 py-1 rounded-full border border-border-warm self-start sm:self-auto">
-                    {wishlistProducts.length} Saved {wishlistProducts.length === 1 ? "Item" : "Items"}
-                  </span>
+              <div className="space-y-4">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-border-warm shadow-xs flex items-center justify-between">
+                  <h2 className="text-base font-bold text-neutral-900">Saved Wishlist</h2>
+                  <span className="text-xs text-neutral-500 font-semibold">{wishlistProducts.length} Items</span>
                 </div>
 
                 {wishlistProducts.length === 0 ? (
-                  <div className="bg-surface-card rounded-2xl p-12 text-center border border-border-warm space-y-3">
+                  <div className="bg-white rounded-2xl p-10 text-center border border-border-warm space-y-3">
                     <Heart className="w-10 h-10 text-neutral-400 mx-auto" />
                     <h3 className="font-bold text-neutral-900 text-sm">Your Wishlist is Empty</h3>
-                    <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-                      Save your favorite items here while exploring the store so you can easily purchase them later.
-                    </p>
+                    <p className="text-xs text-neutral-500">Save products while browsing to easily buy them later.</p>
                     <Link
                       href="/shop"
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-sm transition-all"
                     >
-                      <Store className="w-4 h-4" />
-                      <span>Explore Catalog</span>
+                      <Store className="w-3.5 h-3.5" />
+                      <span>Browse Store</span>
                     </Link>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                     {wishlistProducts.map((product) => {
                       const displayPrice = product.salePrice ?? product.regularPrice ?? 0;
-                      const hasDiscount = product.regularPrice && product.salePrice && product.regularPrice > product.salePrice;
                       const primaryImage = product.images?.[0]?.url || "";
 
                       return (
-                        <div
-                          key={product.id}
-                          className="bg-surface-card rounded-2xl border border-border-warm overflow-hidden shadow-xs hover:border-primary/40 transition-all flex flex-col"
-                        >
-                          <div className="relative aspect-square w-full bg-surface-subtle">
+                        <div key={product.id} className="bg-white rounded-2xl border border-border-warm overflow-hidden shadow-xs flex flex-col">
+                          <div className="relative aspect-square w-full bg-neutral-100">
                             {primaryImage ? (
-                              <Image
-                                src={primaryImage}
-                                alt={product.name}
-                                fill
-                                className="object-cover"
-                              />
+                              <Image src={primaryImage} alt={product.name} fill className="object-cover" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center text-neutral-400">
-                                <Package className="w-8 h-8" />
+                                <Package className="w-6 h-6" />
                               </div>
                             )}
                             <button
                               type="button"
                               onClick={() => toggleWishlist(product.id)}
-                              className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 shadow-sm text-rose-500 hover:bg-rose-50 flex items-center justify-center transition-all cursor-pointer"
-                              title="Remove from Wishlist"
+                              className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm text-rose-500 flex items-center justify-center cursor-pointer"
                             >
                               <Heart className="w-4 h-4 fill-current" />
                             </button>
                           </div>
 
-                          <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                          <div className="p-3.5 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                              <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
-                                {product.categoryName || product.categorySlug || "Product"}
-                              </span>
-                              <h4 className="font-bold text-xs text-neutral-900 line-clamp-1 mt-0.5">
-                                {product.name}
-                              </h4>
-                              <div className="mt-1 flex items-baseline gap-2">
-                                <span className="font-black text-sm text-neutral-900">{formatPrice(displayPrice)}</span>
-                                {hasDiscount && product.regularPrice && (
-                                  <span className="text-xs text-neutral-400 line-through">
-                                    {formatPrice(product.regularPrice)}
-                                  </span>
-                                )}
-                              </div>
+                              <h4 className="font-bold text-xs text-neutral-900 line-clamp-1">{product.name}</h4>
+                              <div className="font-black text-sm text-neutral-900 mt-1">{formatPrice(displayPrice)}</div>
                             </div>
 
-                            <div className="flex items-center gap-2 pt-2 border-t border-border-warm">
+                            <div className="flex items-center gap-2 pt-2 border-t border-neutral-100">
                               <button
                                 type="button"
                                 onClick={() => handleAddToCart(product)}
-                                className="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                                className="flex-1 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover flex items-center justify-center gap-1.5 cursor-pointer"
                               >
-                                {addedProductId === product.id ? (
-                                  <>
-                                    <Check className="w-3.5 h-3.5" />
-                                    <span>Added!</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <ShoppingCart className="w-3.5 h-3.5" />
-                                    <span>Add to Cart</span>
-                                  </>
-                                )}
+                                {addedProductId === product.id ? <Check className="w-3.5 h-3.5" /> : <ShoppingCart className="w-3.5 h-3.5" />}
+                                <span>{addedProductId === product.id ? "Added!" : "Add"}</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => handleBuyNow(product)}
-                                className="px-3 py-2 rounded-xl bg-surface-subtle hover:bg-neutral-200 text-neutral-900 text-xs font-bold transition-all cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold cursor-pointer"
                               >
-                                Buy Now
+                                Buy
                               </button>
                             </div>
                           </div>
@@ -1135,300 +1191,210 @@ export function AccountDashboardClient() {
               </div>
             )}
 
-            {/* ------------------------------------------------------------- */}
-            {/* TAB 4: PERSONAL INFO & ADDRESS */}
-            {/* ------------------------------------------------------------- */}
+            {/* TAB 4: PROFILE */}
             {activeTab === "profile" && (
-              <div className="space-y-6">
-                <div className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs">
-                  <h2 className="text-lg font-black text-neutral-900">Personal Information & Default Address</h2>
-                  <p className="text-xs text-neutral-500">
-                    Update your contact details and default delivery address for faster checkouts.
-                  </p>
+              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-border-warm shadow-xs space-y-4">
+                <div>
+                  <h2 className="text-base font-bold text-neutral-900">Personal Info & Default Delivery Address</h2>
+                  <p className="text-xs text-neutral-500">Update your details to automatically pre-fill future checkouts.</p>
                 </div>
 
                 {profileMsg && (
-                  <div
-                    className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-2.5 ${
-                      profileMsg.isError
-                        ? "bg-rose-50 border-rose-200 text-rose-700"
-                        : "bg-emerald-50 border-emerald-200 text-emerald-700"
-                    }`}
-                  >
+                  <div className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${profileMsg.isError ? "bg-rose-50 border-rose-200 text-rose-700" : "bg-emerald-50 border-emerald-200 text-emerald-700"}`}>
                     {profileMsg.isError ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
                     <span>{profileMsg.text}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleSaveProfile} className="bg-surface-card rounded-2xl p-6 border border-border-warm shadow-xs space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-neutral-700">Full Name</label>
+                <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="space-y-1">
+                      <label className="font-bold text-neutral-700">Full Name</label>
                       <input
                         type="text"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        placeholder="Your full name"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                       />
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-neutral-700">Phone Number</label>
+                    <div className="space-y-1">
+                      <label className="font-bold text-neutral-700">Phone Number</label>
                       <input
                         type="tel"
                         value={editPhone}
                         onChange={(e) => setEditPhone(e.target.value)}
-                        placeholder="01XXXXXXXXX"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                       />
                     </div>
 
-                    <div className="space-y-1.5 sm:col-span-2">
-                      <label className="text-xs font-bold text-neutral-700">Email Address</label>
+                    <div className="space-y-1 sm:col-span-2">
+                      <label className="font-bold text-neutral-700">Email Address</label>
                       <input
                         type="email"
                         value={editEmail}
                         onChange={(e) => setEditEmail(e.target.value)}
-                        placeholder="name@example.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                       />
                     </div>
 
-                    <div className="space-y-1.5 sm:col-span-2">
-                      <label className="text-xs font-bold text-neutral-700">Default Delivery Address</label>
+                    <div className="space-y-1 sm:col-span-2">
+                      <label className="font-bold text-neutral-700">Default Delivery Address</label>
                       <textarea
                         rows={3}
                         value={editAddress}
                         onChange={(e) => setEditAddress(e.target.value)}
-                        placeholder="House / Street / Area / City (e.g. House 12, Road 4, Dhanmondi, Dhaka)"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
+                        placeholder="House, Street, Area, City"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
                       />
-                      <p className="text-[11px] text-neutral-400">
-                        This address will automatically pre-fill your checkout form.
-                      </p>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-border-warm flex justify-end">
+                  <div className="flex justify-end pt-2 border-t border-neutral-100">
                     <button
                       type="submit"
                       disabled={isSavingProfile}
-                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50"
                     >
-                      {isSavingProfile ? (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>Saving Changes...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Save Changes</span>
-                        </>
-                      )}
+                      {isSavingProfile ? "Saving..." : "Save Changes"}
                     </button>
                   </div>
                 </form>
               </div>
             )}
 
-            {/* ------------------------------------------------------------- */}
-            {/* TAB 5: PASSWORD & SECURITY */}
-            {/* ------------------------------------------------------------- */}
+            {/* TAB 5: SECURITY */}
             {activeTab === "security" && (
-              <div className="space-y-6">
-                <div className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs">
-                  <h2 className="text-lg font-black text-neutral-900">Password & Security Settings</h2>
-                  <p className="text-xs text-neutral-500">
-                    Change your password to keep your account safe and protected.
-                  </p>
+              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-border-warm shadow-xs space-y-4">
+                <div>
+                  <h2 className="text-base font-bold text-neutral-900">Change Account Password</h2>
+                  <p className="text-xs text-neutral-500">Update your credentials to keep your account safe.</p>
                 </div>
 
                 {securityMsg && (
-                  <div
-                    className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-2.5 ${
-                      securityMsg.isError
-                        ? "bg-rose-50 border-rose-200 text-rose-700"
-                        : "bg-emerald-50 border-emerald-200 text-emerald-700"
-                    }`}
-                  >
+                  <div className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${securityMsg.isError ? "bg-rose-50 border-rose-200 text-rose-700" : "bg-emerald-50 border-emerald-200 text-emerald-700"}`}>
                     {securityMsg.isError ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
                     <span>{securityMsg.text}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleSavePassword} className="bg-surface-card rounded-2xl p-6 border border-border-warm shadow-xs space-y-5">
-                  <div className="space-y-4 max-w-lg">
-                    {/* Current Password */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-neutral-700">Current Password</label>
-                      <div className="relative">
-                        <input
-                          type={showCurrentPassword ? "text" : "password"}
-                          value={currentPassword}
-                          onChange={(e) => setCurrentPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
-                        >
-                          {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
+                <form onSubmit={handleSavePassword} className="space-y-3.5 max-w-md text-xs">
+                  <div className="space-y-1">
+                    <label className="font-bold text-neutral-700">Current Password</label>
+                    <div className="relative">
+                      <input
+                        type={showCurrentPassword ? "text" : "password"}
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                      >
+                        {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-bold text-neutral-700">New Password</label>
+                    <div className="relative">
+                      <input
+                        type={showNewPassword ? "text" : "password"}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="At least 6 characters (letters & digits)"
+                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                      >
+                        {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
                     </div>
 
-                    {/* New Password */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-neutral-700">New Password</label>
-                      <div className="relative">
-                        <input
-                          type={showNewPassword ? "text" : "password"}
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="At least 6 characters (letters + numbers)"
-                          className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowNewPassword(!showNewPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
-                        >
-                          {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-
-                      {/* Password Strength Meter */}
-                      {newPassword.length > 0 && (
-                        <div className="space-y-1 pt-1">
-                          <div className="w-full h-1.5 bg-neutral-200 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full transition-all duration-300 ${getPasswordStrength(newPassword).color} ${
-                                getPasswordStrength(newPassword).width
-                              }`}
-                            />
-                          </div>
-                          <p className={`text-[10px] font-bold ${getPasswordStrength(newPassword).text}`}>
-                            Strength: {getPasswordStrength(newPassword).label}
-                          </p>
+                    {newPassword.length > 0 && (
+                      <div className="space-y-1 pt-1">
+                        <div className="w-full h-1.5 bg-neutral-200 rounded-full overflow-hidden">
+                          <div className={`h-full transition-all duration-300 ${getPasswordStrength(newPassword).color} ${getPasswordStrength(newPassword).width}`} />
                         </div>
-                      )}
-                    </div>
-
-                    {/* Confirm New Password */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-neutral-700">Confirm New Password</label>
-                      <div className="relative">
-                        <input
-                          type={showConfirmPassword ? "text" : "password"}
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="Re-type new password"
-                          className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
-                        >
-                          {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
+                        <p className={`text-[10px] font-bold ${getPasswordStrength(newPassword).text}`}>
+                          Strength: {getPasswordStrength(newPassword).label}
+                        </p>
                       </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-bold text-neutral-700">Confirm New Password</label>
+                    <div className="relative">
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                      >
+                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-border-warm flex justify-start">
-                    <button
-                      type="submit"
-                      disabled={isSavingProfile || isLockedOut}
-                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-bamboo-tan" />
-                      <span>Update Password</span>
-                    </button>
-                  </div>
+                  <button
+                    type="submit"
+                    disabled={isSavingProfile || isLockedOut}
+                    className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  >
+                    {isSavingProfile ? "Updating..." : "Update Password"}
+                  </button>
                 </form>
               </div>
             )}
 
-            {/* ------------------------------------------------------------- */}
-            {/* TAB 6: HELP & SUPPORT */}
-            {/* ------------------------------------------------------------- */}
+            {/* TAB 6: SUPPORT */}
             {activeTab === "support" && (
-              <div className="space-y-6">
-                <div className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs">
-                  <h2 className="text-lg font-black text-neutral-900">Customer Support & Assistance</h2>
-                  <p className="text-xs text-neutral-500">
-                    Have questions about an order or delivery? Our support team is ready to help.
-                  </p>
+              <div className="space-y-4">
+                <div className="bg-white rounded-2xl p-5 border border-border-warm shadow-xs">
+                  <h2 className="text-base font-bold text-neutral-900">Customer Support & Assistance</h2>
+                  <p className="text-xs text-neutral-500">Contact our support team anytime for order tracking or returns.</p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* WhatsApp Support */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <a
                     href={siteConfig.whatsappUrl || `https://wa.me/${siteConfig.whatsappNumber.replace(/[^0-9]/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs hover:border-emerald-500/40 transition-all flex items-start gap-4 group"
+                    className="bg-white rounded-2xl p-4 border border-border-warm shadow-xs hover:border-emerald-500 transition-all flex items-center gap-3.5"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
                       <MessageSquare className="w-5 h-5" />
                     </div>
-                    <div className="space-y-1">
-                      <h4 className="font-bold text-sm text-neutral-900">Direct WhatsApp Chat</h4>
-                      <p className="text-xs text-neutral-500">Instant answers from our customer service team.</p>
-                      <span className="text-xs font-bold text-emerald-600 inline-flex items-center gap-1 mt-1">
-                        Chat on WhatsApp <ExternalLink className="w-3 h-3" />
-                      </span>
+                    <div>
+                      <h4 className="font-bold text-xs text-neutral-900">Direct WhatsApp Chat</h4>
+                      <p className="text-[11px] text-neutral-500">Instant customer desk replies</p>
                     </div>
                   </a>
 
-                  {/* Phone Hotline */}
                   <a
                     href={`tel:${siteConfig.hotline}`}
-                    className="bg-surface-card rounded-2xl p-5 border border-border-warm shadow-xs hover:border-primary/40 transition-all flex items-start gap-4 group"
+                    className="bg-white rounded-2xl p-4 border border-border-warm shadow-xs hover:border-primary transition-all flex items-center gap-3.5"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                       <Phone className="w-5 h-5" />
                     </div>
-                    <div className="space-y-1">
-                      <h4 className="font-bold text-sm text-neutral-900">Phone Support</h4>
-                      <p className="text-xs text-neutral-500">Call us directly during business hours (9 AM - 10 PM).</p>
-                      <span className="text-xs font-bold text-primary inline-flex items-center gap-1 mt-1">
-                        {siteConfig.hotlineDisplay || siteConfig.hotline} <ExternalLink className="w-3 h-3" />
-                      </span>
+                    <div>
+                      <h4 className="font-bold text-xs text-neutral-900">Phone Support</h4>
+                      <p className="text-[11px] text-neutral-500">{siteConfig.hotlineDisplay || siteConfig.hotline}</p>
                     </div>
                   </a>
-                </div>
-
-                {/* Policies & FAQ Card */}
-                <div className="bg-surface-card rounded-2xl p-6 border border-border-warm shadow-xs space-y-4">
-                  <h3 className="font-bold text-sm text-neutral-900">Frequently Asked Inquiries</h3>
-                  <div className="divide-y divide-border-warm text-xs space-y-3">
-                    <div className="pt-2 first:pt-0">
-                      <h5 className="font-bold text-neutral-800">How do I track my delivery parcel?</h5>
-                      <p className="text-neutral-600 mt-1">
-                        Go to the <strong>My Orders & Tracking</strong> tab on the left sidebar. You can copy your order ID and see live status updates.
-                      </p>
-                    </div>
-
-                    <div className="pt-3">
-                      <h5 className="font-bold text-neutral-800">What is the return & replacement policy?</h5>
-                      <p className="text-neutral-600 mt-1">
-                        We offer a 7-day hassle-free replacement for damaged or incorrect items upon delivery verification.
-                      </p>
-                    </div>
-
-                    <div className="pt-3">
-                      <h5 className="font-bold text-neutral-800">Can I modify my shipping address after ordering?</h5>
-                      <p className="text-neutral-600 mt-1">
-                        If your order is still in <em>Processing</em>, message us on WhatsApp with your Order ID to update the address immediately.
-                      </p>
-                    </div>
-                  </div>
                 </div>
               </div>
             )}

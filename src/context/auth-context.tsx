@@ -58,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (stored) {
         try {
           cachedUser = JSON.parse(stored);
+          setUserState(cachedUser);
         } catch {
           // ignore
         }
@@ -75,9 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (cachedUser) {
-        setUserState(cachedUser);
-      } else {
+      if (!cachedUser) {
         setUserState(null);
       }
     } catch (err) {
@@ -135,7 +134,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
       return data;
     } catch {
-      return { success: false, message: "Error verifying OTP code." };
+      return { success: false, message: "Verification failed. Please try again." };
     }
   };
 
@@ -155,7 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return { success: false, message: resData.message || "Registration failed. Please try again." };
     } catch {
-      return { success: false, message: "Unable to reach the server." };
+      return { success: false, message: "Unable to reach the server. Please try again." };
     }
   };
 
@@ -170,15 +169,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateProfile = async (data: Partial<{ name: string; phone: string; email: string; defaultAddress: string; currentPassword?: string; newPassword?: string }>) => {
-    if (!user) return { success: false, message: "Not logged in" };
     try {
-      const res = await fetch("/api/auth/me", {
+      const res = await fetch("/api/auth/profile", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "x-user-id": user.id,
-        },
-        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, userId: user?.id }),
       });
       const resData = await res.json();
 
@@ -188,12 +183,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return {
         success: false,
-        message: resData.message || "Profile update failed.",
+        message: resData.message || "Failed to update profile.",
         remainingAttempts: resData.remainingAttempts,
         isLocked: resData.isLocked,
       };
     } catch {
-      return { success: false, message: "Server error occurred." };
+      return { success: false, message: "Network error. Please try again." };
     }
   };
 
