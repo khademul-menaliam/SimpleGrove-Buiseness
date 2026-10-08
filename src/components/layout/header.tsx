@@ -879,9 +879,76 @@ function HeaderContent() {
   );
 }
 
+export function HeaderSkeleton() {
+  return (
+    <header className="sticky top-0 z-50 shadow-[0_2px_12px_rgba(0,0,0,0.06)] bg-surface w-full animate-pulse">
+      {/* Tier 1: Top Utility Bar */}
+      <div className="bg-primary text-on-primary py-1 border-b border-white/10">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between text-[11px] sm:text-xs h-[18px]">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="h-3 w-28 bg-white/25 rounded" />
+            <span className="opacity-40 hidden md:inline">|</span>
+            <div className="h-3 w-48 bg-white/20 rounded hidden md:block" />
+          </div>
+          <div className="hidden lg:block h-3 w-64 bg-white/20 rounded" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="h-3 w-20 bg-white/25 rounded" />
+            <span className="opacity-40">|</span>
+            <div className="h-3 w-16 bg-white/25 rounded" />
+          </div>
+        </div>
+      </div>
+
+      {/* Tier 2: Main Brand, Central Search & User Actions Bar */}
+      <div className="h-15 sm:h-17 bg-surface-card border-b border-border-warm/70">
+        <div className="h-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
+          {/* Logo & Mobile Menu */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-stone-200 lg:hidden" />
+            <div className="h-8 sm:h-9 w-32 sm:w-40 bg-stone-200/90 rounded-lg" />
+          </div>
+
+          {/* Central Search Bar (Medium & Large screens) */}
+          <div className="flex-1 max-w-2xl hidden md:block">
+            <div className="w-full h-11 bg-stone-100 border border-stone-200/80 rounded-full flex items-center px-4 justify-between">
+              <div className="h-3.5 w-48 bg-stone-200 rounded" />
+              <div className="h-4 w-4 bg-stone-300 rounded-full" />
+            </div>
+          </div>
+
+          {/* Right Action Icons */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-stone-100" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-stone-100" />
+            <div className="h-9 sm:h-10 w-20 sm:w-24 rounded-xl bg-stone-100 hidden sm:block" />
+          </div>
+        </div>
+      </div>
+
+      {/* Tier 3: Category & Navigation Links Bar (Desktop Only) */}
+      <div className="hidden lg:block bg-surface border-b border-stone-200/80 h-10">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 h-full flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <div className="h-7 w-36 bg-primary/15 rounded-lg" />
+            <div className="flex items-center gap-4">
+              <div className="h-3.5 w-20 bg-stone-200 rounded" />
+              <div className="h-3.5 w-24 bg-stone-200 rounded" />
+              <div className="h-3.5 w-20 bg-stone-200 rounded" />
+              <div className="h-3.5 w-20 bg-stone-200 rounded" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="h-3.5 w-16 bg-stone-200 rounded" />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 export function Header() {
   return (
-    <React.Suspense fallback={<div className="h-32 bg-surface" />}>
+    <React.Suspense fallback={<HeaderSkeleton />}>
       <HeaderContent />
     </React.Suspense>
   );
