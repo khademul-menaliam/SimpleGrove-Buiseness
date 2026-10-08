@@ -25,14 +25,6 @@ export function ProductCard({
   const isWish = isInWishlist(product.id);
 
   const effective = useMemo(() => getEffectivePrice(product), [product]);
-
-  useEffect(() => {
-    router.prefetch("/checkout");
-    if (product.slug && !onCardClick) {
-      router.prefetch(`/products/${product.slug}`);
-    }
-  }, [router, product.slug, onCardClick]);
-
   const productName = product.name;
 
   const handleDirectOrder = (e: React.MouseEvent) => {

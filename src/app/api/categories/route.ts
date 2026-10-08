@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { productService } from "@/services/product-service";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function GET() {
   try {
@@ -10,7 +11,7 @@ export async function GET() {
       { success: true, categories },
       {
         headers: {
-          "Cache-Control": "no-store, max-age=0",
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
         },
       }
     );

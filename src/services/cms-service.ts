@@ -1,6 +1,6 @@
 import { FullCmsData } from "@/types/cms";
 import { defaultCmsData } from "@/data/cms-defaults";
-import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
 
 /**
  * In-memory runtime store for sub-millisecond response times
@@ -32,7 +32,7 @@ export const cmsService = {
    * Fetch current CMS data instantly from in-memory cache
    */
   async getCmsData(): Promise<FullCmsData> {
-    if (!isInitialized && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co")) {
+    if (!isInitialized && isDbConfigured()) {
       isInitialized = true;
       try {
         const queryPromise = Promise.resolve(
@@ -69,7 +69,7 @@ export const cmsService = {
       updatedAt: new Date().toISOString(),
     };
 
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co")) {
+    if (isDbConfigured()) {
       Promise.resolve(
         supabaseServer.from("site_settings").upsert(
           {
@@ -92,7 +92,7 @@ export const cmsService = {
     dynamicCmsStore = JSON.parse(JSON.stringify(defaultCmsData));
     dynamicCmsStore.updatedAt = new Date().toISOString();
 
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co")) {
+    if (isDbConfigured()) {
       Promise.resolve(
         supabaseServer.from("site_settings").upsert(
           {

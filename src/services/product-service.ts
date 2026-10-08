@@ -3,11 +3,7 @@ import { Category } from "@/types/category";
 import { products as fallbackProducts } from "@/data/products";
 import { affiliateProducts } from "@/data/affiliate-products";
 import { categories as fallbackCategories } from "@/data/categories";
-import { supabaseServer } from "@/lib/supabase/server";
-
-// Helper to check if DB is configured
-const isDbConfigured = () =>
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co"));
+import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
 
 // In-memory cache for instant zero-latency responses
 let cachedAllProducts: Product[] = [...fallbackProducts];

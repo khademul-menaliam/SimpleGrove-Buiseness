@@ -4,10 +4,16 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder";
 
 /**
- * Check if live Database is configured
+ * Check if live Database is configured with real non-placeholder credentials
  */
-export const isDbConfigured = (): boolean =>
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co"));
+export const isDbConfigured = (): boolean => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return false;
+  if (url.includes("placeholder") || url.includes("your-project") || url.includes("example.com")) return false;
+  if (key.includes("placeholder") || key.includes("your-supabase")) return false;
+  return url.startsWith("https://") && url.includes(".supabase.co");
+};
 
 /**
  * Server-side Supabase client with admin/service-role capabilities
@@ -18,3 +24,4 @@ export const supabaseServer = createClient(supabaseUrl, serviceRoleKey, {
     persistSession: false,
   },
 });
+
