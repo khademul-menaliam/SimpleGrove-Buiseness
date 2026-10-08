@@ -7,10 +7,14 @@ import { CustomerWithStats } from "@/types/user";
 import { useAdmin } from "./admin-context";
 import { formatPrice } from "@/lib/utils";
 
-export function UsersView() {
+interface UsersViewProps {
+  initialCustomers?: CustomerWithStats[];
+}
+
+export function UsersView({ initialCustomers = [] }: UsersViewProps) {
   const { showNotification } = useAdmin();
-  const [customers, setCustomers] = useState<CustomerWithStats[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [customers, setCustomers] = useState<CustomerWithStats[]>(initialCustomers);
+  const [isLoading, setIsLoading] = useState(initialCustomers.length === 0);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended">("all");
 
@@ -33,7 +37,6 @@ export function UsersView() {
   const [newResetPassword, setNewResetPassword] = useState("");
 
   const loadCustomers = async () => {
-    setIsLoading(true);
     try {
       const res = await fetch("/api/admin/users");
       const data = await res.json();
@@ -48,23 +51,25 @@ export function UsersView() {
   };
 
   useEffect(() => {
-    loadCustomers();
-  }, []);
-
-  const openCustomerDetails = async (customer: CustomerWithStats) => {
-    setSelectedCustomer(customer);
-    setIsLoadingDetails(true);
-    try {
-      const res = await fetch(`/api/admin/users/${customer.id}`);
-      const data = await res.json();
-      if (data.success && data.customer) {
-        setSelectedCustomer(data.customer);
-      }
-    } catch {
-      // fallback to existing object
-    } finally {
-      setIsLoadingDetails(false);
+    if (initialCustomers.length === 0) {
+      loadCustomers();
     }
+  }, [initialCustomers.length]);
+
+  const openCustomerDetails = (customer: CustomerWithStats) => {
+    // Instantly display customer details from current memory with 0 lag
+    setSelectedCustomer(customer);
+    setIsLoadingDetails(false);
+
+    // Sync in background silently
+    fetch(`/api/admin/users/${customer.id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.customer) {
+          setSelectedCustomer(data.customer);
+        }
+      })
+      .catch(() => {});
   };
 
   const handleToggleStatus = async (customer: CustomerWithStats) => {
@@ -152,6 +157,10 @@ export function UsersView() {
     }
   };
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   const filteredCustomers = useMemo(() => {
     return customers.filter((c) => {
       const matchesSearch =
@@ -164,6 +173,15 @@ export function UsersView() {
       return true;
     });
   }, [customers, searchQuery, statusFilter]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, itemsPerPage]);
+
+  const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage) || 1;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedCustomers = filteredCustomers.slice(startIndex, startIndex + itemsPerPage);
 
   // Metric summaries
   const totalCustomersCount = customers.length;
@@ -264,37 +282,51 @@ export function UsersView() {
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            onClick={() => setStatusFilter("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              statusFilter === "all"
-                ? "bg-primary text-white shadow-xs"
-                : "bg-surface-subtle text-neutral-700 hover:bg-surface-container"
-            }`}
-          >
-            All ({customers.length})
-          </button>
-          <button
-            onClick={() => setStatusFilter("active")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              statusFilter === "active"
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "bg-surface-subtle text-emerald-800 hover:bg-emerald-50"
-            }`}
-          >
-            Active ({activeCustomersCount})
-          </button>
-          <button
-            onClick={() => setStatusFilter("suspended")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              statusFilter === "suspended"
-                ? "bg-rose-600 text-white shadow-xs"
-                : "bg-surface-subtle text-rose-800 hover:bg-rose-50"
-            }`}
-          >
-            Suspended ({customers.length - activeCustomersCount})
-          </button>
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setStatusFilter("all")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                statusFilter === "all"
+                  ? "bg-primary text-white shadow-xs"
+                  : "bg-surface-subtle text-neutral-700 hover:bg-surface-container"
+              }`}
+            >
+              All ({customers.length})
+            </button>
+            <button
+              onClick={() => setStatusFilter("active")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                statusFilter === "active"
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "bg-surface-subtle text-emerald-800 hover:bg-emerald-50"
+              }`}
+            >
+              Active ({activeCustomersCount})
+            </button>
+            <button
+              onClick={() => setStatusFilter("suspended")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                statusFilter === "suspended"
+                  ? "bg-rose-600 text-white shadow-xs"
+                  : "bg-surface-subtle text-rose-800 hover:bg-rose-50"
+              }`}
+            >
+              Suspended ({customers.length - activeCustomersCount})
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 pl-2 border-l border-border-warm/60">
+            <select
+              value={itemsPerPage}
+              onChange={(e) => setItemsPerPage(Number(e.target.value))}
+              className="px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-xs font-semibold text-primary cursor-pointer"
+            >
+              <option value={10}>10 / page</option>
+              <option value={25}>25 / page</option>
+              <option value={50}>50 / page</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -311,81 +343,140 @@ export function UsersView() {
             <p className="text-sm font-semibold">No customers found matching your criteria</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-surface-subtle/80 text-muted-olive text-[11px] uppercase tracking-wider border-b border-border-warm">
-                <tr>
-                  <th className="py-3.5 px-4 font-bold">Customer</th>
-                  <th className="py-3.5 px-4 font-bold">Mobile Phone</th>
-                  <th className="py-3.5 px-4 font-bold text-center">Total Orders</th>
-                  <th className="py-3.5 px-4 font-bold text-right">Lifetime Spend</th>
-                  <th className="py-3.5 px-4 font-bold text-center">Status</th>
-                  <th className="py-3.5 px-4 font-bold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-warm/60">
-                {filteredCustomers.map((c) => (
-                  <tr key={c.id} className="hover:bg-surface-subtle/40 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0">
-                          {c.name ? c.name.charAt(0).toUpperCase() : "U"}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-primary truncate">{c.name}</p>
-                          <p className="text-[11px] text-muted-olive truncate">{c.email}</p>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <div className="font-mono text-neutral-800 font-semibold flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[15px] text-muted-olive">call</span>
-                        <span>{c.phone}</span>
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4 text-center">
-                      <span className="px-2.5 py-1 rounded-full bg-surface-subtle font-bold text-primary text-xs border border-border-warm">
-                        {c.totalOrders} {c.totalOrders === 1 ? "Order" : "Orders"}
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right font-price-md font-bold text-primary">
-                      {formatPrice(c.totalSpend, { locale: "en" })}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-center">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
-                          c.status === "active"
-                            ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                            : "bg-rose-100 text-rose-800 border border-rose-300"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            c.status === "active" ? "bg-emerald-500" : "bg-rose-500"
-                          }`}
-                        />
-                        <span className="capitalize">{c.status}</span>
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => openCustomerDetails(c)}
-                        className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>View Details</span>
-                        <span className="material-symbols-outlined text-[16px]">visibility</span>
-                      </button>
-                    </td>
+          <div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-surface-subtle/80 text-muted-olive text-[11px] uppercase tracking-wider border-b border-border-warm">
+                  <tr>
+                    <th className="py-3.5 px-4 font-bold">Customer</th>
+                    <th className="py-3.5 px-4 font-bold">Mobile Phone</th>
+                    <th className="py-3.5 px-4 font-bold text-center">Total Orders</th>
+                    <th className="py-3.5 px-4 font-bold text-right">Lifetime Spend</th>
+                    <th className="py-3.5 px-4 font-bold text-center">Status</th>
+                    <th className="py-3.5 px-4 font-bold text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border-warm/60">
+                  {paginatedCustomers.map((c) => (
+                    <tr key={c.id} className="hover:bg-surface-subtle/40 transition-colors">
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0">
+                            {c.name ? c.name.charAt(0).toUpperCase() : "U"}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-bold text-primary truncate">{c.name}</p>
+                            <p className="text-[11px] text-muted-olive truncate">{c.email || "No email provided"}</p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <div className="font-mono text-neutral-800 font-semibold flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-[15px] text-muted-olive">call</span>
+                          <span>{c.phone}</span>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-center">
+                        <span className="px-2.5 py-1 rounded-full bg-surface-subtle font-bold text-primary text-xs border border-border-warm">
+                          {c.totalOrders} {c.totalOrders === 1 ? "Order" : "Orders"}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right font-price-md font-bold text-primary">
+                        {formatPrice(c.totalSpend, { locale: "en" })}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-center">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
+                            c.status === "active"
+                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              : "bg-rose-100 text-rose-800 border border-rose-300"
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              c.status === "active" ? "bg-emerald-500" : "bg-rose-500"
+                            }`}
+                          />
+                          <span className="capitalize">{c.status}</span>
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => openCustomerDetails(c)}
+                          className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>View Details</span>
+                          <span className="material-symbols-outlined text-[16px]">visibility</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Controls Footer */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-t border-border-warm bg-surface-subtle/40">
+              <p className="text-xs text-muted-olive">
+                Showing <strong className="text-primary">{filteredCustomers.length > 0 ? startIndex + 1 : 0}</strong> to{" "}
+                <strong className="text-primary">{Math.min(startIndex + itemsPerPage, filteredCustomers.length)}</strong> of{" "}
+                <strong className="text-primary">{filteredCustomers.length}</strong> customers
+              </p>
+
+              {totalPages > 1 && (
+                <div className="flex items-center gap-1.5 self-center sm:self-auto">
+                  <button
+                    type="button"
+                    disabled={currentPage <= 1}
+                    onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-surface-card hover:bg-surface-warm text-xs font-semibold text-primary disabled:opacity-30 cursor-pointer flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">chevron_left</span>
+                    <span>Prev</span>
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                    .map((page, idx, arr) => {
+                      const prevPage = arr[idx - 1];
+                      const showEllipsis = prevPage && page - prevPage > 1;
+
+                      return (
+                        <React.Fragment key={page}>
+                          {showEllipsis && <span className="px-1 text-xs text-muted-olive">...</span>}
+                          <button
+                            type="button"
+                            onClick={() => setCurrentPage(page)}
+                            className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                              currentPage === page
+                                ? "bg-primary text-on-primary shadow-xs"
+                                : "border border-border-warm bg-surface-card hover:bg-surface-warm text-primary"
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        </React.Fragment>
+                      );
+                    })}
+
+                  <button
+                    type="button"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                    className="px-3 py-1.5 rounded-lg border border-border-warm bg-surface-card hover:bg-surface-warm text-xs font-semibold text-primary disabled:opacity-30 cursor-pointer flex items-center gap-1"
+                  >
+                    <span>Next</span>
+                    <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

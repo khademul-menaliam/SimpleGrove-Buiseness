@@ -346,29 +346,82 @@ export const userService = {
     // Fetch all orders to compute stats
     const allOrders = await orderService.getAllOrders();
 
-    return usersList.map((row) => {
+    const registeredUsersMap = new Set<string>();
+    const results: CustomerWithStats[] = [];
+
+    // 1. Process registered accounts
+    for (const row of usersList) {
       const user = mapRowToUser(row);
       const userPhone = normalizePhone(user.phone);
       const userEmail = normalizeEmail(user.email);
+      if (userPhone) registeredUsersMap.add(userPhone);
+      if (userEmail) registeredUsersMap.add(userEmail);
 
-      // Match orders by user_id, phone, or email
       const userOrders = allOrders.filter(
         (o) =>
           o.userId === user.id ||
-          normalizePhone(o.customer.phone) === userPhone ||
-          (o.customer.email && normalizeEmail(o.customer.email) === userEmail)
+          (userPhone && normalizePhone(o.customer?.phone) === userPhone) ||
+          (userEmail && o.customer?.email && normalizeEmail(o.customer.email) === userEmail)
       );
 
       const totalSpend = userOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
       const lastOrder = userOrders.length > 0 ? userOrders[0] : undefined;
 
-      return {
+      results.push({
         ...user,
         totalOrders: userOrders.length,
         totalSpend,
         lastOrderDate: lastOrder?.createdAt,
         recentOrders: userOrders,
-      };
+      });
+    }
+
+    // 2. Extract unique customer checkouts from orders who don't have dedicated user accounts
+    const seenOrderPhones = new Set<string>();
+    for (const order of allOrders) {
+      if (!order.customer || !order.customer.phone) continue;
+      const orderPhone = normalizePhone(order.customer.phone);
+      const orderEmail = order.customer.email ? normalizeEmail(order.customer.email) : "";
+
+      if (registeredUsersMap.has(orderPhone) || (orderEmail && registeredUsersMap.has(orderEmail))) {
+        continue;
+      }
+      if (seenOrderPhones.has(orderPhone)) {
+        continue;
+      }
+      seenOrderPhones.add(orderPhone);
+
+      const customerOrders = allOrders.filter(
+        (o) =>
+          normalizePhone(o.customer?.phone) === orderPhone ||
+          (orderEmail && o.customer?.email && normalizeEmail(o.customer.email) === orderEmail)
+      );
+
+      const totalSpend = customerOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+      const lastOrder = customerOrders.length > 0 ? customerOrders[0] : undefined;
+
+      results.push({
+        id: `cust-${orderPhone}`,
+        name: order.customer.fullName || "Store Customer",
+        email: order.customer.email || "",
+        phone: order.customer.phone,
+        role: "customer",
+        status: "active",
+        defaultAddress: order.customer.fullAddress || `${order.customer.city || ""}, ${order.customer.district || ""}`.trim(),
+        totalOrders: customerOrders.length,
+        totalSpend,
+        lastOrderDate: lastOrder?.createdAt,
+        recentOrders: customerOrders,
+        createdAt: customerOrders[customerOrders.length - 1]?.createdAt || new Date().toISOString(),
+        updatedAt: lastOrder?.createdAt || new Date().toISOString(),
+      });
+    }
+
+    // Sort by latest order date or spend
+    return results.sort((a, b) => {
+      const dateA = a.lastOrderDate ? new Date(a.lastOrderDate).getTime() : 0;
+      const dateB = b.lastOrderDate ? new Date(b.lastOrderDate).getTime() : 0;
+      return dateB - dateA;
     });
   },
 

@@ -1,5 +1,6 @@
 import React from "react";
 import { Metadata } from "next";
+import { mediaService } from "@/services/media-service";
 import { MediaView } from "@/components/admin/media-view";
 
 export const metadata: Metadata = {
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 0;
 
-export default function MediaPage() {
-  return <MediaView />;
+export default async function MediaPage() {
+  const assets = await mediaService.getAllMedia();
+  return <MediaView initialAssets={assets} />;
 }
