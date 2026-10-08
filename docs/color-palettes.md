@@ -8,11 +8,12 @@ This document contains the complete color token specifications, active theme det
 
 You can switch the entire website's color palette anytime by saying any of these simple commands in chat:
 
-- **`"Set to Color 1"`** or **`"Switch to Set 1"`** ➔ **Jet Carbon & Champagne Gold** *(Current Active)*
+- **`"Set to Color 1"`** or **`"Switch to Set 1"`** ➔ **Jet Carbon & Champagne Gold**
 - **`"Set to Color 2"`** or **`"Switch to Set 2"`** ➔ **Obsidian Studio & Sunset Amber**
 - **`"Set to Color 3"`** or **`"Switch to Set 3"`** ➔ **Modern Tech Indigo & Electric Cyan**
 - **`"Set to Color 4"`** or **`"Switch to Set 4"`** ➔ **Minimalist Slate Monochrome & Platinum**
 - **`"Set to Color 5"`** or **`"Switch to Set 5"`** ➔ **Organic Botanical Forest (Original Green)**
+- **`"Set to Color 6"`** or **`"Switch to Set 6"`** ➔ **Pure White & Royal Blue (#2563EB)** *(Current Active)*
 
 ---
 
@@ -244,6 +245,47 @@ To switch the entire site to any of the following palettes manually or via AI:
   --outline: #9ca3af;
   --outline-variant: #e5e7eb;
   --error: #dc2626;
+  --error-container: #fee2e2;
+}
+```
+
+---
+
+### 💎 Set 6: Pure White & Royal Blue (#2563EB) (Currently Active)
+*High-contrast modern tech e-commerce store with crisp white canvas and vibrant blue CTAs*
+
+```css
+:root {
+  --primary: #2563eb;
+  --primary-container: #1d4ed8;
+  --on-primary: #ffffff;
+  --on-primary-container: #eff6ff;
+  --secondary: #2563eb;
+  --secondary-container: #1d4ed8;
+  --on-secondary: #ffffff;
+  --on-secondary-container: #eff6ff;
+  --secondary-fixed: #dbeafe;
+  --on-secondary-fixed: #1e40af;
+  --bamboo-tan: #f59e0b;
+  --wood-brown: #64748b;
+  --muted-olive: #64748b;
+  --success-leaf: #10b981;
+  --charcoal-deep: #0f172a;
+  --surface: #ffffff;
+  --surface-cream: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #ffffff;
+  --surface-container: #f1f5f9;
+  --surface-container-high: #e2e8f0;
+  --surface-container-highest: #cbd5e1;
+  --on-surface: #0f172a;
+  --on-surface-variant: #64748b;
+  --border-warm: #e2e8f0;
+  --outline: #94a3b8;
+  --outline-variant: #e2e8f0;
+  --error: #ef4444;
   --error-container: #fee2e2;
 }
 ```
