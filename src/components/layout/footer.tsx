@@ -52,6 +52,8 @@ export function Footer() {
     country?: string;
     address?: { en: string; bn: string };
     hotline?: string;
+    whatsappNumber?: string;
+    email?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -208,13 +210,13 @@ export function Footer() {
                   </svg>
                 </div>
                 <a
-                  href={siteConfig.whatsappUrl}
+                  href={`https://wa.me/${(siteSettings?.whatsappNumber || siteConfig.hotline).replace(/[^0-9]/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
                   aria-label="WhatsApp chat link"
                 >
-                  WhatsApp: <strong className="text-gray-200">{siteConfig.hotline}</strong>
+                  WhatsApp: <strong className="text-gray-200">{siteSettings?.whatsappNumber || siteSettings?.hotline || siteConfig.hotline}</strong>
                 </a>
               </div>
 
@@ -224,11 +226,11 @@ export function Footer() {
                   <GmailIcon className="w-4 h-4" />
                 </div>
                 <a
-                  href={`mailto:${siteConfig.email}`}
+                  href={`mailto:${siteSettings?.email || siteConfig.email}`}
                   className="hover:text-white transition-colors"
-                  aria-label={`Send email to ${siteConfig.email}`}
+                  aria-label={`Send email to ${siteSettings?.email || siteConfig.email}`}
                 >
-                  {siteConfig.email}
+                  {siteSettings?.email || siteConfig.email}
                 </a>
               </div>
             </div>

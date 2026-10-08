@@ -159,46 +159,75 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
       {/* 6. 🛡️ TRUST ASSURANCE FOOTER STRIP */}
       <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-2">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80">
-          <div className="flex items-center gap-3 p-2">
-            <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-900">100% Authentic</p>
-              <p className="text-[11px] text-gray-500">Genuine quality assured</p>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+          {cms?.trustBadges && cms.trustBadges.length >= 4 ? (
+            cms.trustBadges.slice(0, 4).map((badge, idx) => {
+              const colors = [
+                { bg: "bg-emerald-50 text-emerald-600", icon: ShieldCheck },
+                { bg: "bg-blue-50 text-blue-600", icon: CreditCard },
+                { bg: "bg-amber-50 text-amber-600", icon: Truck },
+                { bg: "bg-purple-50 text-purple-600", icon: RotateCcw },
+              ];
+              const theme = colors[idx % colors.length];
+              const IconComp = theme.icon;
+              const title = typeof badge.title === "string" ? badge.title : badge.title?.en || badge.title?.bn || "Guaranteed";
+              const desc = typeof badge.description === "string" ? badge.description : badge.description?.en || badge.description?.bn || "";
 
-          <div className="flex items-center gap-3 p-2">
-            <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-900">Cash on Delivery</p>
-              <p className="text-[11px] text-gray-500">Pay upon package arrival</p>
-            </div>
-          </div>
+              return (
+                <div key={badge.id || idx} className="flex items-center gap-3 p-2">
+                  <div className={`w-10 h-10 rounded-full ${theme.bg} flex items-center justify-center shrink-0`}>
+                    <IconComp className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-bold text-gray-900">{title}</p>
+                    <p className="text-[11px] text-gray-500">{desc}</p>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <>
+              <div className="flex items-center gap-3 p-2">
+                <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">100% Authentic</p>
+                  <p className="text-[11px] text-gray-500">Genuine quality assured</p>
+                </div>
+              </div>
 
-          <div className="flex items-center gap-3 p-2">
-            <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <Truck className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-900">Fast Express Shipping</p>
-              <p className="text-[11px] text-gray-500">24-48 hrs inside Dhaka</p>
-            </div>
-          </div>
+              <div className="flex items-center gap-3 p-2">
+                <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">Cash on Delivery</p>
+                  <p className="text-[11px] text-gray-500">Pay upon package arrival</p>
+                </div>
+              </div>
 
-          <div className="flex items-center gap-3 p-2">
-            <div className="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-              <RotateCcw className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-gray-900">7 Days Return</p>
-              <p className="text-[11px] text-gray-500">Easy replacement policy</p>
-            </div>
-          </div>
+              <div className="flex items-center gap-3 p-2">
+                <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <Truck className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">Fast Express Shipping</p>
+                  <p className="text-[11px] text-gray-500">24-48 hrs inside Dhaka</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-2">
+                <div className="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                  <RotateCcw className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">7 Days Return</p>
+                  <p className="text-[11px] text-gray-500">Easy replacement policy</p>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </section>
     </div>

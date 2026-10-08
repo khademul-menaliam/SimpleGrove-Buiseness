@@ -47,8 +47,40 @@ export const cmsService = {
 
         if (result && result.data && result.data.value && !result.error) {
           dynamicCmsStore = {
+            ...defaultCmsData,
             ...dynamicCmsStore,
             ...result.data.value,
+            heroSlides: result.data.value.heroSlides || dynamicCmsStore.heroSlides || defaultCmsData.heroSlides,
+            contactPage: {
+              ...defaultCmsData.contactPage,
+              ...(dynamicCmsStore.contactPage || {}),
+              ...(result.data.value.contactPage || {}),
+            },
+            deliveryPaymentPage: {
+              ...defaultCmsData.deliveryPaymentPage,
+              ...(dynamicCmsStore.deliveryPaymentPage || {}),
+              ...(result.data.value.deliveryPaymentPage || {}),
+            },
+            termsPage: {
+              ...defaultCmsData.termsPage,
+              ...(dynamicCmsStore.termsPage || {}),
+              ...(result.data.value.termsPage || {}),
+            },
+            privacyPage: {
+              ...defaultCmsData.privacyPage,
+              ...(dynamicCmsStore.privacyPage || {}),
+              ...(result.data.value.privacyPage || {}),
+            },
+            returnRefundPage: {
+              ...defaultCmsData.returnRefundPage,
+              ...(dynamicCmsStore.returnRefundPage || {}),
+              ...(result.data.value.returnRefundPage || {}),
+            },
+            siteSettings: {
+              ...defaultCmsData.siteSettings,
+              ...(dynamicCmsStore.siteSettings || {}),
+              ...(result.data.value.siteSettings || {}),
+            },
           };
         }
       } catch {
@@ -56,7 +88,11 @@ export const cmsService = {
       }
     }
 
-    return dynamicCmsStore;
+    return {
+      ...defaultCmsData,
+      ...dynamicCmsStore,
+      heroSlides: dynamicCmsStore.heroSlides || defaultCmsData.heroSlides,
+    };
   },
 
   /**

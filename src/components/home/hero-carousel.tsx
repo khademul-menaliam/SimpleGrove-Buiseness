@@ -10,49 +10,48 @@ interface HeroCarouselProps {
   cms?: FullCmsData;
 }
 
-export function HeroCarousel({ cms }: HeroCarouselProps) {
-  const heroData = cms?.heroBanner;
+function getSafeText(val: any, fallback: string = ""): string {
+  if (!val) return fallback;
+  if (typeof val === "string") return val;
+  return val.en || val.bn || fallback;
+}
 
-  const slides = [
-    {
-      id: "slide-1",
-      title: heroData?.headline?.en || "Smart Living & Everyday Home Gadgets",
-      subtitle:
-        heroData?.subHeadline?.en ||
-        "Modern lifestyle utilities, smart electronics & premium aesthetic home decor.",
-      badge: "✨ NEW ARRIVALS",
-      imageUrl:
-        heroData?.imageUrl ||
-        "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
-      ctaText: "Shop All Gadgets",
-      ctaLink: "/shop",
-      badgeColor: "bg-secondary text-white",
-    },
-    {
-      id: "slide-2",
-      title: "Ambient Home Decor & Smart Lighting",
-      subtitle:
-        "Elevate your workspace & living room with minimalist desk setups and ambient lighting.",
-      badge: "⭐ PREMIUM QUALITY",
-      imageUrl:
-        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=80",
-      ctaText: "Explore Decor",
-      ctaLink: "/shop?category=home-decor",
-      badgeColor: "bg-secondary text-white",
-    },
-    {
-      id: "slide-3",
-      title: "Audio Gear, Chargers & Daily Tech Essentials",
-      subtitle:
-        "High-performance wireless audio, fast multi-device charging hubs & portable accessories.",
-      badge: "🔥 FLASH SALE LIVE",
-      imageUrl:
-        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1800&q=80",
-      ctaText: "Explore Electronics",
-      ctaLink: "/shop?category=electronics",
-      badgeColor: "bg-secondary text-white",
-    },
-  ];
+export function HeroCarousel({ cms }: HeroCarouselProps) {
+  const slides = (cms?.heroSlides && cms.heroSlides.length > 0)
+    ? cms.heroSlides.map((slide) => ({
+        id: slide.id,
+        title: getSafeText(slide.title, "Smart Living & Everyday Home Gadgets"),
+        subtitle: getSafeText(
+          slide.subtitle,
+          "Modern lifestyle utilities, smart electronics & premium aesthetic home decor."
+        ),
+        badge: getSafeText(slide.badge, "✨ FEATURED"),
+        imageUrl: slide.imageUrl || "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
+        ctaText: getSafeText(slide.ctaText, "Shop Now"),
+        ctaLink: slide.ctaLink || "/shop",
+        secondaryCtaText: getSafeText(slide.secondaryCtaText, "⚡ Flash Deals"),
+        secondaryCtaLink: slide.secondaryCtaLink || "/flash-sale",
+        badgeColor: slide.badgeColor || "bg-secondary text-white",
+      }))
+    : [
+        {
+          id: "slide-1",
+          title: getSafeText(cms?.heroBanner?.headline, "Smart Living & Everyday Home Gadgets"),
+          subtitle: getSafeText(
+            cms?.heroBanner?.subHeadline,
+            "Modern lifestyle utilities, smart electronics & premium aesthetic home decor."
+          ),
+          badge: getSafeText(cms?.heroBanner?.pillBadge, "✨ NEW ARRIVALS"),
+          imageUrl:
+            cms?.heroBanner?.imageUrl ||
+            "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
+          ctaText: getSafeText(cms?.heroBanner?.primaryCtaText, "Shop All Gadgets"),
+          ctaLink: cms?.heroBanner?.primaryCtaLink || "/shop",
+          secondaryCtaText: getSafeText(cms?.heroBanner?.secondaryCtaText, "⚡ Flash Deals"),
+          secondaryCtaLink: cms?.heroBanner?.secondaryCtaLink || "/flash-sale",
+          badgeColor: "bg-secondary text-white",
+        },
+      ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -115,20 +114,22 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                 <p className="text-xs sm:text-sm md:text-base text-gray-200 mt-1.5 sm:mt-2 line-clamp-2 max-w-lg">
                   {slide.subtitle}
                 </p>
-                <div className="mt-3 sm:mt-5 flex items-center gap-3">
+                <div className="mt-3 sm:mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
                   <Link
                     href={slide.ctaLink}
-                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-white text-gray-900 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-transform active:scale-95 shadow-md"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-white text-gray-900 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-transform active:scale-95 shadow-md shrink-0"
                   >
                     <span>{slide.ctaText}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </Link>
-                  <Link
-                    href="/flash-sale"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/20 backdrop-blur-md text-white font-semibold text-xs sm:text-sm hover:bg-white/30 transition-colors"
-                  >
-                    <span>⚡ Flash Deals</span>
-                  </Link>
+                  {slide.secondaryCtaText && (
+                    <Link
+                      href={slide.secondaryCtaLink || "/shop"}
+                      className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white/20 backdrop-blur-md text-white font-semibold text-xs sm:text-sm hover:bg-white/30 transition-colors shrink-0"
+                    >
+                      <span>{slide.secondaryCtaText}</span>
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

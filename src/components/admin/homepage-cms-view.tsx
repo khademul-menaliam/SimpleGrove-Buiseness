@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { FullCmsData } from "@/types/cms";
+import Image from "next/image";
+import { FullCmsData, HeroSlideItem, TrustBadgeItem, ReviewItem } from "@/types/cms";
 import { useAdmin } from "./admin-context";
 
 interface HomepageCmsViewProps {
@@ -12,11 +13,29 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
   const [cmsSubTab, setCmsSubTab] = useState<
-    "hero" | "announcement" | "trust" | "brand" | "teaser" | "reviews"
+    "hero" | "announcement" | "trust" | "reviews"
   >("hero");
   const [isSavingCms, setIsSavingCms] = useState(false);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadingSlideIndex, setUploadingSlideIndex] = useState<number | null>(null);
   const [reviewStarFilter, setReviewStarFilter] = useState<string>("all");
+
+  // Ensure heroSlides exists
+  const heroSlides = (cmsData.heroSlides && cmsData.heroSlides.length > 0)
+    ? cmsData.heroSlides
+    : [
+        {
+          id: "slide-1",
+          badge: { en: "✨ NEW ARRIVALS", bn: "✨ NEW ARRIVALS" },
+          badgeColor: "bg-secondary text-white",
+          title: cmsData.heroBanner?.headline || { en: "Smart Living & Everyday Home Gadgets", bn: "Smart Living & Everyday Home Gadgets" },
+          subtitle: cmsData.heroBanner?.subHeadline || { en: "Modern lifestyle utilities, smart electronics & premium aesthetic home decor.", bn: "Modern lifestyle utilities, smart electronics & premium aesthetic home decor." },
+          imageUrl: cmsData.heroBanner?.imageUrl || "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
+          ctaText: cmsData.heroBanner?.primaryCtaText || { en: "Shop All Gadgets", bn: "Shop All Gadgets" },
+          ctaLink: cmsData.heroBanner?.primaryCtaLink || "/shop",
+          secondaryCtaText: cmsData.heroBanner?.secondaryCtaText || { en: "⚡ Flash Deals", bn: "⚡ Flash Deals" },
+          secondaryCtaLink: cmsData.heroBanner?.secondaryCtaLink || "/flash-sale",
+        },
+      ];
 
   const handleSaveCms = async (updatedData?: FullCmsData) => {
     setIsSavingCms(true);
@@ -60,46 +79,124 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
     }
   };
 
-  const handleHeroFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSlideImageUpload = async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploadingImage(true);
-    const result = await uploadImage(file, "simplegrove/hero");
-    if (result.success && result.url) {
-      setCmsData((prev) => ({
-        ...prev,
-        heroBanner: { ...prev.heroBanner, imageUrl: result.url! },
-      }));
+    setUploadingSlideIndex(index);
+    try {
+      const result = await uploadImage(file, "simplegrove/hero");
+      if (result.success && result.url) {
+        const updatedSlides = [...heroSlides];
+        updatedSlides[index] = {
+          ...updatedSlides[index],
+          imageUrl: result.url,
+        };
+        setCmsData({
+          ...cmsData,
+          heroSlides: updatedSlides,
+        });
+        showNotification("success", `Slide ${index + 1} image uploaded successfully!`);
+      }
+    } catch {
+      showNotification("error", "Image upload failed.");
+    } finally {
+      setUploadingSlideIndex(null);
     }
-    setIsUploadingImage(false);
   };
+
+  const updateSlideField = (index: number, field: keyof HeroSlideItem, value: any) => {
+    const updatedSlides = [...heroSlides];
+    updatedSlides[index] = {
+      ...updatedSlides[index],
+      [field]: value,
+    };
+    setCmsData({
+      ...cmsData,
+      heroSlides: updatedSlides,
+    });
+  };
+
+  const addHeroSlide = () => {
+    const newSlide: HeroSlideItem = {
+      id: `slide-${Date.now()}`,
+      badge: { en: "✨ NEW PROMO", bn: "✨ NEW PROMO" },
+      badgeColor: "bg-secondary text-white",
+      title: { en: "Exclusive New Deals", bn: "Exclusive New Deals" },
+      subtitle: { en: "Shop verified lifestyle essentials with fast nationwide delivery.", bn: "Shop verified lifestyle essentials with fast nationwide delivery." },
+      imageUrl: "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
+      ctaText: { en: "Explore Now", bn: "Explore Now" },
+      ctaLink: "/shop",
+      secondaryCtaText: { en: "Flash Deals", bn: "Flash Deals" },
+      secondaryCtaLink: "/flash-sale",
+    };
+    setCmsData({
+      ...cmsData,
+      heroSlides: [...heroSlides, newSlide],
+    });
+    showNotification("success", "Added new slide. Don't forget to publish changes!");
+  };
+
+  const removeHeroSlide = (index: number) => {
+    if (heroSlides.length <= 1) {
+      showNotification("error", "You must keep at least 1 hero slide.");
+      return;
+    }
+    const updatedSlides = heroSlides.filter((_, idx) => idx !== index);
+    setCmsData({
+      ...cmsData,
+      heroSlides: updatedSlides,
+    });
+  };
+
+  const moveSlide = (index: number, direction: "up" | "down") => {
+    if (direction === "up" && index === 0) return;
+    if (direction === "down" && index === heroSlides.length - 1) return;
+    const targetIdx = direction === "up" ? index - 1 : index + 1;
+    const updatedSlides = [...heroSlides];
+    const temp = updatedSlides[index];
+    updatedSlides[index] = updatedSlides[targetIdx];
+    updatedSlides[targetIdx] = temp;
+    setCmsData({
+      ...cmsData,
+      heroSlides: updatedSlides,
+    });
+  };
+
+  // Filtered reviews
+  const filteredReviews = (cmsData.customerReviews || []).filter((rev) => {
+    if (reviewStarFilter === "all") return true;
+    return rev.rating === parseInt(reviewStarFilter);
+  });
 
   return (
     <div className="space-y-6">
+      {/* Top Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
         <div>
           <h2 className="font-headline-sm text-lg font-bold text-primary">Homepage CMS Manager</h2>
           <p className="text-xs text-muted-olive mt-0.5">
-            Update hero banners, announcements, collections, and reviews live on the storefront.
+            Update carousel hero banners, announcements, trust assurance badges, and customer reviews live on the storefront.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={handleResetCms}
-            className="px-3 py-1.5 rounded-xl border border-border-warm text-xs font-semibold text-muted-olive hover:text-destructive transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-border-warm text-xs font-semibold text-muted-olive hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
           >
             Reset Defaults
           </button>
           <button
+            type="button"
             onClick={() => handleSaveCms()}
             disabled={isSavingCms}
-            className="px-4 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {isSavingCms ? (
-              <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
-              <span className="material-symbols-outlined text-[16px]">publish</span>
+              <span className="material-symbols-outlined text-[18px]">publish</span>
             )}
             <span>Publish Changes</span>
           </button>
@@ -109,356 +206,275 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       {/* CMS Section Sub-tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
         {[
-          { key: "hero", label: "1. Hero Banner" },
-          { key: "announcement", label: "2. Announcement Bar" },
-          { key: "trust", label: "3. Trust Badges" },
-          { key: "brand", label: "4. Brand Promise" },
-          { key: "teaser", label: "5. Teaser Strip" },
-          { key: "reviews", label: "6. Customer Reviews" },
+          { key: "hero", label: "1. Hero Banner Carousel", icon: "view_carousel" },
+          { key: "announcement", label: "2. Announcement Bar", icon: "campaign" },
+          { key: "trust", label: "3. Trust Assurance Strip", icon: "verified" },
+          { key: "reviews", label: "4. Customer Reviews", icon: "rate_review" },
         ].map((sub) => (
           <button
             key={sub.key}
+            type="button"
             onClick={() => setCmsSubTab(sub.key as any)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
               cmsSubTab === sub.key
                 ? "bg-primary text-on-primary shadow-xs"
                 : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
             }`}
           >
-            {sub.label}
+            <span className="material-symbols-outlined text-[16px]">{sub.icon}</span>
+            <span>{sub.label}</span>
           </button>
         ))}
       </div>
 
-      {/* 1. HERO BANNER CMS */}
+      {/* 1. HERO BANNER CAROUSEL CMS */}
       {cmsSubTab === "hero" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-5">
-          <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
-            Hero Section Setup
-          </h3>
-
-          <div>
-            <label className="block text-xs font-bold text-primary mb-1">
-              Pill Badge Text
-            </label>
-            <input
-              type="text"
-              value={cmsData.heroBanner.pillBadge.en}
-              onChange={(e) =>
-                setCmsData({
-                  ...cmsData,
-                  heroBanner: {
-                    ...cmsData.heroBanner,
-                    pillBadge: { en: e.target.value, bn: e.target.value },
-                  },
-                })
-              }
-              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-primary mb-1">
-              Main Headline
-            </label>
-            <input
-              type="text"
-              value={cmsData.heroBanner.headline.en}
-              onChange={(e) =>
-                setCmsData({
-                  ...cmsData,
-                  heroBanner: {
-                    ...cmsData.heroBanner,
-                    headline: { en: e.target.value, bn: e.target.value },
-                  },
-                })
-              }
-              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-primary mb-1">
-              Sub-Headline / Description
-            </label>
-            <textarea
-              rows={3}
-              value={cmsData.heroBanner.subHeadline.en}
-              onChange={(e) =>
-                setCmsData({
-                  ...cmsData,
-                  heroBanner: {
-                    ...cmsData.heroBanner,
-                    subHeadline: { en: e.target.value, bn: e.target.value },
-                  },
-                })
-              }
-              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-            />
-          </div>
-
-          {/* Primary & Secondary CTA Buttons */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border-warm/60">
-            <div className="space-y-3 p-4 rounded-xl bg-surface-subtle">
-              <p className="text-xs font-bold text-primary">Primary CTA Button</p>
-              <input
-                type="text"
-                placeholder="Button Text (e.g. Shop Now)"
-                value={cmsData.heroBanner.primaryCtaText.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      primaryCtaText: { en: e.target.value, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Link URL (e.g. /shop?category=baby-care)"
-                value={cmsData.heroBanner.primaryCtaLink}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: { ...cmsData.heroBanner, primaryCtaLink: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-              />
+        <div className="space-y-6">
+          <div className="flex items-center justify-between bg-surface-card p-4 rounded-xl border border-border-warm">
+            <div>
+              <h3 className="text-sm font-bold text-primary">Carousel Slides ({heroSlides.length})</h3>
+              <p className="text-xs text-muted-olive">Add, edit, or reorder slides for the main homepage carousel.</p>
             </div>
-
-            <div className="space-y-3 p-4 rounded-xl bg-surface-subtle">
-              <p className="text-xs font-bold text-primary">Secondary CTA Button</p>
-              <input
-                type="text"
-                placeholder="Button Text (e.g. View All Products)"
-                value={cmsData.heroBanner.secondaryCtaText.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: {
-                      ...cmsData.heroBanner,
-                      secondaryCtaText: { en: e.target.value, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Link URL (e.g. /shop)"
-                value={cmsData.heroBanner.secondaryCtaLink}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    heroBanner: { ...cmsData.heroBanner, secondaryCtaLink: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-              />
-            </div>
+            <button
+              type="button"
+              onClick={addHeroSlide}
+              className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 transition-opacity flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            >
+              <span className="material-symbols-outlined text-[16px]">add</span>
+              <span>Add New Slide</span>
+            </button>
           </div>
 
-          {/* Hero Showcase Image & Overlay Card */}
-          <div className="pt-4 border-t border-border-warm/60 space-y-4">
-            <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
-              Hero Visual Showcase & Floating Card
-            </h4>
+          <div className="space-y-5">
+            {heroSlides.map((slide, idx) => {
+              const badgeText = typeof slide.badge === "string" ? slide.badge : slide.badge?.en || "";
+              const titleText = typeof slide.title === "string" ? slide.title : slide.title?.en || "";
+              const subtitleText = typeof slide.subtitle === "string" ? slide.subtitle : slide.subtitle?.en || "";
+              const ctaText = typeof slide.ctaText === "string" ? slide.ctaText : slide.ctaText?.en || "Shop Now";
+              const secCtaText = typeof slide.secondaryCtaText === "string" ? slide.secondaryCtaText : slide.secondaryCtaText?.en || "⚡ Flash Deals";
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-3">
-                <label className="block text-xs font-bold text-primary">
-                  Showcase Image (URL or Upload Direct File)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="https://... or upload below"
-                    value={cmsData.heroBanner.imageUrl}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        heroBanner: { ...cmsData.heroBanner, imageUrl: e.target.value },
-                      })
-                    }
-                    className="flex-1 px-3 py-2 rounded-xl border border-border-warm bg-white text-xs font-mono"
-                  />
-                  <label className="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer hover:bg-forest-deep flex items-center gap-1.5 shrink-0 shadow-xs">
-                    {isUploadingImage ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
-                    )}
-                    <span>Upload</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      disabled={isUploadingImage}
-                      className="hidden"
-                      onChange={handleHeroFileUpload}
-                    />
-                  </label>
-                </div>
+              return (
+                <div
+                  key={slide.id || idx}
+                  className="bg-surface-card rounded-2xl border border-border-warm p-5 sm:p-6 shadow-xs space-y-4 relative"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border-warm">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-lg bg-primary text-white text-xs font-bold flex items-center justify-center">
+                        {idx + 1}
+                      </span>
+                      <span className="text-xs font-bold text-primary">Slide #{idx + 1}</span>
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-semibold">
+                        {badgeText || "No Badge"}
+                      </span>
+                    </div>
 
-                {/* Image Preview Thumbnail */}
-                {cmsData.heroBanner.imageUrl && (
-                  <div className="relative w-full h-36 rounded-xl overflow-hidden border border-border-warm bg-surface-subtle group">
-                    <img
-                      src={cmsData.heroBanner.imageUrl}
-                      alt="Hero Showcase Preview"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-white text-xs font-semibold">Current Hero Showcase Image</span>
+                    <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() => moveSlide(idx, "up")}
+                        disabled={idx === 0}
+                        aria-label="Move Slide Up"
+                        className="p-1.5 rounded-lg border border-border-warm hover:bg-surface-subtle disabled:opacity-30 cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveSlide(idx, "down")}
+                        disabled={idx === heroSlides.length - 1}
+                        aria-label="Move Slide Down"
+                        className="p-1.5 rounded-lg border border-border-warm hover:bg-surface-subtle disabled:opacity-30 cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeHeroSlide(idx)}
+                        aria-label="Delete Slide"
+                        className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 border border-destructive/20 cursor-pointer ml-2"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                      </button>
                     </div>
                   </div>
-                )}
-              </div>
 
-              <div className="space-y-3 p-4 rounded-xl bg-surface-subtle border border-border-warm">
-                <p className="text-xs font-bold text-primary">Floating Card Overlay Text</p>
-                <input
-                  type="text"
-                  placeholder="Badge (e.g. Best Seller)"
-                  value={cmsData.heroBanner.cardBadge?.en || ""}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      heroBanner: {
-                        ...cmsData.heroBanner,
-                        cardBadge: { en: e.target.value, bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="Card Title (e.g. Silicone Feeding Set)"
-                  value={cmsData.heroBanner.cardTitle?.en || ""}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      heroBanner: {
-                        ...cmsData.heroBanner,
-                        cardTitle: { en: e.target.value, bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="Subtitle (e.g. 100% BPA-Free & Safe)"
-                  value={cmsData.heroBanner.cardSubtitle?.en || ""}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      heroBanner: {
-                        ...cmsData.heroBanner,
-                        cardSubtitle: { en: e.target.value, bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-                />
-              </div>
-            </div>
-          </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    {/* Left: Image Preview & Upload */}
+                    <div className="lg:col-span-4 space-y-2">
+                      <label className="block text-xs font-bold text-primary">Slide Banner Image</label>
+                      <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-surface-subtle border border-border-warm">
+                        {slide.imageUrl ? (
+                          <Image
+                            src={slide.imageUrl}
+                            alt={titleText}
+                            fill
+                            className="object-cover"
+                            sizes="400px"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-muted-olive text-xs">
+                            No Image Set
+                          </div>
+                        )}
+                        {uploadingSlideIndex === idx && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-xs gap-2">
+                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            <span>Uploading...</span>
+                          </div>
+                        )}
+                      </div>
 
-          {/* 3 Quick Highlight Cards (Below Hero) */}
-          <div className="pt-4 border-t border-border-warm/60 space-y-4">
-            <div>
-              <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
-                3 Quick Highlight Cards (Below Hero)
-              </h4>
-            </div>
+                      <div className="flex gap-2">
+                        <label className="flex-1 px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-warm border border-border-warm text-xs font-semibold text-primary cursor-pointer flex items-center justify-center gap-1.5">
+                          <span className="material-symbols-outlined text-[16px]">upload</span>
+                          <span>Upload Image</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleSlideImageUpload(idx, e)}
+                          />
+                        </label>
+                      </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {(cmsData.heroBanner.metrics || []).map((metric, mIdx) => (
-                <div key={metric.id || mIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                  <span className="text-xs font-bold text-primary">Highlight Card #{mIdx + 1}</span>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-muted-olive mb-1">Direct Image URL</label>
+                        <input
+                          type="text"
+                          value={slide.imageUrl}
+                          onChange={(e) => updateSlideField(idx, "imageUrl", e.target.value)}
+                          placeholder="https://..."
+                          className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-xs"
+                        />
+                      </div>
+                    </div>
 
-                  <div>
-                    <label className="block text-[10px] font-semibold text-primary mb-0.5">Main Highlight / Value</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 100% Authentic"
-                      value={metric.value.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.heroBanner.metrics];
-                        updated[mIdx] = {
-                          ...updated[mIdx],
-                          value: { en: e.target.value, bn: e.target.value },
-                        };
-                        setCmsData({
-                          ...cmsData,
-                          heroBanner: { ...cmsData.heroBanner, metrics: updated },
-                        });
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                    />
-                  </div>
+                    {/* Right: Text & Action Content */}
+                    <div className="lg:col-span-8 space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
+                          <input
+                            type="text"
+                            value={badgeText}
+                            onChange={(e) =>
+                              updateSlideField(idx, "badge", { en: e.target.value, bn: e.target.value })
+                            }
+                            placeholder="e.g. ✨ NEW ARRIVALS"
+                            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-primary mb-1">Main Headline</label>
+                          <input
+                            type="text"
+                            value={titleText}
+                            onChange={(e) =>
+                              updateSlideField(idx, "title", { en: e.target.value, bn: e.target.value })
+                            }
+                            placeholder="Headline text..."
+                            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
+                          />
+                        </div>
+                      </div>
 
-                  <div>
-                    <label className="block text-[10px] font-semibold text-primary mb-0.5">Subtitle / Label</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Safe for Babies & Daily Use"
-                      value={metric.label.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.heroBanner.metrics];
-                        updated[mIdx] = {
-                          ...updated[mIdx],
-                          label: { en: e.target.value, bn: e.target.value },
-                        };
-                        setCmsData({
-                          ...cmsData,
-                          heroBanner: { ...cmsData.heroBanner, metrics: updated },
-                        });
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                    />
+                      <div>
+                        <label className="block text-xs font-bold text-primary mb-1">Subtitle / Description</label>
+                        <textarea
+                          rows={2}
+                          value={subtitleText}
+                          onChange={(e) =>
+                            updateSlideField(idx, "subtitle", { en: e.target.value, bn: e.target.value })
+                          }
+                          placeholder="Subtitle description..."
+                          className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border-warm/60">
+                        <div className="p-3 rounded-xl bg-surface-subtle space-y-2">
+                          <label className="block text-[11px] font-bold text-primary">Primary Button</label>
+                          <input
+                            type="text"
+                            placeholder="Button Text (e.g. Shop Now)"
+                            value={ctaText}
+                            onChange={(e) =>
+                              updateSlideField(idx, "ctaText", { en: e.target.value, bn: e.target.value })
+                            }
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Target Link (e.g. /shop)"
+                            value={slide.ctaLink}
+                            onChange={(e) => updateSlideField(idx, "ctaLink", e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                          />
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-surface-subtle space-y-2">
+                          <label className="block text-[11px] font-bold text-primary">Secondary Button</label>
+                          <input
+                            type="text"
+                            placeholder="Button Text (e.g. ⚡ Flash Deals)"
+                            value={secCtaText}
+                            onChange={(e) =>
+                              updateSlideField(idx, "secondaryCtaText", { en: e.target.value, bn: e.target.value })
+                            }
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Target Link (e.g. /flash-sale)"
+                            value={slide.secondaryCtaLink || "/flash-sale"}
+                            onChange={(e) => updateSlideField(idx, "secondaryCtaLink", e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       )}
 
       {/* 2. ANNOUNCEMENT BAR CMS */}
       {cmsSubTab === "announcement" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-5">
           <div className="flex items-center justify-between border-b border-border-warm pb-3">
-            <h3 className="font-headline-sm text-base font-bold text-primary">
-              Top Announcement Bar
-            </h3>
-            <label className="flex items-center gap-2 text-xs font-bold text-primary cursor-pointer">
+            <div>
+              <h3 className="font-headline-sm text-base font-bold text-primary">Top Announcement Bar</h3>
+              <p className="text-xs text-muted-olive">Header alert banner visible at the top of all storefront pages.</p>
+            </div>
+            <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
-                checked={cmsData.announcementBar.enabled}
+                checked={cmsData.announcementBar?.enabled ?? true}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
-                    announcementBar: { ...cmsData.announcementBar, enabled: e.target.checked },
+                    announcementBar: {
+                      ...cmsData.announcementBar,
+                      enabled: e.target.checked,
+                    },
                   })
                 }
-                className="w-4 h-4 rounded text-primary"
+                className="w-4 h-4 accent-primary rounded"
               />
-              <span>Show Announcement Bar</span>
+              <span className="text-xs font-bold text-primary">Enable Bar</span>
             </label>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Badge Text</label>
+              <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
               <input
                 type="text"
-                value={cmsData.announcementBar.badge.en}
+                value={cmsData.announcementBar?.badge?.en || "LIMITED TIME OFFER"}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
@@ -468,14 +484,15 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
               />
             </div>
+
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Message Text</label>
+              <label className="block text-xs font-bold text-primary mb-1">Announcement Message</label>
               <input
                 type="text"
-                value={cmsData.announcementBar.text.en}
+                value={cmsData.announcementBar?.text?.en || "Free Nationwide Delivery on all orders with 3+ items!"}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
@@ -485,427 +502,232 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold"
               />
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Action Button Text</label>
-              <input
-                type="text"
-                value={cmsData.announcementBar.linkText.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    announcementBar: {
-                      ...cmsData.announcementBar,
-                      linkText: { en: e.target.value, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Link URL</label>
-              <input
-                type="text"
-                value={cmsData.announcementBar.linkUrl}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    announcementBar: { ...cmsData.announcementBar, linkUrl: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">Action Link Text</label>
+                <input
+                  type="text"
+                  value={cmsData.announcementBar?.linkText?.en || "Shop Now"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      announcementBar: {
+                        ...cmsData.announcementBar,
+                        linkText: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-primary mb-1">Action Link URL</label>
+                <input
+                  type="text"
+                  value={cmsData.announcementBar?.linkUrl || "/shop"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      announcementBar: {
+                        ...cmsData.announcementBar,
+                        linkUrl: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                />
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* 3. TRUST BADGES CMS */}
+      {/* 3. TRUST ASSURANCE STRIP CMS */}
       {cmsSubTab === "trust" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
-          <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
-            Trust & Value Badges (4 Feature Strip)
-          </h3>
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-5">
+          <div className="border-b border-border-warm pb-3">
+            <h3 className="font-headline-sm text-base font-bold text-primary">Trust Assurance Strip (4 Pillars)</h3>
+            <p className="text-xs text-muted-olive">Four core guarantee cards displayed directly above the footer.</p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {cmsData.trustBadges.map((badge, idx) => (
-              <div key={badge.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary">Badge #{idx + 1}</span>
+            {(cmsData.trustBadges || []).map((badge, idx) => {
+              const titleText = typeof badge.title === "string" ? badge.title : badge.title?.en || "";
+              const descText = typeof badge.description === "string" ? badge.description : badge.description?.en || "";
+
+              return (
+                <div key={badge.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
                   <div className="flex items-center gap-2">
-                    <label className="text-[11px] text-muted-olive font-semibold">Icon:</label>
+                    <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs font-bold text-primary">Badge Card #{idx + 1}</span>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-muted-olive mb-1">Title</label>
                     <input
                       type="text"
-                      value={badge.icon}
+                      value={titleText}
                       onChange={(e) => {
-                        const updated = [...cmsData.trustBadges];
-                        updated[idx].icon = e.target.value;
+                        const updated = [...(cmsData.trustBadges || [])];
+                        updated[idx] = {
+                          ...updated[idx],
+                          title: { en: e.target.value, bn: e.target.value },
+                        };
                         setCmsData({ ...cmsData, trustBadges: updated });
                       }}
-                      className="px-2 py-1 rounded border border-border-warm bg-white text-xs w-36 font-mono"
+                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold text-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-muted-olive mb-1">Description</label>
+                    <input
+                      type="text"
+                      value={descText}
+                      onChange={(e) => {
+                        const updated = [...(cmsData.trustBadges || [])];
+                        updated[idx] = {
+                          ...updated[idx],
+                          description: { en: e.target.value, bn: e.target.value },
+                        };
+                        setCmsData({ ...cmsData, trustBadges: updated });
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
                     />
                   </div>
                 </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Title</label>
-                  <input
-                    type="text"
-                    value={badge.title.en}
-                    onChange={(e) => {
-                      const updated = [...cmsData.trustBadges];
-                      updated[idx].title = { en: e.target.value, bn: e.target.value };
-                      setCmsData({ ...cmsData, trustBadges: updated });
-                    }}
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Description</label>
-                  <input
-                    type="text"
-                    value={badge.description.en}
-                    onChange={(e) => {
-                      const updated = [...cmsData.trustBadges];
-                      updated[idx].description = { en: e.target.value, bn: e.target.value };
-                      setCmsData({ ...cmsData, trustBadges: updated });
-                    }}
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* 4. BRAND PROMISE CMS */}
-      {cmsSubTab === "brand" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
-          <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
-            Brand Promise & Quality Guarantee Section
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
-              <input
-                type="text"
-                value={cmsData.brandPromise.tag.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, tag: { en: e.target.value, bn: e.target.value } },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Headline Title</label>
-              <input
-                type="text"
-                value={cmsData.brandPromise.title.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    brandPromise: { ...cmsData.brandPromise, title: { en: e.target.value, bn: e.target.value } },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-primary mb-1">Quote Paragraph</label>
-            <textarea
-              rows={4}
-              value={cmsData.brandPromise.quote.en}
-              onChange={(e) =>
-                setCmsData({
-                  ...cmsData,
-                  brandPromise: { ...cmsData.brandPromise, quote: { en: e.target.value, bn: e.target.value } },
-                })
-              }
-              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* 6. TEASER STRIP CMS */}
-      {cmsSubTab === "teaser" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
-          <div className="flex items-center justify-between border-b border-border-warm pb-3">
-            <h3 className="font-headline-sm text-base font-bold text-primary">
-              Future Collection Teaser Strip
-            </h3>
-            <label className="flex items-center gap-2 text-xs font-bold text-primary cursor-pointer">
-              <input
-                type="checkbox"
-                checked={cmsData.teaserBanner.enabled}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    teaserBanner: { ...cmsData.teaserBanner, enabled: e.target.checked },
-                  })
-                }
-                className="w-4 h-4 rounded text-primary"
-              />
-              <span>Show Teaser Strip</span>
-            </label>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-primary mb-1">Teaser Title</label>
-            <input
-              type="text"
-              value={cmsData.teaserBanner.title.en}
-              onChange={(e) =>
-                setCmsData({
-                  ...cmsData,
-                  teaserBanner: {
-                    ...cmsData.teaserBanner,
-                    title: { en: e.target.value, bn: e.target.value },
-                  },
-                })
-              }
-              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-primary mb-1">Teaser Description</label>
-            <textarea
-              rows={2}
-              value={cmsData.teaserBanner.description.en}
-              onChange={(e) =>
-                setCmsData({
-                  ...cmsData,
-                  teaserBanner: {
-                    ...cmsData.teaserBanner,
-                    description: { en: e.target.value, bn: e.target.value },
-                  },
-                })
-              }
-              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* 7. CUSTOMER REVIEWS CMS */}
+      {/* 4. CUSTOMER REVIEWS */}
       {cmsSubTab === "reviews" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-warm pb-4">
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-warm pb-3">
             <div>
-              <h3 className="font-headline-sm text-base font-bold text-primary">
-                Customer Testimonials & Verified Reviews
-              </h3>
-              <p className="text-xs text-muted-olive mt-0.5">
-                Manage customer feedback, ratings, and decide which reviews appear on the homepage.
-              </p>
+              <h3 className="font-headline-sm text-base font-bold text-primary">Customer Reviews Manager</h3>
+              <p className="text-xs text-muted-olive">Manage verified buyer testimonials and ratings.</p>
             </div>
 
-            <button
-              onClick={() => {
-                const newReview = {
-                  id: `rev-${Date.now()}`,
-                  name: { en: "Customer Name", bn: "Customer Name" },
-                  location: { en: "Dhaka, Bangladesh", bn: "Dhaka, Bangladesh" },
-                  rating: 5,
-                  comment: "“Excellent product quality, fast delivery and authentic experience!”",
-                  isVerified: true,
-                  featured: true,
-                  date: new Date().toISOString().split("T")[0],
-                };
-                setCmsData({
-                  ...cmsData,
-                  customerReviews: [newReview, ...cmsData.customerReviews],
-                });
-              }}
-              className="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <span className="material-symbols-outlined text-[16px]">add</span>
-              <span>Add New Review</span>
-            </button>
-          </div>
-
-          {/* Filter Bar */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span className="font-semibold text-muted-olive mr-1">Filter Reviews:</span>
-            {[
-              { key: "all", label: "All Reviews" },
-              { key: "5", label: "5 Stars (★★★★★)" },
-              { key: "4", label: "4 Stars (★★★★☆)" },
-              { key: "3", label: "3 Stars (★★★☆☆)" },
-              { key: "featured", label: "Featured on Homepage" },
-            ].map((filter) => (
-              <button
-                key={filter.key}
-                onClick={() => setReviewStarFilter(filter.key)}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                  reviewStarFilter === filter.key
-                    ? "bg-primary text-on-primary shadow-xs"
-                    : "bg-surface-subtle text-primary border border-border-warm hover:bg-surface-warm"
-                }`}
+            <div className="flex items-center gap-2">
+              <select
+                value={reviewStarFilter}
+                onChange={(e) => setReviewStarFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
               >
-                {filter.label}
+                <option value="all">All Ratings</option>
+                <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+                <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
+                <option value="3">⭐⭐⭐ (3 Stars)</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const newReview: ReviewItem = {
+                    id: `rev-${Date.now()}`,
+                    name: "Verified Customer",
+                    rating: 5,
+                    comment: "Excellent product quality and very fast delivery!",
+                    isVerified: true,
+                    date: new Date().toLocaleDateString(),
+                  };
+                  setCmsData({
+                    ...cmsData,
+                    customerReviews: [newReview, ...(cmsData.customerReviews || [])],
+                  });
+                  showNotification("success", "Added new review item.");
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1 cursor-pointer shadow-2xs"
+              >
+                <span className="material-symbols-outlined text-[16px]">add</span>
+                <span>Add Review</span>
               </button>
-            ))}
+            </div>
           </div>
 
-          <div className="space-y-4">
-            {cmsData.customerReviews
-              .filter((r) => {
-                if (reviewStarFilter === "all") return true;
-                if (reviewStarFilter === "featured") return r.featured !== false;
-                return r.rating === parseInt(reviewStarFilter, 10);
-              })
-              .map((rev) => {
-                const origIndex = cmsData.customerReviews.findIndex((item) => item.id === rev.id);
-                const idx = origIndex !== -1 ? origIndex : 0;
-                const commentValue =
-                  typeof rev.comment === "string"
-                    ? rev.comment
-                    : (rev.comment as any)?.en || "";
-                const nameValue = typeof rev.name === "object" ? rev.name.en : rev.name;
-                const locValue = typeof rev.location === "object" ? rev.location.en : rev.location || "";
+          <div className="space-y-3">
+            {filteredReviews.map((review, idx) => {
+              const nameText = typeof review.name === "string" ? review.name : review.name?.en || "Customer";
+              const commentText = typeof review.comment === "string" ? review.comment : review.comment?.en || "";
 
-                return (
-                  <div key={rev.id || idx} className="p-5 rounded-2xl bg-surface-subtle border border-border-warm space-y-4 shadow-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-warm/60 pb-3">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-bold text-primary">Review #{idx + 1}</span>
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              onClick={() => {
-                                const updated = [...cmsData.customerReviews];
-                                updated[idx].rating = star;
-                                setCmsData({ ...cmsData, customerReviews: updated });
-                              }}
-                              className={`text-[16px] cursor-pointer ${
-                                star <= (rev.rating || 5) ? "text-amber-500" : "text-neutral-300"
-                              }`}
-                            >
-                              ★
-                            </button>
-                          ))}
-                          <span className="text-xs font-bold text-neutral-700 ml-1">
-                            {rev.rating || 5}.0 Stars
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-4">
-                        <label className="flex items-center gap-1.5 text-xs text-primary font-medium cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={rev.isVerified}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              updated[idx].isVerified = e.target.checked;
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="rounded border-border-warm text-primary focus:ring-0"
-                          />
-                          <span>Verified Buyer</span>
-                        </label>
-
-                        <label className="flex items-center gap-1.5 text-xs text-primary font-medium cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={rev.featured !== false}
-                            onChange={(e) => {
-                              const updated = [...cmsData.customerReviews];
-                              updated[idx].featured = e.target.checked;
-                              setCmsData({ ...cmsData, customerReviews: updated });
-                            }}
-                            className="rounded border-border-warm text-primary focus:ring-0"
-                          />
-                          <span>Show on Homepage</span>
-                        </label>
-
-                        <button
-                          onClick={() => {
-                            const updated = cmsData.customerReviews.filter((_, i) => i !== idx);
-                            setCmsData({ ...cmsData, customerReviews: updated });
-                          }}
-                          className="text-xs text-destructive hover:underline font-semibold cursor-pointer ml-2"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-primary mb-1">Customer Name</label>
-                        <input
-                          type="text"
-                          value={nameValue}
-                          onChange={(e) => {
-                            const updated = [...cmsData.customerReviews];
-                            if (typeof updated[idx].name === "object") {
-                              updated[idx].name = { en: e.target.value, bn: e.target.value };
-                            } else {
-                              updated[idx].name = e.target.value;
-                            }
-                            setCmsData({ ...cmsData, customerReviews: updated });
-                          }}
-                          className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-primary mb-1">Location / City</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Dhaka, Bangladesh"
-                          value={locValue}
-                          onChange={(e) => {
-                            const updated = [...cmsData.customerReviews];
-                            if (typeof updated[idx].location === "object") {
-                              updated[idx].location = { en: e.target.value, bn: e.target.value };
-                            } else {
-                              updated[idx].location = e.target.value;
-                            }
-                            setCmsData({ ...cmsData, customerReviews: updated });
-                          }}
-                          className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-primary mb-1">
-                        Review Comment
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={commentValue}
+              return (
+                <div key={review.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={nameText}
                         onChange={(e) => {
-                          const updated = [...cmsData.customerReviews];
-                          updated[idx].comment = e.target.value;
-                          setCmsData({ ...cmsData, customerReviews: updated });
+                          const updated = [...(cmsData.customerReviews || [])];
+                          const actualIdx = (cmsData.customerReviews || []).findIndex((r) => r.id === review.id);
+                          if (actualIdx !== -1) {
+                            updated[actualIdx] = { ...updated[actualIdx], name: e.target.value };
+                            setCmsData({ ...cmsData, customerReviews: updated });
+                          }
                         }}
-                        placeholder="Write customer review..."
-                        className="w-full px-3 py-2 rounded-xl border border-border-warm bg-white text-xs"
+                        placeholder="Customer Name"
+                        className="px-3 py-1 rounded-lg border border-border-warm bg-white text-xs font-bold"
                       />
+                      <select
+                        value={review.rating}
+                        onChange={(e) => {
+                          const updated = [...(cmsData.customerReviews || [])];
+                          const actualIdx = (cmsData.customerReviews || []).findIndex((r) => r.id === review.id);
+                          if (actualIdx !== -1) {
+                            updated[actualIdx] = { ...updated[actualIdx], rating: parseInt(e.target.value) };
+                            setCmsData({ ...cmsData, customerReviews: updated });
+                          }
+                        }}
+                        className="px-2 py-1 rounded-lg border border-border-warm bg-white text-xs font-semibold"
+                      >
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                      </select>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = (cmsData.customerReviews || []).filter((r) => r.id !== review.id);
+                        setCmsData({ ...cmsData, customerReviews: updated });
+                      }}
+                      className="text-destructive hover:bg-destructive/10 p-1 rounded-lg cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
                   </div>
-                );
-              })}
+
+                  <textarea
+                    rows={2}
+                    value={commentText}
+                    onChange={(e) => {
+                      const updated = [...(cmsData.customerReviews || [])];
+                      const actualIdx = (cmsData.customerReviews || []).findIndex((r) => r.id === review.id);
+                      if (actualIdx !== -1) {
+                        updated[actualIdx] = { ...updated[actualIdx], comment: e.target.value };
+                        setCmsData({ ...cmsData, customerReviews: updated });
+                      }
+                    }}
+                    placeholder="Customer review comment..."
+                    className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
+                  />
+                </div>
+              );
+            })}
+            {filteredReviews.length === 0 && (
+              <p className="text-center text-xs text-muted-olive py-6">No customer reviews found in this filter.</p>
+            )}
           </div>
         </div>
       )}

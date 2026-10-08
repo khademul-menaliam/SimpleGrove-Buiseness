@@ -17,6 +17,19 @@ export interface HeroMetricItem {
   label: BilingualText;
 }
 
+export interface HeroSlideItem {
+  id: string;
+  badge?: BilingualText;
+  badgeColor?: string;
+  title: BilingualText;
+  subtitle: BilingualText;
+  imageUrl: string;
+  ctaText: BilingualText;
+  ctaLink: string;
+  secondaryCtaText?: BilingualText;
+  secondaryCtaLink?: string;
+}
+
 export interface HeroBannerConfig {
   pillBadge: BilingualText;
   headline: BilingualText;
@@ -196,6 +209,7 @@ export interface NotFoundPageConfig {
 export interface FullCmsData {
   announcementBar: AnnouncementBarConfig;
   heroBanner: HeroBannerConfig;
+  heroSlides?: HeroSlideItem[];
   trustBadges: TrustBadgeItem[];
   featuredSections: FeaturedSectionConfig[];
   brandPromise: BrandPromiseConfig;

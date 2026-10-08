@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { FullCmsData } from "@/types/cms";
+import {
+  FullCmsData,
+  PolicySectionItem,
+  PaymentMethodItem,
+  FaqItem,
+} from "@/types/cms";
 import { useAdmin } from "./admin-context";
 
 interface PagesCmsViewProps {
@@ -30,7 +35,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
 
       if (data.success) {
         setCmsData(data.data);
-        showNotification("success", "Pages & Policies CMS content saved successfully!");
+        showNotification("success", "Pages & Policies CMS content saved and published!");
       } else {
         showNotification("error", data.error || "Failed to save CMS settings.");
       }
@@ -41,8 +46,61 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
     }
   };
 
+  // Generic Policy Section Helpers
+  const addPolicySection = (policyKey: "termsPage" | "privacyPage" | "returnRefundPage") => {
+    const newSec: PolicySectionItem = {
+      id: `sec-${Date.now()}`,
+      title: { en: "New Policy Section", bn: "New Policy Section" },
+      content: { en: "Enter policy details here...", bn: "Enter policy details here..." },
+    };
+    const currentSections = cmsData[policyKey]?.sections || [];
+    setCmsData({
+      ...cmsData,
+      [policyKey]: {
+        ...cmsData[policyKey],
+        sections: [...currentSections, newSec],
+      },
+    });
+    showNotification("success", "Added new section. Click Save All Pages when done.");
+  };
+
+  const updatePolicySection = (
+    policyKey: "termsPage" | "privacyPage" | "returnRefundPage",
+    index: number,
+    field: "title" | "content",
+    value: string
+  ) => {
+    const currentSections = [...(cmsData[policyKey]?.sections || [])];
+    currentSections[index] = {
+      ...currentSections[index],
+      [field]: { en: value, bn: value },
+    };
+    setCmsData({
+      ...cmsData,
+      [policyKey]: {
+        ...cmsData[policyKey],
+        sections: currentSections,
+      },
+    });
+  };
+
+  const removePolicySection = (
+    policyKey: "termsPage" | "privacyPage" | "returnRefundPage",
+    index: number
+  ) => {
+    const currentSections = (cmsData[policyKey]?.sections || []).filter((_, idx) => idx !== index);
+    setCmsData({
+      ...cmsData,
+      [policyKey]: {
+        ...cmsData[policyKey],
+        sections: currentSections,
+      },
+    });
+  };
+
   return (
     <div className="space-y-6">
+      {/* Header Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
         <div>
           <h2 className="font-headline-sm text-lg font-bold text-primary">Pages & Policies CMS</h2>
@@ -52,14 +110,15 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
         </div>
 
         <button
+          type="button"
           onClick={() => handleSaveCms()}
           disabled={isSavingCms}
-          className="px-4 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep transition-all flex items-center gap-1.5 cursor-pointer self-start sm:self-auto disabled:opacity-50"
+          className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {isSavingCms ? (
-            <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
           ) : (
-            <span className="material-symbols-outlined text-[16px]">save</span>
+            <span className="material-symbols-outlined text-[18px]">save</span>
           )}
           <span>Save All Pages</span>
         </button>
@@ -68,41 +127,60 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
       {/* Sub Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
         {[
-          { key: "contact", label: "Contact Us & FAQs" },
-          { key: "delivery", label: "Delivery & Payment" },
-          { key: "return", label: "Return & Refund" },
-          { key: "terms", label: "Terms & Conditions" },
-          { key: "privacy", label: "Privacy Policy" },
-          { key: "notfound", label: "404 Error Page" },
+          { key: "contact", label: "Contact Us & FAQs", icon: "contact_support" },
+          { key: "delivery", label: "Delivery & Payment", icon: "local_shipping" },
+          { key: "return", label: "Return & Refund Policy", icon: "assignment_return" },
+          { key: "terms", label: "Terms & Conditions", icon: "gavel" },
+          { key: "privacy", label: "Privacy Policy", icon: "security" },
+          { key: "notfound", label: "404 Error Page", icon: "error" },
         ].map((sub) => (
           <button
             key={sub.key}
+            type="button"
             onClick={() => setPageCmsSubTab(sub.key as any)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
               pageCmsSubTab === sub.key
                 ? "bg-primary text-on-primary shadow-xs"
                 : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
             }`}
           >
-            {sub.label}
+            <span className="material-symbols-outlined text-[16px]">{sub.icon}</span>
+            <span>{sub.label}</span>
           </button>
         ))}
       </div>
 
-      {/* CONTACT PAGE CMS */}
+      {/* 1. CONTACT PAGE CMS */}
       {pageCmsSubTab === "contact" && (
         <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
           <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
             Contact Page Content, Card Wordings & FAQs
           </h3>
 
-          {/* Main Header texts */}
           <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Page Badge Text</label>
+              <input
+                type="text"
+                value={cmsData.contactPage?.badge?.en || "Customer Support"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    contactPage: {
+                      ...cmsData.contactPage,
+                      badge: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+              />
+            </div>
+
             <div>
               <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
               <input
                 type="text"
-                value={cmsData.contactPage.title.en}
+                value={cmsData.contactPage?.title?.en || "Contact Us & Customer Support"}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
@@ -112,7 +190,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
               />
             </div>
 
@@ -120,7 +198,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
               <label className="block text-xs font-bold text-primary mb-1">Subtitle / Overview Description</label>
               <textarea
                 rows={2}
-                value={cmsData.contactPage.subtitle.en}
+                value={cmsData.contactPage?.subtitle?.en || "We are here to assist you with order tracking, returns, product details, and shopping support."}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
@@ -130,227 +208,257 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Support Response Time</label>
+              <input
+                type="text"
+                value={cmsData.contactPage?.responseTime?.en || "Under 15 Minutes"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    contactPage: {
+                      ...cmsData.contactPage,
+                      responseTime: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
               />
             </div>
           </div>
 
-          {/* Contact Cards Wordings Customizer */}
+          {/* 4 Contact Cards Wordings */}
           <div className="pt-4 border-t border-border-warm space-y-4">
-            <h4 className="text-xs font-bold text-primary uppercase">Contact Cards Dynamic Wordings</h4>
-
+            <h4 className="text-xs font-bold text-primary uppercase">4 Contact Support Cards Wordings</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Card 1: Hotline */}
-              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px]">phone_in_talk</span>
-                  <span>Direct Hotline Card</span>
-                </p>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Badge Tag</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineBadge?.en || "Hotline Support"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineBadge: { en: e.target.value, bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Card Heading</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineTitle?.en || "Call Directly"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineTitle: { en: e.target.value, bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Description</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineSubtitle?.en || ""}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineSubtitle: { en: e.target.value, bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Operating Hours Tag</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.hotlineHours?.en || "9:00 AM - 10:00 PM (Daily)"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          hotlineHours: { en: e.target.value, bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <p className="text-xs font-bold text-primary">Card 1: Direct Hotline</p>
+                <input
+                  type="text"
+                  placeholder="Card Title (e.g. Call Directly)"
+                  value={cmsData.contactPage?.hotlineTitle?.en || "Call Directly"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        hotlineTitle: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="Operating Hours (e.g. 9:00 AM - 10:00 PM (Daily))"
+                  value={cmsData.contactPage?.hotlineHours?.en || "9:00 AM - 10:00 PM (Daily)"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        hotlineHours: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                />
               </div>
 
               {/* Card 2: WhatsApp */}
-              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px] text-success-leaf">chat</span>
-                  <span>WhatsApp Chat Card</span>
-                </p>
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <p className="text-xs font-bold text-primary">Card 2: WhatsApp Chat</p>
+                <input
+                  type="text"
+                  placeholder="Card Title (e.g. Chat on WhatsApp)"
+                  value={cmsData.contactPage?.whatsappTitle?.en || "Chat on WhatsApp"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        whatsappTitle: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="Button Text (e.g. Open WhatsApp Chat)"
+                  value={cmsData.contactPage?.whatsappButtonText?.en || "Open WhatsApp Chat"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        whatsappButtonText: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                />
+              </div>
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Heading</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.whatsappTitle?.en || "WhatsApp Chat"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          whatsappTitle: { en: e.target.value, bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                  />
-                </div>
+              {/* Card 3: Address */}
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <p className="text-xs font-bold text-primary">Card 3: Address & Warehouse</p>
+                <input
+                  type="text"
+                  placeholder="Card Title (e.g. Visit / Warehouse)"
+                  value={cmsData.contactPage?.addressTitle?.en || "Visit / Warehouse"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        addressTitle: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="Location Tag (e.g. Dhaka Central Dispatch)"
+                  value={cmsData.contactPage?.addressLocationTag?.en || "Dhaka Central Dispatch"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        addressLocationTag: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                />
+              </div>
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-primary mb-1">Button Text</label>
-                  <input
-                    type="text"
-                    value={cmsData.contactPage.whatsappButtonText?.en || "Chat on WhatsApp"}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        contactPage: {
-                          ...cmsData.contactPage,
-                          whatsappButtonText: { en: e.target.value, bn: e.target.value },
-                        },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
+              {/* Card 4: Email */}
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <p className="text-xs font-bold text-primary">Card 4: Email Support</p>
+                <input
+                  type="text"
+                  placeholder="Card Title (e.g. Email Support)"
+                  value={cmsData.contactPage?.emailTitle?.en || "Email Support"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        emailTitle: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="Email Tag (e.g. Support & Inquiries)"
+                  value={cmsData.contactPage?.emailTag?.en || "Support & Inquiries"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      contactPage: {
+                        ...cmsData.contactPage,
+                        emailTag: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                />
               </div>
             </div>
           </div>
 
-          {/* FAQ Items */}
+          {/* FAQs Manager */}
           <div className="pt-4 border-t border-border-warm space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold text-primary uppercase">Frequently Asked Questions (FAQs)</h4>
-                <p className="text-[11px] text-muted-olive">Common questions & answers displayed on the contact page.</p>
+                <p className="text-xs text-muted-olive">Add or edit questions displayed on the contact page.</p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  const newFaq = {
+                  const newFaq: FaqItem = {
                     id: `faq-${Date.now()}`,
                     question: { en: "New Question?", bn: "New Question?" },
-                    answer: { en: "Answer details here.", bn: "Answer details here." },
+                    answer: { en: "Answer details...", bn: "Answer details..." },
                   };
                   setCmsData({
                     ...cmsData,
                     contactPage: {
                       ...cmsData.contactPage,
-                      faqs: [...cmsData.contactPage.faqs, newFaq],
+                      faqs: [...(cmsData.contactPage?.faqs || []), newFaq],
                     },
                   });
                 }}
-                className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1 cursor-pointer shadow-2xs"
               >
-                <span className="material-symbols-outlined text-[15px]">add</span>
+                <span className="material-symbols-outlined text-[16px]">add</span>
                 <span>Add FAQ</span>
               </button>
             </div>
 
             <div className="space-y-3">
-              {cmsData.contactPage.faqs.map((faq, fIdx) => (
-                <div key={faq.id || fIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-primary">FAQ #{fIdx + 1}</span>
+              {(cmsData.contactPage?.faqs || []).map((faq, idx) => (
+                <div key={faq.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      placeholder="Question"
+                      value={faq.question?.en || ""}
+                      onChange={(e) => {
+                        const updatedFaqs = [...(cmsData.contactPage?.faqs || [])];
+                        updatedFaqs[idx] = {
+                          ...updatedFaqs[idx],
+                          question: { en: e.target.value, bn: e.target.value },
+                        };
+                        setCmsData({
+                          ...cmsData,
+                          contactPage: { ...cmsData.contactPage, faqs: updatedFaqs },
+                        });
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold text-primary"
+                    />
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = cmsData.contactPage.faqs.filter((_, i) => i !== fIdx);
+                        const updatedFaqs = (cmsData.contactPage?.faqs || []).filter((_, i) => i !== idx);
                         setCmsData({
                           ...cmsData,
-                          contactPage: { ...cmsData.contactPage, faqs: updated },
+                          contactPage: { ...cmsData.contactPage, faqs: updatedFaqs },
                         });
                       }}
-                      className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
+                      className="text-destructive hover:bg-destructive/10 p-1.5 rounded-lg cursor-pointer"
                     >
-                      Remove
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
                     </button>
                   </div>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Question</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. How long does standard delivery take?"
-                      value={faq.question.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.contactPage.faqs];
-                        updated[fIdx].question = { en: e.target.value, bn: e.target.value };
-                        setCmsData({
-                          ...cmsData,
-                          contactPage: { ...cmsData.contactPage, faqs: updated },
-                        });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-primary mb-1">Answer</label>
-                    <textarea
-                      rows={2}
-                      placeholder="e.g. Standard delivery takes 24-48 hours inside Dhaka and 2-4 working days outside Dhaka."
-                      value={faq.answer.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.contactPage.faqs];
-                        updated[fIdx].answer = { en: e.target.value, bn: e.target.value };
-                        setCmsData({
-                          ...cmsData,
-                          contactPage: { ...cmsData.contactPage, faqs: updated },
-                        });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                    />
-                  </div>
+                  <textarea
+                    rows={2}
+                    placeholder="Answer"
+                    value={faq.answer?.en || ""}
+                    onChange={(e) => {
+                      const updatedFaqs = [...(cmsData.contactPage?.faqs || [])];
+                      updatedFaqs[idx] = {
+                        ...updatedFaqs[idx],
+                        answer: { en: e.target.value, bn: e.target.value },
+                      };
+                      setCmsData({
+                        ...cmsData,
+                        contactPage: { ...cmsData.contactPage, faqs: updatedFaqs },
+                      });
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                  />
                 </div>
               ))}
             </div>
@@ -358,42 +466,112 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
         </div>
       )}
 
-      {/* DELIVERY & PAYMENT CMS */}
+      {/* 2. DELIVERY & PAYMENT CMS */}
       {pageCmsSubTab === "delivery" && (
         <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
           <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
-            Delivery & Payment Policy Setup
+            Delivery & Payment Guide Content
           </h3>
 
-          <div>
-            <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
-            <input
-              type="text"
-              value={cmsData.deliveryPaymentPage.title.en}
-              onChange={(e) =>
-                setCmsData({
-                  ...cmsData,
-                  deliveryPaymentPage: {
-                    ...cmsData.deliveryPaymentPage,
-                    title: { en: e.target.value, bn: e.target.value },
-                  },
-                })
-              }
-              className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-            />
-          </div>
-
-          {/* Promotion Offer Notice */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-secondary/10 to-bamboo-tan/10 border border-secondary/20 space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary text-[20px]">local_fire_department</span>
-              <p className="text-xs font-bold text-primary">Special Delivery / Promotion Offer Notice</p>
-            </div>
+          <div className="space-y-4">
             <div>
+              <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
               <input
                 type="text"
-                placeholder="e.g. Free nationwide delivery on orders with 3+ items or pre-payment!"
-                value={cmsData.deliveryPaymentPage.promoNotice?.en || ""}
+                value={cmsData.deliveryPaymentPage?.title?.en || "Delivery & Payment Guide"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    deliveryPaymentPage: {
+                      ...cmsData.deliveryPaymentPage,
+                      title: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
+              />
+            </div>
+
+            {/* Delivery Fees & Timelines */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <p className="text-xs font-bold text-primary">Inside Dhaka Delivery</p>
+                <input
+                  type="text"
+                  placeholder="Timeline (e.g. 24 - 48 Hours)"
+                  value={cmsData.deliveryPaymentPage?.insideDhakaTimeline?.en || "24 - 48 Hours"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      deliveryPaymentPage: {
+                        ...cmsData.deliveryPaymentPage,
+                        insideDhakaTimeline: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                />
+                <div>
+                  <label className="block text-[11px] text-muted-olive font-semibold mb-1">Delivery Fee (৳)</label>
+                  <input
+                    type="number"
+                    value={cmsData.deliveryPaymentPage?.insideDhakaFee || 80}
+                    onChange={(e) =>
+                      setCmsData({
+                        ...cmsData,
+                        deliveryPaymentPage: {
+                          ...cmsData.deliveryPaymentPage,
+                          insideDhakaFee: parseInt(e.target.value) || 0,
+                        },
+                      })
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <p className="text-xs font-bold text-primary">Outside Dhaka Delivery</p>
+                <input
+                  type="text"
+                  placeholder="Timeline (e.g. 2 - 4 Days)"
+                  value={cmsData.deliveryPaymentPage?.outsideDhakaTimeline?.en || "2 - 4 Days"}
+                  onChange={(e) =>
+                    setCmsData({
+                      ...cmsData,
+                      deliveryPaymentPage: {
+                        ...cmsData.deliveryPaymentPage,
+                        outsideDhakaTimeline: { en: e.target.value, bn: e.target.value },
+                      },
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                />
+                <div>
+                  <label className="block text-[11px] text-muted-olive font-semibold mb-1">Delivery Fee (৳)</label>
+                  <input
+                    type="number"
+                    value={cmsData.deliveryPaymentPage?.outsideDhakaFee || 150}
+                    onChange={(e) =>
+                      setCmsData({
+                        ...cmsData,
+                        deliveryPaymentPage: {
+                          ...cmsData.deliveryPaymentPage,
+                          outsideDhakaFee: parseInt(e.target.value) || 0,
+                        },
+                      })
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Promo Notice / Special Offer Note</label>
+              <input
+                type="text"
+                value={cmsData.deliveryPaymentPage?.promoNotice?.en || "Enjoy Free Nationwide Delivery on all orders of 3 or more products!"}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
@@ -403,138 +581,70 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                     },
                   })
                 }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-              />
-            </div>
-          </div>
-
-          {/* Inside & Outside Dhaka Settings */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
-              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-primary">location_city</span>
-                <span>Inside Dhaka Delivery Timeline</span>
-              </p>
-              <input
-                type="text"
-                placeholder="e.g. 24 - 48 Hours"
-                value={cmsData.deliveryPaymentPage.insideDhakaTimeline.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    deliveryPaymentPage: {
-                      ...cmsData.deliveryPaymentPage,
-                      insideDhakaTimeline: { en: e.target.value, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs font-medium"
-              />
-            </div>
-
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
-              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-primary">local_shipping</span>
-                <span>Outside Dhaka Delivery Timeline</span>
-              </p>
-              <input
-                type="text"
-                placeholder="e.g. 2 - 4 Working Days"
-                value={cmsData.deliveryPaymentPage.outsideDhakaTimeline.en}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    deliveryPaymentPage: {
-                      ...cmsData.deliveryPaymentPage,
-                      outsideDhakaTimeline: { en: e.target.value, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
               />
             </div>
           </div>
 
           {/* Payment Methods Manager */}
           <div className="pt-4 border-t border-border-warm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
-                  Available Payment Methods ({cmsData.deliveryPaymentPage.paymentMethods?.length || 0})
-                </h4>
-                <p className="text-[11px] text-muted-olive">
-                  Add and customize payment options shown on the delivery and payment policy page.
-                </p>
+                <h4 className="text-xs font-bold text-primary uppercase">Payment Methods Cards</h4>
+                <p className="text-xs text-muted-olive">Cash on Delivery and Digital Payment methods shown on the guide.</p>
               </div>
-
               <button
                 type="button"
                 onClick={() => {
-                  const newPm = {
+                  const newPm: PaymentMethodItem = {
                     id: `pm-${Date.now()}`,
-                    icon: "payments",
-                    badge: { en: "Fast & Safe", bn: "Fast & Safe" },
-                    title: { en: "New Payment Method", bn: "New Payment Method" },
-                    content: {
-                      en: "Payment description and instructions for customer checkout.",
-                      bn: "Payment description and instructions for customer checkout.",
-                    },
-                    instruction: { en: "Follow payment gateway instructions.", bn: "Follow payment gateway instructions." },
+                    title: { en: "bKash / Nagad Payment", bn: "bKash / Nagad Payment" },
+                    content: { en: "Pay instantly using mobile financial services.", bn: "Pay instantly using mobile financial services." },
+                    badge: { en: "Instant", bn: "Instant" },
                   };
                   setCmsData({
                     ...cmsData,
                     deliveryPaymentPage: {
                       ...cmsData.deliveryPaymentPage,
-                      paymentMethods: [...(cmsData.deliveryPaymentPage.paymentMethods || []), newPm],
+                      paymentMethods: [...(cmsData.deliveryPaymentPage?.paymentMethods || []), newPm],
                     },
                   });
                 }}
-                className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1 cursor-pointer shrink-0"
+                className="px-3 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1 cursor-pointer shadow-2xs"
               >
                 <span className="material-symbols-outlined text-[16px]">add</span>
-                <span>Add Payment Method</span>
+                <span>Add Method</span>
               </button>
             </div>
 
-            {/* Payment Section Titles */}
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm">
-              <label className="block text-[11px] font-semibold text-primary mb-1">Section Title</label>
-              <input
-                type="text"
-                value={cmsData.deliveryPaymentPage.paymentMethodsTitle?.en || "Available Payment Methods"}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    deliveryPaymentPage: {
-                      ...cmsData.deliveryPaymentPage,
-                      paymentMethodsTitle: {
-                        en: e.target.value,
-                        bn: e.target.value,
-                      },
-                    },
-                  })
-                }
-                className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-              />
-            </div>
-
-            {/* Payment Methods List */}
-            <div className="space-y-4">
-              {(cmsData.deliveryPaymentPage.paymentMethods || []).map((pm, pmIdx) => (
-                <div key={pm.id || pmIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[20px] text-primary">
-                        {pm.icon || "payments"}
-                      </span>
-                      <span className="text-xs font-bold text-primary">
-                        Payment Method #{pmIdx + 1}: {pm.title.en}
-                      </span>
-                    </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(cmsData.deliveryPaymentPage?.paymentMethods || []).map((pm, idx) => (
+                <div key={pm.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      placeholder="Method Title (e.g. Cash On Delivery)"
+                      value={pm.title?.en || ""}
+                      onChange={(e) => {
+                        const updated = [...(cmsData.deliveryPaymentPage?.paymentMethods || [])];
+                        updated[idx] = {
+                          ...updated[idx],
+                          title: { en: e.target.value, bn: e.target.value },
+                        };
+                        setCmsData({
+                          ...cmsData,
+                          deliveryPaymentPage: {
+                            ...cmsData.deliveryPaymentPage,
+                            paymentMethods: updated,
+                          },
+                        });
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold text-primary"
+                    />
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = cmsData.deliveryPaymentPage.paymentMethods.filter((_, i) => i !== pmIdx);
+                        const updated = (cmsData.deliveryPaymentPage?.paymentMethods || []).filter((_, i) => i !== idx);
                         setCmsData({
                           ...cmsData,
                           deliveryPaymentPage: {
@@ -543,128 +653,32 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
                           },
                         });
                       }}
-                      className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
+                      className="text-destructive hover:bg-destructive/10 p-1.5 rounded-lg cursor-pointer"
                     >
-                      Remove
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Icon Symbol (Material Icon)</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. payments, account_balance_wallet, credit_card"
-                        value={pm.icon || ""}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = { ...updated[pmIdx], icon: e.target.value };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-mono"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Badge Text</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Most Popular"
-                        value={pm.badge?.en || ""}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = {
-                            ...updated[pmIdx],
-                            badge: { en: e.target.value, bn: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-semibold text-primary mb-0.5">Method Title</label>
-                      <input
-                        type="text"
-                        value={pm.title.en}
-                        onChange={(e) => {
-                          const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                          updated[pmIdx] = {
-                            ...updated[pmIdx],
-                            title: { en: e.target.value, bn: e.target.value },
-                          };
-                          setCmsData({
-                            ...cmsData,
-                            deliveryPaymentPage: {
-                              ...cmsData.deliveryPaymentPage,
-                              paymentMethods: updated,
-                            },
-                          });
-                        }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-semibold text-primary mb-0.5">Description</label>
-                    <textarea
-                      rows={2}
-                      value={pm.content.en}
-                      onChange={(e) => {
-                        const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                        updated[pmIdx] = {
-                          ...updated[pmIdx],
-                          content: { en: e.target.value, bn: e.target.value },
-                        };
-                        setCmsData({
-                          ...cmsData,
-                          deliveryPaymentPage: {
-                            ...cmsData.deliveryPaymentPage,
-                            paymentMethods: updated,
-                          },
-                        });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-semibold text-primary mb-0.5">Instruction / Tip</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Have exact cash ready at delivery"
-                      value={pm.instruction?.en || ""}
-                      onChange={(e) => {
-                        const updated = [...cmsData.deliveryPaymentPage.paymentMethods];
-                        updated[pmIdx] = {
-                          ...updated[pmIdx],
-                          instruction: { en: e.target.value, bn: e.target.value },
-                        };
-                        setCmsData({
-                          ...cmsData,
-                          deliveryPaymentPage: {
-                            ...cmsData.deliveryPaymentPage,
-                            paymentMethods: updated,
-                          },
-                        });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                    />
-                  </div>
+                  <textarea
+                    rows={2}
+                    placeholder="Description / instructions"
+                    value={pm.content?.en || ""}
+                    onChange={(e) => {
+                      const updated = [...(cmsData.deliveryPaymentPage?.paymentMethods || [])];
+                      updated[idx] = {
+                        ...updated[idx],
+                        content: { en: e.target.value, bn: e.target.value },
+                      };
+                      setCmsData({
+                        ...cmsData,
+                        deliveryPaymentPage: {
+                          ...cmsData.deliveryPaymentPage,
+                          paymentMethods: updated,
+                        },
+                      });
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
+                  />
                 </div>
               ))}
             </div>
@@ -672,342 +686,348 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
         </div>
       )}
 
-      {/* RETURN, TERMS, PRIVACY POLICIES */}
-      {(pageCmsSubTab === "return" || pageCmsSubTab === "terms" || pageCmsSubTab === "privacy") && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
-          {(() => {
-            const policyKey =
-              pageCmsSubTab === "return"
-                ? "returnRefundPage"
-                : pageCmsSubTab === "terms"
-                ? "termsPage"
-                : "privacyPage";
-            const policy = cmsData[policyKey];
-
-            return (
-              <>
-                <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
-                  {pageCmsSubTab === "return"
-                    ? "Return & Refund Policy Content"
-                    : pageCmsSubTab === "terms"
-                    ? "Terms & Conditions Content"
-                    : "Privacy Policy Content"}
-                </h3>
-
-                <div>
-                  <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
-                  <input
-                    type="text"
-                    value={policy.title.en}
-                    onChange={(e) =>
-                      setCmsData({
-                        ...cmsData,
-                        [policyKey]: { ...policy, title: { en: e.target.value, bn: e.target.value } },
-                      })
-                    }
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-                  />
-                </div>
-
-                {/* Policy Sections */}
-                <div className="space-y-4 pt-2 border-t border-border-warm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-xs font-bold text-primary uppercase">Policy Paragraphs</h4>
-                      <p className="text-[11px] text-muted-olive">Configure the individual clauses and paragraphs.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const newSec = {
-                          id: `sec-${Date.now()}`,
-                          title: { en: "Section Heading", bn: "Section Heading" },
-                          content: { en: "Policy clause text...", bn: "Policy clause text..." },
-                        };
-                        setCmsData({
-                          ...cmsData,
-                          [policyKey]: { ...policy, sections: [...policy.sections, newSec] },
-                        });
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep flex items-center gap-1 cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[15px]">add</span>
-                      <span>Add Paragraph</span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-4">
-                    {policy.sections.map((sec, sIdx) => (
-                      <div key={sec.id || sIdx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-primary">Paragraph #{sIdx + 1}</span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = policy.sections.filter((_, i) => i !== sIdx);
-                              setCmsData({
-                                ...cmsData,
-                                [policyKey]: { ...policy, sections: updated },
-                              });
-                            }}
-                            className="text-xs text-destructive hover:underline font-semibold cursor-pointer"
-                          >
-                            Remove
-                          </button>
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-semibold text-primary mb-1">Heading</label>
-                          <input
-                            type="text"
-                            placeholder="e.g. 7-Day Return Window"
-                            value={sec.title.en}
-                            onChange={(e) => {
-                              const updated = [...policy.sections];
-                              updated[sIdx].title = { en: e.target.value, bn: e.target.value };
-                              setCmsData({
-                                ...cmsData,
-                                [policyKey]: { ...policy, sections: updated },
-                              });
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-semibold text-primary mb-1">Content</label>
-                          <textarea
-                            rows={3}
-                            placeholder="Detailed policy text..."
-                            value={sec.content.en}
-                            onChange={(e) => {
-                              const updated = [...policy.sections];
-                              updated[sIdx].content = { en: e.target.value, bn: e.target.value };
-                              setCmsData({
-                                ...cmsData,
-                                [policyKey]: { ...policy, sections: updated },
-                              });
-                            }}
-                            className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            );
-          })()}
-        </div>
-      )}
-
-      {/* 404 NOT FOUND PAGE CMS */}
-      {pageCmsSubTab === "notfound" && (
+      {/* 3. RETURN & REFUND POLICY CMS */}
+      {pageCmsSubTab === "return" && (
         <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
           <div className="flex items-center justify-between border-b border-border-warm pb-3">
             <div>
-              <h3 className="font-headline-sm text-base font-bold text-primary">
-                404 Not Found Page Configuration
-              </h3>
-              <p className="text-xs text-muted-olive mt-0.5">
-                Customize what customers see when they land on an invalid, expired, or deleted URL.
-              </p>
+              <h3 className="font-headline-sm text-base font-bold text-primary">Return & Refund Policy</h3>
+              <p className="text-xs text-muted-olive">7-day return policy terms shown at /return-and-refund.</p>
             </div>
-            <a
-              href="/404"
-              target="_blank"
-              className="text-xs text-primary font-bold hover:underline flex items-center gap-1"
+            <button
+              type="button"
+              onClick={() => addPolicySection("returnRefundPage")}
+              className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1 cursor-pointer shadow-2xs"
             >
-              <span>Preview 404 Page</span>
-              <span className="material-symbols-outlined text-[15px]">open_in_new</span>
-            </a>
+              <span className="material-symbols-outlined text-[16px]">add</span>
+              <span>Add Section</span>
+            </button>
           </div>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
+              <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
               <input
                 type="text"
-                value={cmsData.notFoundPage?.badge?.en || "404 - PAGE NOT FOUND"}
+                value={cmsData.returnRefundPage?.title?.en || "7-Day Return & Replacement Policy"}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
-                    notFoundPage: {
-                      ...(cmsData.notFoundPage || {
-                        badge: { en: "", bn: "" },
-                        title: { en: "", bn: "" },
-                        subtitle: { en: "", bn: "" },
-                        primaryButtonText: { en: "", bn: "" },
-                        primaryButtonLink: "/",
-                        secondaryButtonText: { en: "", bn: "" },
-                        secondaryButtonLink: "/shop",
-                      }),
-                      badge: { en: e.target.value, bn: e.target.value },
-                    },
-                  })
-                }
-                className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold text-primary"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">Main Heading</label>
-              <input
-                type="text"
-                value={cmsData.notFoundPage?.title?.en || "Oops! We couldn't find that page."}
-                onChange={(e) =>
-                  setCmsData({
-                    ...cmsData,
-                    notFoundPage: {
-                      ...(cmsData.notFoundPage || {
-                        badge: { en: "", bn: "" },
-                        title: { en: "", bn: "" },
-                        subtitle: { en: "", bn: "" },
-                        primaryButtonText: { en: "", bn: "" },
-                        primaryButtonLink: "/",
-                        secondaryButtonText: { en: "", bn: "" },
-                        secondaryButtonLink: "/shop",
-                      }),
+                    returnRefundPage: {
+                      ...cmsData.returnRefundPage,
                       title: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold text-primary"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">Sub-heading Description</label>
+              <label className="block text-xs font-bold text-primary mb-1">Subtitle Overview</label>
               <textarea
-                rows={3}
-                value={cmsData.notFoundPage?.subtitle?.en || "The product or page you are looking for might have been moved or removed."}
+                rows={2}
+                value={cmsData.returnRefundPage?.subtitle?.en || "Hassle-free 7-day return and exchange policy for your peace of mind."}
                 onChange={(e) =>
                   setCmsData({
                     ...cmsData,
-                    notFoundPage: {
-                      ...(cmsData.notFoundPage || {
-                        badge: { en: "", bn: "" },
-                        title: { en: "", bn: "" },
-                        subtitle: { en: "", bn: "" },
-                        primaryButtonText: { en: "", bn: "" },
-                        primaryButtonLink: "/",
-                        secondaryButtonText: { en: "", bn: "" },
-                        secondaryButtonLink: "/shop",
-                      }),
+                    returnRefundPage: {
+                      ...cmsData.returnRefundPage,
                       subtitle: { en: e.target.value, bn: e.target.value },
                     },
                   })
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary"
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-4 pt-2">
+            <h4 className="text-xs font-bold text-primary uppercase">Policy Sections</h4>
+            {(cmsData.returnRefundPage?.sections || []).map((sec, idx) => (
+              <div key={sec.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <input
+                    type="text"
+                    value={sec.title?.en || ""}
+                    onChange={(e) => updatePolicySection("returnRefundPage", idx, "title", e.target.value)}
+                    placeholder="Section Title"
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold text-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removePolicySection("returnRefundPage", idx)}
+                    className="text-destructive hover:bg-destructive/10 p-1.5 rounded-lg cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  value={sec.content?.en || ""}
+                  onChange={(e) => updatePolicySection("returnRefundPage", idx, "content", e.target.value)}
+                  placeholder="Section Content..."
+                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs whitespace-pre-line"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 4. TERMS & CONDITIONS CMS */}
+      {pageCmsSubTab === "terms" && (
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
+          <div className="flex items-center justify-between border-b border-border-warm pb-3">
+            <div>
+              <h3 className="font-headline-sm text-base font-bold text-primary">Terms & Conditions Policy</h3>
+              <p className="text-xs text-muted-olive">Store purchasing agreement shown at /terms-and-conditions.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => addPolicySection("termsPage")}
+              className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1 cursor-pointer shadow-2xs"
+            >
+              <span className="material-symbols-outlined text-[16px]">add</span>
+              <span>Add Section</span>
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
+              <input
+                type="text"
+                value={cmsData.termsPage?.title?.en || "Terms & Conditions"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    termsPage: {
+                      ...cmsData.termsPage,
+                      title: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border-warm">
-              <div>
-                <label className="block text-xs font-bold text-primary mb-1">Primary Button Label</label>
-                <input
-                  type="text"
-                  value={cmsData.notFoundPage?.primaryButtonText?.en || "Back to Home"}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      notFoundPage: {
-                        ...(cmsData.notFoundPage || {
-                          badge: { en: "", bn: "" },
-                          title: { en: "", bn: "" },
-                          subtitle: { en: "", bn: "" },
-                          primaryButtonText: { en: "", bn: "" },
-                          primaryButtonLink: "/",
-                          secondaryButtonText: { en: "", bn: "" },
-                          secondaryButtonLink: "/shop",
-                        }),
-                        primaryButtonText: { en: e.target.value, bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Subtitle Overview</label>
+              <textarea
+                rows={2}
+                value={cmsData.termsPage?.subtitle?.en || "Please review our terms of service and order fulfillment guidelines."}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    termsPage: {
+                      ...cmsData.termsPage,
+                      subtitle: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+              />
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-xs font-bold text-primary mb-1">Primary Button URL</label>
-                <input
-                  type="text"
-                  value={cmsData.notFoundPage?.primaryButtonLink || "/"}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      notFoundPage: {
-                        ...(cmsData.notFoundPage || {
-                          badge: { en: "", bn: "" },
-                          title: { en: "", bn: "" },
-                          subtitle: { en: "", bn: "" },
-                          primaryButtonText: { en: "", bn: "" },
-                          primaryButtonLink: "/",
-                          secondaryButtonText: { en: "", bn: "" },
-                          secondaryButtonLink: "/shop",
-                        }),
-                        primaryButtonLink: e.target.value,
-                      },
-                    })
-                  }
-                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary font-mono"
+          <div className="space-y-4 pt-2">
+            <h4 className="text-xs font-bold text-primary uppercase">Policy Sections</h4>
+            {(cmsData.termsPage?.sections || []).map((sec, idx) => (
+              <div key={sec.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <input
+                    type="text"
+                    value={sec.title?.en || ""}
+                    onChange={(e) => updatePolicySection("termsPage", idx, "title", e.target.value)}
+                    placeholder="Section Title"
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold text-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removePolicySection("termsPage", idx)}
+                    className="text-destructive hover:bg-destructive/10 p-1.5 rounded-lg cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  value={sec.content?.en || ""}
+                  onChange={(e) => updatePolicySection("termsPage", idx, "content", e.target.value)}
+                  placeholder="Section Content..."
+                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs whitespace-pre-line"
                 />
               </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 5. PRIVACY POLICY CMS */}
+      {pageCmsSubTab === "privacy" && (
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
+          <div className="flex items-center justify-between border-b border-border-warm pb-3">
+            <div>
+              <h3 className="font-headline-sm text-base font-bold text-primary">Privacy Policy & Data Security</h3>
+              <p className="text-xs text-muted-olive">Customer data privacy and security commitment at /privacy-policy.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => addPolicySection("privacyPage")}
+              className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1 cursor-pointer shadow-2xs"
+            >
+              <span className="material-symbols-outlined text-[16px]">add</span>
+              <span>Add Section</span>
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Page Title</label>
+              <input
+                type="text"
+                value={cmsData.privacyPage?.title?.en || "Privacy Policy & Data Security"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    privacyPage: {
+                      ...cmsData.privacyPage,
+                      title: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
+              />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-primary mb-1">Secondary Button Label</label>
-                <input
-                  type="text"
-                  value={cmsData.notFoundPage?.secondaryButtonText?.en || "Explore Shop"}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      notFoundPage: {
-                        ...(cmsData.notFoundPage || {
-                          badge: { en: "", bn: "" },
-                          title: { en: "", bn: "" },
-                          subtitle: { en: "", bn: "" },
-                          primaryButtonText: { en: "", bn: "" },
-                          primaryButtonLink: "/",
-                          secondaryButtonText: { en: "", bn: "" },
-                          secondaryButtonLink: "/shop",
-                        }),
-                        secondaryButtonText: { en: e.target.value, bn: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Subtitle Overview</label>
+              <textarea
+                rows={2}
+                value={cmsData.privacyPage?.subtitle?.en || "How we safeguard your information and process secure orders."}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    privacyPage: {
+                      ...cmsData.privacyPage,
+                      subtitle: { en: e.target.value, bn: e.target.value },
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+              />
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-xs font-bold text-primary mb-1">Secondary Button URL</label>
-                <input
-                  type="text"
-                  value={cmsData.notFoundPage?.secondaryButtonLink || "/shop"}
-                  onChange={(e) =>
-                    setCmsData({
-                      ...cmsData,
-                      notFoundPage: {
-                        ...(cmsData.notFoundPage || {
-                          badge: { en: "", bn: "" },
-                          title: { en: "", bn: "" },
-                          subtitle: { en: "", bn: "" },
-                          primaryButtonText: { en: "", bn: "" },
-                          primaryButtonLink: "/",
-                          secondaryButtonText: { en: "", bn: "" },
-                          secondaryButtonLink: "/shop",
-                        }),
-                        secondaryButtonLink: e.target.value,
-                      },
-                    })
-                  }
-                  className="w-full px-3.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs text-primary font-mono"
+          <div className="space-y-4 pt-2">
+            <h4 className="text-xs font-bold text-primary uppercase">Policy Sections</h4>
+            {(cmsData.privacyPage?.sections || []).map((sec, idx) => (
+              <div key={sec.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <input
+                    type="text"
+                    value={sec.title?.en || ""}
+                    onChange={(e) => updatePolicySection("privacyPage", idx, "title", e.target.value)}
+                    placeholder="Section Title"
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-white text-xs font-bold text-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removePolicySection("privacyPage", idx)}
+                    className="text-destructive hover:bg-destructive/10 p-1.5 rounded-lg cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  value={sec.content?.en || ""}
+                  onChange={(e) => updatePolicySection("privacyPage", idx, "content", e.target.value)}
+                  placeholder="Section Content..."
+                  className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs whitespace-pre-line"
                 />
               </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 6. 404 NOT FOUND CMS */}
+      {pageCmsSubTab === "notfound" && (
+        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-5">
+          <h3 className="font-headline-sm text-base font-bold text-primary border-b border-border-warm pb-3">
+            404 Page Content
+          </h3>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Badge Text</label>
+              <input
+                type="text"
+                value={cmsData.notFoundPage?.badge?.en || "404 - Page Not Found"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    notFoundPage: {
+                      badge: { en: e.target.value, bn: e.target.value },
+                      title: cmsData.notFoundPage?.title || { en: "Oops! Page Not Found", bn: "Oops! Page Not Found" },
+                      subtitle: cmsData.notFoundPage?.subtitle || { en: "The page you are looking for might have been removed or does not exist.", bn: "The page you are looking for might have been removed or does not exist." },
+                      primaryButtonText: cmsData.notFoundPage?.primaryButtonText || { en: "Back to Home", bn: "Back to Home" },
+                      primaryButtonLink: cmsData.notFoundPage?.primaryButtonLink || "/",
+                      secondaryButtonText: cmsData.notFoundPage?.secondaryButtonText || { en: "Explore Shop", bn: "Explore Shop" },
+                      secondaryButtonLink: cmsData.notFoundPage?.secondaryButtonLink || "/shop",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Headline</label>
+              <input
+                type="text"
+                value={cmsData.notFoundPage?.title?.en || "Oops! Page Not Found"}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    notFoundPage: {
+                      badge: cmsData.notFoundPage?.badge || { en: "404", bn: "404" },
+                      title: { en: e.target.value, bn: e.target.value },
+                      subtitle: cmsData.notFoundPage?.subtitle || { en: "The page you are looking for might have been removed.", bn: "The page you are looking for might have been removed." },
+                      primaryButtonText: cmsData.notFoundPage?.primaryButtonText || { en: "Back to Home", bn: "Back to Home" },
+                      primaryButtonLink: cmsData.notFoundPage?.primaryButtonLink || "/",
+                      secondaryButtonText: cmsData.notFoundPage?.secondaryButtonText || { en: "Explore Shop", bn: "Explore Shop" },
+                      secondaryButtonLink: cmsData.notFoundPage?.secondaryButtonLink || "/shop",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary mb-1">Subtitle</label>
+              <textarea
+                rows={2}
+                value={cmsData.notFoundPage?.subtitle?.en || "The item or URL you requested could not be located."}
+                onChange={(e) =>
+                  setCmsData({
+                    ...cmsData,
+                    notFoundPage: {
+                      badge: cmsData.notFoundPage?.badge || { en: "404", bn: "404" },
+                      title: cmsData.notFoundPage?.title || { en: "Oops! Page Not Found", bn: "Oops! Page Not Found" },
+                      subtitle: { en: e.target.value, bn: e.target.value },
+                      primaryButtonText: cmsData.notFoundPage?.primaryButtonText || { en: "Back to Home", bn: "Back to Home" },
+                      primaryButtonLink: cmsData.notFoundPage?.primaryButtonLink || "/",
+                      secondaryButtonText: cmsData.notFoundPage?.secondaryButtonText || { en: "Explore Shop", bn: "Explore Shop" },
+                      secondaryButtonLink: cmsData.notFoundPage?.secondaryButtonLink || "/shop",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+              />
             </div>
           </div>
         </div>

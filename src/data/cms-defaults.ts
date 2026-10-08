@@ -72,6 +72,62 @@ export const defaultCmsData: FullCmsData = {
       },
     ],
   },
+  heroSlides: [
+    {
+      id: "slide-1",
+      badge: { en: "✨ NEW ARRIVALS", bn: "✨ NEW ARRIVALS" },
+      badgeColor: "bg-secondary text-white",
+      title: {
+        en: "Smart Living & Everyday Home Gadgets",
+        bn: "Smart Living & Everyday Home Gadgets",
+      },
+      subtitle: {
+        en: "Modern lifestyle utilities, smart electronics & premium aesthetic home decor.",
+        bn: "Modern lifestyle utilities, smart electronics & premium aesthetic home decor.",
+      },
+      imageUrl: "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
+      ctaText: { en: "Shop All Gadgets", bn: "Shop All Gadgets" },
+      ctaLink: "/shop",
+      secondaryCtaText: { en: "⚡ Flash Deals", bn: "⚡ Flash Deals" },
+      secondaryCtaLink: "/flash-sale",
+    },
+    {
+      id: "slide-2",
+      badge: { en: "⭐ PREMIUM QUALITY", bn: "⭐ PREMIUM QUALITY" },
+      badgeColor: "bg-secondary text-white",
+      title: {
+        en: "Ambient Home Decor & Smart Lighting",
+        bn: "Ambient Home Decor & Smart Lighting",
+      },
+      subtitle: {
+        en: "Elevate your workspace & living room with minimalist desk setups and ambient lighting.",
+        bn: "Elevate your workspace & living room with minimalist desk setups and ambient lighting.",
+      },
+      imageUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=80",
+      ctaText: { en: "Explore Decor", bn: "Explore Decor" },
+      ctaLink: "/shop?category=home-decor",
+      secondaryCtaText: { en: "Shop All", bn: "Shop All" },
+      secondaryCtaLink: "/shop",
+    },
+    {
+      id: "slide-3",
+      badge: { en: "🔥 FLASH SALE LIVE", bn: "🔥 FLASH SALE LIVE" },
+      badgeColor: "bg-secondary text-white",
+      title: {
+        en: "Audio Gear, Chargers & Daily Tech Essentials",
+        bn: "Audio Gear, Chargers & Daily Tech Essentials",
+      },
+      subtitle: {
+        en: "High-performance wireless audio, fast multi-device charging hubs & portable accessories.",
+        bn: "High-performance wireless audio, fast multi-device charging hubs & portable accessories.",
+      },
+      imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1800&q=80",
+      ctaText: { en: "Explore Electronics", bn: "Explore Electronics" },
+      ctaLink: "/shop?category=electronics",
+      secondaryCtaText: { en: "⚡ Flash Deals", bn: "⚡ Flash Deals" },
+      secondaryCtaLink: "/flash-sale",
+    },
+  ],
   trustBadges: [
     {
       id: "trust-1",
