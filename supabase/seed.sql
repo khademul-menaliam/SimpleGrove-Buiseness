@@ -115,7 +115,7 @@ ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name;
 -- 4. PRODUCT VARIANTS SEED DATA (Size & Color Combinations)
 INSERT INTO public.product_variants (id, product_id, sku, name, regular_price, sale_price, stock_quantity, image_url, options, is_active) VALUES
 (
-    'v0000000-0000-0000-0000-000000000001',
+    'd0000000-0000-0000-0000-000000000001',
     'b0000000-0000-0000-0000-000000000001',
     'SG-BC-101-PINK-240ML',
     'Pastel Pink / 240ml',
@@ -127,7 +127,7 @@ INSERT INTO public.product_variants (id, product_id, sku, name, regular_price, s
     true
 ),
 (
-    'v0000000-0000-0000-0000-000000000002',
+    'd0000000-0000-0000-0000-000000000002',
     'b0000000-0000-0000-0000-000000000001',
     'SG-BC-101-MINT-240ML',
     'Mint Green / 240ml',
@@ -139,7 +139,7 @@ INSERT INTO public.product_variants (id, product_id, sku, name, regular_price, s
     true
 ),
 (
-    'v0000000-0000-0000-0000-000000000003',
+    'd0000000-0000-0000-0000-000000000003',
     'b0000000-0000-0000-0000-000000000003',
     'SG-DW-201-CLEAR-500ML',
     'Crystal Clear / 500ml',
@@ -151,7 +151,7 @@ INSERT INTO public.product_variants (id, product_id, sku, name, regular_price, s
     true
 ),
 (
-    'v0000000-0000-0000-0000-000000000004',
+    'd0000000-0000-0000-0000-000000000004',
     'b0000000-0000-0000-0000-000000000003',
     'SG-DW-201-AMBER-500ML',
     'Warm Amber / 500ml',
@@ -173,7 +173,7 @@ ON CONFLICT (id) DO UPDATE SET url = EXCLUDED.url;
 
 -- 6. PRODUCT REVIEWS SEED DATA
 INSERT INTO public.product_reviews (id, product_id, author_name, author_location, rating, comment, is_verified_purchase, status) VALUES
-('r0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Tania Ahmed', 'Dhaka, Bangladesh', 5, 'Exceptional quality feeding bottle. The borosilicate glass is durable and thermal resistant. Highly recommend for new mothers.', true, 'approved'),
-('r0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'Sadia Rahman', 'Chittagong, Bangladesh', 5, 'The suction base is very strong and my baby can no longer toss the bowl around. The silicone spoon is very soft on baby gums.', true, 'approved'),
-('r0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000003', 'Farhan Kabir', 'Sylhet, Bangladesh', 5, 'Super aesthetic tumbler! Keeps cold drinks fresh for hours and the bamboo lid looks premium.', true, 'approved')
+('e0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Tania Ahmed', 'Dhaka, Bangladesh', 5, 'Exceptional quality feeding bottle. The borosilicate glass is durable and thermal resistant. Highly recommend for new mothers.', true, 'approved'),
+('e0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'Sadia Rahman', 'Chittagong, Bangladesh', 5, 'The suction base is very strong and my baby can no longer toss the bowl around. The silicone spoon is very soft on baby gums.', true, 'approved'),
+('e0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000003', 'Farhan Kabir', 'Sylhet, Bangladesh', 5, 'Super aesthetic tumbler! Keeps cold drinks fresh for hours and the bamboo lid looks premium.', true, 'approved')
 ON CONFLICT (id) DO UPDATE SET comment = EXCLUDED.comment;
