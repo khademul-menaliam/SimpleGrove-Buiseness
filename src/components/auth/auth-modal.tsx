@@ -6,7 +6,7 @@ import { useAuth } from "@/context/auth-context";
 import { AuthCard } from "./auth-card";
 
 export function AuthModal() {
-  const { isAuthModalOpen, closeAuthModal, authModalMode } = useAuth();
+  const { isAuthModalOpen, closeAuthModal, authModalMode, handleAuthSuccess } = useAuth();
 
   if (!isAuthModalOpen) return null;
 
@@ -23,7 +23,7 @@ export function AuthModal() {
           <X className="w-5 h-5 text-gray-700" />
         </button>
 
-        <AuthCard defaultMode={authModalMode} onSuccess={closeAuthModal} />
+        <AuthCard defaultMode={authModalMode} onSuccess={handleAuthSuccess || closeAuthModal} />
       </div>
     </div>
   );

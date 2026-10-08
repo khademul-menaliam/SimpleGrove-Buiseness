@@ -7,6 +7,39 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { customer, items, couponCode, paymentMethod, transactionId, senderNumber, userId } = body;
 
+    // 1. Strict Authentication Enforcement: Prevent Unauthenticated & Spam Orders
+    if (!userId) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Authentication required. Please sign in or register to securely place your order.",
+        },
+        { status: 401 }
+      );
+    }
+
+    const resolvedUser = await userService.getUserById(userId);
+    if (!resolvedUser) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Valid user account not found. Please log in again to place your order.",
+        },
+        { status: 401 }
+      );
+    }
+
+    if (resolvedUser.status === "suspended") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Your account is currently suspended. Please contact customer support.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // 2. Validate Order Information
     if (!customer || !customer.fullName || !customer.phone || !customer.fullAddress) {
       return NextResponse.json(
         { success: false, error: "Customer name, mobile number, and complete address are required." },
@@ -21,27 +54,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Auto-link or auto-register customer account
-    let resolvedUser = null;
-    let resolvedUserId = userId;
-
-    if (resolvedUserId) {
-      resolvedUser = await userService.getUserById(resolvedUserId);
-    }
-
-    if (!resolvedUser) {
-      resolvedUser = await userService.findOrCreateFromCheckout({
-        fullName: customer.fullName,
-        phone: customer.phone,
-        email: customer.email,
-        fullAddress: customer.fullAddress,
-      });
-      resolvedUserId = resolvedUser.id;
-    }
-
-    // Server-side authoritative validation and creation
+    // 3. Server-side authoritative order creation linked to verified user
     const { order, success } = await orderService.createOrder({
-      userId: resolvedUserId,
+      userId: resolvedUser.id,
       customer: {
         ...customer,
         email: customer.email || resolvedUser.email,
@@ -53,24 +68,7 @@ export async function POST(request: NextRequest) {
       senderNumber,
     });
 
-    const response = NextResponse.json({ success, order, user: resolvedUser }, { status: 201 });
-
-    // Set customer session cookie so they remain logged in
-    if (resolvedUser) {
-      response.cookies.set(
-        "sg_customer_session",
-        JSON.stringify({ userId: resolvedUser.id, token: `tok_${resolvedUser.id}` }),
-        {
-          httpOnly: false,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
-          maxAge: 60 * 60 * 24 * 30,
-          path: "/",
-        }
-      );
-    }
-
-    return response;
+    return NextResponse.json({ success, order, user: resolvedUser }, { status: 201 });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to process order.";
     return NextResponse.json({ success: false, error: message }, { status: 500 });

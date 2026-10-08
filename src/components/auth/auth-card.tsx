@@ -35,6 +35,10 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
   const [mode, setMode] = useState<"login" | "register" | "forgot_password">(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
 
+  useEffect(() => {
+    setMode(defaultMode);
+  }, [defaultMode]);
+
   // Login form state
   const [loginIdentifier, setLoginIdentifier] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -94,7 +98,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     setIsLoading(false);
 
     if (result.success) {
-      setSuccessMessage("Logged in successfully! Redirecting...");
+      setSuccessMessage("Logged in successfully!");
       if (onSuccess) onSuccess();
     } else {
       setErrorMessage(result.message || "Invalid credentials. Please try again.");

@@ -9,8 +9,9 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthModalOpen: boolean;
   authModalMode: "login" | "register";
-  openAuthModal: (mode?: "login" | "register") => void;
+  openAuthModal: (mode?: "login" | "register", onSuccess?: () => void) => void;
   closeAuthModal: () => void;
+  handleAuthSuccess: () => void;
   login: (identifier: string, password: string) => Promise<{ success: boolean; message?: string }>;
   register: (data: { name: string; email: string; phone: string; password: string; otpCode?: string }) => Promise<{ success: boolean; message?: string }>;
   sendOtp: (email: string, phone?: string, purpose?: "register" | "login" | "reset_password") => Promise<{ success: boolean; message?: string; simulated?: boolean; cooldownRemaining?: number }>;
@@ -30,15 +31,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<"login" | "register">("login");
+  const [authSuccessCallback, setAuthSuccessCallback] = useState<(() => void) | null>(null);
 
-  const openAuthModal = useCallback((mode: "login" | "register" = "login") => {
+  const openAuthModal = useCallback((mode: "login" | "register" = "login", onSuccess?: () => void) => {
     setAuthModalMode(mode);
+    setAuthSuccessCallback(() => (onSuccess ? onSuccess : null));
     setIsAuthModalOpen(true);
   }, []);
 
   const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
+    setAuthSuccessCallback(null);
   }, []);
+
+  const handleAuthSuccess = useCallback(() => {
+    setIsAuthModalOpen(false);
+    if (authSuccessCallback) {
+      const cb = authSuccessCallback;
+      setAuthSuccessCallback(null);
+      cb();
+    }
+  }, [authSuccessCallback]);
 
   const setUser = useCallback((newUser: User | null) => {
     setUserState(newUser);
@@ -202,6 +215,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         authModalMode,
         openAuthModal,
         closeAuthModal,
+        handleAuthSuccess,
         login,
         register,
         sendOtp,

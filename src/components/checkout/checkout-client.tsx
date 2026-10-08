@@ -18,7 +18,9 @@ import {
   Trash2,
   ArrowRight,
   Edit2,
-  ArrowLeft,
+  Lock,
+  UserCheck,
+  ShieldCheck,
 } from "lucide-react";
 
 export function CheckoutClient() {
@@ -33,7 +35,7 @@ export function CheckoutClient() {
     total,
     clearCart,
   } = useCart();
-  const { user, setUser } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
 
   // 2-Step Checkout State
   const [step, setStep] = useState<1 | 2>(1);
@@ -46,16 +48,15 @@ export function CheckoutClient() {
 
   // Validation error states for Step 2
   const [formErrors, setFormErrors] = useState<{ fullName?: string; phone?: string; address?: string }>({});
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
 
-  // Autofill if user is logged in
+  // Autofill when user is logged in
   useEffect(() => {
     if (user) {
-      if (user.name) setFullName(user.name);
-      if (user.phone) setPhone(user.phone);
-      if (user.defaultAddress) setAddress(user.defaultAddress);
+      if (user.name && !fullName) setFullName(user.name);
+      if (user.phone && !phone) setPhone(user.phone);
+      if (user.defaultAddress && !address) setAddress(user.defaultAddress);
     }
   }, [user]);
 
@@ -68,6 +69,10 @@ export function CheckoutClient() {
   const handleProceedToStep2 = () => {
     if (items.length === 0) {
       alert("Your cart is empty! Please add products to cart first.");
+      return;
+    }
+    if (!isAuthenticated || !user) {
+      openAuthModal("register");
       return;
     }
     setStep(2);
@@ -108,6 +113,12 @@ export function CheckoutClient() {
       return;
     }
 
+    // If user is not logged in yet, prompt register/login modal and stay right on Step 2 after authentication
+    if (!isAuthenticated || !user) {
+      openAuthModal("register");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -123,7 +134,7 @@ export function CheckoutClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: user?.id,
+          userId: user.id,
           customer: shippingAddress,
           items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
           paymentMethod: "cash_on_delivery",
@@ -132,10 +143,7 @@ export function CheckoutClient() {
 
       const data = await res.json();
 
-      if (data.order) {
-        if (data.user) {
-          setUser(data.user);
-        }
+      if (data.order && data.success) {
         analytics.purchase(data.order);
         setConfirmedOrder(data.order);
         clearCart();
@@ -205,10 +213,10 @@ export function CheckoutClient() {
 
           <div className="pt-2 flex flex-col sm:flex-row justify-center gap-2.5">
             <Link
-              href="/"
+              href="/account"
               className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold text-xs sm:text-sm hover:opacity-90 transition-opacity"
             >
-              Back to Homepage
+              Track in Account Dashboard
             </Link>
             <Link
               href="/shop"
@@ -271,7 +279,6 @@ export function CheckoutClient() {
             <span>1. Order Summary</span>
           </button>
 
-          {/* Arrow */}
           <span className="text-stone-400 text-xs font-bold select-none">→</span>
 
           {/* Step 2 Tab */}
@@ -332,7 +339,6 @@ export function CheckoutClient() {
                       key={item.id}
                       className="py-3 first:pt-1 last:pb-1 flex items-center gap-3"
                     >
-                      {/* Product Thumbnail */}
                       <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-stone-50 border border-stone-200/40 shrink-0">
                         <Image
                           src={prodImg}
@@ -343,7 +349,6 @@ export function CheckoutClient() {
                         />
                       </div>
 
-                      {/* Product Info */}
                       <div className="flex-1 min-w-0">
                         <h3 className="text-xs sm:text-sm font-bold text-primary truncate leading-tight">
                           {prodName}
@@ -388,7 +393,6 @@ export function CheckoutClient() {
                         </div>
                       </div>
 
-                      {/* Item Total */}
                       <div className="text-right shrink-0">
                         <span className="font-bold text-xs sm:text-sm text-primary">
                           {formatPrice(item.product.price * item.quantity, { locale: "en" })}
@@ -399,9 +403,8 @@ export function CheckoutClient() {
                 })}
               </div>
 
-              {/* Compact Delivery Location & Price Breakdown */}
+              {/* Delivery Area & Breakdown */}
               <div className="pt-3.5 border-t border-stone-100 space-y-3">
-                {/* Delivery Area Segmented Buttons */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-stone-600">
                     Delivery Area:
@@ -434,7 +437,6 @@ export function CheckoutClient() {
                   </div>
                 </div>
 
-                {/* Multi-line Price Breakdown */}
                 <div className="pt-2.5 border-t border-stone-100 space-y-1.5 text-xs">
                   <div className="flex justify-between items-center text-stone-500">
                     <span>Subtotal ({items.length} {items.length === 1 ? "item" : "items"}):</span>
@@ -473,7 +475,7 @@ export function CheckoutClient() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 2: DELIVERY INFO & CONFIRM ORDER ONLY                               */}
+        {/* STEP 2: DELIVERY INFO & CONFIRM ORDER                                    */}
         {/* ========================================================================= */}
         {step === 2 && (
           <form id="checkout-step2-form" onSubmit={handleSubmitOrder} className="space-y-4">
@@ -498,11 +500,41 @@ export function CheckoutClient() {
               </button>
             </div>
 
-            {/* Contact & Delivery Form Card */}
+            {/* If NOT Logged In: Informative Banner prompting Quick Register / Login */}
+            {!isAuthenticated && (
+              <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+                <Lock className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
+                <div className="text-xs flex-1">
+                  <h3 className="font-bold text-emerald-950">Quick Sign In / Register to Complete Order</h3>
+                  <p className="text-emerald-900/80 mt-0.5">
+                    Your {items.length} cart items and delivery details are preserved. Register or log in to confirm your order and track live shipments.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("register")}
+                    className="mt-2.5 px-4 py-1.5 rounded-xl bg-primary hover:opacity-90 text-white font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Register / Log In (Keeps Your Progress)</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Delivery Form Card */}
             <div className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/60 shadow-xs space-y-3.5">
-              <h2 className="text-xs sm:text-sm font-bold text-primary pb-2 border-b border-stone-100">
-                Customer & Delivery Information
-              </h2>
+              <div className="flex items-center justify-between pb-2 border-b border-stone-100">
+                <h2 className="text-xs sm:text-sm font-bold text-primary">
+                  Customer & Delivery Information
+                </h2>
+
+                {isAuthenticated && user && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <UserCheck className="w-3 h-3" />
+                    <span>Logged In: {user.name.split(" ")[0]}</span>
+                  </span>
+                )}
+              </div>
 
               {/* Full Name */}
               <div>
@@ -558,7 +590,7 @@ export function CheckoutClient() {
                 )}
               </div>
 
-              {/* Full Address */}
+              {/* Delivery Address */}
               <div>
                 <label className="block text-xs font-semibold text-primary mb-1">
                   Full Delivery Address <span className="text-red-500">*</span>
@@ -573,8 +605,8 @@ export function CheckoutClient() {
                       setFormErrors((prev) => ({ ...prev, address: undefined }));
                     }
                   }}
-                  placeholder="House/Flat no, Road/Area, Thana, District"
-                  className={`w-full bg-stone-50/60 text-primary px-3 py-2 rounded-xl text-xs sm:text-sm border outline-none transition-all resize-none min-h-[58px] leading-relaxed ${
+                  placeholder="House / Flat / Road / Area / City"
+                  className={`w-full bg-stone-50/60 text-primary p-3 rounded-xl text-xs sm:text-sm border outline-none resize-none transition-all ${
                     formErrors.address
                       ? "border-red-400 focus:bg-white"
                       : "border-stone-200/70 focus:border-primary focus:bg-white"
@@ -585,53 +617,47 @@ export function CheckoutClient() {
                 )}
               </div>
 
-              {/* Special Note (Optional) */}
+              {/* Order Notes */}
               <div>
                 <label className="block text-xs font-semibold text-stone-600 mb-1">
-                  Special Delivery Note (Optional)
+                  Special Delivery Instructions (Optional)
                 </label>
-                <textarea
-                  rows={1}
+                <input
+                  type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Deliver after 4 PM, call before arrival"
-                  className="w-full bg-stone-50/60 text-primary px-3 py-2 rounded-xl text-xs sm:text-sm border border-stone-200/70 focus:border-primary focus:bg-white outline-none transition-all resize-none min-h-[44px]"
+                  placeholder="e.g. Call before delivery, deliver in afternoon"
+                  className="w-full h-10 bg-stone-50/60 text-primary px-3 rounded-xl text-xs sm:text-sm border border-stone-200/70 outline-none focus:border-primary focus:bg-white transition-all"
                 />
               </div>
             </div>
 
-            {/* Action Buttons: Back + Confirm Order */}
-            <div className="flex gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="w-1/3 py-3.5 px-3 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs sm:text-sm hover:bg-stone-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
-              </button>
-
-              <button
-                type="submit"
-                disabled={isSubmitting || items.length === 0}
-                className="w-2/3 py-3.5 px-4 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm hover:opacity-90 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-98"
-              >
-                {isSubmitting ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Placing Order...</span>
-                  </div>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Confirm Order ({formatPrice(total, { locale: "en" })})</span>
-                  </>
-                )}
-              </button>
-            </div>
+            {/* Final Order Submit Button */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-4 px-6 rounded-xl bg-primary text-white font-bold text-sm sm:text-base hover:opacity-90 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Placing Your Order...</span>
+                </>
+              ) : !isAuthenticated ? (
+                <>
+                  <Lock className="w-5 h-5 text-bamboo-tan" />
+                  <span>Register / Log In to Confirm Order ({formatPrice(total, { locale: "en" })})</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-5 h-5 text-bamboo-tan" />
+                  <span>Confirm Order • Cash on Delivery ({formatPrice(total, { locale: "en" })})</span>
+                </>
+              )}
+            </button>
 
             <p className="text-center text-[11px] text-stone-400">
-              100% Safe • Pay Cash When You Receive Products
+              By confirming your order, you agree to our terms of service and delivery policy.
             </p>
           </form>
         )}
