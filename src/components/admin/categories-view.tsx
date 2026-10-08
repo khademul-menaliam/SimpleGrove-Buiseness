@@ -12,7 +12,7 @@ interface CategoriesViewProps {
 export function CategoriesView({ initialCategories }: CategoriesViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories);
-  const [filterStatus, setFilterStatus] = useState<"all" | "active" | "upcoming">("all");
+  const [filterStatus, setFilterStatus] = useState<"all" | "active" | "upcoming" | "inactive">("all");
   const [searchTerm, setSearchTerm] = useState("");
 
   // Category Modal State
@@ -26,18 +26,19 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     description: "",
     imageUrl: "",
     icon: "category",
-    status: "active" as "active" | "upcoming",
+    status: "active" as "active" | "upcoming" | "inactive",
     featured: true,
     showInFooter: true,
   });
 
   // Subcategory Drawer/Modal State
   const [activeManagingCategory, setActiveManagingCategory] = useState<Category | null>(null);
-  const [newSubCategoryForm, setNewSubCategoryForm] = useState({
+  const [editingSubCategory, setEditingSubCategory] = useState<SubCategory | null>(null);
+  const [subCategoryForm, setSubCategoryForm] = useState({
     name: "",
     slug: "",
     description: "",
-    status: "active" as "active" | "upcoming",
+    status: "active" as "active" | "upcoming" | "inactive",
   });
 
   // Open Create Category Modal
@@ -65,7 +66,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
       description: cat.description || "",
       imageUrl: cat.imageUrl,
       icon: cat.icon || "category",
-      status: cat.status,
+      status: cat.status || "active",
       featured: !!cat.featured,
       showInFooter: cat.showInFooter !== false,
     });
@@ -93,7 +94,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     }
   };
 
-  // Save Category
+  // Save Category (Create or Edit)
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -122,6 +123,9 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
           setCategoriesList((prev) =>
             prev.map((c) => (c.id === editingCategory.id ? updatedCat : c))
           );
+          if (activeManagingCategory?.id === editingCategory.id) {
+            setActiveManagingCategory(updatedCat);
+          }
           setIsCategoryModalOpen(false);
           window.dispatchEvent(new Event("categories-updated"));
           showNotification("success", `Category "${updatedCat.name}" updated successfully!`);
@@ -180,97 +184,10 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     }
   };
 
-  // Subcategory Actions
-  const handleAddSubCategory = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeManagingCategory) return;
-
-    const subSlug =
-      newSubCategoryForm.slug.trim() ||
-      newSubCategoryForm.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-
-    const newSub: SubCategory = {
-      id: `sub-${Date.now()}`,
-      name: newSubCategoryForm.name,
-      slug: subSlug,
-      description: newSubCategoryForm.description,
-      itemCount: 0,
-      status: newSubCategoryForm.status,
-    };
-
-    const updatedSubcategories = [...(activeManagingCategory.subcategories || []), newSub];
-    const updatedCategory = {
-      ...activeManagingCategory,
-      subcategories: updatedSubcategories,
-    };
-
-    try {
-      const res = await fetch("/api/admin/categories", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updatedCategory),
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        setCategoriesList((prev) =>
-          prev.map((c) => (c.id === activeManagingCategory.id ? updatedCategory : c))
-        );
-        setActiveManagingCategory(updatedCategory);
-        setNewSubCategoryForm({
-          name: "",
-          slug: "",
-          description: "",
-          status: "active",
-        });
-        window.dispatchEvent(new Event("categories-updated"));
-        showNotification("success", `Subcategory "${newSub.name}" added to ${activeManagingCategory.name}!`);
-      }
-    } catch {
-      showNotification("error", "Failed to save subcategory.");
-    }
-  };
-
-  const handleDeleteSubCategory = async (subId: string, subName: string) => {
-    if (!activeManagingCategory) return;
-    if (!confirm(`Remove subcategory "${subName}"?`)) return;
-
-    const updatedSubcategories = (activeManagingCategory.subcategories || []).filter(
-      (s) => s.id !== subId && s.slug !== subId
-    );
-
-    const updatedCategory = {
-      ...activeManagingCategory,
-      subcategories: updatedSubcategories,
-    };
-
-    try {
-      const res = await fetch("/api/admin/categories", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updatedCategory),
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        setCategoriesList((prev) =>
-          prev.map((c) => (c.id === activeManagingCategory.id ? updatedCategory : c))
-        );
-        setActiveManagingCategory(updatedCategory);
-        window.dispatchEvent(new Event("categories-updated"));
-        showNotification("success", `Subcategory "${subName}" removed.`);
-      }
-    } catch {
-      showNotification("error", "Failed to delete subcategory.");
-    }
-  };
-
-  // Toggle category status directly
-  const handleToggleStatus = async (cat: Category) => {
-    const nextStatus = cat.status === "active" ? "upcoming" : "active";
+  // Cycle Category Status (active -> upcoming -> inactive -> active)
+  const handleCycleStatus = async (cat: Category) => {
+    const nextStatus: "active" | "upcoming" | "inactive" =
+      cat.status === "active" ? "upcoming" : cat.status === "upcoming" ? "inactive" : "active";
     const updatedCat: Category = { ...cat, status: nextStatus };
 
     try {
@@ -285,17 +202,185 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         setCategoriesList((prev) =>
           prev.map((c) => (c.id === cat.id ? updatedCat : c))
         );
+        if (activeManagingCategory?.id === cat.id) {
+          setActiveManagingCategory(updatedCat);
+        }
         window.dispatchEvent(new Event("categories-updated"));
-        showNotification("success", `Category marked as ${nextStatus === "active" ? "Live" : "Upcoming"}`);
+        const label = nextStatus === "active" ? "Live" : nextStatus === "upcoming" ? "Upcoming" : "Inactive / Draft";
+        showNotification("success", `Category status changed to ${label}`);
       }
     } catch {
-      showNotification("error", "Failed to toggle status");
+      showNotification("error", "Failed to update category status");
+    }
+  };
+
+  // Subcategory Actions: Open Add or Edit
+  const handleStartEditSubCategory = (sub: SubCategory) => {
+    setEditingSubCategory(sub);
+    setSubCategoryForm({
+      name: sub.name,
+      slug: sub.slug,
+      description: sub.description || "",
+      status: sub.status || "active",
+    });
+  };
+
+  const handleCancelEditSubCategory = () => {
+    setEditingSubCategory(null);
+    setSubCategoryForm({
+      name: "",
+      slug: "",
+      description: "",
+      status: "active",
+    });
+  };
+
+  // Save Subcategory (Add or Edit)
+  const handleSaveSubCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeManagingCategory) return;
+
+    const subSlug =
+      subCategoryForm.slug.trim() ||
+      subCategoryForm.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+    let updatedSubcategories: SubCategory[];
+
+    if (editingSubCategory) {
+      const updatedSub: SubCategory = {
+        ...editingSubCategory,
+        name: subCategoryForm.name,
+        slug: subSlug,
+        description: subCategoryForm.description,
+        status: subCategoryForm.status,
+      };
+      updatedSubcategories = (activeManagingCategory.subcategories || []).map((s) =>
+        s.id === editingSubCategory.id ? updatedSub : s
+      );
+    } else {
+      const newSub: SubCategory = {
+        id: `sub-${Date.now()}`,
+        name: subCategoryForm.name,
+        slug: subSlug,
+        description: subCategoryForm.description,
+        itemCount: 0,
+        status: subCategoryForm.status,
+      };
+      updatedSubcategories = [...(activeManagingCategory.subcategories || []), newSub];
+    }
+
+    const updatedCategory: Category = {
+      ...activeManagingCategory,
+      subcategories: updatedSubcategories,
+    };
+
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedCategory),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setCategoriesList((prev) =>
+          prev.map((c) => (c.id === activeManagingCategory.id ? updatedCategory : c))
+        );
+        setActiveManagingCategory(updatedCategory);
+        handleCancelEditSubCategory();
+        window.dispatchEvent(new Event("categories-updated"));
+        showNotification(
+          "success",
+          editingSubCategory
+            ? `Subcategory "${subCategoryForm.name}" updated!`
+            : `Subcategory "${subCategoryForm.name}" added to ${activeManagingCategory.name}!`
+        );
+      }
+    } catch {
+      showNotification("error", "Failed to save subcategory.");
+    }
+  };
+
+  // Cycle Subcategory Status
+  const handleCycleSubCategoryStatus = async (sub: SubCategory) => {
+    if (!activeManagingCategory) return;
+    const nextStatus: "active" | "upcoming" | "inactive" =
+      sub.status === "active" ? "upcoming" : sub.status === "upcoming" ? "inactive" : "active";
+
+    const updatedSubcategories = (activeManagingCategory.subcategories || []).map((s) =>
+      s.id === sub.id ? { ...s, status: nextStatus } : s
+    );
+
+    const updatedCategory: Category = {
+      ...activeManagingCategory,
+      subcategories: updatedSubcategories,
+    };
+
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedCategory),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setCategoriesList((prev) =>
+          prev.map((c) => (c.id === activeManagingCategory.id ? updatedCategory : c))
+        );
+        setActiveManagingCategory(updatedCategory);
+        window.dispatchEvent(new Event("categories-updated"));
+        const label = nextStatus === "active" ? "Live" : nextStatus === "upcoming" ? "Upcoming" : "Inactive";
+        showNotification("success", `Subcategory marked as ${label}`);
+      }
+    } catch {
+      showNotification("error", "Failed to update subcategory status");
+    }
+  };
+
+  const handleDeleteSubCategory = async (subId: string, subName: string) => {
+    if (!activeManagingCategory) return;
+    if (!confirm(`Remove subcategory "${subName}"?`)) return;
+
+    const updatedSubcategories = (activeManagingCategory.subcategories || []).filter(
+      (s) => s.id !== subId && s.slug !== subId
+    );
+
+    const updatedCategory: Category = {
+      ...activeManagingCategory,
+      subcategories: updatedSubcategories,
+    };
+
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedCategory),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setCategoriesList((prev) =>
+          prev.map((c) => (c.id === activeManagingCategory.id ? updatedCategory : c))
+        );
+        setActiveManagingCategory(updatedCategory);
+        if (editingSubCategory?.id === subId) {
+          handleCancelEditSubCategory();
+        }
+        window.dispatchEvent(new Event("categories-updated"));
+        showNotification("success", `Subcategory "${subName}" removed.`);
+      }
+    } catch {
+      showNotification("error", "Failed to delete subcategory.");
     }
   };
 
   // Filter Categories
   const filteredCategories = categoriesList.filter((c) => {
-    if (filterStatus !== "all" && c.status !== filterStatus) return false;
+    if (filterStatus !== "all" && (c.status || "active") !== filterStatus) return false;
     if (searchTerm) {
       const q = searchTerm.toLowerCase();
       const matchName = c.name.toLowerCase().includes(q);
@@ -310,7 +395,10 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     (acc, c) => acc + (c.subcategories?.length || 0),
     0
   );
-  const activeCount = categoriesList.filter((c) => c.status === "active").length;
+  const activeCount = categoriesList.filter((c) => (c.status || "active") === "active").length;
+  const upcomingCount = categoriesList.filter((c) => c.status === "upcoming").length;
+  const inactiveCount = categoriesList.filter((c) => c.status === "inactive").length;
+
 
   return (
     <div className="space-y-5">
@@ -337,7 +425,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
       </div>
 
       {/* Quick Summary Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">folder</span>
@@ -349,22 +437,32 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         </div>
 
         <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-bamboo-tan/15 text-primary flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[20px]">account_tree</span>
-          </div>
-          <div>
-            <span className="text-[11px] text-muted-olive font-semibold block">Subcategories</span>
-            <span className="text-base font-bold text-primary">{totalSubcategories}</span>
-          </div>
-        </div>
-
-        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">check_circle</span>
           </div>
           <div>
-            <span className="text-[11px] text-muted-olive font-semibold block">Active on Store</span>
-            <span className="text-base font-bold text-emerald-700">{activeCount} Live</span>
+            <span className="text-[11px] text-muted-olive font-semibold block">Live on Store</span>
+            <span className="text-base font-bold text-emerald-700">{activeCount} Active</span>
+          </div>
+        </div>
+
+        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">schedule</span>
+          </div>
+          <div>
+            <span className="text-[11px] text-muted-olive font-semibold block">Upcoming Soon</span>
+            <span className="text-base font-bold text-amber-700">{upcomingCount} Soon</span>
+          </div>
+        </div>
+
+        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-zinc-100 text-zinc-600 flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">pause_circle</span>
+          </div>
+          <div>
+            <span className="text-[11px] text-muted-olive font-semibold block">Draft / Inactive</span>
+            <span className="text-base font-bold text-zinc-700">{inactiveCount} Inactive</span>
           </div>
         </div>
       </div>
@@ -372,7 +470,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
       {/* Filter & Search Bar */}
       <div className="bg-surface-card p-3 rounded-xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          {(["all", "active", "upcoming"] as const).map((st) => (
+          {(["all", "active", "upcoming", "inactive"] as const).map((st) => (
             <button
               key={st}
               type="button"
@@ -383,7 +481,13 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   : "bg-surface-subtle text-muted-olive hover:text-primary hover:bg-surface-subtle/80"
               }`}
             >
-              {st === "all" ? `All (${categoriesList.length})` : st === "active" ? `Live (${activeCount})` : `Upcoming (${categoriesList.length - activeCount})`}
+              {st === "all"
+                ? `All (${categoriesList.length})`
+                : st === "active"
+                ? `Live (${activeCount})`
+                : st === "upcoming"
+                ? `Upcoming (${upcomingCount})`
+                : `Inactive (${inactiveCount})`}
             </button>
           ))}
         </div>
@@ -419,6 +523,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
               {filteredCategories.length > 0 ? (
                 filteredCategories.map((cat) => {
                   const subCount = cat.subcategories?.length || 0;
+                  const catStatus = cat.status || "active";
                   return (
                     <tr key={cat.id} className="hover:bg-surface-subtle/40 transition-colors group">
                       {/* 1. Category Column (Thumbnail + Name + Slug) */}
@@ -451,18 +556,24 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                         <div className="flex flex-wrap items-center gap-1 max-w-md">
                           {subCount > 0 ? (
                             <>
-                              {cat.subcategories?.slice(0, 3).map((sub) => (
-                                <span
-                                  key={sub.id}
-                                  className={`px-2 py-0.5 rounded-md text-[10px] font-medium border ${
-                                    sub.status === "upcoming"
-                                      ? "bg-amber-50 text-amber-800 border-amber-200"
-                                      : "bg-surface-subtle text-primary border-border-warm"
-                                  }`}
-                                >
-                                  {sub.name}
-                                </span>
-                              ))}
+                              {cat.subcategories?.slice(0, 3).map((sub) => {
+                                const subStatus = sub.status || "active";
+                                return (
+                                  <span
+                                    key={sub.id}
+                                    className={`px-2 py-0.5 rounded-md text-[10px] font-medium border ${
+                                      subStatus === "upcoming"
+                                        ? "bg-amber-50 text-amber-800 border-amber-200"
+                                        : subStatus === "inactive"
+                                        ? "bg-zinc-100 text-zinc-600 border-zinc-200 line-through opacity-75"
+                                        : "bg-surface-subtle text-primary border-border-warm"
+                                    }`}
+                                    title={`Status: ${subStatus}`}
+                                  >
+                                    {sub.name}
+                                  </span>
+                                );
+                              })}
                               {subCount > 3 && (
                                 <button
                                   type="button"
@@ -479,7 +590,10 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
                           <button
                             type="button"
-                            onClick={() => setActiveManagingCategory(cat)}
+                            onClick={() => {
+                              setActiveManagingCategory(cat);
+                              handleCancelEditSubCategory();
+                            }}
                             className="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary hover:text-primary-container px-1.5 py-0.5 rounded hover:bg-surface-subtle cursor-pointer ml-1"
                             title="Manage subcategories"
                           >
@@ -489,20 +603,36 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                         </div>
                       </td>
 
-                      {/* 3. Status Column */}
+                      {/* 3. Status Column with 3-State Direct Cycle */}
                       <td className="py-3 px-4 text-center">
                         <button
                           type="button"
-                          onClick={() => handleToggleStatus(cat)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-transform active:scale-95 ${
-                            cat.status === "active"
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                              : "bg-amber-50 text-amber-700 border border-amber-200"
+                          onClick={() => handleCycleStatus(cat)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-all active:scale-95 border ${
+                            catStatus === "active"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                              : catStatus === "upcoming"
+                              ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                              : "bg-zinc-100 text-zinc-600 border-zinc-300 hover:bg-zinc-200"
                           }`}
-                          title="Click to toggle status"
+                          title="Click to cycle status: Live -> Upcoming -> Inactive"
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${cat.status === "active" ? "bg-emerald-500" : "bg-amber-500"}`} />
-                          <span>{cat.status === "active" ? "Live" : "Upcoming"}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              catStatus === "active"
+                                ? "bg-emerald-500"
+                                : catStatus === "upcoming"
+                                ? "bg-amber-500"
+                                : "bg-zinc-400"
+                            }`}
+                          />
+                          <span>
+                            {catStatus === "active"
+                              ? "Live"
+                              : catStatus === "upcoming"
+                              ? "Upcoming"
+                              : "Inactive / Draft"}
+                          </span>
                         </button>
                       </td>
 
@@ -531,7 +661,10 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                           {/* Manage Subcategories Button */}
                           <button
                             type="button"
-                            onClick={() => setActiveManagingCategory(cat)}
+                            onClick={() => {
+                              setActiveManagingCategory(cat);
+                              handleCancelEditSubCategory();
+                            }}
                             className="px-2.5 py-1 rounded-lg bg-surface-subtle hover:bg-surface-subtle/80 text-primary border border-border-warm font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
                             title="Manage Child Subcategories"
                           >
@@ -630,13 +763,14 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                     onChange={(e) =>
                       setCategoryForm({
                         ...categoryForm,
-                        status: e.target.value as "active" | "upcoming",
+                        status: e.target.value as "active" | "upcoming" | "inactive",
                       })
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer font-medium"
                   >
                     <option value="active">🟢 Active (Live on Store)</option>
                     <option value="upcoming">⏳ Upcoming (Coming Soon)</option>
+                    <option value="inactive">⏸️ Inactive / Draft (Hidden from Store)</option>
                   </select>
                 </div>
               </div>
@@ -735,7 +869,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         </div>
       )}
 
-      {/* Modal: Subcategories Management */}
+      {/* Modal: Subcategories Management with Full Edit Support */}
       {activeManagingCategory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-surface-card rounded-2xl border border-border-warm shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
@@ -754,7 +888,10 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
               <button
                 type="button"
-                onClick={() => setActiveManagingCategory(null)}
+                onClick={() => {
+                  setActiveManagingCategory(null);
+                  handleCancelEditSubCategory();
+                }}
                 className="text-muted-olive hover:text-primary p-1 rounded-full hover:bg-surface-subtle cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
@@ -767,44 +904,81 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                 <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
                   Child Subcategories ({activeManagingCategory.subcategories?.length || 0})
                 </h4>
+                {editingSubCategory && (
+                  <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                    Editing: {editingSubCategory.name}
+                  </span>
+                )}
               </div>
 
               {activeManagingCategory.subcategories &&
               activeManagingCategory.subcategories.length > 0 ? (
-                <div className="divide-y divide-border-warm border border-border-warm rounded-xl overflow-hidden bg-surface-subtle max-h-48 overflow-y-auto">
-                  {activeManagingCategory.subcategories.map((sub) => (
-                    <div
-                      key={sub.id}
-                      className="p-2.5 flex items-center justify-between gap-2 hover:bg-surface-card transition-colors text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-primary truncate">{sub.name}</span>
-                          <span
-                            className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase ${
-                              sub.status === "upcoming"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
-                            {sub.status || "active"}
+                <div className="divide-y divide-border-warm border border-border-warm rounded-xl overflow-hidden bg-surface-subtle max-h-56 overflow-y-auto">
+                  {activeManagingCategory.subcategories.map((sub) => {
+                    const subStatus = sub.status || "active";
+                    const isBeingEdited = editingSubCategory?.id === sub.id;
+
+                    return (
+                      <div
+                        key={sub.id}
+                        className={`p-2.5 flex items-center justify-between gap-2 transition-colors text-xs ${
+                          isBeingEdited
+                            ? "bg-primary/10 border-l-4 border-l-primary"
+                            : "hover:bg-surface-card"
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-primary truncate">{sub.name}</span>
+                            
+                            {/* Clickable Status Badge to quick toggle */}
+                            <button
+                              type="button"
+                              onClick={() => handleCycleSubCategoryStatus(sub)}
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase cursor-pointer border transition-transform active:scale-95 ${
+                                subStatus === "active"
+                                  ? "bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200"
+                                  : subStatus === "upcoming"
+                                  ? "bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200"
+                                  : "bg-zinc-200 text-zinc-700 border-zinc-300 hover:bg-zinc-300"
+                              }`}
+                              title="Click to cycle status: Active -> Upcoming -> Inactive"
+                            >
+                              {subStatus === "active" ? "🟢 Live" : subStatus === "upcoming" ? "⏳ Soon" : "⏸️ Draft"}
+                            </button>
+                          </div>
+                          <span className="text-[10px] text-muted-olive font-mono block truncate">
+                            /{sub.slug} {sub.description ? `• ${sub.description}` : ""}
                           </span>
                         </div>
-                        <span className="text-[10px] text-muted-olive font-mono">
-                          /{sub.slug}
-                        </span>
-                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSubCategory(sub.id, sub.name)}
-                        className="p-1 text-muted-olive hover:text-error rounded-lg hover:bg-error-container/30 transition-colors cursor-pointer"
-                        title="Delete Subcategory"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">delete</span>
-                      </button>
-                    </div>
-                  ))}
+                        {/* Subcategory Action Buttons (Edit + Delete) */}
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditSubCategory(sub)}
+                            className={`p-1 rounded-lg transition-colors cursor-pointer ${
+                              isBeingEdited
+                                ? "bg-primary text-white"
+                                : "text-muted-olive hover:text-primary hover:bg-surface-subtle"
+                            }`}
+                            title="Edit Subcategory Details & Status"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">edit</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSubCategory(sub.id, sub.name)}
+                            className="p-1 text-muted-olive hover:text-error rounded-lg hover:bg-error-container/30 transition-colors cursor-pointer"
+                            title="Delete Subcategory"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">delete</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="p-3 text-center text-xs text-muted-olive bg-surface-subtle rounded-xl border border-dashed border-border-warm">
@@ -813,14 +987,32 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
               )}
             </div>
 
-            {/* Form: Add Child Subcategory */}
+            {/* Form: Add or Edit Child Subcategory */}
             <div className="bg-surface-subtle p-3.5 rounded-xl border border-border-warm">
-              <h4 className="text-xs font-bold text-primary mb-2.5 flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[15px] text-primary">add_circle</span>
-                <span>Add Subcategory to {activeManagingCategory.name}</span>
-              </h4>
+              <div className="flex items-center justify-between mb-2.5">
+                <h4 className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-primary">
+                    {editingSubCategory ? "edit" : "add_circle"}
+                  </span>
+                  <span>
+                    {editingSubCategory
+                      ? `Edit Subcategory: ${editingSubCategory.name}`
+                      : `Add Subcategory to ${activeManagingCategory.name}`}
+                  </span>
+                </h4>
 
-              <form onSubmit={handleAddSubCategory} className="space-y-2.5">
+                {editingSubCategory && (
+                  <button
+                    type="button"
+                    onClick={handleCancelEditSubCategory}
+                    className="text-[10px] font-bold text-muted-olive hover:text-primary underline cursor-pointer"
+                  >
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={handleSaveSubCategory} className="space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <label className="block text-[10px] font-bold text-primary mb-0.5">
@@ -830,9 +1022,9 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       type="text"
                       required
                       placeholder="e.g. Bottles & Teats"
-                      value={newSubCategoryForm.name}
+                      value={subCategoryForm.name}
                       onChange={(e) =>
-                        setNewSubCategoryForm({ ...newSubCategoryForm, name: e.target.value })
+                        setSubCategoryForm({ ...subCategoryForm, name: e.target.value })
                       }
                       className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
@@ -845,9 +1037,9 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                     <input
                       type="text"
                       placeholder="e.g. bottles-teats"
-                      value={newSubCategoryForm.slug}
+                      value={subCategoryForm.slug}
                       onChange={(e) =>
-                        setNewSubCategoryForm({ ...newSubCategoryForm, slug: e.target.value })
+                        setSubCategoryForm({ ...subCategoryForm, slug: e.target.value })
                       }
                       className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"
                     />
@@ -858,17 +1050,18 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   <div>
                     <label className="block text-[10px] font-bold text-primary mb-0.5">Status</label>
                     <select
-                      value={newSubCategoryForm.status}
+                      value={subCategoryForm.status}
                       onChange={(e) =>
-                        setNewSubCategoryForm({
-                          ...newSubCategoryForm,
-                          status: e.target.value as "active" | "upcoming",
+                        setSubCategoryForm({
+                          ...subCategoryForm,
+                          status: e.target.value as "active" | "upcoming" | "inactive",
                         })
                       }
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer font-medium"
                     >
-                      <option value="active">Active</option>
-                      <option value="upcoming">Upcoming</option>
+                      <option value="active">🟢 Active (Live)</option>
+                      <option value="upcoming">⏳ Upcoming (Soon)</option>
+                      <option value="inactive">⏸️ Inactive / Draft</option>
                     </select>
                   </div>
 
@@ -879,22 +1072,33 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                     <input
                       type="text"
                       placeholder="Brief description..."
-                      value={newSubCategoryForm.description}
+                      value={subCategoryForm.description}
                       onChange={(e) =>
-                        setNewSubCategoryForm({ ...newSubCategoryForm, description: e.target.value })
+                        setSubCategoryForm({ ...subCategoryForm, description: e.target.value })
                       }
                       className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border-warm bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-1">
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  {editingSubCategory && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEditSubCategory}
+                      className="px-3 py-1.5 rounded-lg border border-border-warm text-muted-olive hover:text-primary text-xs font-semibold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  )}
                   <button
                     type="submit"
                     className="px-4 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[14px]">add</span>
-                    <span>Add Subcategory</span>
+                    <span className="material-symbols-outlined text-[14px]">
+                      {editingSubCategory ? "save" : "add"}
+                    </span>
+                    <span>{editingSubCategory ? "Update Subcategory" : "Add Subcategory"}</span>
                   </button>
                 </div>
               </form>
@@ -905,3 +1109,4 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     </div>
   );
 }
+

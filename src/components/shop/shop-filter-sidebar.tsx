@@ -40,9 +40,8 @@ export function ShopFilterSidebar({
   // Track open/closed state of each category accordion independently
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
-    categories.forEach((cat, idx) => {
+    categories.forEach((cat) => {
       if (
-        idx < 2 ||
         selectedCategories.includes(cat.slug) ||
         cat.subcategories?.some((s) => selectedSubCategories.includes(s.slug))
       ) {
@@ -133,86 +132,91 @@ export function ShopFilterSidebar({
           </button>
 
           {/* Dynamic Categories List */}
-          {categories.map((cat) => {
-            const hasSub = cat.subcategories && cat.subcategories.length > 0;
-            const allSubSlugs = cat.subcategories?.map((s) => s.slug) || [];
-            const isCatChecked =
-              selectedCategories.includes(cat.slug) ||
-              (allSubSlugs.length > 0 && allSubSlugs.every((s) => selectedSubCategories.includes(s)));
-            const hasPartialSubSelected =
-              !isCatChecked && allSubSlugs.some((s) => selectedSubCategories.includes(s));
-            const isExpanded = !!expandedCategories[cat.id];
-            const isUpcoming = cat.status === "upcoming";
+          {/* Dynamic Categories List (Active & Upcoming only) */}
+          {categories
+            .filter((cat) => cat.status !== "inactive")
+            .map((cat) => {
+              const activeSubs = (cat.subcategories || []).filter((s) => s.status !== "inactive");
+              const hasSub = activeSubs.length > 0;
+              const allSubSlugs = activeSubs.map((s) => s.slug);
+              const isCatChecked =
+                selectedCategories.includes(cat.slug) ||
+                (allSubSlugs.length > 0 && allSubSlugs.every((s) => selectedSubCategories.includes(s)));
+              const hasPartialSubSelected =
+                !isCatChecked && allSubSlugs.some((s) => selectedSubCategories.includes(s));
+              const isExpanded = !!expandedCategories[cat.id];
+              const isUpcoming = cat.status === "upcoming";
 
-            return (
-              <div
-                key={cat.id}
-                className="flex flex-col rounded-xl overflow-hidden transition-colors"
-              >
-                {/* Main Category Row */}
+              return (
                 <div
-                  className={`flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
-                    isCatChecked
-                      ? "bg-surface-subtle text-primary font-bold"
-                      : hasPartialSubSelected
-                      ? "bg-surface-subtle/60 text-primary font-semibold"
-                      : "hover:bg-gray-50 text-gray-800"
-                  }`}
+                  key={cat.id}
+                  className="flex flex-col rounded-xl overflow-hidden transition-colors"
                 >
-                  {/* Category Name & Checkbox */}
-                  <label className="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer select-none py-0.5">
-                    <input
-                      type="checkbox"
-                      checked={isCatChecked}
-                      ref={(el) => {
-                        if (el) el.indeterminate = hasPartialSubSelected;
-                      }}
-                      onChange={() => onToggleCategory(cat.slug)}
-                      className="w-4 h-4 mt-0.5 rounded border-gray-300 text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
-                    />
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs leading-tight">
-                        {cat.name}
-                      </span>
-                      {isUpcoming && (
-                        <span className="text-[9px] px-1.5 py-0.2 rounded font-bold uppercase bg-amber-100 text-amber-800 shrink-0">
-                          Soon
+                  {/* Main Category Row */}
+                  <div
+                    className={`flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
+                      isCatChecked
+                        ? "bg-surface-subtle text-primary font-bold"
+                        : hasPartialSubSelected
+                        ? "bg-surface-subtle/60 text-primary font-semibold"
+                        : "hover:bg-gray-50 text-gray-800"
+                    }`}
+                  >
+                    {/* Category Name & Checkbox */}
+                    <label className="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer select-none py-0.5">
+                      <input
+                        type="checkbox"
+                        checked={isCatChecked}
+                        ref={(el) => {
+                          if (el) el.indeterminate = hasPartialSubSelected;
+                        }}
+                        onChange={() => onToggleCategory(cat.slug)}
+                        className="w-4 h-4 mt-0.5 rounded border-gray-300 text-primary focus:ring-primary focus:ring-1 cursor-pointer accent-primary shrink-0"
+                      />
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs leading-tight">
+                          {cat.name}
                         </span>
+                        {isUpcoming && (
+                          <span className="text-[9px] px-1.5 py-0.2 rounded font-bold uppercase bg-amber-100 text-amber-800 shrink-0">
+                            Soon
+                          </span>
+                        )}
+                      </div>
+                    </label>
+
+                    {/* Right side: Count Badge + Dedicated Open/Off Accordion Button */}
+                    <div className="flex items-center gap-1 shrink-0 ml-2">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-500 font-medium">
+                        {cat.itemCount}
+                      </span>
+
+                      {hasSub && (
+                        <button
+                          type="button"
+                          onClick={(e) => toggleExpand(cat.id, e)}
+                          title={isExpanded ? "Collapse subcategories" : "Expand subcategories"}
+                          aria-label={isExpanded ? `Collapse ${cat.name}` : `Expand ${cat.name}`}
+                          className={`w-6 h-6 rounded-md flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-100 transition-colors cursor-pointer ${
+                            isExpanded ? "bg-gray-100 text-primary font-bold" : ""
+                          }`}
+                        >
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
                       )}
                     </div>
-                  </label>
-
-                  {/* Right side: Count Badge + Dedicated Open/Off Accordion Button */}
-                  <div className="flex items-center gap-1 shrink-0 ml-2">
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-500 font-medium">
-                      {cat.itemCount}
-                    </span>
-
-                    {hasSub && (
-                      <button
-                        type="button"
-                        onClick={(e) => toggleExpand(cat.id, e)}
-                        title={isExpanded ? "Collapse subcategories" : "Expand subcategories"}
-                        aria-label={isExpanded ? `Collapse ${cat.name}` : `Expand ${cat.name}`}
-                        className={`w-6 h-6 rounded-md flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-100 transition-colors cursor-pointer ${
-                          isExpanded ? "bg-gray-100 text-primary font-bold" : ""
-                        }`}
-                      >
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                            isExpanded ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-                    )}
                   </div>
-                </div>
 
-                {/* Subcategories Accordion List */}
-                {hasSub && isExpanded && (
-                  <div className="pl-6 pr-2 py-1.5 space-y-1">
-                    {cat.subcategories?.map((sub) => {
-                      const isSubChecked = selectedSubCategories.includes(sub.slug);
+                  {/* Subcategories Accordion List */}
+                  {hasSub && isExpanded && (
+                    <div className="pl-6 pr-2 py-1.5 space-y-1">
+                      {activeSubs.map((sub) => {
+                        const isSubChecked = selectedSubCategories.includes(sub.slug);
+
 
                       return (
                         <label

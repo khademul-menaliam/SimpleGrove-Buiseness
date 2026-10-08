@@ -1,10 +1,12 @@
+export type CategoryStatus = "active" | "upcoming" | "inactive";
+
 export interface SubCategory {
   id: string;
   slug: string;
   name: string;
   description?: string;
   itemCount?: number;
-  status?: "active" | "upcoming";
+  status?: CategoryStatus;
 }
 
 export interface Category {
@@ -17,6 +19,7 @@ export interface Category {
   itemCount: number;
   featured?: boolean;
   showInFooter?: boolean;
-  status: "active" | "upcoming";
+  status: CategoryStatus;
   subcategories: SubCategory[];
 }
+
