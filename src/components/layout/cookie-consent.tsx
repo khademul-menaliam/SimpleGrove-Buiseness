@@ -9,9 +9,11 @@ export function CookieConsent() {
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
-    // Check existing consent choice
-    const consent = localStorage.getItem("sg_cookie_consent");
-    if (!consent) {
+    // Check existing consent choice in localStorage or cookies
+    const localConsent = localStorage.getItem("sg_cookie_consent");
+    const hasCookieConsent = document.cookie.split("; ").some((c) => c.startsWith("sg_cookie_consent="));
+
+    if (!localConsent && !hasCookieConsent) {
       const timer = setTimeout(() => {
         setShowBanner(true);
       }, 800);
@@ -19,22 +21,27 @@ export function CookieConsent() {
     }
   }, []);
 
-  const handleAccept = () => {
+  const saveConsent = (type: "accepted" | "essential_only") => {
     setIsClosing(true);
     setTimeout(() => {
-      localStorage.setItem("sg_cookie_consent", "accepted");
+      // 1. Save in localStorage (persists indefinitely on device)
+      localStorage.setItem("sg_cookie_consent", type);
+
+      // 2. Set browser cookie for 365 days (1 year)
+      const oneYearInSeconds = 365 * 24 * 60 * 60;
+      document.cookie = `sg_cookie_consent=${type}; max-age=${oneYearInSeconds}; path=/; SameSite=Lax`;
+
       setShowBanner(false);
-      window.dispatchEvent(new CustomEvent("cookie-consent-updated", { detail: { consent: "accepted" } }));
+      window.dispatchEvent(new CustomEvent("cookie-consent-updated", { detail: { consent: type } }));
     }, 200);
   };
 
+  const handleAccept = () => {
+    saveConsent("accepted");
+  };
+
   const handleDecline = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      localStorage.setItem("sg_cookie_consent", "essential_only");
-      setShowBanner(false);
-      window.dispatchEvent(new CustomEvent("cookie-consent-updated", { detail: { consent: "essential_only" } }));
-    }, 200);
+    saveConsent("essential_only");
   };
 
   if (!showBanner) return null;
