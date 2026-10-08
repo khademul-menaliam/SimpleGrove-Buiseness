@@ -511,7 +511,7 @@ export function AccountDashboardClient() {
       </div>
 
       {/* 3. Clean Modern Navigation Tabs */}
-      <div className="bg-surface-card rounded-2xl p-1.5 border border-border-warm shadow-xs flex items-center gap-1.5 overflow-x-auto">
+      <div className="bg-surface-card rounded-2xl p-1.5 border border-border-warm shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => setActiveTab("orders")}

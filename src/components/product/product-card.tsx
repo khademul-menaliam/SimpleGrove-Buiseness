@@ -173,38 +173,48 @@ export function ProductCard({
               href={product.affiliateUrl || "#"}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              className="w-full py-1.5 px-2 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+              className="w-full h-8 sm:h-8.5 px-2 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
             >
               <span>Buy on Partner</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           ) : product.inStock ? (
             <div className="grid grid-cols-2 gap-1.5 w-full">
-              {/* Button 1: Add to Cart (Clean Text Only) */}
+              {/* Button 1: Add to Cart (Clean Single Line Fit) */}
               <button
                 type="button"
                 onClick={handleQuickAdd}
                 title="Add to Cart"
-                className={`py-1.5 px-1 rounded-lg border font-bold text-[11px] sm:text-xs text-center transition-all duration-150 cursor-pointer ${
+                className={`h-8 sm:h-8.5 px-1 rounded-lg border font-bold text-[10.5px] xs:text-[11px] sm:text-xs text-center transition-all duration-150 cursor-pointer flex items-center justify-center whitespace-nowrap truncate ${
                   isAdded
                     ? "bg-gray-900 text-white border-gray-900 shadow-2xs"
                     : "bg-surface-subtle hover:bg-gray-200 text-gray-900 border-border-warm active:scale-95"
                 }`}
               >
-                {isAdded ? "Added!" : "Add to Cart"}
+                {isAdded ? (
+                  "Added!"
+                ) : (
+                  <>
+                    <span className="sm:hidden">Add to Cart</span>
+                    <span className="hidden sm:inline">Add to Cart</span>
+                  </>
+                )}
               </button>
 
-              {/* Button 2: Order Now (Clean Text Only) */}
+              {/* Button 2: Order Now (Clean Single Line Fit) */}
               <button
                 type="button"
                 onClick={handleDirectOrder}
                 disabled={isBuying}
-                className="py-1.5 px-1 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-[11px] sm:text-xs transition-all duration-150 text-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80 flex items-center justify-center"
+                className="h-8 sm:h-8.5 px-1 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-[10.5px] xs:text-[11px] sm:text-xs transition-all duration-150 text-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80 flex items-center justify-center whitespace-nowrap truncate"
               >
                 {isBuying ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <span>Order Now</span>
+                  <>
+                    <span className="sm:hidden">Order Now</span>
+                    <span className="hidden sm:inline">Order Now</span>
+                  </>
                 )}
               </button>
             </div>
@@ -212,7 +222,7 @@ export function ProductCard({
             <button
               type="button"
               disabled
-              className="w-full py-1.5 rounded-lg bg-gray-100 text-gray-400 font-bold text-xs cursor-not-allowed text-center"
+              className="w-full h-8 sm:h-8.5 rounded-lg bg-gray-100 text-gray-400 font-bold text-xs cursor-not-allowed text-center flex items-center justify-center"
             >
               Out of Stock
             </button>

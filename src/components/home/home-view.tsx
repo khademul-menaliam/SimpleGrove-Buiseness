@@ -50,9 +50,9 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-gray-100">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <Flame className="w-6 h-6 text-emerald-600 fill-emerald-600" />
+                  <Flame className="w-6 h-6 text-secondary fill-secondary" />
                   <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
-                    Flash Sale & Special Offers
+                    Flash Sale & Special Deals
                   </h2>
                 </div>
                 <div className="hidden md:block">
@@ -66,7 +66,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </div>
                 <Link
                   href="/flash-sale"
-                  className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5 shrink-0"
+                  className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1.5 shrink-0"
                 >
                   <span>View All Deals</span>
                   <ArrowRight className="w-4 h-4" />
@@ -97,7 +97,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               </div>
               <Link
                 href="/best-sellers"
-                className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5"
+                className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1.5"
               >
                 <span>View All</span>
                 <ArrowRight className="w-4 h-4" />
@@ -130,9 +130,9 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
             <Link
               href="/shop"
-              className="text-xs sm:text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5 shrink-0"
+              className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
             >
-              <span>View All ({products.length})</span>
+              <span>View All</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -145,13 +145,13 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           </div>
 
           {/* Bottom Direct CTA Button to Shop Page */}
-          <div className="flex justify-center mt-6 pt-4 border-t border-gray-100">
+          <div className="flex justify-center mt-3 pt-2 border-t border-gray-100">
             <Link
               href="/shop"
-              className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all duration-200 shadow-sm active:scale-98 inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-xs sm:text-sm transition-all duration-150 shadow-xs active:scale-95 inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Visit Shop to See All {products.length} Products</span>
-              <ArrowRight className="w-4.5 h-4.5" />
+              <span>View All</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>

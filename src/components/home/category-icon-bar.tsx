@@ -89,7 +89,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
         {/* Scrollable Category Row */}
         <div
           ref={scrollContainerRef}
-          className="flex items-start gap-3 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar py-2 px-1 justify-start md:justify-center scroll-smooth"
+          className="flex items-start gap-3 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-2 px-1 justify-start md:justify-center scroll-smooth"
         >
           {quickItems.map((item) => (
             <Link
