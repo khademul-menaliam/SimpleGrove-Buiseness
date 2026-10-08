@@ -100,9 +100,9 @@ export function Footer() {
       : footerNavigation.categories;
 
   return (
-    <footer className="w-full bg-[#0b0f19] text-gray-300 pt-12 pb-8 border-t border-gray-800">
+    <footer className="w-full bg-[#0b0f19] text-gray-300 pt-8 pb-6 border-t border-gray-800">
       <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 mb-6">
           {/* Brand Info */}
           <div className="flex flex-col gap-3.5">
             <Link
