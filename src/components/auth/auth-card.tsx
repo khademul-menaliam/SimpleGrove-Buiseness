@@ -283,11 +283,6 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
     }
   };
 
-  const handleDemoFill = (id: string, pass: string) => {
-    setLoginIdentifier(id);
-    setLoginPassword(pass);
-    setMode("login");
-  };
 
   const targetEmailDisplay = regEmail.trim() || regPhone.trim();
 
@@ -477,31 +472,6 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               )}
             </button>
 
-            {/* Quick Demo Testing Accounts */}
-            <div className="mt-4 pt-3 border-t border-border-warm/60">
-              <p className="text-[11px] font-bold text-muted-olive text-center mb-2">
-                Quick Demo Testing Accounts:
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDemoFill("01712345678", "tanvir123")}
-                  className="p-2 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-warm text-[11px] text-left transition-colors cursor-pointer"
-                >
-                  <div className="font-bold text-primary truncate">Tanvir (Phone)</div>
-                  <div className="text-[10px] text-muted-olive font-mono">01712345678</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleDemoFill("sadia.islam@yahoo.com", "sadia123")}
-                  className="p-2 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-warm text-[11px] text-left transition-colors cursor-pointer"
-                >
-                  <div className="font-bold text-primary truncate">Sadia (Email)</div>
-                  <div className="text-[10px] text-muted-olive font-mono">sadia.islam@...</div>
-                </button>
-              </div>
-            </div>
           </form>
         ) : mode === "forgot_password" ? (
           /* ================= FORGOT / RESET PASSWORD FORM ================= */
