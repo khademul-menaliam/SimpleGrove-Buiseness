@@ -9,6 +9,7 @@ import { CartToast } from "@/components/cart/cart-toast";
 import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
 import { AuthModal } from "@/components/auth/auth-modal";
 import { AnalyticsScripts } from "@/components/analytics/analytics-scripts";
+import { CookieConsent } from "@/components/layout/cookie-consent";
 
 interface StoreLayoutShellProps {
   children: React.ReactNode;
@@ -31,6 +32,7 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
       <CartToast />
       <AuthModal />
       <WhatsAppBubble />
+      <CookieConsent />
       <Footer />
     </>
   );
