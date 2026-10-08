@@ -18,6 +18,7 @@ interface StoreLayoutShellProps {
 export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith("/secure-panel") || pathname?.startsWith("/admin");
+  const isAccountRoute = pathname?.startsWith("/account");
 
   if (isAdminRoute) {
     return <div className="min-h-screen bg-surface w-full">{children}</div>;
@@ -26,14 +27,14 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
   return (
     <>
       <AnalyticsScripts />
-      <Header />
+      {!isAccountRoute && <Header />}
       <main className="flex-1 w-full max-w-full overflow-x-hidden">{children}</main>
       <CartDrawer />
       <CartToast />
       <AuthModal />
       <WhatsAppBubble />
       <CookieConsent />
-      <Footer />
+      {!isAccountRoute && <Footer />}
     </>
   );
 }
