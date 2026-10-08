@@ -15,18 +15,18 @@ export function PolicyClientView({ policy }: PolicyClientViewProps) {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">
-      <nav className="flex items-center gap-2 text-xs text-gray-500 mb-6">
-        <Link href="/" className="hover:text-emerald-600 transition-colors flex items-center gap-1">
+      <nav className="flex items-center gap-2 text-xs text-muted-olive mb-6">
+        <Link href="/" className="hover:text-secondary transition-colors flex items-center gap-1">
           <Home className="w-3.5 h-3.5" />
           <span>Home</span>
         </Link>
         <span className="opacity-40">/</span>
-        <span className="text-gray-900 font-semibold">
+        <span className="text-primary font-semibold">
           {policyTitle}
         </span>
       </nav>
 
-      <div className="bg-white rounded-2xl p-6 sm:p-10 border border-gray-200 shadow-xs space-y-6 text-gray-700 text-sm sm:text-base leading-relaxed">
+      <div className="bg-surface-card rounded-2xl p-6 sm:p-10 border border-border-warm shadow-xs space-y-6 text-on-surface text-sm sm:text-base leading-relaxed">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
             {policyTitle}

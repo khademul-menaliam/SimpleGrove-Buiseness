@@ -230,7 +230,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ? siteConfig.shipping.insideDhakaFee
       : siteConfig.shipping.outsideDhakaFee;
 
-  if (itemCount >= siteConfig.shipping.freeShippingMinQty && appliedCoupon.toUpperCase() === "ECOFREE") {
+  if (itemCount >= siteConfig.shipping.freeShippingMinQty && (appliedCoupon.toUpperCase() === "FREESHIP" || appliedCoupon.toUpperCase() === "ECOFREE")) {
     deliveryFee = 0;
   }
 

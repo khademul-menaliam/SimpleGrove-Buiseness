@@ -219,20 +219,20 @@ export function ComboOffersView({ products }: ComboOffersViewProps) {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap pt-0.5">
               <div className="flex items-center gap-2.5">
-                <Gift className="w-6 h-6 text-emerald-600" />
+                <Gift className="w-6 h-6 text-secondary" />
                 <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
                   Combo Offers & Value Sets
                 </h1>
               </div>
 
               {/* Free Shipping Badge */}
-              <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-200 text-xs font-bold text-emerald-800">
-                <Truck className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 rounded-full border border-amber-200 text-xs font-bold text-amber-800">
+                <Truck className="w-4 h-4 text-secondary" />
                 <span>Free Nationwide Shipping on All Bundles</span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-              Save more with bundled feeding sets, thermal hydration combos, and smart lifestyle duos.
+              Save more with bundled gadget sets, ambient lighting combos, and smart lifestyle duos.
             </p>
           </div>
         </div>

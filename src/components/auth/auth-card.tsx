@@ -294,17 +294,17 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
   return (
     <div className="w-full max-w-md mx-auto bg-surface-card rounded-3xl border border-border-warm shadow-xl overflow-hidden">
       {/* Header Accent */}
-      <div className="bg-[#1B4332] text-white p-5 sm:p-6 text-center relative overflow-hidden">
+      <div className="bg-[#0f172a] text-white p-5 sm:p-6 text-center relative overflow-hidden">
         <div className="relative z-10">
-          <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center mx-auto mb-2.5 text-bamboo-tan shadow-inner">
+          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mx-auto mb-2.5 text-secondary shadow-inner">
             {mode === "login" ? (
-              <LogIn className="w-6 h-6 text-emerald-300" />
+              <LogIn className="w-6 h-6 text-amber-400" />
             ) : mode === "forgot_password" ? (
-              <KeyRound className="w-6 h-6 text-emerald-300" />
+              <KeyRound className="w-6 h-6 text-amber-400" />
             ) : regStep === "otp" ? (
-              <MailCheck className="w-6 h-6 text-emerald-300" />
+              <MailCheck className="w-6 h-6 text-amber-400" />
             ) : (
-              <UserPlus className="w-6 h-6 text-emerald-300" />
+              <UserPlus className="w-6 h-6 text-amber-400" />
             )}
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
@@ -317,23 +317,23 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               : "Create Account"}
           </h2>
           {mode === "login" ? (
-            <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
+            <p className="text-xs text-neutral-300 mt-1 max-w-xs mx-auto">
               Access order tracking, address book, and exclusive offers using your Phone or Email.
             </p>
           ) : mode === "forgot_password" ? (
-            <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
+            <p className="text-xs text-neutral-300 mt-1 max-w-xs mx-auto">
               Recover your account access by verifying a 6-digit OTP sent to your email.
             </p>
           ) : regStep === "otp" ? (
-            <p className="text-xs text-neutral-200 mt-1 max-w-xs mx-auto">
+            <p className="text-xs text-neutral-300 mt-1 max-w-xs mx-auto">
               Enter the 6-digit OTP code sent to {targetEmailDisplay}
             </p>
           ) : null}
         </div>
 
         {/* Ambient background glow */}
-        <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-bamboo-tan/20 blur-2xl pointer-events-none" />
+        <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-secondary/20 blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-amber-500/10 blur-2xl pointer-events-none" />
       </div>
 
       {/* Mode Switch Tabs */}
@@ -384,8 +384,8 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
         {/* Success Alert */}
         {successMessage && (
-          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs font-semibold flex items-start gap-2 animate-fade-in">
-            <CheckCircle2 className="w-4.5 h-4.5 shrink-0 text-emerald-600" />
+          <div className="p-3.5 rounded-xl bg-secondary/10 border border-secondary/20 text-primary text-xs font-semibold flex items-start gap-2 animate-fade-in">
+            <CheckCircle2 className="w-4.5 h-4.5 shrink-0 text-secondary" />
             <span>{successMessage}</span>
           </div>
         )}

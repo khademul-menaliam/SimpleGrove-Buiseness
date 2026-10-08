@@ -193,21 +193,21 @@ export function FlashSaleView({ products }: FlashSaleViewProps) {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap pt-0.5">
               <div className="flex items-center gap-2.5">
-                <Flame className="w-6 h-6 text-emerald-600 fill-emerald-600" />
+                <Flame className="w-6 h-6 text-secondary fill-secondary" />
                 <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
                   Flash Sale & Special Offers
                 </h1>
               </div>
 
               {/* Countdown Pill */}
-              <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-200 text-xs font-bold text-emerald-800">
-                <Timer className="w-4 h-4 text-emerald-700" />
+              <div className="flex items-center gap-2 px-3 py-1 bg-amber-50 rounded-full border border-amber-200 text-xs font-bold text-amber-800">
+                <Timer className="w-4 h-4 text-secondary" />
                 <span>Ends in:</span>
                 <FlashSaleCountdown />
               </div>
             </div>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-              Limited-time discounts on baby feeding sets, thermal insulated drinkware, and premium lifestyle essentials.
+              Limited-time discounts on smart electronics, ambient home decor, and daily digital lifestyle gadgets.
             </p>
           </div>
         </div>

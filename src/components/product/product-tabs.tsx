@@ -78,7 +78,7 @@ export function ProductTabs({ product }: { product: Product }) {
                 <ul className="space-y-2 list-none text-sm text-gray-700">
                   {features.map((feature: string, idx: number) => (
                     <li key={idx} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-4.5 h-4.5 text-secondary shrink-0" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -89,15 +89,15 @@ export function ProductTabs({ product }: { product: Product }) {
 
           {/* Technical Specifications Table */}
           {product.specifications && product.specifications.length > 0 && (
-            <div className="md:col-span-5 bg-gray-50 p-5 rounded-xl border border-gray-200 space-y-3">
+            <div className="md:col-span-5 bg-surface-subtle p-5 rounded-xl border border-border-warm space-y-3">
               <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <SlidersHorizontal className="w-4.5 h-4.5 text-emerald-600" />
+                <SlidersHorizontal className="w-4.5 h-4.5 text-secondary" />
                 <span>Specifications</span>
               </h3>
-              <div className="divide-y divide-gray-200 text-sm">
+              <div className="divide-y divide-border-warm text-sm">
                 {product.specifications.map((spec, idx) => (
                   <div key={idx} className="py-2.5 flex justify-between gap-2">
-                    <span className="text-gray-500">{spec.label}:</span>
+                    <span className="text-muted-olive">{spec.label}:</span>
                     <span className="font-semibold text-gray-900 text-right">
                       {spec.value}
                     </span>
@@ -113,31 +113,31 @@ export function ProductTabs({ product }: { product: Product }) {
       {activeTab === "care" && (
         <div className="pt-6 max-w-3xl space-y-4 text-gray-700 leading-relaxed">
           <h2 className="text-lg sm:text-xl font-bold text-gray-900">
-            Product Care & Cleaning Guidelines
+            Product Care & Usage Guidelines
           </h2>
           <p className="text-base">{careGuide}</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 flex items-start gap-3">
-              <Sparkles className="w-6 h-6 text-emerald-600 shrink-0" />
+            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm flex items-start gap-3">
+              <Sparkles className="w-6 h-6 text-secondary shrink-0" />
               <div>
                 <h4 className="font-semibold text-gray-900 text-sm">
-                  Regular Cleaning
+                  Regular Cleaning & Maintenance
                 </h4>
                 <p className="text-xs text-gray-500 mt-1">
-                  Wash with warm soapy water or clean soft sponge. Suitable for daily sanitization.
+                  Wipe with a clean, microfiber cloth or mild cleaner. Keep electronics and ports dry.
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 flex items-start gap-3">
-              <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0" />
+            <div className="p-4 rounded-xl bg-surface-subtle border border-border-warm flex items-start gap-3">
+              <ShieldCheck className="w-6 h-6 text-secondary shrink-0" />
               <div>
                 <h4 className="font-semibold text-gray-900 text-sm">
-                  Safe Storage
+                  Safe Storage & Handling
                 </h4>
                 <p className="text-xs text-gray-500 mt-1">
-                  Store in a dry and clean area away from direct open flames.
+                  Store in a cool, dry area away from direct heat, open flames, and excessive moisture.
                 </p>
               </div>
             </div>
@@ -148,7 +148,7 @@ export function ProductTabs({ product }: { product: Product }) {
       {/* Tab 3: Reviews */}
       {activeTab === "reviews" && (
         <div className="pt-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-warm">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 Verified Customer Feedback
@@ -157,9 +157,9 @@ export function ProductTabs({ product }: { product: Product }) {
                 {`Average Rating: ${product.rating.toFixed(1)} / 5.0 (${product.reviewCount} verified reviews)`}
               </p>
             </div>
-            <div className="flex items-center text-amber-400">
+            <div className="flex items-center text-secondary">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
+                <Star key={i} className="w-5 h-5 fill-secondary text-secondary" />
               ))}
             </div>
           </div>
@@ -169,11 +169,11 @@ export function ProductTabs({ product }: { product: Product }) {
               product.reviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2"
+                  className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                      <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs">
                         {rev.author[0]}
                       </div>
                       <div>

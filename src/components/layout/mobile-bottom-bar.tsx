@@ -22,7 +22,7 @@ export function MobileBottomBar() {
         <Link
           href="/"
           className={`flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
-            isHome ? "text-emerald-700 font-bold" : "text-gray-500 hover:text-gray-900"
+            isHome ? "text-primary font-bold" : "text-gray-500 hover:text-gray-900"
           }`}
         >
           <Home className={`w-5 h-5 ${isHome ? "stroke-[2.5px]" : ""}`} />
@@ -33,7 +33,7 @@ export function MobileBottomBar() {
         <Link
           href="/shop#categories"
           className={`flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
-            isShop ? "text-emerald-700 font-bold" : "text-gray-500 hover:text-gray-900"
+            isShop ? "text-primary font-bold" : "text-gray-500 hover:text-gray-900"
           }`}
         >
           <LayoutGrid className={`w-5 h-5 ${isShop ? "stroke-[2.5px]" : ""}`} />
@@ -44,7 +44,7 @@ export function MobileBottomBar() {
         <Link
           href="/account"
           className={`flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
-            isAccount ? "text-emerald-700 font-bold" : "text-gray-500 hover:text-gray-900"
+            isAccount ? "text-primary font-bold" : "text-gray-500 hover:text-gray-900"
           }`}
         >
           <Truck className={`w-5 h-5 ${isAccount ? "stroke-[2.5px]" : ""}`} />
@@ -55,12 +55,12 @@ export function MobileBottomBar() {
         <Link
           href="/wishlist"
           className={`relative flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
-            isWishlist ? "text-emerald-700 font-bold" : "text-gray-500 hover:text-gray-900"
+            isWishlist ? "text-primary font-bold" : "text-gray-500 hover:text-gray-900"
           }`}
         >
-          <Heart className={`w-5 h-5 ${isWishlist ? "fill-emerald-700 stroke-[2.5px]" : ""}`} />
+          <Heart className={`w-5 h-5 ${isWishlist ? "fill-primary stroke-[2.5px]" : ""}`} />
           {wishlist.length > 0 && (
-            <span className="absolute top-0 right-3.5 w-4 h-4 rounded-full bg-emerald-600 text-white font-label-sm text-[9px] flex items-center justify-center font-bold shadow-xs">
+            <span className="absolute top-0 right-3.5 w-4 h-4 rounded-full bg-secondary text-white font-label-sm text-[9px] flex items-center justify-center font-bold shadow-xs">
               {wishlist.length}
             </span>
           )}
@@ -71,11 +71,11 @@ export function MobileBottomBar() {
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="relative flex flex-col items-center justify-center py-1 text-gray-700 hover:text-emerald-700 rounded-xl cursor-pointer transition-colors"
+          className="relative flex flex-col items-center justify-center py-1 text-gray-700 hover:text-primary rounded-xl cursor-pointer transition-colors"
         >
           <ShoppingCart className="w-5 h-5" />
           {itemCount > 0 && (
-            <span className="absolute top-0 right-3.5 w-4 h-4 rounded-full bg-emerald-600 text-white font-label-sm text-[9px] flex items-center justify-center font-bold shadow-xs animate-bounce">
+            <span className="absolute top-0 right-3.5 w-4 h-4 rounded-full bg-secondary text-white font-label-sm text-[9px] flex items-center justify-center font-bold shadow-xs animate-bounce">
               {itemCount}
             </span>
           )}

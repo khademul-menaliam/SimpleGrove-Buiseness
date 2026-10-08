@@ -46,17 +46,17 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
       id: "quick-flash",
       name: "Flash Sale",
       href: "/flash-sale",
-      lucideIcon: <Flame className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-600 fill-emerald-600" />,
+      lucideIcon: <Flame className="w-6 h-6 sm:w-7 sm:h-7 text-secondary fill-secondary" />,
       badge: "HOT",
-      badgeBg: "bg-emerald-600",
+      badgeBg: "bg-secondary",
     },
     {
       id: "quick-combos",
       name: "Combo Offers",
       href: "/combo-offers",
-      lucideIcon: <Gift className="w-6 h-6 sm:w-7 sm:h-7 text-amber-600" />,
+      lucideIcon: <Gift className="w-6 h-6 sm:w-7 sm:h-7 text-secondary" />,
       badge: "SAVE",
-      badgeBg: "bg-amber-600",
+      badgeBg: "bg-secondary",
     },
     ...categories.map((c) => ({
       id: c.id,
@@ -69,7 +69,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
       id: "quick-all",
       name: "All Shop",
       href: "/shop",
-      lucideIcon: <LayoutGrid className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-600" />,
+      lucideIcon: <LayoutGrid className="w-6 h-6 sm:w-7 sm:h-7 text-primary" />,
     },
   ];
 
@@ -81,7 +81,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
           type="button"
           onClick={() => scroll("left")}
           aria-label="Scroll left"
-          className="hidden md:flex absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 transition-all opacity-0 group-hover/iconbar:opacity-100 cursor-pointer"
+          className="hidden md:flex absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-primary hover:bg-surface-subtle transition-all opacity-0 group-hover/iconbar:opacity-100 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -99,7 +99,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
             >
               {/* Round Icon Box with Badge */}
               <div className="relative">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-17 md:h-17 rounded-full border border-gray-200/90 group-hover:border-emerald-500 bg-white shadow-2xs group-hover:shadow-md flex items-center justify-center transition-all duration-300 overflow-hidden">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-17 md:h-17 rounded-full border border-gray-200/90 group-hover:border-primary bg-white shadow-2xs group-hover:shadow-md flex items-center justify-center transition-all duration-300 overflow-hidden">
                   {item.imageUrl ? (
                     <div className="relative w-full h-full p-1">
                       <Image
@@ -120,7 +120,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
                 {item.badge && (
                   <span
                     className={`absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-white text-[8px] sm:text-[9px] font-black uppercase shadow-xs z-10 ${
-                      item.badgeBg || "bg-emerald-600"
+                      item.badgeBg || "bg-secondary"
                     }`}
                   >
                     {item.badge}
@@ -129,7 +129,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
               </div>
 
               {/* Label */}
-              <span className="text-[11px] sm:text-xs font-semibold text-gray-800 group-hover:text-emerald-600 transition-colors line-clamp-2 leading-tight text-center px-0.5 min-h-[1.75rem] flex items-center justify-center">
+              <span className="text-[11px] sm:text-xs font-semibold text-gray-800 group-hover:text-primary transition-colors line-clamp-2 leading-tight text-center px-0.5 min-h-[1.75rem] flex items-center justify-center">
                 {item.name}
               </span>
             </Link>
@@ -141,7 +141,7 @@ export function CategoryIconBar({ categories }: CategoryIconBarProps) {
           type="button"
           onClick={() => scroll("right")}
           aria-label="Scroll right"
-          className="hidden md:flex absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 transition-all opacity-0 group-hover/iconbar:opacity-100 cursor-pointer"
+          className="hidden md:flex absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-700 hover:text-primary hover:bg-surface-subtle transition-all opacity-0 group-hover/iconbar:opacity-100 cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

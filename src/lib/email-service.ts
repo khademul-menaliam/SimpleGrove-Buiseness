@@ -84,20 +84,20 @@ export async function sendOtpEmail(
   const textPart = `Your SimpleGrove OTP verification code is: ${otpCode}. This code is valid for 5 minutes. Please do not share this code with anyone.`;
 
   const htmlPart = `
-    <div style="max-width: 520px; margin: 0 auto; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #EAE0D5;">
-      <div style="background-color: #1B4332; padding: 24px; text-align: center;">
-        <h1 style="color: #F8F9FA; font-size: 22px; margin: 0; letter-spacing: 0.5px;">SimpleGrove</h1>
-        <p style="color: #D4AF37; font-size: 12px; margin: 4px 0 0; text-transform: uppercase; font-weight: bold;">Pure Lifestyle Essentials</p>
+    <div style="max-width: 520px; margin: 0 auto; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e4e4e7;">
+      <div style="background-color: #0f172a; padding: 24px; text-align: center;">
+        <h1 style="color: #ffffff; font-size: 22px; margin: 0; letter-spacing: 0.5px;">SimpleGrove</h1>
+        <p style="color: #d97706; font-size: 12px; margin: 4px 0 0; text-transform: uppercase; font-weight: bold;">Modern Electronics & Lifestyle</p>
       </div>
-      <div style="padding: 32px 24px; text-align: center; color: #2D3748;">
-        <h2 style="font-size: 18px; margin: 0 0 12px; color: #1B4332;">${purposeTitle}</h2>
-        <p style="font-size: 14px; line-height: 1.6; color: #4A5568; margin: 0 0 24px;">
+      <div style="padding: 32px 24px; text-align: center; color: #1e293b;">
+        <h2 style="font-size: 18px; margin: 0 0 12px; color: #0f172a;">${purposeTitle}</h2>
+        <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px;">
           Please enter the following 6-digit security code to verify your account:
         </p>
-        <div style="background: #F4EBE1; border: 2px dashed #B08968; border-radius: 12px; padding: 18px; display: inline-block; margin: 0 auto 24px;">
-          <span style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #1B4332; font-family: monospace;">${otpCode}</span>
+        <div style="background: #f8fafc; border: 2px dashed #d97706; border-radius: 12px; padding: 18px; display: inline-block; margin: 0 auto 24px;">
+          <span style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #0f172a; font-family: monospace;">${otpCode}</span>
         </div>
-        <p style="font-size: 12px; color: #718096; margin: 0;">
+        <p style="font-size: 12px; color: #64748b; margin: 0;">
           ⏱️ This code is valid for <strong>5 minutes</strong>. Do not share it with anyone.
         </p>
       </div>

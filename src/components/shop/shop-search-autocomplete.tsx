@@ -36,7 +36,7 @@ export function ShopSearchAutocomplete({
     <div className="w-full">
       <form
         onSubmit={handleSubmit}
-        className="relative flex items-center bg-white rounded-xl border border-gray-200 shadow-xs hover:border-emerald-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all p-0.5 sm:p-1"
+        className="relative flex items-center bg-white rounded-xl border border-gray-200 shadow-xs hover:border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all p-0.5 sm:p-1"
       >
         <Search className="w-4.5 h-4.5 ml-2.5 sm:ml-3 text-gray-400 pointer-events-none shrink-0" />
         <input
@@ -61,7 +61,7 @@ export function ShopSearchAutocomplete({
         )}
         <button
           type="submit"
-          className="flex items-center gap-1 px-3 sm:px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-xs transition-colors shrink-0 cursor-pointer"
+          className="flex items-center gap-1 px-3 sm:px-4 py-1.5 bg-primary hover:bg-primary-container text-white font-bold text-xs rounded-lg shadow-xs transition-colors shrink-0 cursor-pointer"
           aria-label="Search"
         >
           <Search className="w-3.5 h-3.5" />

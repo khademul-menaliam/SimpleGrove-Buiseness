@@ -59,6 +59,6 @@ export const footerNavigation = {
     { title: "Delivery & Payment", href: "/delivery-and-payment" },
     { title: "Privacy Policy", href: "/privacy-policy" },
     { title: "Terms & Conditions", href: "/terms-and-conditions" },
-    { title: "Direct Contact", href: "/contact" },
+    { title: "Contact", href: "/contact" },
   ] as FooterNavItem[],
 };

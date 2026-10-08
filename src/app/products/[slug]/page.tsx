@@ -108,7 +108,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="mt-16 sm:mt-20 pt-10 border-t border-border-warm">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <span className="font-label-sm text-xs text-bamboo-tan font-bold uppercase tracking-wider">
+                <span className="font-label-sm text-xs text-secondary font-bold uppercase tracking-wider">
                   RELATED COLLECTION
                 </span>
                 <h2 className="font-headline-lg text-2xl font-bold text-primary mt-1">
@@ -117,7 +117,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
               <Link
                 href="/shop"
-                className="text-primary font-semibold text-sm hover:text-success-leaf flex items-center gap-1 transition-colors"
+                className="text-primary font-semibold text-sm hover:text-secondary flex items-center gap-1 transition-colors"
               >
                 <span>View All</span>
                 <ArrowRight className="w-4 h-4" />

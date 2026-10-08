@@ -113,7 +113,7 @@ export default function RootLayout({
         />
         <OrganizationJsonLd />
       </head>
-      <body className="bg-surface text-on-surface antialiased min-h-screen flex flex-col selection:bg-bamboo-tan selection:text-primary">
+      <body className="bg-surface text-on-surface antialiased min-h-screen flex flex-col selection:bg-secondary selection:text-white">
         <LanguageProvider>
           <AuthProvider>
             <CartProvider>

@@ -66,9 +66,9 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: "SimpleGrove",
-  tagline: "Daily Essentials Made Safe, Simple & Stylish",
+  tagline: "Smart Living, Electronics & Aesthetic Home Decor",
   description:
-    "Thoughtfully curated baby feeding sets, premium hydration gear, and everyday lifestyle finds delivered to your doorstep.",
+    "Thoughtfully curated smart electronics, ambient home decor, and everyday digital lifestyle essentials delivered to your doorstep.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://simplegrove.com",
   adminPath: "/secure-panel",
   logo: {
@@ -120,13 +120,13 @@ export const siteConfig: SiteConfig = {
   },
   coupons: [
     {
-      code: "BAMBOO50",
+      code: "TECH50",
       discountType: "fixed",
       discountValue: 100,
       description: "৳100 Special Discount",
     },
     {
-      code: "ECOFREE",
+      code: "FREESHIP",
       discountType: "fixed",
       discountValue: 150,
       description: "Free Nationwide Shipping on 3+ Items",

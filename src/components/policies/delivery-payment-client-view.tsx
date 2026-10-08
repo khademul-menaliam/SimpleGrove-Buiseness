@@ -17,57 +17,57 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">
-      <nav className="flex items-center gap-2 text-xs text-gray-500 mb-6">
-        <Link href="/" className="hover:text-emerald-600 transition-colors flex items-center gap-1">
+      <nav className="flex items-center gap-2 text-xs text-muted-olive mb-6">
+        <Link href="/" className="hover:text-secondary transition-colors flex items-center gap-1">
           <Home className="w-3.5 h-3.5" />
           <span>Home</span>
         </Link>
         <span className="opacity-40">/</span>
-        <span className="text-gray-900 font-semibold">
+        <span className="text-primary font-semibold">
           {dp.title.en}
         </span>
       </nav>
 
-      <div className="bg-white rounded-2xl p-6 sm:p-10 border border-gray-200 shadow-xs space-y-6 text-gray-700 text-sm sm:text-base leading-relaxed">
+      <div className="bg-surface-card rounded-2xl p-6 sm:p-10 border border-border-warm shadow-xs space-y-6 text-on-surface text-sm sm:text-base leading-relaxed">
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
           {dp.title.en}
         </h1>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
-          <div className="p-5 rounded-xl bg-gray-50 border border-gray-200">
+          <div className="p-5 rounded-xl bg-surface-subtle border border-border-warm">
             <h3 className="font-bold text-gray-900 text-base mb-1">
               {dp.insideDhakaTitle.en}
             </h3>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-olive">
               Timeline: {dp.insideDhakaTimeline.en}
             </p>
-            <p className="font-bold text-emerald-700 mt-2">
+            <p className="font-bold text-primary mt-2">
               Standard Fee: {formatPrice(site.insideDhakaFee || dp.insideDhakaFee, { locale: "en" })}
             </p>
           </div>
-          <div className="p-5 rounded-xl bg-gray-50 border border-gray-200">
+          <div className="p-5 rounded-xl bg-surface-subtle border border-border-warm">
             <h3 className="font-bold text-gray-900 text-base mb-1">
               {dp.outsideDhakaTitle.en}
             </h3>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-olive">
               Timeline: {dp.outsideDhakaTimeline.en}
             </p>
-            <p className="font-bold text-emerald-700 mt-2">
+            <p className="font-bold text-primary mt-2">
               Standard Fee: {formatPrice(site.outsideDhakaFee || dp.outsideDhakaFee, { locale: "en" })}
             </p>
           </div>
         </div>
 
         {dp.promoNotice && (
-          <div className="p-5 rounded-2xl bg-emerald-50 text-gray-900 border border-emerald-200 flex items-start sm:items-center gap-3.5 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-700">
-              <Flame className="w-6 h-6 fill-emerald-600 text-emerald-600" />
+          <div className="p-5 rounded-2xl bg-surface-subtle text-primary border border-secondary/30 flex items-start sm:items-center gap-3.5 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-primary text-secondary flex items-center justify-center shrink-0">
+              <Flame className="w-6 h-6 fill-secondary text-secondary" />
             </div>
             <div className="flex-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-0.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-secondary mb-0.5">
                 Special Delivery Offer
               </p>
-              <p className="text-xs sm:text-sm font-semibold text-gray-800">
+              <p className="text-xs sm:text-sm font-semibold text-primary">
                 {dp.promoNotice.en}
               </p>
             </div>
@@ -75,13 +75,13 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
         )}
 
         {dp.paymentMethods && dp.paymentMethods.length > 0 && (
-          <div className="pt-6 border-t border-gray-100 space-y-6">
+          <div className="pt-6 border-t border-border-warm space-y-6">
             <div>
               <h2 className="text-xl font-bold text-gray-900">
                 {dp.paymentMethodsTitle.en}
               </h2>
               {dp.paymentMethodsSubtitle && (
-                <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                <p className="text-xs sm:text-sm text-muted-olive mt-1">
                   {dp.paymentMethodsSubtitle.en}
                 </p>
               )}
@@ -91,15 +91,15 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
               {dp.paymentMethods.map((pm, idx) => (
                 <div
                   key={pm.id || idx}
-                  className="p-5 rounded-2xl bg-gray-50 border border-gray-200 flex flex-col justify-between hover:border-emerald-300 transition-all shadow-xs"
+                  className="p-5 rounded-2xl bg-surface-subtle border border-border-warm flex flex-col justify-between hover:border-secondary transition-all shadow-xs"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-primary text-secondary flex items-center justify-center shrink-0">
                         <CreditCard className="w-5 h-5" />
                       </div>
                       {pm.badge && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-secondary/15 text-secondary border border-secondary/30">
                           {pm.badge.en}
                         </span>
                       )}
@@ -114,8 +114,8 @@ export function DeliveryPaymentClientView({ cms = defaultCmsData }: DeliveryPaym
                   </div>
 
                   {pm.instruction && (
-                    <div className="mt-4 pt-3 border-t border-gray-200 flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
-                      <Info className="w-3.5 h-3.5 text-emerald-600" />
+                    <div className="mt-4 pt-3 border-t border-border-warm flex items-center gap-1.5 text-[11px] font-medium text-muted-olive">
+                      <Info className="w-3.5 h-3.5 text-secondary" />
                       <span>{pm.instruction.en}</span>
                     </div>
                   )}

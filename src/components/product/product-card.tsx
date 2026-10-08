@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useTransition } from "react";
+import React, { useState, useMemo, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -109,7 +109,7 @@ export function ProductCard({
 
         {/* Top-Left: Clean Discount Badge */}
         {discountPercent > 0 ? (
-          <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white font-bold text-[10px] sm:text-xs shadow-xs pointer-events-none">
+          <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-secondary text-white font-bold text-[10px] sm:text-xs shadow-xs pointer-events-none">
             -{discountPercent}%
           </span>
         ) : !product.inStock ? (
@@ -124,10 +124,10 @@ export function ProductCard({
           aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
           onClick={handleToggleWishlist}
           className={`absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center transition-all duration-200 shadow-xs hover:scale-110 active:scale-95 cursor-pointer z-10 ${
-            isWish ? "text-emerald-600" : "text-gray-400 hover:text-emerald-600"
+            isWish ? "text-secondary" : "text-gray-400 hover:text-secondary"
           }`}
         >
-          <Heart className={`w-4 h-4 ${isWish ? "fill-emerald-600" : ""}`} />
+          <Heart className={`w-4 h-4 ${isWish ? "fill-secondary text-secondary" : ""}`} />
         </button>
       </div>
 
@@ -141,13 +141,13 @@ export function ProductCard({
               onClick={handleProductClick}
               className="block text-left w-full focus:outline-none cursor-pointer"
             >
-              <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 leading-snug hover:text-emerald-600 transition-colors min-h-[2rem] sm:min-h-[2.5rem]">
+              <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 leading-snug hover:text-primary transition-colors min-h-[2rem] sm:min-h-[2.5rem]">
                 {productName}
               </h3>
             </button>
           ) : (
             <Link href={`/products/${product.slug}`} onClick={handleProductClick}>
-              <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 leading-snug hover:text-emerald-600 transition-colors min-h-[2rem] sm:min-h-[2.5rem]">
+              <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 leading-snug hover:text-primary transition-colors min-h-[2rem] sm:min-h-[2.5rem]">
                 {productName}
               </h3>
             </Link>
@@ -173,7 +173,7 @@ export function ProductCard({
               href={product.affiliateUrl || "#"}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              className="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+              className="w-full py-1.5 px-2 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <span>Buy on Partner</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -188,7 +188,7 @@ export function ProductCard({
                 className={`py-1.5 px-1 rounded-lg border font-bold text-[11px] sm:text-xs text-center transition-all duration-150 cursor-pointer ${
                   isAdded
                     ? "bg-gray-900 text-white border-gray-900 shadow-2xs"
-                    : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 active:scale-95"
+                    : "bg-surface-subtle hover:bg-gray-200 text-gray-900 border-border-warm active:scale-95"
                 }`}
               >
                 {isAdded ? "Added!" : "Add to Cart"}
@@ -199,7 +199,7 @@ export function ProductCard({
                 type="button"
                 onClick={handleDirectOrder}
                 disabled={isBuying}
-                className="py-1.5 px-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs transition-all duration-150 text-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80 flex items-center justify-center"
+                className="py-1.5 px-1 rounded-lg bg-primary hover:bg-primary-container text-white font-bold text-[11px] sm:text-xs transition-all duration-150 text-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80 flex items-center justify-center"
               >
                 {isBuying ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

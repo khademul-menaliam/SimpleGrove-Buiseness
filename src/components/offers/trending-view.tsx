@@ -189,20 +189,20 @@ export function TrendingView({ products }: TrendingViewProps) {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap pt-0.5">
               <div className="flex items-center gap-2.5">
-                <TrendingUp className="w-6 h-6 text-emerald-600" />
+                <TrendingUp className="w-6 h-6 text-primary" />
                 <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
-                  Trending Essentials & Gadgets
+                  Trending Electronics & Decor
                 </h1>
               </div>
 
               {/* Badge */}
-              <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-200 text-xs font-bold text-emerald-800">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-1.5 px-3 py-1 bg-surface-subtle rounded-full border border-border-warm text-xs font-bold text-primary">
+                <Sparkles className="w-4 h-4 text-secondary" />
                 <span>Most Viewed This Week</span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-              Discover viral smart utilities, premium thermal hydration gear, and top-trending lifestyle products.
+              Discover viral smart electronics, ambient home decor, and top-trending digital lifestyle products.
             </p>
           </div>
         </div>

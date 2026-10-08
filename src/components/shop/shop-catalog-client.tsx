@@ -295,14 +295,14 @@ export function ShopCatalogClient({
           <div className="flex flex-col gap-1">
             {/* Breadcrumb Line */}
             <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
-              <Link href="/" className="hover:text-emerald-600 transition-colors">
+              <Link href="/" className="hover:text-primary transition-colors">
                 Home
               </Link>
               <span className="opacity-40">/</span>
               <button
                 type="button"
                 onClick={handleSelectAllCategories}
-                className={`hover:text-emerald-600 transition-colors cursor-pointer ${
+                className={`hover:text-primary transition-colors cursor-pointer ${
                   selectedCategories.length === 0 ? "text-gray-900 font-bold" : "text-gray-500"
                 }`}
               >
@@ -332,7 +332,7 @@ export function ShopCatalogClient({
               </h1>
             </div>
             <p className="text-xs text-gray-500 mt-0.5 line-clamp-1 sm:line-clamp-none">
-              Thoughtfully curated baby feeding essentials, hydration gear, and smart lifestyle products.
+              Smart electronics, ambient home decor, and modern digital lifestyle essentials.
             </p>
           </div>
         </div>
@@ -370,13 +370,13 @@ export function ShopCatalogClient({
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 shadow-xs hover:bg-emerald-100 transition-all cursor-pointer active:scale-95 border border-emerald-200"
+                className="lg:hidden relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-subtle text-primary shadow-xs hover:bg-gray-200 transition-all cursor-pointer active:scale-95 border border-border-warm"
                 aria-label="Open filter drawer"
                 title="Filters"
               >
-                <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
+                <SlidersHorizontal className="w-4 h-4 text-primary" />
                 {totalActiveFilters > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-700 text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                     {totalActiveFilters}
                   </span>
                 )}
@@ -390,7 +390,7 @@ export function ShopCatalogClient({
                     id="sortProducts"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full appearance-none bg-white hover:bg-gray-50 pl-3 pr-8 py-1.5 rounded-lg text-xs font-semibold text-gray-900 focus:outline-none focus:ring-1 focus:ring-emerald-600 cursor-pointer shadow-xs border border-gray-200 transition-colors"
+                    className="w-full appearance-none bg-white hover:bg-gray-50 pl-3 pr-8 py-1.5 rounded-lg text-xs font-semibold text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-xs border border-gray-200 transition-colors"
                     aria-label="Sort products"
                   >
                     <option value="default">Default</option>
@@ -410,13 +410,13 @@ export function ShopCatalogClient({
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="relative inline-flex items-center justify-center w-8.5 h-8.5 rounded-full bg-emerald-50/95 backdrop-blur-md text-emerald-800 shadow-md hover:bg-emerald-100 transition-all cursor-pointer active:scale-95 border border-emerald-200"
+                  className="relative inline-flex items-center justify-center w-8.5 h-8.5 rounded-full bg-white/95 backdrop-blur-md text-primary shadow-md hover:bg-gray-100 transition-all cursor-pointer active:scale-95 border border-border-warm"
                   aria-label="Open filter drawer"
                   title="Filters"
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
+                  <SlidersHorizontal className="w-4 h-4 text-primary" />
                   {totalActiveFilters > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-700 text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                       {totalActiveFilters}
                     </span>
                   )}
@@ -433,11 +433,11 @@ export function ShopCatalogClient({
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10.5px] font-bold hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-subtle text-primary text-[10.5px] font-bold hover:bg-gray-200 transition-colors cursor-pointer border border-border-warm"
                     title="Clear search keyword"
                   >
                     <span>Search: &quot;{searchQuery}&quot;</span>
-                    <X className="w-3 h-3 text-emerald-700" />
+                    <X className="w-3 h-3 text-primary" />
                   </button>
                 )}
 
@@ -448,11 +448,11 @@ export function ShopCatalogClient({
                       key={slug}
                       type="button"
                       onClick={() => handleToggleCategory(slug)}
-                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10.5px] font-bold hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-subtle text-primary text-[10.5px] font-bold hover:bg-gray-200 transition-colors cursor-pointer border border-border-warm"
                       title={`Remove ${cat?.name || slug}`}
                     >
                       <span>{cat?.name || slug}</span>
-                      <X className="w-3 h-3 text-emerald-700" />
+                      <X className="w-3 h-3 text-primary" />
                     </button>
                   );
                 })}
@@ -472,11 +472,11 @@ export function ShopCatalogClient({
                   <button
                     type="button"
                     onClick={() => setInStockOnly(false)}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10.5px] font-bold hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-subtle text-primary text-[10.5px] font-bold hover:bg-gray-200 transition-colors cursor-pointer border border-border-warm"
                     title="Clear In-Stock filter"
                   >
                     <span>In Stock Only</span>
-                    <X className="w-3 h-3 text-emerald-700" />
+                    <X className="w-3 h-3 text-primary" />
                   </button>
                 )}
                 {priceRange !== "all" && (
@@ -493,7 +493,7 @@ export function ShopCatalogClient({
                 <button
                   type="button"
                   onClick={handleResetAllFilters}
-                  className="text-[10.5px] font-bold text-emerald-700 hover:underline ml-1 cursor-pointer"
+                  className="text-[10.5px] font-bold text-primary hover:underline ml-1 cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -516,7 +516,7 @@ export function ShopCatalogClient({
                   {searchQuery && (
                     <button
                       onClick={handleClearSearch}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors shadow-xs cursor-pointer"
                     >
                       Clear Search Query
                     </button>
@@ -548,7 +548,7 @@ export function ShopCatalogClient({
                       type="button"
                       onClick={handleLoadMore}
                       disabled={isLoadingMore}
-                      className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                      className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                     >
                       {isLoadingMore ? (
                         <>

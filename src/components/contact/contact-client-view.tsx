@@ -47,8 +47,8 @@ export function ContactClientView({ cms = defaultCmsData }: ContactClientViewPro
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-success-leaf text-xs font-semibold uppercase tracking-wider mb-3 shadow-2xs border border-border-warm">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-secondary text-xs font-semibold uppercase tracking-wider mb-3 shadow-2xs border border-border-warm">
+                <ShieldCheck className="w-4 h-4 text-secondary" />
                 <span>{contact.badge.en}</span>
               </div>
               <h1 className="font-headline-lg text-2xl sm:text-4xl font-bold text-primary tracking-tight leading-tight">

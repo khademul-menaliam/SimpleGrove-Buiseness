@@ -318,7 +318,7 @@ export function AccountDashboardClient() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
       {/* 1. Header Hero Card: Clean, Compact, Modern */}
-      <div className="bg-gradient-to-r from-[#012D1D] via-[#0E3D28] to-[#1B4332] text-white rounded-2xl p-5 sm:p-7 shadow-md border border-emerald-900/30">
+      <div className="bg-gradient-to-r from-[#0b0f19] via-[#0f172a] to-[#1e293b] text-white rounded-2xl p-5 sm:p-7 shadow-md border border-slate-800">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             {/* User Initials Avatar */}

@@ -19,38 +19,38 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
       title: heroData?.headline?.en || "Smart Living & Everyday Home Gadgets",
       subtitle:
         heroData?.subHeadline?.en ||
-        "Modern lifestyle utilities, compact kitchenware & premium home essentials.",
+        "Modern lifestyle utilities, smart electronics & premium aesthetic home decor.",
       badge: "✨ NEW ARRIVALS",
       imageUrl:
         heroData?.imageUrl ||
-        "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1800&q=80",
+        "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
       ctaText: "Shop All Gadgets",
       ctaLink: "/shop",
-      badgeColor: "bg-emerald-600 text-white",
+      badgeColor: "bg-secondary text-white",
     },
     {
       id: "slide-2",
-      title: "Safe & Certified Baby Care Essentials",
+      title: "Ambient Home Decor & Smart Lighting",
       subtitle:
-        "BPA-free feeding bottles, suction dinnerware & gentle weaning gear.",
+        "Elevate your workspace & living room with minimalist desk setups and ambient lighting.",
       badge: "⭐ PREMIUM QUALITY",
       imageUrl:
-        "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1800&q=80",
-      ctaText: "Shop Baby Care",
-      ctaLink: "/shop?category=baby-care",
-      badgeColor: "bg-emerald-600 text-white",
+        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=80",
+      ctaText: "Explore Decor",
+      ctaLink: "/shop?category=home-decor",
+      badgeColor: "bg-secondary text-white",
     },
     {
       id: "slide-3",
-      title: "Insulated Drinkware & Thermal Flasks",
+      title: "Audio Gear, Chargers & Daily Tech Essentials",
       subtitle:
-        "Keep your drinks hot for 12 hours or ice-cold for 24 hours anywhere you go.",
+        "High-performance wireless audio, fast multi-device charging hubs & portable accessories.",
       badge: "🔥 FLASH SALE LIVE",
       imageUrl:
-        "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1800&q=80",
-      ctaText: "Explore Drinkware",
-      ctaLink: "/shop?category=drinkware",
-      badgeColor: "bg-emerald-600 text-white",
+        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1800&q=80",
+      ctaText: "Explore Electronics",
+      ctaLink: "/shop?category=electronics",
+      badgeColor: "bg-secondary text-white",
     },
   ];
 

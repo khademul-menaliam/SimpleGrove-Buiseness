@@ -21,43 +21,43 @@
 
 @layer base {
   :root {
-    --primary: #047857;
-    --primary-container: #065f46;
+    --primary: #0f172a;
+    --primary-container: #1e293b;
     --on-primary: #ffffff;
-    --on-primary-container: #a7f3d0;
+    --on-primary-container: #f8fafc;
     --secondary: #d97706;
-    --secondary-container: #f59e0b;
+    --secondary-container: #b45309;
     --on-secondary: #ffffff;
-    --on-secondary-container: #78350f;
-    --secondary-fixed: #fde68a;
-    --on-secondary-fixed: #451a03;
-    --bamboo-tan: #DDA15E;
-    --wood-brown: #8C5E32;
-    --muted-olive: #6B705C;
-    --success-leaf: #059669;
-    --charcoal-deep: #0B1207;
-    --surface: #f8f9fa;
-    --surface-cream: #FFFFFF;
-    --surface-subtle: #FFFFFF;
-    --surface-card: #FFFFFF;
+    --on-secondary-container: #fef3c7;
+    --secondary-fixed: #fef3c7;
+    --on-secondary-fixed: #78350f;
+    --bamboo-tan: #f59e0b;
+    --wood-brown: #64748b;
+    --muted-olive: #64748b;
+    --success-leaf: #10b981;
+    --charcoal-deep: #020617;
+    --surface: #fafafa;
+    --surface-cream: #ffffff;
+    --surface-subtle: #f4f4f5;
+    --surface-card: #ffffff;
     --surface-container-lowest: #ffffff;
-    --surface-container-low: #f8f9fa;
-    --surface-container: #f3f4f6;
-    --surface-container-high: #e5e7eb;
-    --surface-container-highest: #d1d5db;
-    --on-surface: #111827;
-    --on-surface-variant: #4b5563;
-    --border-warm: #e5e7eb;
-    --outline: #9ca3af;
-    --outline-variant: #e5e7eb;
-    --error: #dc2626;
+    --surface-container-low: #fafafa;
+    --surface-container: #f4f4f5;
+    --surface-container-high: #e4e4e7;
+    --surface-container-highest: #d4d4d8;
+    --on-surface: #0f172a;
+    --on-surface-variant: #52525b;
+    --border-warm: #e4e4e7;
+    --outline: #a1a1aa;
+    --outline-variant: #e4e4e7;
+    --error: #ef4444;
     --error-container: #fee2e2;
   }
 
   *,
   ::before,
   ::after {
-    border-color: #e5e7eb;
+    border-color: #e4e4e7;
   }
 
   html,
@@ -80,56 +80,71 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #f3f4f6;
+    background: #f4f4f5;
   }
   ::-webkit-scrollbar-thumb {
-    background: #d1d5db;
+    background: #d4d4d8;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #9ca3af;
+    background: #a1a1aa;
   }
 }
 
 /* Theme Utilities */
-.bg-primary { background-color: #047857 !important; }
-.bg-primary-container { background-color: #065f46 !important; }
+.bg-primary { background-color: #0f172a !important; }
+.bg-primary-container { background-color: #1e293b !important; }
 .bg-secondary { background-color: #d97706 !important; }
-.bg-secondary-container { background-color: #f59e0b !important; }
-.bg-secondary-fixed { background-color: #fde68a !important; }
-.bg-bamboo-tan { background-color: #DDA15E !important; }
-.bg-wood-brown { background-color: #8C5E32 !important; }
-.bg-muted-olive { background-color: #6B705C !important; }
-.bg-success-leaf { background-color: #059669 !important; }
-.bg-surface { background-color: #f8f9fa !important; }
-.bg-surface-cream { background-color: #FFFFFF !important; }
-.bg-surface-subtle { background-color: #FFFFFF !important; }
-.bg-surface-card { background-color: #FFFFFF !important; }
-.bg-surface-container { background-color: #f3f4f6 !important; }
-.bg-surface-container-low { background-color: #f8f9fa !important; }
-.bg-surface-container-high { background-color: #e5e7eb !important; }
-.bg-surface-container-highest { background-color: #d1d5db !important; }
+.bg-secondary-container { background-color: #b45309 !important; }
+.bg-secondary-fixed { background-color: #fef3c7 !important; }
+.bg-bamboo-tan { background-color: #f59e0b !important; }
+.bg-wood-brown { background-color: #64748b !important; }
+.bg-muted-olive { background-color: #64748b !important; }
+.bg-success-leaf { background-color: #10b981 !important; }
+.bg-surface { background-color: #fafafa !important; }
+.bg-surface-cream { background-color: #ffffff !important; }
+.bg-surface-subtle { background-color: #f4f4f5 !important; }
+.bg-surface-card { background-color: #ffffff !important; }
+.bg-surface-container { background-color: #f4f4f5 !important; }
+.bg-surface-container-low { background-color: #fafafa !important; }
+.bg-surface-container-high { background-color: #e4e4e7 !important; }
+.bg-surface-container-highest { background-color: #d4d4d8 !important; }
 
-.text-primary { color: #047857 !important; }
-.text-primary-container { color: #065f46 !important; }
+.text-primary { color: #0f172a !important; }
+.text-primary-container { color: #1e293b !important; }
 .text-on-primary { color: #ffffff !important; }
-.text-on-primary-container { color: #a7f3d0 !important; }
+.text-on-primary-container { color: #f8fafc !important; }
 .text-secondary { color: #d97706 !important; }
-.text-secondary-container { color: #f59e0b !important; }
+.text-secondary-container { color: #b45309 !important; }
 .text-on-secondary { color: #ffffff !important; }
-.text-on-secondary-container { color: #78350f !important; }
-.text-on-secondary-fixed { color: #451a03 !important; }
-.text-bamboo-tan { color: #DDA15E !important; }
-.text-wood-brown { color: #8C5E32 !important; }
-.text-muted-olive { color: #6B705C !important; }
-.text-success-leaf { color: #059669 !important; }
-.text-on-surface { color: #111827 !important; }
-.text-on-surface-variant { color: #4b5563 !important; }
-.text-charcoal-deep { color: #111827 !important; }
-.text-error { color: #dc2626 !important; }
+.text-on-secondary-container { color: #fef3c7 !important; }
+.text-on-secondary-fixed { color: #78350f !important; }
+.text-bamboo-tan { color: #f59e0b !important; }
+.text-wood-brown { color: #64748b !important; }
+.text-muted-olive { color: #64748b !important; }
+.text-success-leaf { color: #10b981 !important; }
+.text-on-surface { color: #0f172a !important; }
+.text-on-surface-variant { color: #52525b !important; }
+.text-charcoal-deep { color: #020617 !important; }
+.text-error { color: #ef4444 !important; }
 
-.border-warm, .border-border-warm { border-color: #e5e7eb !important; }
-.border-outline-variant { border-color: #e5e7eb !important; }
+.border-warm, .border-border-warm { border-color: #e4e4e7 !important; }
+.border-outline-variant { border-color: #e4e4e7 !important; }
+
+/* Full Frontend Theme Compatibility Bridge */
+.bg-emerald-500, .bg-emerald-600, .bg-emerald-700, .bg-emerald-800, .bg-emerald-900 { background-color: var(--primary) !important; }
+.hover\:bg-emerald-600:hover, .hover\:bg-emerald-700:hover, .hover\:bg-emerald-800:hover, .hover\:bg-emerald-900:hover { background-color: var(--primary-container) !important; }
+.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900 { color: var(--primary) !important; }
+.hover\:text-emerald-500:hover, .hover\:text-emerald-600:hover, .hover\:text-emerald-700:hover, .hover\:text-emerald-800:hover { color: var(--primary-container) !important; }
+.bg-emerald-50, .bg-emerald-100 { background-color: var(--surface-subtle) !important; }
+.hover\:bg-emerald-50:hover, .hover\:bg-emerald-100:hover { background-color: var(--surface-container-high) !important; }
+.border-emerald-100, .border-emerald-200, .border-emerald-300, .border-emerald-400 { border-color: var(--border-warm) !important; }
+.border-emerald-500, .border-emerald-600, .border-emerald-700, .hover\:border-emerald-300:hover, .hover\:border-emerald-500:hover { border-color: var(--primary) !important; }
+.focus\:ring-emerald-500:focus, .focus\:ring-emerald-600:focus, .focus-within\:ring-emerald-500\/20:focus-within { --tw-ring-color: var(--primary) !important; }
+.focus-within\:border-emerald-600:focus-within { border-color: var(--primary) !important; }
+.accent-emerald-600 { accent-color: var(--primary) !important; }
+.fill-emerald-600, .fill-emerald-700, .fill-emerald-800 { fill: var(--primary) !important; }
+.stroke-emerald-600, .stroke-emerald-700 { stroke: var(--primary) !important; }
 
 /* Modern Clean Sans-Serif Typography for All Headlines */
 .font-headline-lg, .font-headline-md, .font-headline-sm, .font-display-lg, .font-display-md {
@@ -138,3 +153,4 @@
 .font-body-lg, .font-body-md, .font-body-sm, .font-label-lg, .font-label-md, .font-label-sm, .font-price-lg, .font-price-md {
   font-family: var(--font-inter), 'Inter', 'Hind Siliguri', sans-serif !important;
 }
+

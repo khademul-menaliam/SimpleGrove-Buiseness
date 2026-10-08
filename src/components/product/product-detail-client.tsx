@@ -103,7 +103,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
           {/* Clean Inline Badges */}
           <div className="flex flex-wrap items-center gap-2 text-xs py-0.5">
-            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+            <span className="px-2 py-0.5 rounded-md bg-surface-subtle text-primary font-bold border border-border-warm">
               {product.inStock !== false ? "In Stock" : "Out of Stock"}
             </span>
             <span className="text-gray-300">•</span>
@@ -121,18 +121,18 @@ export function ProductDetailClient({ product }: { product: Product }) {
             {features.length > 0 ? (
               features.slice(0, 2).map((f, i) => (
                 <div key={i} className="flex items-center gap-1.5">
-                  <span className="text-emerald-600 font-bold">✓</span>
+                  <span className="text-secondary font-bold">✓</span>
                   <span className="truncate">{f}</span>
                 </div>
               ))
             ) : (
               <>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-emerald-600 font-bold">✓</span>
-                  <span>100% Food-Grade Safe Material</span>
+                  <span className="text-secondary font-bold">✓</span>
+                  <span>100% Quality & Authenticity Guarantee</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-emerald-600 font-bold">✓</span>
+                  <span className="text-secondary font-bold">✓</span>
                   <span>Cash on Delivery Available Nationwide</span>
                 </div>
               </>
@@ -142,7 +142,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           {/* Price & Quantity Row */}
           <div className="py-2.5 border-y border-gray-100 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold text-emerald-700">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary">
                 {formatPrice(effective.price, { locale: "en" })}
               </span>
               {effective.originalPrice && effective.originalPrice > effective.price && (
@@ -151,7 +151,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     {formatPrice(effective.originalPrice, { locale: "en" })}
                   </span>
                   {effective.badge && (
-                    <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-red-500 text-white">
+                    <span className="px-2 py-0.5 rounded-full font-bold text-[10px] bg-secondary text-white">
                       {effective.badge}
                     </span>
                   )}
@@ -186,21 +186,21 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
           </div>
 
-          {/* Action Buttons: Add to Cart & Order Now (Clean, text-only, vibrant emerald green) */}
+          {/* Action Buttons: Add to Cart & Order Now */}
           {product.isAffiliate ? (
             <div className="flex flex-col gap-2 pt-1">
               <a
                 href={product.affiliateUrl || "#"}
                 target="_blank"
                 rel="noopener noreferrer sponsored"
-                className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98"
+                className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98"
               >
                 <span>{product.affiliateButtonText || `Buy on ${product.affiliatePartner || "Partner Store"}`}</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
               <div className="flex items-center justify-between text-[11px] text-gray-500 px-1">
                 <span>Direct partner listing on <strong>{product.affiliatePartner || "Partner Store"}</strong></span>
-                <Link href="/affiliate" className="text-emerald-700 hover:underline font-semibold">
+                <Link href="/affiliate" className="text-primary hover:underline font-semibold">
                   Browse All Affiliate Items →
                 </Link>
               </div>
@@ -213,12 +213,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 disabled={isAdding}
                 className={`py-2.5 sm:py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all border active:scale-95 cursor-pointer disabled:opacity-85 ${
                   isAdded
-                    ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                    : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border-emerald-200"
+                    ? "bg-primary text-white border-primary shadow-xs"
+                    : "bg-surface-subtle text-gray-900 hover:bg-gray-200 border-border-warm"
                 }`}
               >
                 {isAdding ? (
-                  <div className="w-4 h-4 border-2 border-emerald-800 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 ) : isAdded ? (
                   <>
                     <Check className="w-4 h-4" />
@@ -233,7 +233,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 onClick={handleDirectOrder}
                 disabled={isDirectOrdering}
-                className="py-2.5 sm:py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer disabled:opacity-85 transition-all"
+                className="py-2.5 sm:py-3 px-3 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer disabled:opacity-85 transition-all"
               >
                 {isDirectOrdering ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -249,7 +249,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             href={`tel:${siteConfig.hotline}`}
             className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 transition-colors border border-gray-200 text-xs font-semibold"
           >
-            <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
+            <PhoneCall className="w-3.5 h-3.5 text-primary" />
             <span>
               Order by Call: <strong>{siteConfig.hotline}</strong>
             </span>

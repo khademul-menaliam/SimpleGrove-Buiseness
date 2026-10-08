@@ -174,7 +174,7 @@ function HeaderContent() {
           {/* Left: Hotline & COD Assurance */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-bamboo-tan" />
+              <Phone className="w-3.5 h-3.5 text-secondary" />
               <a
                 href={`tel:${siteConfig.hotline}`}
                 className="hover:underline font-bold"
@@ -199,14 +199,14 @@ function HeaderContent() {
             <Link
               href="/account"
               onClick={closeAllMenus}
-              className="hover:text-bamboo-tan transition-colors flex items-center gap-1.5 font-medium"
+              className="hover:text-secondary transition-colors flex items-center gap-1.5 font-medium"
             >
               <Truck className="w-3.5 h-3.5" />
               <span>Track Order</span>
             </Link>
             <span className="opacity-40">|</span>
             <a
-              className="flex items-center gap-1.5 text-bamboo-tan hover:text-on-primary transition-colors font-semibold"
+              className="flex items-center gap-1.5 text-secondary hover:text-on-primary transition-colors font-semibold"
               href={siteConfig.whatsappUrl}
               rel="noopener noreferrer"
               target="_blank"
@@ -312,7 +312,7 @@ function HeaderContent() {
                   <span className="text-[11px] uppercase tracking-wider text-muted-olive font-bold">
                     Suggested Products ({liveSuggestions.length})
                   </span>
-                  <span className="text-[10px] text-bamboo-tan font-semibold">Live Autocomplete</span>
+                  <span className="text-[10px] text-secondary font-semibold">Live Autocomplete</span>
                 </div>
                 <div className="flex flex-col gap-1 pt-1.5 max-h-80 overflow-y-auto">
                   {liveSuggestions.map((product) => (

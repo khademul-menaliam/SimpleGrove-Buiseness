@@ -11,9 +11,9 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
 
   const filterTabs = [
     { label: "All Items", value: "all" },
-    { label: "Baby Care", value: "baby-care" },
-    { label: "Drinkware", value: "drinkware" },
-    { label: "Smart Living", value: "smart-living" },
+    { label: "Smart Gadgets", value: "smart-living" },
+    { label: "Electronics", value: "electronics" },
+    { label: "Home Decor", value: "home-decor" },
   ];
 
   const filteredProducts = products.filter((p) => {
@@ -27,10 +27,10 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
         {/* Section Header & Filter Tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="font-label-sm text-xs text-bamboo-tan font-bold uppercase tracking-wider">
+            <span className="font-label-sm text-xs text-secondary font-bold uppercase tracking-wider">
               POPULAR & BEST SELLERS
             </span>
-            <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary mt-1">
+            <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
               Our Featured Collection
             </h2>
           </div>
@@ -67,7 +67,7 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
         <div className="flex justify-center pt-4">
           <Link
             href="/shop"
-            className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-surface-container text-primary font-semibold text-sm sm:text-base hover:bg-primary hover:text-on-primary shadow-sm transition-all duration-200"
+            className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-primary text-white font-semibold text-sm sm:text-base hover:bg-primary-container shadow-sm transition-all duration-200"
           >
             <span>Explore Entire Catalog</span>
             <ArrowRight className="w-5 h-5" />
