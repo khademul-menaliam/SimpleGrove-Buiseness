@@ -3,17 +3,14 @@ import { userService } from "@/services/user-service";
 
 export async function GET(req: NextRequest) {
   try {
-    let userId = req.headers.get("x-user-id");
-
-    if (!userId) {
-      const cookie = req.cookies.get("sg_customer_session")?.value;
-      if (cookie) {
-        try {
-          const parsed = JSON.parse(cookie);
-          userId = parsed.userId;
-        } catch {
-          // ignore
-        }
+    let userId: string | null = null;
+    const cookie = req.cookies.get("sg_customer_session")?.value;
+    if (cookie) {
+      try {
+        const parsed = JSON.parse(cookie);
+        userId = parsed.userId;
+      } catch {
+        // ignore
       }
     }
 

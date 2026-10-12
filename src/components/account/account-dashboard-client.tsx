@@ -47,6 +47,9 @@ import {
   Menu,
   X,
   Lock,
+  ArrowLeft,
+  MailCheck,
+  KeyRound,
 } from "lucide-react";
 
 type DashboardTab = "overview" | "orders" | "wishlist" | "profile" | "security" | "support";
@@ -63,7 +66,7 @@ export function AccountDashboardClient() {
   const router = useRouter();
   const isMounted = useIsMounted();
   const { wishlist, toggleWishlist, addItem, itemCount, setIsCartOpen } = useCart();
-  const { user, isAuthenticated, isLoading: isAuthLoading, login, register, logout, updateProfile } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading, login, register, sendOtp, openAuthModal, logout, updateProfile } = useAuth();
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -78,12 +81,20 @@ export function AccountDashboardClient() {
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authIdentifier, setAuthIdentifier] = useState("");
   const [authPassword, setAuthPassword] = useState("");
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPhone, setRegPhone] = useState("");
   const [regPassword, setRegPassword] = useState("");
+  const [regConfirmPassword, setRegConfirmPassword] = useState("");
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false);
+  const [regStep, setRegStep] = useState<"details" | "otp">("details");
+  const [regOtpCode, setRegOtpCode] = useState("");
+  const [regOtpCooldown, setRegOtpCooldown] = useState(0);
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authSuccess, setAuthSuccess] = useState<string | null>(null);
 
   // Profile form states
   const [editName, setEditName] = useState("");
@@ -102,7 +113,12 @@ export function AccountDashboardClient() {
   const [securityMsg, setSecurityMsg] = useState<{ text: string; isError: boolean } | null>(null);
 
   useEffect(() => {
-    if (user) {
+    if (!isAuthLoading && isAuthenticated && user) {
+      if (user.role === "admin") {
+        router.replace("/secure-panel");
+        return;
+      }
+
       setEditName(user.name || "");
       setEditEmail(user.email || "");
       setEditPhone(user.phone || "");
@@ -128,15 +144,32 @@ export function AccountDashboardClient() {
 
       fetchOrders();
     }
-  }, [user]);
+  }, [isAuthLoading, isAuthenticated, user, router]);
+
+  // OTP Resend Cooldown Countdown
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (regOtpCooldown > 0) {
+      timer = setInterval(() => {
+        setRegOtpCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [regOtpCooldown]);
 
   const handleInlineLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    setAuthSuccess(null);
     setAuthSubmitting(true);
     const res = await login(authIdentifier, authPassword);
     setAuthSubmitting(false);
-    if (!res.success) {
+    if (res.success) {
+      if (res.user?.role === "admin") {
+        router.push("/secure-panel");
+        return;
+      }
+    } else {
       setAuthError(res.message || "Invalid credentials. Please check phone/email and password.");
     }
   };
@@ -144,22 +177,94 @@ export function AccountDashboardClient() {
   const handleInlineRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    setAuthSuccess(null);
+
+    // STEP 1: Validate Registration Inputs & Request Verification OTP
+    if (regStep === "details") {
+      if (!regName.trim()) {
+        setAuthError("Please enter your full name.");
+        return;
+      }
+      const cleanPhone = regPhone.trim().replace(/\D/g, "");
+      if (!regPhone.trim() || cleanPhone.length < 11) {
+        setAuthError("Please enter a valid 11-digit mobile number.");
+        return;
+      }
+      if (!regEmail.trim() || !regEmail.includes("@")) {
+        setAuthError("Please provide a valid email address to receive your OTP.");
+        return;
+      }
+      if (regPassword.length < 6) {
+        setAuthError("Password must be at least 6 characters long.");
+        return;
+      }
+      if (regPassword !== regConfirmPassword) {
+        setAuthError("Passwords do not match. Please verify your confirm password.");
+        return;
+      }
+
+      setAuthSubmitting(true);
+      const otpRes = await sendOtp(regEmail.trim(), regPhone.trim(), "register");
+      setAuthSubmitting(false);
+
+      if (otpRes.success) {
+        setRegStep("otp");
+        setRegOtpCooldown(60);
+        setAuthSuccess(
+          otpRes.simulated
+            ? "Demo Mode: Verification OTP generated."
+            : `A 6-digit verification code has been sent to ${regEmail.trim()}`
+        );
+      } else {
+        if (otpRes.cooldownRemaining) {
+          setRegOtpCooldown(otpRes.cooldownRemaining);
+        }
+        setAuthError(otpRes.message || "Failed to send verification code. Please try again.");
+      }
+      return;
+    }
+
+    // STEP 2: Verify OTP Code and Finalize Registration
+    if (!regOtpCode.trim() || regOtpCode.trim().length < 6) {
+      setAuthError("Please enter the complete 6-digit verification code.");
+      return;
+    }
+
     setAuthSubmitting(true);
     const res = await register({
-      name: regName,
-      email: regEmail,
-      phone: regPhone,
+      name: regName.trim(),
+      email: regEmail.trim(),
+      phone: regPhone.trim(),
       password: regPassword,
+      otpCode: regOtpCode.trim(),
     });
     setAuthSubmitting(false);
-    if (!res.success) {
-      setAuthError(res.message || "Registration failed. Please check your information.");
+
+    if (res.success) {
+      router.refresh();
+    } else {
+      setAuthError(res.message || "Verification failed. Please check the code and try again.");
+    }
+  };
+
+  const handleResendInlineOtp = async () => {
+    if (regOtpCooldown > 0) return;
+    setAuthError(null);
+    setAuthSuccess(null);
+    setAuthSubmitting(true);
+    const res = await sendOtp(regEmail.trim(), regPhone.trim(), "register");
+    setAuthSubmitting(false);
+    if (res.success) {
+      setRegOtpCooldown(60);
+      setAuthSuccess(`A new 6-digit verification code was sent to ${regEmail.trim()}`);
+    } else {
+      setAuthError(res.message || "Failed to resend verification code.");
     }
   };
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/");
+    window.location.href = "/";
   };
 
   // Password Strength Meter
@@ -348,8 +453,8 @@ export function AccountDashboardClient() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Hydration safety mount guard
-  if (!isMounted) {
+  // Hydration safety mount guard & auth loading state
+  if (!isMounted || isAuthLoading) {
     return (
       <div className="min-h-[70vh] bg-[#faf8f5] flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -357,10 +462,20 @@ export function AccountDashboardClient() {
     );
   }
 
+  // Only show redirect screen if verified authenticated as admin
+  if (isAuthenticated && user?.role === "admin") {
+    return (
+      <div className="min-h-[70vh] bg-[#faf8f5] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-4" />
+        <p className="text-sm font-semibold text-primary">Redirecting to Admin Control Panel...</p>
+      </div>
+    );
+  }
+
   // -------------------------------------------------------------
   // 1. UNAUTHENTICATED STATE: Clean, Direct In-Page Sign In
   // -------------------------------------------------------------
-  if (!isAuthenticated && !user) {
+  if (!isAuthenticated || !user) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center px-4 py-10 bg-[#faf8f5]">
         <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 border border-border-warm shadow-sm space-y-6">
@@ -369,11 +484,17 @@ export function AccountDashboardClient() {
               Simple<span className="text-primary font-normal">Grove</span>
             </Link>
             <h1 className="text-lg font-bold text-neutral-900">
-              {authMode === "login" ? "Sign In to Your Account" : "Create a Customer Account"}
+              {authMode === "login"
+                ? "Sign In to Your Account"
+                : regStep === "otp"
+                ? "Verify Your Email"
+                : "Create a Customer Account"}
             </h1>
             <p className="text-xs text-neutral-500">
               {authMode === "login"
                 ? "Track active orders, view receipts, and manage saved items."
+                : regStep === "otp"
+                ? `Enter the 6-digit verification code sent to ${regEmail}`
                 : "Join SimpleGrove for fast checkouts and live parcel tracking."}
             </p>
           </div>
@@ -382,6 +503,13 @@ export function AccountDashboardClient() {
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{authError}</span>
+            </div>
+          )}
+
+          {authSuccess && (
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+              <span>{authSuccess}</span>
             </div>
           )}
 
@@ -400,15 +528,34 @@ export function AccountDashboardClient() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-bold text-neutral-700">Password</label>
-                <input
-                  type="password"
-                  required
-                  value={authPassword}
-                  onChange={(e) => setAuthPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                />
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-neutral-700">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("login")}
+                    className="text-[11px] text-primary hover:underline font-semibold cursor-pointer"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showAuthPassword ? "text" : "password"}
+                    required
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthPassword(!showAuthPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                    aria-label={showAuthPassword ? "Hide password" : "Show password"}
+                  >
+                    {showAuthPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <button
@@ -418,6 +565,54 @@ export function AccountDashboardClient() {
               >
                 {authSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5 text-bamboo-tan" />}
                 <span>{authSubmitting ? "Signing in..." : "Sign In to Dashboard"}</span>
+              </button>
+            </form>
+          ) : regStep === "otp" ? (
+            <form onSubmit={handleInlineRegister} className="space-y-4 text-xs">
+              <div className="space-y-1.5">
+                <label className="font-bold text-neutral-700">6-Digit Verification Code</label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  required
+                  value={regOtpCode}
+                  onChange={(e) => setRegOtpCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="123456"
+                  className="w-full px-3.5 py-3 rounded-xl border border-border-warm bg-surface-subtle text-center text-lg tracking-widest font-mono font-bold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-xs pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegStep("details");
+                    setAuthError(null);
+                    setAuthSuccess(null);
+                  }}
+                  className="text-neutral-500 hover:text-neutral-800 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Edit details</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={regOtpCooldown > 0 || authSubmitting}
+                  onClick={handleResendInlineOtp}
+                  className="text-primary font-bold hover:underline cursor-pointer disabled:text-neutral-400 disabled:no-underline"
+                >
+                  {regOtpCooldown > 0 ? `Resend Code (${regOtpCooldown}s)` : "Resend Code"}
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                disabled={authSubmitting}
+                className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {authSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <MailCheck className="w-3.5 h-3.5 text-bamboo-tan" />}
+                <span>{authSubmitting ? "Verifying..." : "Verify & Complete Registration"}</span>
               </button>
             </form>
           ) : (
@@ -460,14 +655,59 @@ export function AccountDashboardClient() {
 
               <div className="space-y-1">
                 <label className="font-bold text-neutral-700">Password</label>
-                <input
-                  type="password"
-                  required
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="Min 6 characters"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                />
+                <div className="relative">
+                  <input
+                    type={showRegPassword ? "text" : "password"}
+                    required
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    placeholder="Min 6 characters"
+                    className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-border-warm bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegPassword(!showRegPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                    aria-label={showRegPassword ? "Hide password" : "Show password"}
+                  >
+                    {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-bold text-neutral-700">Confirm Password</label>
+                <div className="relative">
+                  <input
+                    type={showRegConfirmPassword ? "text" : "password"}
+                    required
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    placeholder="Re-type password"
+                    className={`w-full px-3.5 py-2.5 pr-10 rounded-xl border bg-surface-subtle text-neutral-900 focus:outline-none focus:ring-2 transition-all ${
+                      regConfirmPassword && regConfirmPassword !== regPassword
+                        ? "border-rose-400 focus:ring-rose-200 focus:border-rose-500"
+                        : "border-border-warm focus:ring-primary/20 focus:border-primary"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                    aria-label={showRegConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  >
+                    {showRegConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {regConfirmPassword && regConfirmPassword !== regPassword && (
+                  <p className="text-[11px] text-rose-600 font-semibold mt-1">Passwords do not match</p>
+                )}
+                {regConfirmPassword && regConfirmPassword === regPassword && regPassword.length >= 6 && (
+                  <p className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Passwords match</span>
+                  </p>
+                )}
               </div>
 
               <button
@@ -476,7 +716,7 @@ export function AccountDashboardClient() {
                 className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {authSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-bamboo-tan" />}
-                <span>{authSubmitting ? "Creating Account..." : "Create Account"}</span>
+                <span>{authSubmitting ? "Sending verification code..." : "Continue to Verification"}</span>
               </button>
             </form>
           )}
@@ -486,6 +726,8 @@ export function AccountDashboardClient() {
               type="button"
               onClick={() => {
                 setAuthError(null);
+                setAuthSuccess(null);
+                setRegStep("details");
                 setAuthMode(authMode === "login" ? "register" : "login");
               }}
               className="text-primary font-bold hover:underline cursor-pointer"

@@ -1,6 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { orderService } from "@/services/order-service";
 import { userService } from "@/services/user-service";
 import { AdminProvider } from "@/components/admin/admin-context";
@@ -37,12 +38,11 @@ export default async function SecurePanelLayout({
     }
   }
 
-  let isAuthenticated = currentUser?.role === "admin" && currentUser?.status === "active";
-  if (!isAuthenticated) {
-    const legacySession = cookieStore.get("sg_admin_session")?.value;
-    if (legacySession === "authenticated_admin_simplegrove") {
-      isAuthenticated = true;
-    }
+  // System-level authentication guard:
+  // If not logged in as admin, immediately redirect to storefront login.
+  // There is NO separate login portal on /secure-panel.
+  if (!currentUser || currentUser.role !== "admin" || currentUser.status !== "active") {
+    redirect("/account");
   }
 
   let pendingCount = 0;
@@ -56,7 +56,7 @@ export default async function SecurePanelLayout({
   return (
     <AdminProvider
       initialPendingOrders={pendingCount}
-      initialAuthenticated={isAuthenticated}
+      initialAuthenticated={true}
       initialUser={currentUser}
     >
       <AdminLayoutShell>{children}</AdminLayoutShell>

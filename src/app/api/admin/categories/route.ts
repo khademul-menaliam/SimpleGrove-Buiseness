@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { productService } from "@/services/product-service";
+import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const categories = await productService.getAllCategories();
     return NextResponse.json({ success: true, categories });
   } catch (error: unknown) {
@@ -13,6 +17,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const body = await req.json();
     if (!body.name) {
       return NextResponse.json({ success: false, message: "Category name is required" }, { status: 400 });
@@ -28,6 +35,9 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const body = await req.json();
     const { id, ...updates } = body;
     if (!id) {
@@ -48,6 +58,9 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {

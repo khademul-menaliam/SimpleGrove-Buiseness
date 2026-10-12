@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { orderService } from "@/services/order-service";
+import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const orders = await orderService.getAllOrders();
     return NextResponse.json({ success: true, orders });
   } catch (error: unknown) {
@@ -13,6 +17,9 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const body = await req.json();
     const { orderId, status } = body;
     if (!orderId || !status) {

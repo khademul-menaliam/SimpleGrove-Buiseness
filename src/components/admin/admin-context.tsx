@@ -72,8 +72,10 @@ export function AdminProvider({
       await fetch("/api/admin/auth", { method: "DELETE" });
       setIsAuthenticated(false);
       setAdminUser(null);
-      localStorage.removeItem("sg_admin_logged_in");
-      router.push("/account");
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("sg_admin_logged_in");
+        localStorage.removeItem("sg_customer_user");
+      }
     } catch (err) {
       console.error("Logout error:", err);
     }

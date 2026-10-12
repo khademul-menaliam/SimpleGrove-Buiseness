@@ -38,4 +38,13 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `product_name`, `prod
 ('item-1', 'ord-498210', 'prod-1', 'Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)', 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80', 1250.00, 2, 2500.00)
 ON DUPLICATE KEY UPDATE `price`=VALUES(`price`);
 
+-- 5. Users Seed Data (Admin and Customer Accounts)
+INSERT INTO `users` (`id`, `name`, `email`, `phone`, `password_hash`, `role`, `status`, `default_address`) VALUES
+-- Admin (Email: admin@simplegrove.com | Password: admin123456 | Phone: 01700000000)
+('u0000000-0000-0000-0000-000000000000', 'Store Administrator', 'admin@simplegrove.com', '01700000000', 'b7a6bdfd941d261dbd88f6bf92869143:ecfc17b3cfe5eaaadf28bd1c6871cbac37a9b5762a44920cfc003b854ef600ece65b89e9465776bbd91eb89699210c4bcc28ef95eec82d97602012fe62006138', 'admin', 'active', 'SimpleGrove HQ, Dhaka, Bangladesh'),
+-- Customer 1 (Email: tanvir.hasan@gmail.com | Password: tanvir123 | Phone: 01712345678)
+('u0000000-0000-0000-0000-000000000001', 'Tanvir Hasan', 'tanvir.hasan@gmail.com', '01712345678', '5b9b8d5e6891b3c362b972d83dfba24b:d6e14088a0ee20c90eca7dee569ccc9adb0b48c790a972d8eebc2933bba9178a6530ea9785bca16184fa5a59b00674379b21897ea476bda4ef291465b224541a', 'customer', 'active', 'House #12, Road #4, Dhanmondi, Dhaka')
+ON DUPLICATE KEY UPDATE `role`=VALUES(`role`), `password_hash`=VALUES(`password_hash`);
+
 SET FOREIGN_KEY_CHECKS = 1;
+
