@@ -4,18 +4,18 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAdmin } from "./admin-context";
+import { useAuth } from "@/context/auth-context";
+import { AuthCard } from "@/components/auth/auth-card";
 
 interface AdminLayoutShellProps {
   children: React.ReactNode;
 }
 
 export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
-  const { isAuthenticated, isLoadingAuth, statusMessage, pendingOrdersCount, login, logout } = useAdmin();
+  const { isAuthenticated, isLoadingAuth, adminUser, statusMessage, pendingOrdersCount, logout } = useAdmin();
+  const { user: currentAuthUser, logout: authLogout } = useAuth();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [password, setPassword] = useState("");
-  const [authError, setAuthError] = useState("");
-  const [isSubmittingAuth, setIsSubmittingAuth] = useState(false);
 
   // If loading auth state
   if (isLoadingAuth) {
@@ -27,74 +27,70 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
     );
   }
 
-  // If unauthenticated: Modern English Admin Login Gate
+  // If unauthenticated: Modern Unified Login Gate
   if (!isAuthenticated) {
-    const handleLoginForm = async (e: React.FormEvent) => {
-      e.preventDefault();
-      setIsSubmittingAuth(true);
-      setAuthError("");
-      const result = await login(password);
-      if (!result.success) {
-        setAuthError(result.message || "Invalid Admin Password. Please try again.");
-      }
-      setIsSubmittingAuth(false);
-    };
+    // Case 1: Signed in as a customer account without admin privileges
+    if (currentAuthUser && currentAuthUser.role !== "admin") {
+      return (
+        <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-surface">
+          <div className="max-w-md w-full bg-surface-card rounded-2xl border border-border-warm p-8 shadow-xl text-center">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center mb-3">
+              <span className="material-symbols-outlined text-[32px]">shield_locked</span>
+            </div>
+            <h1 className="font-headline-md text-2xl font-bold text-primary">
+              Access Restricted
+            </h1>
+            <p className="text-xs text-muted-olive mt-2">
+              You are signed in as <strong className="text-primary">{currentAuthUser.name}</strong> ({currentAuthUser.email || currentAuthUser.phone}), but this account does not have administrator privileges.
+            </p>
+            <div className="mt-4 p-3 bg-surface-subtle border border-border-warm rounded-xl text-left text-xs text-muted-olive">
+              <p className="font-semibold text-primary mb-1">To assign administrator access:</p>
+              <p>For store security, administrator roles cannot be registered through the website. They must be assigned directly via a database SQL update.</p>
+            </div>
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <Link
+                href="/"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-surface-subtle border border-border-warm text-xs font-semibold text-primary hover:bg-surface-warm transition-colors text-center"
+              >
+                Return to Store
+              </Link>
+              <button
+                onClick={async () => {
+                  await authLogout();
+                  window.location.reload();
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-destructive/10 text-destructive text-xs font-semibold hover:bg-destructive/20 transition-colors cursor-pointer"
+              >
+                Sign Out / Switch Account
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
+    // Case 2: Not signed in: Standard unified login card with Forgot Password & OTP support
     return (
       <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-surface">
-        <div className="max-w-md w-full bg-surface-card rounded-2xl border border-border-warm p-8 shadow-xl">
+        <div className="max-w-md w-full">
           <div className="text-center mb-6">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-3">
               <span className="material-symbols-outlined text-[32px]">admin_panel_settings</span>
             </div>
             <h1 className="font-headline-md text-2xl font-bold text-primary">
-              SimpleGrove Admin Panel
+              SimpleGrove Admin Portal
             </h1>
             <p className="text-xs text-muted-olive mt-1">
-              Enter your master secret password to access store management and CMS.
+              Please sign in with your administrator account credentials.
             </p>
           </div>
 
-          {authError && (
-            <div className="p-3 mb-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-center gap-2">
-              <span className="material-symbols-outlined text-[16px]">error</span>
-              <span>{authError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleLoginForm} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-primary mb-1">
-                Admin Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="Enter password..."
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-border-warm bg-surface-subtle text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmittingAuth}
-              className="w-full py-3 rounded-xl bg-primary text-on-primary font-bold text-sm shadow hover:bg-forest-deep transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-            >
-              {isSubmittingAuth ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Verifying...</span>
-                </>
-              ) : (
-                <>
-                  <span className="material-symbols-outlined text-[18px]">lock_open</span>
-                  <span>Unlock Admin Panel</span>
-                </>
-              )}
-            </button>
-          </form>
+          <AuthCard
+            defaultMode="login"
+            onSuccess={() => {
+              window.location.reload();
+            }}
+          />
         </div>
       </div>
     );
@@ -113,108 +109,106 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined,
     },
     { href: "/secure-panel/users", label: "Customer Accounts", icon: "group" },
-    { href: "/secure-panel/settings", label: "Site Settings", icon: "settings" },
     { href: "/secure-panel/media", label: "Media Library", icon: "photo_library" },
+    { href: "/secure-panel/settings", label: "Store & Brand Settings", icon: "settings" },
   ];
 
   const getPageTitle = () => {
-    if (pathname === "/secure-panel") return "Dashboard Overview";
-    if (pathname.startsWith("/secure-panel/homepage-cms")) return "Homepage Bilingual CMS";
-    if (pathname.startsWith("/secure-panel/pages-cms")) return "Pages & Policies CMS";
-    if (pathname.startsWith("/secure-panel/categories")) return "Category & Subcategory Architecture";
-    if (pathname.startsWith("/secure-panel/products")) return "Products Catalog & Inventory";
-    if (pathname.startsWith("/secure-panel/orders")) return "Customer Orders Manager";
-    if (pathname.startsWith("/secure-panel/users")) return "Customer Accounts & Order History";
-    if (pathname.startsWith("/secure-panel/settings")) return "Global Store Settings";
-    if (pathname.startsWith("/secure-panel/media")) return "Cloudinary Media Asset Library";
-    return "Admin Panel";
+    const matched = navItems.find((item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)));
+    return matched ? matched.label : "Admin Panel";
   };
 
+  const activeAdmin = adminUser || currentAuthUser;
+
   return (
-    <div className="min-h-screen bg-surface-subtle text-on-surface flex">
-      {/* Toast Notification */}
+    <div className="min-h-screen flex bg-surface text-on-surface">
+      {/* Toast Notification Alert */}
       {statusMessage && (
         <div
-          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2 transition-all ${
+          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl border shadow-lg flex items-center gap-3 transition-all animate-in slide-in-from-top-2 ${
             statusMessage.type === "success"
-              ? "bg-primary text-on-primary"
-              : "bg-destructive text-destructive-foreground"
+              ? "bg-forest-light text-forest-deep border-primary/20"
+              : "bg-destructive/10 text-destructive border-destructive/20"
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">
+          <span className="material-symbols-outlined text-[20px]">
             {statusMessage.type === "success" ? "check_circle" : "error"}
           </span>
-          <span>{statusMessage.text}</span>
+          <span className="text-xs font-semibold">{statusMessage.text}</span>
         </div>
       )}
 
-      {/* Mobile Backdrop */}
+      {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
         />
       )}
 
-      {/* Left Sidebar Navigation */}
+      {/* Admin Sidebar Navigation */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-surface-card border-r border-border-warm flex flex-col justify-between transition-transform duration-300 ease-in-out shrink-0 ${
-          isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-surface-card border-r border-border-warm flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Top Brand Section */}
-        <div>
-          <div className="h-16 px-5 border-b border-border-warm flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold shadow-xs">
-                <span className="material-symbols-outlined text-[20px]">store</span>
-              </div>
-              <div>
-                <span className="font-headline-md text-base font-bold text-primary block leading-tight">SimpleGrove</span>
-                <span className="text-[10px] font-bold text-muted-olive uppercase tracking-wider">CMS Admin Panel</span>
-              </div>
+        {/* Sidebar Brand Header */}
+        <div className="h-16 px-6 border-b border-border-warm flex items-center justify-between">
+          <Link href="/secure-panel" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold text-sm">
+              SG
             </div>
+            <div>
+              <span className="font-headline-sm text-base font-bold text-primary block leading-none">
+                SimpleGrove
+              </span>
+              <span className="text-[10px] text-muted-olive font-medium tracking-wider uppercase block mt-0.5">
+                Admin Panel
+              </span>
+            </div>
+          </Link>
 
-            <button
-              onClick={() => setIsSidebarOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-muted-olive hover:text-primary cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[20px]">close</span>
-            </button>
-          </div>
+          <button
+            onClick={() => setIsSidebarOpen(false)}
+            className="lg:hidden p-1.5 rounded-lg text-muted-olive hover:text-primary hover:bg-surface-subtle"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
 
-          {/* Navigation Links */}
-          <nav className="p-3 space-y-1">
-            <p className="px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-olive">
-              Management Menu
-            </p>
+        {/* Navigation Items List */}
+        <div className="flex-1 overflow-y-auto px-4 py-6">
+          <p className="px-3 text-[10px] font-bold text-muted-olive uppercase tracking-wider mb-2">
+            Store Management
+          </p>
+
+          <nav className="space-y-1">
             {navItems.map((item) => {
-              const isActive = item.exact
-                ? pathname === item.href
-                : pathname.startsWith(item.href);
-
+              const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={true}
                   onClick={() => setIsSidebarOpen(false)}
-                  className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-all ${
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
                     isActive
-                      ? "bg-primary text-on-primary shadow-xs"
-                      : "text-neutral-700 hover:bg-surface-warm hover:text-primary"
+                      ? "bg-primary text-on-primary shadow-xs font-semibold"
+                      : "text-primary/80 hover:bg-surface-subtle hover:text-primary"
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`material-symbols-outlined text-[20px] ${isActive ? "text-on-primary" : "text-primary"}`}>
+                    <span className="material-symbols-outlined text-[20px]">
                       {item.icon}
                     </span>
                     <span>{item.label}</span>
                   </div>
+
                   {item.badge !== undefined && (
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        isActive ? "bg-white text-primary" : "bg-amber-500 text-white"
+                        isActive
+                          ? "bg-surface-card text-primary"
+                          : "bg-primary text-on-primary"
                       }`}
                     >
                       {item.badge}
@@ -228,6 +222,16 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
 
         {/* Sidebar Footer */}
         <div className="p-4 border-t border-border-warm space-y-2">
+          {activeAdmin && (
+            <div className="px-3 py-2 rounded-xl bg-surface-subtle border border-border-warm text-left mb-2">
+              <div className="text-xs font-bold text-primary truncate">{activeAdmin.name}</div>
+              <div className="text-[11px] text-muted-olive truncate">{activeAdmin.email || activeAdmin.phone}</div>
+              <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+                Administrator
+              </span>
+            </div>
+          )}
+
           <Link
             href="/"
             target="_blank"

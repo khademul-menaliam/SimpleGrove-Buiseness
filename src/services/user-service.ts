@@ -19,6 +19,18 @@ interface DbUserRow {
 // In-memory fallback user database with default seed accounts
 const initialSeedUsers: DbUserRow[] = [
   {
+    id: "u0000000-0000-0000-0000-000000000000",
+    name: "Store Administrator",
+    email: "admin@simplegrove.com",
+    phone: "01700000000",
+    password_hash: hashPassword("admin123456"),
+    role: "admin",
+    status: "active",
+    default_address: "SimpleGrove HQ, Dhaka",
+    created_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
     id: "u0000000-0000-0000-0000-000000000001",
     name: "Tanvir Hasan",
     email: "tanvir.hasan@gmail.com",
@@ -248,13 +260,15 @@ export const userService = {
     const id = `u${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
     const now = new Date().toISOString();
 
+    // STRICT SECURITY: All accounts created via system/API are assigned "customer".
+    // Admin role can strictly ONLY be granted via direct SQL database update.
     const newRow: DbUserRow = {
       id,
       name: data.name.trim(),
       email: normEmail,
       phone: normPhone,
       password_hash: passwordHash,
-      role: data.role || "customer",
+      role: "customer",
       status: "active",
       default_address: data.defaultAddress?.trim() || "",
       created_at: now,
