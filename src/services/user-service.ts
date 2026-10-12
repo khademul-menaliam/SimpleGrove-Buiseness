@@ -19,7 +19,7 @@ interface DbUserRow {
 // In-memory fallback user database with default seed accounts
 const initialSeedUsers: DbUserRow[] = [
   {
-    id: "u0000000-0000-0000-0000-000000000000",
+    id: "f0000000-0000-0000-0000-000000000000",
     name: "Store Administrator",
     email: "admin@simplegrove.com",
     phone: "01700000000",
@@ -31,7 +31,7 @@ const initialSeedUsers: DbUserRow[] = [
     updated_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: "u0000000-0000-0000-0000-000000000001",
+    id: "f0000000-0000-0000-0000-000000000001",
     name: "Tanvir Hasan",
     email: "tanvir.hasan@gmail.com",
     phone: "01712345678",
@@ -43,7 +43,7 @@ const initialSeedUsers: DbUserRow[] = [
     updated_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: "u0000000-0000-0000-0000-000000000002",
+    id: "f0000000-0000-0000-0000-000000000002",
     name: "Sadia Islam",
     email: "sadia.islam@yahoo.com",
     phone: "01812345678",
@@ -55,7 +55,7 @@ const initialSeedUsers: DbUserRow[] = [
     updated_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: "u0000000-0000-0000-0000-000000000003",
+    id: "f0000000-0000-0000-0000-000000000003",
     name: "Mahmudur Rahman",
     email: "mahmud.bd@gmail.com",
     phone: "01912345678",
