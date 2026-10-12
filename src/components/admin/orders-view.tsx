@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Search } from "lucide-react";
 import { Order } from "@/types/order";
 import { formatPrice } from "@/lib/utils";
 import { useAdmin } from "./admin-context";
@@ -91,9 +92,7 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
       <div className="bg-surface-card rounded-2xl border border-border-warm shadow-xs overflow-hidden">
         <div className="p-4 border-b border-border-warm">
           <div className="relative">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-muted-olive text-[18px]">
-              search
-            </span>
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-olive" />
             <input
               type="text"
               placeholder="Search orders by customer name, phone number, or Order ID..."

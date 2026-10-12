@@ -5,6 +5,24 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAdmin } from "./admin-context";
 import { useAuth } from "@/context/auth-context";
+import {
+  LayoutDashboard,
+  Home,
+  FileText,
+  Layers,
+  Package,
+  ShoppingBag,
+  Users,
+  Image as ImageIcon,
+  Settings,
+  Eye,
+  LogOut,
+  Menu,
+  X,
+  CheckCircle2,
+  AlertCircle,
+  ExternalLink,
+} from "lucide-react";
 
 interface AdminLayoutShellProps {
   children: React.ReactNode;
@@ -46,20 +64,20 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
   };
 
   const navItems = [
-    { href: "/secure-panel", label: "Dashboard", icon: "dashboard", exact: true },
-    { href: "/secure-panel/homepage-cms", label: "Homepage CMS", icon: "home_app_logo" },
-    { href: "/secure-panel/pages-cms", label: "Pages & Policies", icon: "article" },
-    { href: "/secure-panel/categories", label: "Categories Architecture", icon: "category" },
-    { href: "/secure-panel/products", label: "Products Catalog", icon: "inventory_2" },
+    { href: "/secure-panel", label: "Dashboard", icon: LayoutDashboard, exact: true },
+    { href: "/secure-panel/homepage-cms", label: "Homepage CMS", icon: Home },
+    { href: "/secure-panel/pages-cms", label: "Pages & Policies", icon: FileText },
+    { href: "/secure-panel/categories", label: "Categories Architecture", icon: Layers },
+    { href: "/secure-panel/products", label: "Products Catalog", icon: Package },
     {
       href: "/secure-panel/orders",
       label: "Orders Manager",
-      icon: "shopping_bag",
+      icon: ShoppingBag,
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined,
     },
-    { href: "/secure-panel/users", label: "Customer Accounts", icon: "group" },
-    { href: "/secure-panel/media", label: "Media Library", icon: "photo_library" },
-    { href: "/secure-panel/settings", label: "Store & Brand Settings", icon: "settings" },
+    { href: "/secure-panel/users", label: "Customer Accounts", icon: Users },
+    { href: "/secure-panel/media", label: "Media Library", icon: ImageIcon },
+    { href: "/secure-panel/settings", label: "Store & Brand Settings", icon: Settings },
   ];
 
   const getPageTitle = () => {
@@ -80,9 +98,11 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
               : "bg-destructive/10 text-destructive border-destructive/20"
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]">
-            {statusMessage.type === "success" ? "check_circle" : "error"}
-          </span>
+          {statusMessage.type === "success" ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          ) : (
+            <AlertCircle className="w-5 h-5 text-destructive shrink-0" />
+          )}
           <span className="text-xs font-semibold">{statusMessage.text}</span>
         </div>
       )}
@@ -119,9 +139,10 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
 
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-muted-olive hover:text-primary hover:bg-surface-subtle"
+            aria-label="Close sidebar"
+            className="lg:hidden p-1.5 rounded-lg text-muted-olive hover:text-primary hover:bg-surface-subtle cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -134,6 +155,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
           <nav className="space-y-1">
             {navItems.map((item) => {
               const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+              const ItemIcon = item.icon;
               return (
                 <Link
                   key={item.href}
@@ -146,9 +168,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-[20px]">
-                      {item.icon}
-                    </span>
+                    <ItemIcon className="w-4.5 h-4.5 shrink-0" />
                     <span>{item.label}</span>
                   </div>
 
@@ -186,7 +206,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
             target="_blank"
             className="w-full px-3.5 py-2 rounded-xl bg-surface-subtle border border-border-warm text-xs font-semibold text-primary hover:bg-surface-warm transition-colors flex items-center justify-center gap-2 shadow-xs"
           >
-            <span className="material-symbols-outlined text-[18px]">visibility</span>
+            <ExternalLink className="w-4 h-4 shrink-0" />
             <span>View Live Store</span>
           </Link>
 
@@ -194,7 +214,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
             onClick={handleLogout}
             className="w-full px-3.5 py-2 rounded-xl bg-destructive/10 text-destructive text-xs font-semibold hover:bg-destructive/20 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]">logout</span>
+            <LogOut className="w-4 h-4 shrink-0" />
             <span>Logout</span>
           </button>
         </div>
@@ -207,9 +227,10 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open sidebar menu"
               className="lg:hidden p-2 rounded-xl bg-surface-subtle border border-border-warm text-primary hover:bg-surface-warm cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[20px]">menu</span>
+              <Menu className="w-5 h-5" />
             </button>
 
             <div>

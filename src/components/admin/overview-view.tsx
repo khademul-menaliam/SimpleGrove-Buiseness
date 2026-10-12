@@ -5,6 +5,19 @@ import Link from "next/link";
 import { Product } from "@/types/product";
 import { Order } from "@/types/order";
 import { formatPrice } from "@/lib/utils";
+import {
+  ExternalLink,
+  ShoppingBag,
+  TrendingUp,
+  CreditCard,
+  ShoppingCart,
+  Clock,
+  Package,
+  Layers,
+  FileText,
+  Truck,
+  ArrowRight,
+} from "lucide-react";
 
 interface OverviewViewProps {
   products: Product[];
@@ -53,14 +66,14 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             target="_blank"
             className="px-3.5 py-2 rounded-xl bg-surface-subtle border border-border-warm hover:bg-surface-warm text-primary font-bold text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
           >
-            <span className="material-symbols-outlined text-[16px]">visibility</span>
+            <ExternalLink className="w-4 h-4 text-primary" />
             <span>View Storefront</span>
           </Link>
           <Link
             href="/secure-panel/orders"
             className="px-4 py-2 rounded-xl bg-primary hover:bg-forest-deep text-on-primary font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs"
           >
-            <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
+            <ShoppingBag className="w-4 h-4 text-on-primary" />
             <span>Orders ({pendingOrders.length} Pending)</span>
           </Link>
         </div>
@@ -76,12 +89,12 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
               {formatPrice(totalSalesRevenue)}
             </p>
             <p className="text-[11px] text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px]">trending_up</span>
+              <TrendingUp className="w-3.5 h-3.5 shrink-0" />
               <span>From {orders.filter((o) => o.orderStatus !== "cancelled").length} active orders</span>
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[26px]">payments</span>
+            <CreditCard className="w-6 h-6" />
           </div>
         </div>
 
@@ -95,7 +108,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[26px]">shopping_cart</span>
+            <ShoppingCart className="w-6 h-6" />
           </div>
         </div>
 
@@ -109,7 +122,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[26px]">pending_actions</span>
+            <Clock className="w-6 h-6" />
           </div>
         </div>
 
@@ -123,7 +136,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[26px]">inventory_2</span>
+            <Package className="w-6 h-6" />
           </div>
         </div>
       </div>
@@ -137,7 +150,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             className="p-4 rounded-xl bg-surface-subtle hover:bg-surface-warm border border-border-warm text-left flex items-center gap-3.5 transition-all shadow-2xs hover:shadow-xs group"
           >
             <div className="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <span className="material-symbols-outlined text-[22px]">inventory_2</span>
+              <Package className="w-5 h-5 text-on-primary" />
             </div>
             <div>
               <p className="text-xs font-bold text-primary">Manage Products</p>
@@ -150,7 +163,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             className="p-4 rounded-xl bg-surface-subtle hover:bg-surface-warm border border-border-warm text-left flex items-center gap-3.5 transition-all shadow-2xs hover:shadow-xs group"
           >
             <div className="w-11 h-11 rounded-xl bg-secondary text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <span className="material-symbols-outlined text-[22px]">view_carousel</span>
+              <Layers className="w-5 h-5 text-white" />
             </div>
             <div>
               <p className="text-xs font-bold text-primary">Homepage CMS</p>
@@ -163,7 +176,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             className="p-4 rounded-xl bg-surface-subtle hover:bg-surface-warm border border-border-warm text-left flex items-center gap-3.5 transition-all shadow-2xs hover:shadow-xs group"
           >
             <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <span className="material-symbols-outlined text-[22px]">article</span>
+              <FileText className="w-5 h-5 text-white" />
             </div>
             <div>
               <p className="text-xs font-bold text-primary">Pages & Policies</p>
@@ -176,7 +189,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
             className="p-4 rounded-xl bg-surface-subtle hover:bg-surface-warm border border-border-warm text-left flex items-center gap-3.5 transition-all shadow-2xs hover:shadow-xs group"
           >
             <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <span className="material-symbols-outlined text-[22px]">local_shipping</span>
+              <Truck className="w-5 h-5 text-white" />
             </div>
             <div>
               <p className="text-xs font-bold text-primary">Customer Orders</p>
@@ -195,10 +208,10 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
           </div>
           <Link
             href="/secure-panel/orders"
-            className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+            className="text-xs font-bold text-primary hover:underline flex items-center gap-1.5"
           >
             <span>View All ({orders.length}) Orders</span>
-            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <ArrowRight className="w-4 h-4 text-primary" />
           </Link>
         </div>
 
@@ -260,7 +273,7 @@ export function OverviewView({ products, orders }: OverviewViewProps) {
               {orders.length === 0 && (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-muted-olive">
-                    <span className="material-symbols-outlined text-[32px] text-muted-olive/50 block mb-2">shopping_bag</span>
+                    <ShoppingBag className="w-8 h-8 text-muted-olive/50 mx-auto mb-2" />
                     <span>No customer orders recorded yet.</span>
                   </td>
                 </tr>
