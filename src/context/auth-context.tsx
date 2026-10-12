@@ -60,25 +60,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(newUser));
       } else {
         localStorage.removeItem(USER_STORAGE_KEY);
+        localStorage.removeItem("sg_admin_logged_in");
       }
     }
   }, []);
 
   const refreshUser = useCallback(async () => {
     try {
-      const stored = typeof window !== "undefined" ? localStorage.getItem(USER_STORAGE_KEY) : null;
-      let cachedUser: User | null = null;
-      if (stored) {
-        try {
-          cachedUser = JSON.parse(stored);
-          setUserState(cachedUser);
-        } catch {
-          // ignore
-        }
-      }
-
       const res = await fetch("/api/auth/me", {
-        headers: cachedUser?.id ? { "x-user-id": cachedUser.id } : {},
+        cache: "no-store",
       });
 
       if (res.ok) {
@@ -89,11 +79,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (!cachedUser) {
-        setUserState(null);
-      }
+      setUser(null);
     } catch (err) {
       console.warn("Error verifying auth session:", err);
+      setUser(null);
     } finally {
       setIsLoading(false);
     }
@@ -174,10 +163,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
+      await fetch("/api/admin/auth", { method: "DELETE" });
     } catch {
       // ignore
     } finally {
       setUser(null);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(USER_STORAGE_KEY);
+        localStorage.removeItem("sg_admin_logged_in");
+      }
     }
   };
 

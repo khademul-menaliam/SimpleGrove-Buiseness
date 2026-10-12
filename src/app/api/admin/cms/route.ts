@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cmsService } from "@/services/cms-service";
+import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
 export async function GET(req: NextRequest) {
   try {
-    const session = req.cookies.get("sg_admin_session")?.value;
-    if (session !== "authenticated_admin_simplegrove") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
 
     const data = await cmsService.getCmsData();
     return NextResponse.json({ success: true, data });
@@ -18,10 +17,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = req.cookies.get("sg_admin_session")?.value;
-    if (session !== "authenticated_admin_simplegrove") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
 
     const body = await req.json();
     const updated = await cmsService.updateCmsData(body);
@@ -39,10 +36,8 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const session = req.cookies.get("sg_admin_session")?.value;
-    if (session !== "authenticated_admin_simplegrove") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
 
     const resetData = await cmsService.resetToDefaults();
     return NextResponse.json({

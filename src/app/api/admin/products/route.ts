@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { productService } from "@/services/product-service";
 import { revalidatePath } from "next/cache";
+import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || undefined;
     const category = searchParams.get("category") || undefined;
@@ -23,6 +27,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const body = await req.json();
     if (!body.name || body.price === undefined) {
       return NextResponse.json(
@@ -52,6 +59,9 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const body = await req.json();
     const { id, ...updates } = body;
     if (!id) {
@@ -83,6 +93,9 @@ export async function PUT(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const body = await req.json();
     const { id, ...toggles } = body;
     if (!id) {
@@ -110,6 +123,9 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {

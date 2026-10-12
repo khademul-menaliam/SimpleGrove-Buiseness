@@ -1,100 +1,49 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAdmin } from "./admin-context";
 import { useAuth } from "@/context/auth-context";
-import { AuthCard } from "@/components/auth/auth-card";
 
 interface AdminLayoutShellProps {
   children: React.ReactNode;
 }
 
 export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
+  const router = useRouter();
   const { isAuthenticated, isLoadingAuth, adminUser, statusMessage, pendingOrdersCount, logout } = useAdmin();
   const { user: currentAuthUser, logout: authLogout } = useAuth();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // If loading auth state
-  if (isLoadingAuth) {
+  // If unauthenticated, redirect immediately to storefront login (no portal on /secure-panel)
+  useEffect(() => {
+    if (!isLoadingAuth && !isAuthenticated) {
+      router.replace("/account");
+    }
+  }, [isLoadingAuth, isAuthenticated, router]);
+
+  // If loading auth state or unauthenticated, show a clean redirecting spinner
+  if (isLoadingAuth || !isAuthenticated) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-surface">
         <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-sm font-semibold text-primary">Verifying Admin Authorization...</p>
+        <p className="text-sm font-semibold text-primary">
+          {isLoadingAuth ? "Verifying Admin Authorization..." : "Redirecting to login..."}
+        </p>
       </div>
     );
   }
 
-  // If unauthenticated: Modern Unified Login Gate
-  if (!isAuthenticated) {
-    // Case 1: Signed in as a customer account without admin privileges
-    if (currentAuthUser && currentAuthUser.role !== "admin") {
-      return (
-        <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-surface">
-          <div className="max-w-md w-full bg-surface-card rounded-2xl border border-border-warm p-8 shadow-xl text-center">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center mb-3">
-              <span className="material-symbols-outlined text-[32px]">shield_locked</span>
-            </div>
-            <h1 className="font-headline-md text-2xl font-bold text-primary">
-              Access Restricted
-            </h1>
-            <p className="text-xs text-muted-olive mt-2">
-              You are signed in as <strong className="text-primary">{currentAuthUser.name}</strong> ({currentAuthUser.email || currentAuthUser.phone}), but this account does not have administrator privileges.
-            </p>
-            <div className="mt-4 p-3 bg-surface-subtle border border-border-warm rounded-xl text-left text-xs text-muted-olive">
-              <p className="font-semibold text-primary mb-1">To assign administrator access:</p>
-              <p>For store security, administrator roles cannot be registered through the website. They must be assigned directly via a database SQL update.</p>
-            </div>
-            <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <Link
-                href="/"
-                className="flex-1 py-2.5 px-4 rounded-xl bg-surface-subtle border border-border-warm text-xs font-semibold text-primary hover:bg-surface-warm transition-colors text-center"
-              >
-                Return to Store
-              </Link>
-              <button
-                onClick={async () => {
-                  await authLogout();
-                  window.location.reload();
-                }}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-destructive/10 text-destructive text-xs font-semibold hover:bg-destructive/20 transition-colors cursor-pointer"
-              >
-                Sign Out / Switch Account
-              </button>
-            </div>
-          </div>
-        </div>
-      );
+  const handleLogout = async () => {
+    try {
+      await authLogout();
+      await logout();
+    } finally {
+      window.location.href = "/";
     }
-
-    // Case 2: Not signed in: Standard unified login card with Forgot Password & OTP support
-    return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-surface">
-        <div className="max-w-md w-full">
-          <div className="text-center mb-6">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-              <span className="material-symbols-outlined text-[32px]">admin_panel_settings</span>
-            </div>
-            <h1 className="font-headline-md text-2xl font-bold text-primary">
-              SimpleGrove Admin Portal
-            </h1>
-            <p className="text-xs text-muted-olive mt-1">
-              Please sign in with your administrator account credentials.
-            </p>
-          </div>
-
-          <AuthCard
-            defaultMode="login"
-            onSuccess={() => {
-              window.location.reload();
-            }}
-          />
-        </div>
-      </div>
-    );
-  }
+  };
 
   const navItems = [
     { href: "/secure-panel", label: "Dashboard", icon: "dashboard", exact: true },
@@ -242,7 +191,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
           </Link>
 
           <button
-            onClick={logout}
+            onClick={handleLogout}
             className="w-full px-3.5 py-2 rounded-xl bg-destructive/10 text-destructive text-xs font-semibold hover:bg-destructive/20 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]">logout</span>

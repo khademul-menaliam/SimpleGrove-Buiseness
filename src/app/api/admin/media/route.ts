@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { mediaService, MediaAsset } from "@/services/media-service";
+import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
 cloudinary.config({
   cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "cfuyl8uk",
@@ -12,8 +13,11 @@ cloudinary.config({
 export type { MediaAsset };
 
 // GET all media assets instantly
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const assets = await mediaService.getAllMedia();
     return NextResponse.json({ success: true, assets });
   } catch (error: unknown) {
@@ -25,6 +29,9 @@ export async function GET() {
 // POST: Add new media asset to history
 export async function POST(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const asset = await req.json();
     if (!asset.url) {
       return NextResponse.json({ success: false, message: "Asset URL is required" }, { status: 400 });
@@ -41,6 +48,9 @@ export async function POST(req: NextRequest) {
 // DELETE: Remove media asset by ID (and delete from Cloudinary if publicId exists)
 export async function DELETE(req: NextRequest) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.authenticated) return unauthorizedResponse(auth.error);
+
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     const publicId = searchParams.get("publicId");

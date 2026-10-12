@@ -5,15 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, LayoutGrid, Truck, Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/cart-context";
+import { useAuth } from "@/context/auth-context";
 
 export function MobileBottomBar() {
   const pathname = usePathname();
   const { itemCount, setIsCartOpen, wishlist } = useCart();
+  const { user, isAuthenticated } = useAuth();
 
   const isHome = pathname === "/";
   const isShop = pathname === "/shop";
   const isWishlist = pathname === "/wishlist";
   const isAccount = pathname === "/account";
+  const isAdmin = isAuthenticated && user?.role === "admin";
 
   return (
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] px-2 py-1.5 safe-area-pb">
@@ -40,15 +43,15 @@ export function MobileBottomBar() {
           <span className="text-[10px] mt-0.5 font-medium">Categories</span>
         </Link>
 
-        {/* Track / Account */}
+        {/* Track / Account / Admin */}
         <Link
-          href="/account"
+          href={isAdmin ? "/secure-panel" : "/account"}
           className={`flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
-            isAccount ? "text-primary font-bold" : "text-gray-500 hover:text-gray-900"
+            (isAccount || (isAdmin && pathname.startsWith("/secure-panel"))) ? "text-primary font-bold" : "text-gray-500 hover:text-gray-900"
           }`}
         >
-          <Truck className={`w-5 h-5 ${isAccount ? "stroke-[2.5px]" : ""}`} />
-          <span className="text-[10px] mt-0.5 font-medium">Track</span>
+          <Truck className={`w-5 h-5 ${(isAccount || (isAdmin && pathname.startsWith("/secure-panel"))) ? "stroke-[2.5px]" : ""}`} />
+          <span className="text-[10px] mt-0.5 font-medium">{isAdmin ? "Admin" : "Track"}</span>
         </Link>
 
         {/* Wishlist */}

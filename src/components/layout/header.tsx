@@ -402,15 +402,15 @@ function HeaderContent() {
             {/* Customer Account / Auth Modal Trigger */}
             {isAuthenticated && user ? (
               <Link
-                href="/account"
-                title={`Account: ${user.name}`}
-                aria-label="My Account"
+                href={user.role === "admin" ? "/secure-panel" : "/account"}
+                title={user.role === "admin" ? "Admin Control Panel" : `Account: ${user.name}`}
+                aria-label={user.role === "admin" ? "Admin Control Panel" : "My Account"}
                 onClick={closeAllMenus}
                 className="relative w-8.5 h-8.5 sm:w-auto sm:h-9 md:h-10 sm:px-2.5 md:px-3 rounded-xl flex items-center justify-center gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary font-bold text-xs transition-colors border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary shrink-0"
               >
                 <User className="w-4.5 h-4.5 text-primary shrink-0" />
-                <span className="hidden md:inline text-xs max-w-[80px] truncate">
-                  {user.name.split(" ")[0]}
+                <span className="hidden md:inline text-xs max-w-[90px] truncate">
+                  {user.role === "admin" ? "Admin Panel" : user.name.split(" ")[0]}
                 </span>
               </Link>
             ) : (
