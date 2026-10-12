@@ -198,7 +198,7 @@ ON DUPLICATE KEY UPDATE comment = VALUES(comment);
 INSERT INTO users (id, name, email, phone, password_hash, role, status, default_address) VALUES
 -- Admin Account (Email: admin@simplegrove.com | Password: admin123456 | Phone: 01700000000)
 (
-    'u0000000-0000-0000-0000-000000000000',
+    'f0000000-0000-0000-0000-000000000000',
     'Store Administrator',
     'admin@simplegrove.com',
     '01700000000',
@@ -209,7 +209,7 @@ INSERT INTO users (id, name, email, phone, password_hash, role, status, default_
 ),
 -- Customer Account 1 (Email: tanvir.hasan@gmail.com | Password: tanvir123 | Phone: 01712345678)
 (
-    'u0000000-0000-0000-0000-000000000001',
+    'f0000000-0000-0000-0000-000000000001',
     'Tanvir Hasan',
     'tanvir.hasan@gmail.com',
     '01712345678',
@@ -220,7 +220,7 @@ INSERT INTO users (id, name, email, phone, password_hash, role, status, default_
 ),
 -- Customer Account 2 (Email: sadia.islam@yahoo.com | Password: sadia123 | Phone: 01812345678)
 (
-    'u0000000-0000-0000-0000-000000000002',
+    'f0000000-0000-0000-0000-000000000002',
     'Sadia Islam',
     'sadia.islam@yahoo.com',
     '01812345678',
