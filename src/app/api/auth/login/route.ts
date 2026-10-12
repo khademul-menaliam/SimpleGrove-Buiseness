@@ -117,13 +117,25 @@ export async function POST(req: NextRequest) {
       token,
     });
 
-    response.cookies.set("sg_customer_session", JSON.stringify({ userId: safeUser.id, token }), {
+    response.cookies.set("sg_customer_session", JSON.stringify({ userId: safeUser.id, token, role: safeUser.role }), {
       httpOnly: false,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 30, // 30 days
       path: "/",
     });
+
+    if (safeUser.role === "admin") {
+      response.cookies.set("sg_admin_session", "authenticated_admin_simplegrove", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 7, // 7 days
+        path: "/",
+      });
+    } else {
+      response.cookies.delete("sg_admin_session");
+    }
 
     return response;
   } catch (err: unknown) {

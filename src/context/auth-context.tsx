@@ -12,7 +12,7 @@ interface AuthContextType {
   openAuthModal: (mode?: "login" | "register", onSuccess?: () => void) => void;
   closeAuthModal: () => void;
   handleAuthSuccess: () => void;
-  login: (identifier: string, password: string) => Promise<{ success: boolean; message?: string }>;
+  login: (identifier: string, password: string) => Promise<{ success: boolean; message?: string; user?: User }>;
   register: (data: { name: string; email: string; phone: string; password: string; otpCode?: string }) => Promise<{ success: boolean; message?: string }>;
   sendOtp: (email: string, phone?: string, purpose?: "register" | "login" | "reset_password") => Promise<{ success: boolean; message?: string; simulated?: boolean; cooldownRemaining?: number }>;
   verifyOtp: (email: string, code: string) => Promise<{ success: boolean; message?: string }>;
@@ -115,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (data.success && data.user) {
         setUser(data.user);
         closeAuthModal();
-        return { success: true, message: data.message };
+        return { success: true, message: data.message, user: data.user };
       }
       return { success: false, message: data.message || "Login failed. Please check your credentials." };
     } catch {

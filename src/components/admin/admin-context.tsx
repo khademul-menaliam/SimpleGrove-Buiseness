@@ -2,15 +2,16 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { User } from "@/types/user";
 
 interface AdminContextType {
   isAuthenticated: boolean;
   isLoadingAuth: boolean;
+  adminUser: User | null;
   statusMessage: { type: "success" | "error"; text: string } | null;
   pendingOrdersCount: number;
   setPendingOrdersCount: (count: number) => void;
   showNotification: (type: "success" | "error", text: string) => void;
-  login: (password: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => Promise<void>;
   uploadImage: (file: File, folder?: string) => Promise<{ success: boolean; url?: string; message?: string }>;
 }
@@ -21,14 +22,17 @@ export function AdminProvider({
   children,
   initialPendingOrders = 0,
   initialAuthenticated = false,
+  initialUser = null,
 }: {
   children: React.ReactNode;
   initialPendingOrders?: number;
   initialAuthenticated?: boolean;
+  initialUser?: User | null;
 }) {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(initialAuthenticated);
-  const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(false);
+  const [adminUser, setAdminUser] = useState<User | null>(initialUser);
+  const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(!initialAuthenticated);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(initialPendingOrders);
 
@@ -40,9 +44,11 @@ export function AdminProvider({
         const data = await res.json();
         if (data.authenticated) {
           setIsAuthenticated(true);
+          setAdminUser(data.user || null);
           localStorage.setItem("sg_admin_logged_in", "true");
         } else {
           setIsAuthenticated(false);
+          setAdminUser(null);
           localStorage.removeItem("sg_admin_logged_in");
         }
       } catch (err) {
@@ -52,43 +58,22 @@ export function AdminProvider({
       }
     }
 
-    if (!initialAuthenticated) {
-      checkAuth();
-    }
-  }, [initialAuthenticated]);
+    checkAuth();
+  }, []);
 
   const showNotification = (type: "success" | "error", text: string) => {
     setStatusMessage({ type, text });
     setTimeout(() => setStatusMessage(null), 4000);
   };
 
-  const login = async (password: string) => {
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setIsAuthenticated(true);
-        localStorage.setItem("sg_admin_logged_in", "true");
-        router.refresh();
-        return { success: true };
-      } else {
-        return { success: false, message: data.message || "Invalid Admin Password" };
-      }
-    } catch {
-      return { success: false, message: "Network connection error. Please try again." };
-    }
-  };
-
   const logout = async () => {
     try {
+      await fetch("/api/auth/logout", { method: "POST" });
       await fetch("/api/admin/auth", { method: "DELETE" });
       setIsAuthenticated(false);
+      setAdminUser(null);
       localStorage.removeItem("sg_admin_logged_in");
-      router.refresh();
+      router.push("/account");
     } catch (err) {
       console.error("Logout error:", err);
     }
@@ -123,11 +108,11 @@ export function AdminProvider({
       value={{
         isAuthenticated,
         isLoadingAuth,
+        adminUser,
         statusMessage,
         pendingOrdersCount,
         setPendingOrdersCount,
         showNotification,
-        login,
         logout,
         uploadImage,
       }}
