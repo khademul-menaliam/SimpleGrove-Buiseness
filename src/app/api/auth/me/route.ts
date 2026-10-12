@@ -56,11 +56,15 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    const body = await req.json();
+    if (!userId && body?.userId) {
+      userId = body.userId;
+    }
+
     if (!userId) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
     const { name, phone, email, defaultAddress, currentPassword, newPassword } = body;
 
     // Password change logic with 3-attempt protection
