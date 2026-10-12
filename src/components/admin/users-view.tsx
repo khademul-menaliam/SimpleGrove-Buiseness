@@ -3,6 +3,22 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  Users,
+  UserPlus,
+  RefreshCw,
+  ShieldCheck,
+  ShoppingCart,
+  CreditCard,
+  Search,
+  UserX,
+  Phone,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Receipt,
+} from "lucide-react";
 import { CustomerWithStats } from "@/types/user";
 import { useAdmin } from "./admin-context";
 import { formatPrice } from "@/lib/utils";
@@ -195,7 +211,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
       <div className="bg-surface-card rounded-2xl border border-border-warm p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="font-headline-sm text-xl font-bold text-primary flex items-center gap-2">
-            <span className="material-symbols-outlined text-[24px]">group</span>
+            <Users className="w-6 h-6 text-primary" />
             <span>Customer Accounts & Order History</span>
           </h2>
           <p className="text-xs text-muted-olive mt-1">
@@ -208,7 +224,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
             onClick={() => setIsAddModalOpen(true)}
             className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-forest-deep transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]">person_add</span>
+            <UserPlus className="w-4 h-4 text-white" />
             <span>Add Customer</span>
           </button>
 
@@ -217,7 +233,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
             className="p-2.5 rounded-xl bg-surface-subtle border border-border-warm text-primary hover:bg-surface-warm transition-colors cursor-pointer"
             title="Refresh list"
           >
-            <span className="material-symbols-outlined text-[18px]">refresh</span>
+            <RefreshCw className="w-4 h-4 text-primary" />
           </button>
         </div>
       </div>
@@ -226,7 +242,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[22px]">group</span>
+            <Users className="w-5 h-5 text-primary" />
           </div>
           <div>
             <p className="text-xs text-muted-olive">Total Customers</p>
@@ -236,7 +252,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
 
         <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[22px]">verified_user</span>
+            <ShieldCheck className="w-5 h-5 text-emerald-700" />
           </div>
           <div>
             <p className="text-xs text-muted-olive">Active Accounts</p>
@@ -246,7 +262,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
 
         <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[22px]">shopping_cart_checkout</span>
+            <ShoppingCart className="w-5 h-5 text-amber-700" />
           </div>
           <div>
             <p className="text-xs text-muted-olive">Total Orders Placed</p>
@@ -256,7 +272,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
 
         <div className="bg-surface-card rounded-2xl p-4 border border-border-warm shadow-xs flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-bamboo-tan/20 text-wood-brown flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[22px]">payments</span>
+            <CreditCard className="w-5 h-5 text-wood-brown" />
           </div>
           <div>
             <p className="text-xs text-muted-olive">Lifetime Spend</p>
@@ -270,15 +286,13 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
       {/* Filter and Search Bar */}
       <div className="bg-surface-card rounded-2xl border border-border-warm p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <span className="material-symbols-outlined absolute left-3 top-2.5 text-muted-olive text-[20px]">
-            search
-          </span>
+          <Search className="w-4 h-4 absolute left-3 top-3 text-muted-olive" />
           <input
             type="text"
             placeholder="Search by name, phone, or email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-surface-subtle rounded-xl border border-border-warm text-xs sm:text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full pl-9.5 pr-4 py-2 bg-surface-subtle rounded-xl border border-border-warm text-xs sm:text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -339,7 +353,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
           </div>
         ) : filteredCustomers.length === 0 ? (
           <div className="p-12 text-center text-muted-olive space-y-2">
-            <span className="material-symbols-outlined text-[36px] text-muted-olive/60">person_off</span>
+            <UserX className="w-10 h-10 text-muted-olive/60 mx-auto" />
             <p className="text-sm font-semibold">No customers found matching your criteria</p>
           </div>
         ) : (
@@ -373,7 +387,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
 
                       <td className="py-3.5 px-4">
                         <div className="font-mono text-neutral-800 font-semibold flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[15px] text-muted-olive">call</span>
+                          <Phone className="w-3.5 h-3.5 text-muted-olive shrink-0" />
                           <span>{c.phone}</span>
                         </div>
                       </td>
@@ -409,10 +423,10 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
                         <button
                           type="button"
                           onClick={() => openCustomerDetails(c)}
-                          className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <span>View Details</span>
-                          <span className="material-symbols-outlined text-[16px]">visibility</span>
+                          <Eye className="w-3.5 h-3.5" />
                         </button>
                       </td>
                     </tr>
@@ -437,7 +451,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
                     onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                     className="px-3 py-1.5 rounded-lg border border-border-warm bg-surface-card hover:bg-surface-warm text-xs font-semibold text-primary disabled:opacity-30 cursor-pointer flex items-center gap-1"
                   >
-                    <span className="material-symbols-outlined text-[16px]">chevron_left</span>
+                    <ChevronLeft className="w-4 h-4" />
                     <span>Prev</span>
                   </button>
 
@@ -472,7 +486,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
                     className="px-3 py-1.5 rounded-lg border border-border-warm bg-surface-card hover:bg-surface-warm text-xs font-semibold text-primary disabled:opacity-30 cursor-pointer flex items-center gap-1"
                   >
                     <span>Next</span>
-                    <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                    <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
               )}
@@ -501,7 +515,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
                 onClick={() => setSelectedCustomer(null)}
                 className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -554,7 +568,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
               {/* Customer Orders History Section */}
               <div>
                 <h4 className="font-bold text-sm text-primary mb-3 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+                  <Receipt className="w-4 h-4 text-primary" />
                   <span>Order History ({selectedCustomer.recentOrders?.length || 0})</span>
                 </h4>
 
@@ -673,14 +687,14 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
           <div className="bg-surface-card rounded-3xl border border-border-warm shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border-warm">
               <h3 className="font-bold text-base text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-[20px]">person_add</span>
+                <UserPlus className="w-5 h-5 text-primary" />
                 <span>Add Customer Account</span>
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
                 className="p-1.5 rounded-xl text-muted-olive hover:text-primary cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <X className="w-5 h-5" />
               </button>
             </div>
 

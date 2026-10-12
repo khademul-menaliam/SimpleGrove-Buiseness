@@ -100,6 +100,35 @@ function mapRowToUser(row: DbUserRow): User {
   };
 }
 
+// Fast in-memory cache for customer stats to eliminate slow page loads
+let cachedUsersWithStats: CustomerWithStats[] | null = null;
+let lastUsersWithStatsTime = 0;
+const USERS_STATS_TTL_MS = 30000; // 30 seconds fresh cache
+
+// Safe timeout wrapper for DB operations
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  let timer: NodeJS.Timeout;
+  const timeoutPromise = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  try {
+    return await Promise.race([
+      promise.then((res) => {
+        clearTimeout(timer);
+        return res;
+      }),
+      timeoutPromise,
+    ]);
+  } catch {
+    return null;
+  }
+}
+
+export function invalidateUsersStatsCache() {
+  cachedUsersWithStats = null;
+  lastUsersWithStatsTime = 0;
+}
+
 export const userService = {
   /**
    * Find user by unique ID with 0ms in-memory cache
@@ -299,6 +328,7 @@ export const userService = {
     }
 
     inMemoryUsers.unshift(newRow);
+    invalidateUsersStatsCache();
     return { user: mapRowToUser(newRow) };
   },
 
@@ -361,18 +391,27 @@ export const userService = {
   /**
    * Get all registered users with their order statistics for Admin Panel
    */
-  async getAllUsersWithStats(): Promise<CustomerWithStats[]> {
+  async getAllUsersWithStats(forceRefresh = false): Promise<CustomerWithStats[]> {
+    // 1. Return fresh in-memory cache instantly (0ms latency)
+    if (!forceRefresh && cachedUsersWithStats && (Date.now() - lastUsersWithStatsTime < USERS_STATS_TTL_MS)) {
+      return cachedUsersWithStats;
+    }
+
     let usersList: DbUserRow[] = [];
 
     if (isDbConfigured()) {
       try {
-        const { data, error } = await supabaseServer
-          .from("users")
-          .select("*")
-          .order("created_at", { ascending: false });
+        const queryPromise = Promise.resolve(
+          supabaseServer
+            .from("users")
+            .select("*")
+            .order("created_at", { ascending: false })
+        );
 
-        if (data && !error && data.length > 0) {
-          usersList = data as DbUserRow[];
+        const result: any = await withTimeout(queryPromise, 600);
+
+        if (result && !result.error && result.data && result.data.length > 0) {
+          usersList = result.data as DbUserRow[];
         }
       } catch (err) {
         console.warn("Supabase getAllUsersWithStats fallback:", err);
@@ -386,8 +425,50 @@ export const userService = {
     // Fetch all orders to compute stats
     const allOrders = await orderService.getAllOrders();
 
+    // Build O(1) lookup maps for orders to avoid O(N*M) loop slowdowns
+    const ordersByUserId = new Map<string, typeof allOrders>();
+    const ordersByPhone = new Map<string, typeof allOrders>();
+    const ordersByEmail = new Map<string, typeof allOrders>();
+
+    for (const o of allOrders) {
+      if (o.userId) {
+        const list = ordersByUserId.get(o.userId) || [];
+        list.push(o);
+        ordersByUserId.set(o.userId, list);
+      }
+      const phone = o.customer?.phone ? normalizePhone(o.customer.phone) : "";
+      if (phone) {
+        const list = ordersByPhone.get(phone) || [];
+        list.push(o);
+        ordersByPhone.set(phone, list);
+      }
+      const email = o.customer?.email ? normalizeEmail(o.customer.email) : "";
+      if (email) {
+        const list = ordersByEmail.get(email) || [];
+        list.push(o);
+        ordersByEmail.set(email, list);
+      }
+    }
+
     const registeredUsersMap = new Set<string>();
     const results: CustomerWithStats[] = [];
+
+    // Helper to merge and deduplicate orders for a customer
+    const getCustomerOrders = (userId?: string, phone?: string, email?: string) => {
+      const orderSet = new Map<string, (typeof allOrders)[0]>();
+      if (userId && ordersByUserId.has(userId)) {
+        for (const ord of ordersByUserId.get(userId)!) orderSet.set(ord.id, ord);
+      }
+      if (phone && ordersByPhone.has(phone)) {
+        for (const ord of ordersByPhone.get(phone)!) orderSet.set(ord.id, ord);
+      }
+      if (email && ordersByEmail.has(email)) {
+        for (const ord of ordersByEmail.get(email)!) orderSet.set(ord.id, ord);
+      }
+      return Array.from(orderSet.values()).sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    };
 
     // 1. Process registered accounts
     for (const row of usersList) {
@@ -397,13 +478,7 @@ export const userService = {
       if (userPhone) registeredUsersMap.add(userPhone);
       if (userEmail) registeredUsersMap.add(userEmail);
 
-      const userOrders = allOrders.filter(
-        (o) =>
-          o.userId === user.id ||
-          (userPhone && normalizePhone(o.customer?.phone) === userPhone) ||
-          (userEmail && o.customer?.email && normalizeEmail(o.customer.email) === userEmail)
-      );
-
+      const userOrders = getCustomerOrders(user.id, userPhone, userEmail);
       const totalSpend = userOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
       const lastOrder = userOrders.length > 0 ? userOrders[0] : undefined;
 
@@ -431,12 +506,7 @@ export const userService = {
       }
       seenOrderPhones.add(orderPhone);
 
-      const customerOrders = allOrders.filter(
-        (o) =>
-          normalizePhone(o.customer?.phone) === orderPhone ||
-          (orderEmail && o.customer?.email && normalizeEmail(o.customer.email) === orderEmail)
-      );
-
+      const customerOrders = getCustomerOrders(undefined, orderPhone, orderEmail);
       const totalSpend = customerOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
       const lastOrder = customerOrders.length > 0 ? customerOrders[0] : undefined;
 
@@ -458,11 +528,17 @@ export const userService = {
     }
 
     // Sort by latest order date or spend
-    return results.sort((a, b) => {
+    results.sort((a, b) => {
       const dateA = a.lastOrderDate ? new Date(a.lastOrderDate).getTime() : 0;
       const dateB = b.lastOrderDate ? new Date(b.lastOrderDate).getTime() : 0;
       return dateB - dateA;
     });
+
+    // Save to memory cache
+    cachedUsersWithStats = results;
+    lastUsersWithStatsTime = Date.now();
+
+    return results;
   },
 
   /**
@@ -536,6 +612,7 @@ export const userService = {
       if (updates.defaultAddress !== undefined) inMemoryUsers[idx].default_address = updates.defaultAddress;
       if (updates.status !== undefined) inMemoryUsers[idx].status = updates.status;
       inMemoryUsers[idx].updated_at = new Date().toISOString();
+      invalidateUsersStatsCache();
       return mapRowToUser(inMemoryUsers[idx]);
     }
 
@@ -594,6 +671,7 @@ export const userService = {
     if (idx !== -1) {
       inMemoryUsers[idx].password_hash = passwordHash;
       inMemoryUsers[idx].updated_at = new Date().toISOString();
+      invalidateUsersStatsCache();
       return true;
     }
 

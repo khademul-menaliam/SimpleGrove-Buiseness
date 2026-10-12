@@ -2,6 +2,18 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import {
+  UploadCloud,
+  Layers,
+  Megaphone,
+  ShieldCheck,
+  Star,
+  Plus,
+  ArrowUp,
+  ArrowDown,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { FullCmsData, HeroSlideItem, TrustBadgeItem, ReviewItem } from "@/types/cms";
 import { useAdmin } from "./admin-context";
 
@@ -196,7 +208,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
             {isSavingCms ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
-              <span className="material-symbols-outlined text-[18px]">publish</span>
+              <UploadCloud className="w-4 h-4 text-white" />
             )}
             <span>Publish Changes</span>
           </button>
@@ -206,25 +218,28 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       {/* CMS Section Sub-tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
         {[
-          { key: "hero", label: "1. Hero Banner Carousel", icon: "view_carousel" },
-          { key: "announcement", label: "2. Announcement Bar", icon: "campaign" },
-          { key: "trust", label: "3. Trust Assurance Strip", icon: "verified" },
-          { key: "reviews", label: "4. Customer Reviews", icon: "rate_review" },
-        ].map((sub) => (
-          <button
-            key={sub.key}
-            type="button"
-            onClick={() => setCmsSubTab(sub.key as any)}
-            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
-              cmsSubTab === sub.key
-                ? "bg-primary text-on-primary shadow-xs"
-                : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
-            }`}
-          >
-            <span className="material-symbols-outlined text-[16px]">{sub.icon}</span>
-            <span>{sub.label}</span>
-          </button>
-        ))}
+          { key: "hero", label: "1. Hero Banner Carousel", icon: Layers },
+          { key: "announcement", label: "2. Announcement Bar", icon: Megaphone },
+          { key: "trust", label: "3. Trust Assurance Strip", icon: ShieldCheck },
+          { key: "reviews", label: "4. Customer Reviews", icon: Star },
+        ].map((sub) => {
+          const SubIcon = sub.icon;
+          return (
+            <button
+              key={sub.key}
+              type="button"
+              onClick={() => setCmsSubTab(sub.key as any)}
+              className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                cmsSubTab === sub.key
+                  ? "bg-primary text-on-primary shadow-xs"
+                  : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
+              }`}
+            >
+              <SubIcon className="w-4 h-4 shrink-0" />
+              <span>{sub.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* 1. HERO BANNER CAROUSEL CMS */}
@@ -240,7 +255,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
               onClick={addHeroSlide}
               className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 transition-opacity flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
-              <span className="material-symbols-outlined text-[16px]">add</span>
+              <Plus className="w-4 h-4 text-white" />
               <span>Add New Slide</span>
             </button>
           </div>
@@ -277,7 +292,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                         aria-label="Move Slide Up"
                         className="p-1.5 rounded-lg border border-border-warm hover:bg-surface-subtle disabled:opacity-30 cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
+                        <ArrowUp className="w-4 h-4 text-primary" />
                       </button>
                       <button
                         type="button"
@@ -286,7 +301,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                         aria-label="Move Slide Down"
                         className="p-1.5 rounded-lg border border-border-warm hover:bg-surface-subtle disabled:opacity-30 cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+                        <ArrowDown className="w-4 h-4 text-primary" />
                       </button>
                       <button
                         type="button"
@@ -294,64 +309,68 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                         aria-label="Delete Slide"
                         className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 border border-destructive/20 cursor-pointer ml-2"
                       >
-                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                        <Trash2 className="w-4 h-4 text-destructive" />
                       </button>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                    {/* Left: Image Preview & Upload */}
-                    <div className="lg:col-span-4 space-y-2">
-                      <label className="block text-xs font-bold text-primary">Slide Banner Image</label>
-                      <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-surface-subtle border border-border-warm">
+                  <div className="space-y-4">
+                    {/* Compact Image Preview & Controls */}
+                    <div className="p-3.5 bg-surface-subtle/70 rounded-xl border border-border-warm flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                      {/* Small Thumbnail Preview */}
+                      <div className="relative w-36 h-20 rounded-lg overflow-hidden bg-surface-card border border-border-warm shrink-0 shadow-2xs">
                         {slide.imageUrl ? (
                           <Image
                             src={slide.imageUrl}
                             alt={titleText}
                             fill
                             className="object-cover"
-                            sizes="400px"
+                            sizes="144px"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-muted-olive text-xs">
+                          <div className="w-full h-full flex items-center justify-center text-muted-olive text-[11px]">
                             No Image Set
                           </div>
                         )}
                         {uploadingSlideIndex === idx && (
-                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-xs gap-2">
-                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-[10px] gap-1.5">
+                            <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                             <span>Uploading...</span>
                           </div>
                         )}
                       </div>
 
-                      <div className="flex gap-2">
-                        <label className="flex-1 px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-warm border border-border-warm text-xs font-semibold text-primary cursor-pointer flex items-center justify-center gap-1.5">
-                          <span className="material-symbols-outlined text-[16px]">upload</span>
-                          <span>Upload Image</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) => handleSlideImageUpload(idx, e)}
-                          />
-                        </label>
-                      </div>
+                      {/* Image Upload and Direct URL Controls */}
+                      <div className="flex-1 w-full space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-xs font-bold text-primary">Slide Banner Image</label>
+                          <label className="px-3 py-1.5 rounded-lg bg-surface-card hover:bg-surface-warm border border-border-warm text-xs font-semibold text-primary cursor-pointer flex items-center gap-1.5 shadow-2xs transition-colors">
+                            <Upload className="w-3.5 h-3.5 text-primary" />
+                            <span>Upload Image</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => handleSlideImageUpload(idx, e)}
+                            />
+                          </label>
+                        </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-olive mb-1">Direct Image URL</label>
-                        <input
-                          type="text"
-                          value={slide.imageUrl}
-                          onChange={(e) => updateSlideField(idx, "imageUrl", e.target.value)}
-                          placeholder="https://..."
-                          className="w-full px-3 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-xs"
-                        />
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-semibold text-muted-olive shrink-0">Direct URL:</span>
+                          <input
+                            type="text"
+                            value={slide.imageUrl}
+                            onChange={(e) => updateSlideField(idx, "imageUrl", e.target.value)}
+                            placeholder="https://..."
+                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-card text-xs text-neutral-900 focus:outline-none focus:ring-1 focus:ring-primary/30"
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    {/* Right: Text & Action Content */}
-                    <div className="lg:col-span-8 space-y-3">
+                    {/* Text & Action Content */}
+                    <div className="space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
@@ -647,9 +666,9 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                   });
                   showNotification("success", "Added new review item.");
                 }}
-                className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1 cursor-pointer shadow-2xs"
+                className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
-                <span className="material-symbols-outlined text-[16px]">add</span>
+                <Plus className="w-4 h-4 text-white" />
                 <span>Add Review</span>
               </button>
             </div>
@@ -702,9 +721,9 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                         const updated = (cmsData.customerReviews || []).filter((r) => r.id !== review.id);
                         setCmsData({ ...cmsData, customerReviews: updated });
                       }}
-                      className="text-destructive hover:bg-destructive/10 p-1 rounded-lg cursor-pointer"
+                      className="text-destructive hover:bg-destructive/10 p-1.5 rounded-lg cursor-pointer"
                     >
-                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                      <Trash2 className="w-4 h-4 text-destructive" />
                     </button>
                   </div>
 
