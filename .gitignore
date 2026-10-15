@@ -44,3 +44,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 clean-branch.php
+
+# Security cleanup utility
+clean-branch.*
