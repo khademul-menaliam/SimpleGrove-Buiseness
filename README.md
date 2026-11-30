@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SimpleGrove
+
+> **Smart Living, Electronics & Aesthetic Home Decor** — A modern full-stack e-commerce storefront and admin platform built with Next.js 16, Supabase, and Cloudinary.
+
+**Live Demo:** [https://muqawillab.vercel.app/](https://muqawillab.vercel.app/)
+
+---
+
+## Overview
+
+SimpleGrove is a full-stack e-commerce web application designed for curating and selling smart electronics, ambient home decor, baby & lifestyle essentials, and everyday digital gadgets. It combines a fast, SEO-optimized Next.js App Router storefront with an integrated admin panel, CMS, order management, and analytics.
+
+---
+
+## Features
+
+- **Storefront & Discovery:** Home showcase, filterable shop catalog (`/shop`), dynamic product detail pages (`/products/[slug]`), search (`/search`), flash sales, best sellers, combo offers, trending items, wishlist, and recently viewed products.
+- **Cart & Express Checkout:** Persistent shopping cart (`/cart`), 1-page express checkout (`/checkout`), coupon codes, and configurable inside/outside-Dhaka shipping rates.
+- **Customer Accounts & Affiliate:** User accounts (`/account`), order history (`/history`), and affiliate portal (`/affiliate`).
+- **Admin & CMS Panel:** Built-in admin dashboard (`/admin` / `/secure-panel`) for managing products, categories, orders, media assets, and dynamic CMS site settings.
+- **SEO & Analytics:** Dynamic `sitemap.xml` and `robots.txt`, Open Graph / Twitter metadata, JSON-LD structured data, Google Analytics, and Meta Pixel integration.
+- **Media & Notifications:** Cloudinary image optimization/delivery and transactional email support via Nodemailer / Mailjet.
+
+---
+
+## Tech Stack
+
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router, React Server Components, Route Handlers)
+- **Language & UI:** TypeScript 5, React 19, Tailwind CSS v4, Lucide Icons
+- **Database & Auth:** [Supabase](https://supabase.com/) (PostgreSQL + SSR Auth), with MySQL schema support in `database/`
+- **Media Storage:** [Cloudinary](https://cloudinary.com/)
+- **Email:** Nodemailer / Mailjet
+- **Deployment:** [Vercel](https://vercel.com/)
+
+---
+
+## Project Structure
+
+```text
+├── database/              # MySQL schemas, seed data, and migration guide
+├── docs/                  # Architecture, API, design system, and audit docs
+├── public/                # Static assets and brand logos
+├── supabase/              # Supabase PostgreSQL schemas, seeds, and migrations
+└── src/
+    ├── app/               # Next.js App Router pages, layouts, and API routes
+    ├── components/        # Reusable storefront, cart, checkout, and SEO components
+    ├── config/            # Centralized site, navigation, and SEO configuration
+    ├── context/           # Language, Auth, and Cart React contexts
+    ├── data/              # Structured fallback/mock products and categories
+    ├── lib/               # Supabase, Cloudinary, analytics, email, and crypto utilities
+    ├── services/          # Product, order, CMS, user, media, and OTP services
+    └── types/             # TypeScript domain definitions
+```
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js `v18+` or `v20+`
+- `npm` `v10+`
+- A Supabase project and Cloudinary account
+
+### 1. Clone the Repository
+
+```bash
+git clone --branch main --single-branch https://github.com/khademul-menaliam/SimpleGrove-Buiseness.git
+cd SimpleGrove-Buiseness
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in your credentials:
+
+```bash
+cp .env.example .env.local
+```
+
+Key variables in `.env.local`:
+
+- `NEXT_PUBLIC_SITE_URL` — Public site URL (e.g., `http://localhost:3000` or `https://muqawillab.vercel.app`)
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — Supabase credentials
+- `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — Cloudinary credentials
+- `ADMIN_SECRET_PASSWORD` — Admin panel access password
+- `NEXT_PUBLIC_META_PIXEL_ID` — Optional Meta Pixel ID
+
+### 4. Run Locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Build for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Additional project documentation is available in [`docs/`](./docs):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Architecture](./docs/architecture.md)
+- [Development Guide](./docs/development-guide.md)
+- [API Reference](./docs/api.md)
+- [Supabase Setup](./docs/supabase.md)
+- [Cloudinary Setup](./docs/cloudinary.md)
+- [SEO & Analytics](./docs/seo.md)
