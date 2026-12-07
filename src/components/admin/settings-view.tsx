@@ -43,6 +43,7 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
   const { showNotification } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
   const [isSavingCms, setIsSavingCms] = useState(false);
+  const [activeTab, setActiveTab] = useState<"contact" | "delivery" | "seo" | "advanced">("contact");
 
   const handleSaveSettings = async () => {
     setIsSavingCms(true);
@@ -98,7 +99,31 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
         </button>
       </div>
 
+      {/* Settings Navigation Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        {[
+          { key: "contact", label: "1. Store Contact & Address" },
+          { key: "delivery", label: "2. Delivery Charges" },
+          { key: "seo", label: "3. Google & Social Preview" },
+          { key: "advanced", label: "4. Tracking Pixels & Reset" },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveTab(tab.key as typeof activeTab)}
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === tab.key
+                ? "bg-primary text-on-primary shadow-xs"
+                : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* 1. MARKETING, PIXELS & ANALYTICS SECTION */}
+      {activeTab === "advanced" && (
       <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-border-warm">
           <div>
@@ -390,8 +415,10 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
           })()}
         </div>
       </div>
+      )}
 
       {/* 2. STORE BRANDING & CONTACT INFO */}
+      {activeTab === "contact" && (
       <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-4">
         <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary flex items-center gap-2 pb-2 border-b border-border-warm">
           <span className="material-symbols-outlined text-bamboo-tan text-[20px]">storefront</span>
@@ -594,8 +621,10 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
           </div>
         </div>
       </div>
+      )}
 
       {/* 3. SHIPPING & DELIVERY RATES */}
+      {activeTab === "delivery" && (
       <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-4">
         <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary flex items-center gap-2 pb-2 border-b border-border-warm">
           <span className="material-symbols-outlined text-bamboo-tan text-[20px]">local_shipping</span>
@@ -704,8 +733,10 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
           </div>
         </div>
       </div>
+      )}
 
       {/* 4. GLOBAL SEO & SOCIAL SHARING PREVIEW */}
+      {activeTab === "seo" && (
       <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-6">
         <div className="border-b border-border-warm pb-3">
           <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary flex items-center gap-2">
@@ -855,8 +886,10 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
           </div>
         </div>
       </div>
+      )}
 
       {/* 5. DATABASE SYNC & SEEDER */}
+      {activeTab === "advanced" && (
       <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-3">
         <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary flex items-center gap-2">
           <span className="material-symbols-outlined text-bamboo-tan text-[20px]">database</span>
@@ -891,6 +924,27 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
         >
           <span className="material-symbols-outlined text-[18px]">database</span>
           <span>Seed Database with Production Catalog</span>
+        </button>
+      </div>
+      )}
+
+      {/* Sticky Bottom Save Bar */}
+      <div className="sticky bottom-4 z-20 bg-surface-card/95 backdrop-blur-xs border border-border-warm rounded-2xl p-3.5 shadow-lg flex items-center justify-between gap-3">
+        <span className="text-xs text-muted-olive font-medium">
+          Remember to save after updating any store setting.
+        </span>
+        <button
+          type="button"
+          onClick={handleSaveSettings}
+          disabled={isSavingCms}
+          className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {isSavingCms ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <span className="material-symbols-outlined text-[18px]">save</span>
+          )}
+          <span>Save Settings</span>
         </button>
       </div>
     </div>

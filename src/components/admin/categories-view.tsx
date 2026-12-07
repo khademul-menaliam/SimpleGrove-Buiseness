@@ -500,6 +500,20 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         </div>
       </div>
 
+      {/* Homepage Categories Counter Hint */}
+      <div className="bg-primary/5 border border-primary/15 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-primary font-semibold">
+          Homepage Showcase:{" "}
+          <strong>
+            {categoriesList.filter((c) => (c.status || "active") === "active" && c.featured).length} of 6
+          </strong>{" "}
+          featured categories selected
+        </span>
+        <span className="text-[11px] text-muted-olive">
+          Click <strong>★ Homepage / ☆ Hidden</strong> in any row to choose which categories appear on the homepage.
+        </span>
+      </div>
+
       {/* Filter & Search Bar */}
       <div className="bg-surface-card p-3 rounded-xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -787,10 +801,12 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-primary mb-1">URL Slug</label>
+                  <label className="block text-xs font-bold text-primary mb-1">
+                    Web Link Slug <span className="font-normal text-muted-olive">(Optional)</span>
+                  </label>
                   <input
                     type="text"
-                    placeholder="e.g. baby-care"
+                    placeholder="Auto-generated from name"
                     value={categoryForm.slug}
                     onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"

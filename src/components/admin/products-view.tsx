@@ -748,6 +748,12 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                 </div>
               )}
 
+              {formData.salePrice > 0 && formData.salePrice >= formData.regularPrice && (
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                  Note: Sale Offer Price should be lower than Regular MRP Price to show a discount badge.
+                </div>
+              )}
+
               {/* Stock Status Pill */}
               <div className="flex items-center justify-between pt-2 border-t border-border-warm">
                 <div>
@@ -1360,8 +1366,8 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
               </div>
             </div>
 
-            {/* Bottom Form Actions */}
-            <div className="bg-surface-card p-4 rounded-2xl border border-border-warm shadow-xs flex items-center gap-2">
+            {/* Sticky Bottom Form Actions */}
+            <div className="sticky bottom-4 z-20 bg-surface-card/95 backdrop-blur-xs p-4 rounded-2xl border border-border-warm shadow-lg flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setViewMode("list")}
