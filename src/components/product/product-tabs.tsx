@@ -14,24 +14,25 @@ export function ProductTabs({ product }: { product: Product }) {
 
   return (
     <div className="w-full space-y-4">
-      {/* Compact Left-Aligned Pill Tabs (Reference Style) */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Compact Single-Row Pill Tabs (Scrollable fallback on very narrow screens) */}
+      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab("description")}
-          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+          className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === "description"
               ? "bg-brand text-white shadow-xs"
               : "bg-white border border-border-warm text-ink-muted hover:text-brand hover:border-brand/40"
           }`}
         >
-          Specifications & Details
+          <span className="sm:hidden">Specs & Details</span>
+          <span className="hidden sm:inline">Specifications & Details</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("care")}
-          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+          className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === "care"
               ? "bg-brand text-white shadow-xs"
               : "bg-white border border-border-warm text-ink-muted hover:text-brand hover:border-brand/40"
@@ -43,7 +44,7 @@ export function ProductTabs({ product }: { product: Product }) {
         <button
           type="button"
           onClick={() => setActiveTab("reviews")}
-          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer ${
+          className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === "reviews"
               ? "bg-brand text-white shadow-xs"
               : "bg-white border border-border-warm text-ink-muted hover:text-brand hover:border-brand/40"
