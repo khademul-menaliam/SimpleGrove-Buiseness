@@ -73,9 +73,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
   return (
     <div className="w-full space-y-6 sm:space-y-8">
       {/* Top Section: Gallery + Clean Reference-Style Product Details */}
-      <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] xl:grid-cols-[400px_1fr] gap-5 sm:gap-7 lg:gap-8 items-start">
-        {/* Left: Fixed-Width Gallery Column (no empty gap on wide/zoomed-out screens) */}
-        <div className="w-full max-w-[400px] mx-auto md:max-w-none md:mx-0">
+      <div className="grid grid-cols-1 sm:grid-cols-[260px_1fr] md:grid-cols-[320px_1fr] lg:grid-cols-[360px_1fr] xl:grid-cols-[400px_1fr] gap-4 sm:gap-6 lg:gap-8 items-start">
+        {/* Left: Full-width on mobile, fixed-track on tablet/desktop */}
+        <div className="w-full">
           <ProductGallery
             images={product.images}
             discountPercent={discountPercent}
@@ -255,29 +255,29 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
           )}
 
-          {/* Compact Single-Row Delivery & Trust Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 max-w-md rounded-xl border border-border-warm bg-white px-3 py-2">
-            <div className="flex items-center gap-2 min-w-0">
+          {/* Compact Single-Row Delivery & Trust Strip (1 Row on Mobile & Desktop) */}
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 max-w-md rounded-xl border border-border-warm bg-white px-2 sm:px-3 py-2">
+            <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-2 min-w-0">
               <Truck className="w-3.5 h-3.5 text-brand shrink-0" />
               <div className="min-w-0 leading-tight">
-                <p className="text-[11px] font-bold text-ink truncate">Fast Delivery</p>
-                <p className="text-[10px] text-ink-muted truncate">24–48h Dhaka</p>
+                <p className="text-[10.5px] sm:text-[11px] font-bold text-ink truncate">Fast Delivery</p>
+                <p className="text-[9.5px] sm:text-[10px] text-ink-muted truncate">24–48h Dhaka</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 sm:border-l sm:border-gray-100 sm:pl-2.5">
+            <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-2 min-w-0 border-l border-gray-100 pl-1.5 sm:pl-2.5">
               <CreditCard className="w-3.5 h-3.5 text-brand shrink-0" />
               <div className="min-w-0 leading-tight">
-                <p className="text-[11px] font-bold text-ink truncate">Cash on Delivery</p>
-                <p className="text-[10px] text-ink-muted truncate">Pay on arrival</p>
+                <p className="text-[10.5px] sm:text-[11px] font-bold text-ink truncate">Cash on Delivery</p>
+                <p className="text-[9.5px] sm:text-[10px] text-ink-muted truncate">Pay on arrival</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 sm:border-l sm:border-gray-100 sm:pl-2.5">
+            <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-2 min-w-0 border-l border-gray-100 pl-1.5 sm:pl-2.5">
               <ShieldCheck className="w-3.5 h-3.5 text-brand shrink-0" />
               <div className="min-w-0 leading-tight">
-                <p className="text-[11px] font-bold text-ink truncate">7-Day Return</p>
-                <p className="text-[10px] text-ink-muted truncate">100% Authentic</p>
+                <p className="text-[10.5px] sm:text-[11px] font-bold text-ink truncate">7-Day Return</p>
+                <p className="text-[9.5px] sm:text-[10px] text-ink-muted truncate">100% Authentic</p>
               </div>
             </div>
           </div>
