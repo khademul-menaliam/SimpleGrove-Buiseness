@@ -174,7 +174,7 @@ function HeaderContent() {
           {/* Left: Hotline & COD Assurance */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-secondary" />
+              <Phone className="w-3.5 h-3.5 text-amber-300" />
               <a
                 href={`tel:${siteConfig.hotline}`}
                 className="hover:underline font-bold"
@@ -199,14 +199,14 @@ function HeaderContent() {
             <Link
               href="/account"
               onClick={closeAllMenus}
-              className="hover:text-secondary transition-colors flex items-center gap-1.5 font-medium"
+              className="hover:text-amber-200 transition-colors flex items-center gap-1.5 font-medium"
             >
               <Truck className="w-3.5 h-3.5" />
               <span>Track Order</span>
             </Link>
             <span className="opacity-40">|</span>
             <a
-              className="flex items-center gap-1.5 text-secondary hover:text-on-primary transition-colors font-semibold"
+              className="flex items-center gap-1.5 text-white hover:text-amber-200 transition-colors font-semibold"
               href={siteConfig.whatsappUrl}
               rel="noopener noreferrer"
               target="_blank"
