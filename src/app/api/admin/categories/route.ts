@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { productService } from "@/services/product-service";
 import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
@@ -26,6 +27,7 @@ export async function POST(req: NextRequest) {
     }
 
     const created = await productService.createCategory(body);
+    revalidatePath("/");
     return NextResponse.json({ success: true, category: created });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
@@ -49,6 +51,7 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Category not found" }, { status: 404 });
     }
 
+    revalidatePath("/");
     return NextResponse.json({ success: true, category: updated });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
@@ -68,6 +71,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     const deleted = await productService.deleteCategory(id);
+    revalidatePath("/");
     return NextResponse.json({ success: deleted });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";

@@ -35,7 +35,7 @@ export const productCardVariants: Record<
     orderBtn: "h-8.5 sm:h-9 px-2 text-[11px] sm:text-xs font-bold",
   },
   flash: {
-    card: "rounded-xl sm:rounded-2xl bg-surface-card border border-blue-100 hover:border-brand/40 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200",
+    card: "rounded-xl sm:rounded-2xl bg-surface-card border border-border-warm hover:border-brand/40 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200",
     imageBox: "relative aspect-square bg-white border-b border-gray-100 overflow-hidden",
     body: "p-3 sm:p-3.5 flex flex-col flex-1 justify-between gap-2",
     title:
@@ -69,33 +69,36 @@ export const sectionVariants: Record<
     header: string;
     title: string;
     subtitle: string;
+    underline: string;
     viewAll: string;
   }
 > = {
   // No outer white box—cards sit directly on the page canvas
   default: {
     container: "",
-    header: "flex items-center justify-between gap-3 pb-3 border-b border-gray-200/80",
+    header: "flex items-end justify-between gap-3 pb-2.5 border-b border-border-warm",
     title: "text-lg sm:text-xl md:text-[22px] font-extrabold tracking-tight text-ink",
-    subtitle: "text-xs sm:text-sm text-ink-muted mt-0.5",
+    subtitle: "text-xs sm:text-sm text-ink-muted mt-1.5",
+    underline: "absolute left-0 -bottom-[11px] h-[2.5px] w-full bg-brand rounded-full",
     viewAll:
-      "px-3.5 py-1.5 rounded-full border border-border-warm bg-white hover:border-brand hover:text-brand text-xs sm:text-sm font-bold text-ink transition-colors inline-flex items-center gap-1.5 shrink-0 shadow-2xs",
+      "inline-flex items-center justify-center rounded-full bg-ink hover:bg-brand text-white px-4 py-1.5 text-xs sm:text-sm font-bold transition-colors shadow-xs shrink-0",
   },
   flash: {
     container: "",
-    header:
-      "flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-200/80",
+    header: "flex items-end justify-between gap-3 pb-2.5 border-b border-border-warm",
     title: "text-lg sm:text-xl md:text-[22px] font-extrabold tracking-tight text-ink",
-    subtitle: "text-xs sm:text-sm text-ink-muted mt-0.5",
+    subtitle: "text-xs sm:text-sm text-ink-muted mt-1.5",
+    underline: "absolute left-0 -bottom-[11px] h-[2.5px] w-full bg-brand rounded-full",
     viewAll:
-      "px-3.5 py-1.5 rounded-full bg-brand-soft border border-blue-200 hover:bg-brand hover:text-white hover:border-brand text-xs sm:text-sm font-bold text-brand transition-colors inline-flex items-center gap-1.5 shrink-0",
+      "inline-flex items-center justify-center rounded-full bg-ink hover:bg-brand text-white px-4 py-1.5 text-xs sm:text-sm font-bold transition-colors shadow-xs shrink-0",
   },
   compact: {
     container: "",
-    header: "flex items-center justify-between gap-2 pb-2.5 border-b border-gray-200/80",
+    header: "flex items-end justify-between gap-2 pb-2 border-b border-border-warm",
     title: "text-base sm:text-lg font-bold tracking-tight text-ink",
-    subtitle: "text-xs text-ink-muted mt-0.5",
+    subtitle: "text-xs text-ink-muted mt-1",
+    underline: "absolute left-0 -bottom-[9px] h-[2px] w-full bg-brand rounded-full",
     viewAll:
-      "px-3 py-1 rounded-full border border-border-warm bg-white hover:border-brand hover:text-brand text-xs font-bold text-ink transition-colors inline-flex items-center gap-1 shrink-0",
+      "inline-flex items-center justify-center rounded-full bg-ink hover:bg-brand text-white px-3.5 py-1 text-xs font-bold transition-colors shadow-xs shrink-0",
   },
 };

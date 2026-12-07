@@ -214,6 +214,39 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
     }
   };
 
+  // Quick-toggle whether a category is featured on the Homepage Categories section
+  const handleToggleFeatured = async (cat: Category) => {
+    const nextFeatured = !cat.featured;
+    const updatedCat: Category = { ...cat, featured: nextFeatured };
+
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedCat),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setCategoriesList((prev) =>
+          prev.map((c) => (c.id === cat.id ? updatedCat : c))
+        );
+        if (activeManagingCategory?.id === cat.id) {
+          setActiveManagingCategory(updatedCat);
+        }
+        window.dispatchEvent(new Event("categories-updated"));
+        showNotification(
+          "success",
+          nextFeatured
+            ? `"${cat.name}" will appear in Homepage Categories`
+            : `"${cat.name}" removed from Homepage Categories`
+        );
+      }
+    } catch {
+      showNotification("error", "Failed to update homepage visibility");
+    }
+  };
+
   // Subcategory Actions: Open Add or Edit
   const handleStartEditSubCategory = (sub: SubCategory) => {
     setEditingSubCategory(sub);
@@ -639,18 +672,26 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                       {/* 4. Display Badges Column */}
                       <td className="py-3 px-4 text-center">
                         <div className="inline-flex flex-wrap items-center justify-center gap-1">
-                          {cat.featured && (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                              ★ Featured
-                            </span>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleFeatured(cat)}
+                            title={
+                              cat.featured
+                                ? "Shown on Homepage Categories — click to hide"
+                                : "Hidden from Homepage Categories — click to feature"
+                            }
+                            className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
+                              cat.featured
+                                ? "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
+                                : "bg-white text-muted-olive border-border-warm hover:border-primary/40 hover:text-primary"
+                            }`}
+                          >
+                            {cat.featured ? "★ Homepage" : "☆ Hidden"}
+                          </button>
                           {cat.showInFooter !== false && (
                             <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-subtle text-muted-olive border border-border-warm">
                               Footer
                             </span>
-                          )}
-                          {!cat.featured && cat.showInFooter === false && (
-                            <span className="text-[10px] text-muted-olive">—</span>
                           )}
                         </div>
                       </td>
@@ -835,7 +876,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                     onChange={(e) => setCategoryForm({ ...categoryForm, featured: e.target.checked })}
                     className="w-4 h-4 rounded text-primary"
                   />
-                  <span>Feature on Homepage Navigation</span>
+                  <span>Show in Homepage Categories Section</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-primary">
