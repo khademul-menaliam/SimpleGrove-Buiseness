@@ -71,11 +71,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   return (
-    <div className="w-full space-y-6 sm:space-y-10 max-w-5xl mx-auto">
+    <div className="w-full space-y-6 sm:space-y-8">
       {/* Top Section: Gallery + Clean Reference-Style Product Details */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 lg:gap-9 items-start">
-        {/* Left: Gallery Column (6 cols on md, 5 cols on lg) */}
-        <div className="md:col-span-6 lg:col-span-5 w-full">
+        {/* Left: Compact Gallery Column (5 cols on md, 4 cols on lg) */}
+        <div className="md:col-span-5 lg:col-span-4 w-full max-w-[400px] mx-auto md:mx-0">
           <ProductGallery
             images={product.images}
             discountPercent={discountPercent}
@@ -84,8 +84,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
           />
         </div>
 
-        {/* Right: Clean Informative Product Details (6 cols on md, 7 cols on lg) */}
-        <div className="md:col-span-6 lg:col-span-7 flex flex-col gap-3">
+        {/* Right: Clean Informative Product Details (7 cols on md, 8 cols on lg) */}
+        <div className="md:col-span-7 lg:col-span-8 flex flex-col gap-3">
           {/* Category / Brand Eyebrow */}
           {product.categoryName && (
             <Link
@@ -211,12 +211,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 max-w-sm sm:max-w-md">
               <button
                 type="button"
                 onClick={handleAddToCart}
                 disabled={isAdding}
-                className={`h-10 sm:h-11 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all border active:scale-95 cursor-pointer disabled:opacity-85 ${
+                className={`h-9.5 sm:h-10 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all border active:scale-95 cursor-pointer disabled:opacity-85 ${
                   isAdded
                     ? "bg-ink text-white border-ink shadow-xs"
                     : "bg-white text-ink hover:border-brand hover:text-brand border-border-warm"
@@ -241,7 +241,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 onClick={handleDirectOrder}
                 disabled={isDirectOrdering}
-                className="h-10 sm:h-11 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer disabled:opacity-85 transition-all"
+                className="h-9.5 sm:h-10 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer disabled:opacity-85 transition-all"
               >
                 {isDirectOrdering ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -256,26 +256,26 @@ export function ProductDetailClient({ product }: { product: Product }) {
           )}
 
           {/* Compact Single-Row Delivery & Trust Strip */}
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-border-warm bg-white p-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 max-w-md rounded-xl border border-border-warm bg-white px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Truck className="w-4 h-4 text-brand shrink-0" />
-              <div className="min-w-0">
+              <Truck className="w-3.5 h-3.5 text-brand shrink-0" />
+              <div className="min-w-0 leading-tight">
                 <p className="text-[11px] font-bold text-ink truncate">Fast Delivery</p>
                 <p className="text-[10px] text-ink-muted truncate">24–48h Dhaka</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 border-l border-gray-100 pl-2">
-              <CreditCard className="w-4 h-4 text-brand shrink-0" />
-              <div className="min-w-0">
+            <div className="flex items-center gap-2 min-w-0 sm:border-l sm:border-gray-100 sm:pl-2.5">
+              <CreditCard className="w-3.5 h-3.5 text-brand shrink-0" />
+              <div className="min-w-0 leading-tight">
                 <p className="text-[11px] font-bold text-ink truncate">Cash on Delivery</p>
                 <p className="text-[10px] text-ink-muted truncate">Pay on arrival</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 border-l border-gray-100 pl-2">
-              <ShieldCheck className="w-4 h-4 text-brand shrink-0" />
-              <div className="min-w-0">
+            <div className="flex items-center gap-2 min-w-0 sm:border-l sm:border-gray-100 sm:pl-2.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-brand shrink-0" />
+              <div className="min-w-0 leading-tight">
                 <p className="text-[11px] font-bold text-ink truncate">7-Day Return</p>
                 <p className="text-[10px] text-ink-muted truncate">100% Authentic</p>
               </div>
@@ -285,7 +285,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           {/* Order by Call Compact Link */}
           <a
             href={`tel:${siteConfig.hotline}`}
-            className="flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg bg-surface-subtle hover:bg-gray-100 text-ink-muted hover:text-ink transition-colors border border-border-warm/70 text-[11px] font-semibold"
+            className="max-w-md flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg bg-surface-subtle hover:bg-gray-100 text-ink-muted hover:text-ink transition-colors border border-border-warm/70 text-[11px] font-semibold"
           >
             <PhoneCall className="w-3.5 h-3.5 text-brand" />
             <span>
