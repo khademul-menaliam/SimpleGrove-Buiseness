@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Product } from "@/types/product";
-import { CheckCircle2, SlidersHorizontal, Sparkles, ShieldCheck, Star } from "lucide-react";
+import { CheckCircle2, Sparkles, ShieldCheck, Star } from "lucide-react";
 
 export function ProductTabs({ product }: { product: Product }) {
   const [activeTab, setActiveTab] = useState<"description" | "care" | "reviews">("description");
@@ -13,47 +13,48 @@ export function ProductTabs({ product }: { product: Product }) {
   const careGuide = product.careGuide;
 
   return (
-    <div className="w-full bg-surface-card rounded-xl sm:rounded-2xl p-3.5 sm:p-6 border border-border-warm/80 shadow-2xs">
-      {/* Tab Buttons Header (Grid on mobile to fit 100% without overflowing/clipping) */}
-      <div className="grid grid-cols-3 gap-1 sm:gap-2 pb-3 border-b border-border-warm">
+    <div className="w-full space-y-4">
+      {/* Compact Left-Aligned Pill Tabs (Reference Style) */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
+          type="button"
           onClick={() => setActiveTab("description")}
-          className={`py-2 px-1.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold transition-all text-center truncate cursor-pointer ${
+          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             activeTab === "description"
-              ? "bg-primary text-on-primary shadow-xs"
-              : "text-muted-olive hover:text-primary hover:bg-surface-subtle"
+              ? "bg-brand text-white shadow-xs"
+              : "bg-white border border-border-warm text-ink-muted hover:text-brand hover:border-brand/40"
           }`}
         >
-          <span className="sm:hidden">Details</span>
-          <span className="hidden sm:inline">Description & Specs</span>
+          Specifications & Details
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("care")}
-          className={`py-2 px-1.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold transition-all text-center truncate cursor-pointer ${
+          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             activeTab === "care"
-              ? "bg-primary text-on-primary shadow-xs"
-              : "text-muted-olive hover:text-primary hover:bg-surface-subtle"
+              ? "bg-brand text-white shadow-xs"
+              : "bg-white border border-border-warm text-ink-muted hover:text-brand hover:border-brand/40"
           }`}
         >
-          <span className="sm:hidden">Care</span>
-          <span className="hidden sm:inline">Care & Usage</span>
+          Care & Usage
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab("reviews")}
-          className={`py-2 px-1.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 truncate cursor-pointer ${
+          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer ${
             activeTab === "reviews"
-              ? "bg-primary text-on-primary shadow-xs"
-              : "text-muted-olive hover:text-primary hover:bg-surface-subtle"
+              ? "bg-brand text-white shadow-xs"
+              : "bg-white border border-border-warm text-ink-muted hover:text-brand hover:border-brand/40"
           }`}
         >
           <span>Reviews</span>
           <span
-            className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+            className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold ${
               activeTab === "reviews"
                 ? "bg-white/20 text-white"
-                : "bg-primary/10 text-primary"
+                : "bg-brand-soft text-brand"
             }`}
           >
             {product.reviewCount}
@@ -61,53 +62,57 @@ export function ProductTabs({ product }: { product: Product }) {
         </button>
       </div>
 
-      {/* Tab 1: Description & Specs */}
-      {activeTab === "description" && (
-        <div className="pt-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          <div className="md:col-span-7 space-y-4 text-gray-700 text-sm sm:text-base leading-relaxed">
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
-              {productName}
-            </h2>
-            <p className="whitespace-pre-line">{description}</p>
-
-            {features.length > 0 && (
-              <div className="pt-2">
-                <h3 className="text-base text-gray-900 font-semibold mb-3">
-                  Key Features & Highlights:
-                </h3>
-                <ul className="space-y-2 list-none text-sm text-gray-700">
-                  {features.map((feature: string, idx: number) => (
-                    <li key={idx} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4.5 h-4.5 text-secondary shrink-0" />
-                      <span>{feature}</span>
-                    </li>
+      {/* Tab Content Card */}
+      <div className="w-full bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-border-warm shadow-2xs">
+        {/* Tab 1: Specifications & Details */}
+        {activeTab === "description" && (
+          <div className="space-y-6">
+            {product.specifications && product.specifications.length > 0 && (
+              <div className="rounded-xl border border-border-warm overflow-hidden">
+                <div className="divide-y divide-border-warm text-xs sm:text-sm">
+                  {product.specifications.map((spec, idx) => (
+                    <div
+                      key={idx}
+                      className={`grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 px-4 py-3 ${
+                        idx % 2 === 0 ? "bg-surface-subtle/60" : "bg-white"
+                      }`}
+                    >
+                      <span className="sm:col-span-4 font-semibold text-ink-muted">
+                        {spec.label}
+                      </span>
+                      <span className="sm:col-span-8 font-medium text-ink">
+                        {spec.value}
+                      </span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
-          </div>
 
-          {/* Technical Specifications Table */}
-          {product.specifications && product.specifications.length > 0 && (
-            <div className="md:col-span-5 bg-surface-subtle p-5 rounded-xl border border-border-warm space-y-3">
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <SlidersHorizontal className="w-4.5 h-4.5 text-secondary" />
-                <span>Specifications</span>
-              </h3>
-              <div className="divide-y divide-border-warm text-sm">
-                {product.specifications.map((spec, idx) => (
-                  <div key={idx} className="py-2.5 flex justify-between gap-2">
-                    <span className="text-muted-olive">{spec.label}:</span>
-                    <span className="font-semibold text-gray-900 text-right">
-                      {spec.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div className="space-y-3 text-gray-700 text-sm leading-relaxed">
+              <h2 className="text-base sm:text-lg font-bold text-ink">
+                {productName}
+              </h2>
+              <p className="whitespace-pre-line">{description}</p>
+
+              {features.length > 0 && (
+                <div className="pt-2">
+                  <h3 className="text-sm text-ink font-bold mb-2.5">
+                    Key Features & Highlights
+                  </h3>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 list-none text-xs sm:text-sm text-gray-700">
+                    {features.map((feature: string, idx: number) => (
+                      <li key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
 
       {/* Tab 2: Care Guide */}
       {activeTab === "care" && (
@@ -204,6 +209,7 @@ export function ProductTabs({ product }: { product: Product }) {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

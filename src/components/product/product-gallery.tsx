@@ -71,7 +71,7 @@ export function ProductGallery({
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           onClick={() => setIsZoomOpen(true)}
-          className="relative w-full aspect-[4/3] sm:aspect-[5/4] md:aspect-square max-h-[240px] sm:max-h-[300px] md:max-h-none rounded-xl sm:rounded-2xl overflow-hidden bg-white border border-neutral-200/90 shadow-2xs group cursor-zoom-in select-none"
+          className="relative w-full aspect-[4/3] sm:aspect-square max-h-[240px] sm:max-h-[300px] md:max-h-[340px] lg:max-h-[360px] rounded-xl sm:rounded-2xl overflow-hidden bg-white border border-neutral-200/90 shadow-2xs group cursor-zoom-in select-none"
         >
           {activeImage && (
             <Image
