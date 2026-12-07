@@ -77,12 +77,10 @@ function HeaderContent() {
       loadDynamicCategories();
     };
     window.addEventListener("categories-updated", handleCategoriesUpdated);
-    window.addEventListener("focus", handleCategoriesUpdated);
 
     return () => {
       isMounted = false;
       window.removeEventListener("categories-updated", handleCategoriesUpdated);
-      window.removeEventListener("focus", handleCategoriesUpdated);
     };
   }, []);
 
