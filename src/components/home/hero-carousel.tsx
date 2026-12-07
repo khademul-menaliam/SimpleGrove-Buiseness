@@ -107,7 +107,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                   : "opacity-0 z-0 pointer-events-none"
               }`}
             >
-              {/* Clean Full-Bleed Clickable Banner Image (Minimal Overlay) */}
+              {/* Clean Full-Bleed Clickable Banner Image */}
               <Link
                 href={slide.ctaLink}
                 aria-label={slide.title || "Shop Now"}
@@ -122,14 +122,6 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                   className="object-cover object-center"
                   sizes="(max-width: 768px) 100vw, 1680px"
                 />
-
-                {/* Single Clean Action Pill at Bottom-Left */}
-                <div className="absolute bottom-3.5 left-4 sm:bottom-6 sm:left-8 z-10">
-                  <span className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-transform active:scale-95 shadow-lg">
-                    <span>{slide.ctaText || "Order Now"}</span>
-                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  </span>
-                </div>
               </Link>
             </div>
           );
