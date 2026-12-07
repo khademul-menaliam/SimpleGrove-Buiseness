@@ -65,19 +65,19 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
 
   const navItems = [
     { href: "/secure-panel", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { href: "/secure-panel/homepage-cms", label: "Homepage CMS", icon: Home },
-    { href: "/secure-panel/pages-cms", label: "Pages & Policies", icon: FileText },
-    { href: "/secure-panel/categories", label: "Categories Architecture", icon: Layers },
-    { href: "/secure-panel/products", label: "Products Catalog", icon: Package },
+    { href: "/secure-panel/homepage-cms", label: "Homepage Banners", icon: Home },
+    { href: "/secure-panel/pages-cms", label: "Site Pages & FAQ", icon: FileText },
+    { href: "/secure-panel/categories", label: "Categories", icon: Layers },
+    { href: "/secure-panel/products", label: "Products", icon: Package },
     {
       href: "/secure-panel/orders",
-      label: "Orders Manager",
+      label: "Orders",
       icon: ShoppingBag,
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined,
     },
-    { href: "/secure-panel/users", label: "Customer Accounts", icon: Users },
+    { href: "/secure-panel/users", label: "Customers", icon: Users },
     { href: "/secure-panel/media", label: "Media Library", icon: ImageIcon },
-    { href: "/secure-panel/settings", label: "Store & Brand Settings", icon: Settings },
+    { href: "/secure-panel/settings", label: "Store Settings", icon: Settings },
   ];
 
   const getPageTitle = () => {
@@ -242,6 +242,15 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
               </p>
             </div>
           </div>
+
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-warm border border-border-warm text-xs font-semibold text-primary transition-colors shrink-0"
+          >
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden xs:inline">View Store</span>
+          </Link>
         </header>
 
         {/* Dynamic Page Content */}

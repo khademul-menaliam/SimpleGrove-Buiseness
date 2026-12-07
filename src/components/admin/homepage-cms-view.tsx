@@ -185,9 +185,9 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       {/* Top Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
         <div>
-          <h2 className="font-headline-sm text-lg font-bold text-primary">Homepage CMS Manager</h2>
+          <h2 className="font-headline-sm text-lg font-bold text-primary">Homepage Banners & Sections</h2>
           <p className="text-xs text-muted-olive mt-0.5">
-            Update carousel hero banners, announcements, trust assurance badges, and customer reviews live on the storefront.
+            Upload homepage slider images, update store announcements, trust badges, and customer reviews.
           </p>
         </div>
 
@@ -343,8 +343,11 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                       {/* Image Upload and Direct URL Controls */}
                       <div className="flex-1 w-full space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <label className="text-xs font-bold text-primary">Slide Banner Image</label>
-                          <label className="px-3 py-1.5 rounded-lg bg-surface-card hover:bg-surface-warm border border-border-warm text-xs font-semibold text-primary cursor-pointer flex items-center gap-1.5 shadow-2xs transition-colors">
+                          <div>
+                            <label className="text-xs font-bold text-primary block">Slide Banner Image</label>
+                            <span className="text-[11px] text-muted-olive">Recommended: wide banner (1920×600px). Shown cleanly without text overlay.</span>
+                          </div>
+                          <label className="px-3 py-1.5 rounded-lg bg-surface-card hover:bg-surface-warm border border-border-warm text-xs font-semibold text-primary cursor-pointer flex items-center gap-1.5 shadow-2xs transition-colors shrink-0">
                             <Upload className="w-3.5 h-3.5 text-primary" />
                             <span>Upload Image</span>
                             <input
@@ -369,88 +372,55 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                       </div>
                     </div>
 
-                    {/* Text & Action Content */}
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-bold text-primary mb-1">Badge Tag</label>
+                    {/* Destination Link & Accessibility Label */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div>
+                        <label className="block text-xs font-bold text-primary mb-1">
+                          Where Clicking This Banner Goes
+                        </label>
+                        <div className="flex gap-2">
+                          <select
+                            value={
+                              ["/shop", "/flash-sale", "/best-sellers", "/combo-offers"].includes(slide.ctaLink || "")
+                                ? slide.ctaLink
+                                : "__custom__"
+                            }
+                            onChange={(e) => {
+                              if (e.target.value !== "__custom__") {
+                                updateSlideField(idx, "ctaLink", e.target.value);
+                              }
+                            }}
+                            className="px-2.5 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold text-primary cursor-pointer shrink-0"
+                          >
+                            <option value="/shop">All Products</option>
+                            <option value="/flash-sale">Flash Sale</option>
+                            <option value="/best-sellers">Best Sellers</option>
+                            <option value="/combo-offers">Combo Offers</option>
+                            <option value="__custom__">Custom Link</option>
+                          </select>
                           <input
                             type="text"
-                            value={badgeText}
-                            onChange={(e) =>
-                              updateSlideField(idx, "badge", { en: e.target.value, bn: e.target.value })
-                            }
-                            placeholder="e.g. ✨ NEW ARRIVALS"
-                            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-primary mb-1">Main Headline</label>
-                          <input
-                            type="text"
-                            value={titleText}
-                            onChange={(e) =>
-                              updateSlideField(idx, "title", { en: e.target.value, bn: e.target.value })
-                            }
-                            placeholder="Headline text..."
-                            className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary"
+                            placeholder="/shop or /category/..."
+                            value={slide.ctaLink || ""}
+                            onChange={(e) => updateSlideField(idx, "ctaLink", e.target.value)}
+                            className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-mono"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-primary mb-1">Subtitle / Description</label>
-                        <textarea
-                          rows={2}
-                          value={subtitleText}
+                        <label className="block text-xs font-bold text-primary mb-1">
+                          Banner Label (for SEO &amp; Admin Reference)
+                        </label>
+                        <input
+                          type="text"
+                          value={titleText}
                           onChange={(e) =>
-                            updateSlideField(idx, "subtitle", { en: e.target.value, bn: e.target.value })
+                            updateSlideField(idx, "title", { en: e.target.value, bn: e.target.value })
                           }
-                          placeholder="Subtitle description..."
-                          className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                          placeholder="e.g. Eid Flash Sale Banner"
+                          className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold text-primary"
                         />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border-warm/60">
-                        <div className="p-3 rounded-xl bg-surface-subtle space-y-2">
-                          <label className="block text-[11px] font-bold text-primary">Primary Button</label>
-                          <input
-                            type="text"
-                            placeholder="Button Text (e.g. Shop Now)"
-                            value={ctaText}
-                            onChange={(e) =>
-                              updateSlideField(idx, "ctaText", { en: e.target.value, bn: e.target.value })
-                            }
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                          />
-                          <input
-                            type="text"
-                            placeholder="Target Link (e.g. /shop)"
-                            value={slide.ctaLink}
-                            onChange={(e) => updateSlideField(idx, "ctaLink", e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                          />
-                        </div>
-
-                        <div className="p-3 rounded-xl bg-surface-subtle space-y-2">
-                          <label className="block text-[11px] font-bold text-primary">Secondary Button</label>
-                          <input
-                            type="text"
-                            placeholder="Button Text (e.g. ⚡ Flash Deals)"
-                            value={secCtaText}
-                            onChange={(e) =>
-                              updateSlideField(idx, "secondaryCtaText", { en: e.target.value, bn: e.target.value })
-                            }
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                          />
-                          <input
-                            type="text"
-                            placeholder="Target Link (e.g. /flash-sale)"
-                            value={slide.secondaryCtaLink || "/flash-sale"}
-                            onChange={(e) => updateSlideField(idx, "secondaryCtaLink", e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-border-warm bg-white text-xs"
-                          />
-                        </div>
                       </div>
                     </div>
                   </div>
