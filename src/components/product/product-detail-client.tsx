@@ -73,9 +73,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
   return (
     <div className="w-full space-y-6 sm:space-y-8">
       {/* Top Section: Gallery + Clean Reference-Style Product Details */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 lg:gap-9 items-start">
-        {/* Left: Compact Gallery Column (5 cols on md, 4 cols on lg) */}
-        <div className="md:col-span-5 lg:col-span-4 w-full max-w-[400px] mx-auto md:mx-0">
+      <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] xl:grid-cols-[400px_1fr] gap-5 sm:gap-7 lg:gap-8 items-start">
+        {/* Left: Fixed-Width Gallery Column (no empty gap on wide/zoomed-out screens) */}
+        <div className="w-full max-w-[400px] mx-auto md:max-w-none md:mx-0">
           <ProductGallery
             images={product.images}
             discountPercent={discountPercent}
@@ -84,8 +84,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
           />
         </div>
 
-        {/* Right: Clean Informative Product Details (7 cols on md, 8 cols on lg) */}
-        <div className="md:col-span-7 lg:col-span-8 flex flex-col gap-3">
+        {/* Right: Clean Informative Product Details */}
+        <div className="min-w-0 flex flex-col gap-3">
           {/* Category / Brand Eyebrow */}
           {product.categoryName && (
             <Link
