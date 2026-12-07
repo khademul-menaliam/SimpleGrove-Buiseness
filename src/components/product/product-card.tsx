@@ -89,7 +89,7 @@ export function ProductCard({
               src={product.images[0]?.url || "/brand/logo.svg"}
               alt={product.images[0]?.alt || productName}
               fill
-              className="object-cover p-2 group-hover:scale-105 transition-transform duration-300"
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
             />
           </button>
@@ -105,7 +105,7 @@ export function ProductCard({
               src={product.images[0]?.url || "/brand/logo.svg"}
               alt={product.images[0]?.alt || productName}
               fill
-              className="object-cover p-2 group-hover:scale-105 transition-transform duration-300"
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
             />
           </Link>
