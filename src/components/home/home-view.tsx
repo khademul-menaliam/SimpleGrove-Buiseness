@@ -50,30 +50,28 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             {/* Header with Title, Timer & View All */}
             <div className={sectionVariants.flash.header}>
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-6 rounded-full bg-brand shrink-0" />
-                  <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-brand fill-brand shrink-0" />
+                <div className="relative flex items-center gap-1.5 sm:gap-2">
+                  <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-brand fill-brand shrink-0" />
                   <h2 className={sectionVariants.flash.title}>
                     Flash Sale & Special Deals
                   </h2>
+                  <span aria-hidden="true" className={sectionVariants.flash.underline} />
                 </div>
                 <div className="hidden md:block">
                   <FlashSaleCountdown />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-3">
-                <div className="block md:hidden">
-                  <FlashSaleCountdown />
-                </div>
-                <Link
-                  href="/flash-sale"
-                  className={sectionVariants.flash.viewAll}
-                >
-                  <span>View All Deals</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
+              <Link
+                href="/flash-sale"
+                className={sectionVariants.flash.viewAll}
+              >
+                View All Deals
+              </Link>
+            </div>
+
+            <div className="mt-2.5 md:hidden">
+              <FlashSaleCountdown />
             </div>
 
             {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
@@ -91,19 +89,18 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
         <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
           <div className={sectionVariants.default.container}>
             <div className={sectionVariants.default.header}>
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-6 rounded-full bg-accent shrink-0" />
+              <div className="relative flex items-center gap-2">
                 <Star className="w-5 h-5 text-accent fill-accent shrink-0" />
                 <h2 className={sectionVariants.default.title}>
                   Best Selling Products
                 </h2>
+                <span aria-hidden="true" className={sectionVariants.default.underline} />
               </div>
               <Link
                 href="/best-sellers"
                 className={sectionVariants.default.viewAll}
               >
-                <span>View All</span>
-                <ArrowRight className="w-4 h-4" />
+                View More
               </Link>
             </div>
 
@@ -122,26 +119,23 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
         <div className={sectionVariants.default.container}>
           {/* Simple Header with direct redirect to /shop */}
           <div className={sectionVariants.default.header}>
-            <div className="flex items-start gap-2.5">
-              <span className="w-1.5 h-6 rounded-full bg-ink shrink-0 mt-0.5" />
-              <div>
-                <h2 className={sectionVariants.default.title}>
-                  Explore All Products
-                </h2>
-                <p className={sectionVariants.default.subtitle}>
-                  Handpicked premium quality essentials with nationwide cash on delivery.
-                </p>
-              </div>
+            <div className="relative">
+              <h2 className={sectionVariants.default.title}>
+                Explore All Products
+              </h2>
+              <span aria-hidden="true" className={sectionVariants.default.underline} />
             </div>
 
             <Link
               href="/shop"
               className={sectionVariants.default.viewAll}
             >
-              <span>View All</span>
-              <ArrowRight className="w-4 h-4" />
+              View More
             </Link>
           </div>
+          <p className={sectionVariants.default.subtitle}>
+            Handpicked premium quality essentials with nationwide cash on delivery.
+          </p>
 
           {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
@@ -151,12 +145,12 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           </div>
 
           {/* Bottom Direct CTA Button to Shop Page */}
-          <div className="flex justify-center mt-4 pt-3 border-t border-gray-100">
+          <div className="flex justify-center mt-5 pt-4 border-t border-border-warm/60">
             <Link
               href="/shop"
-              className="px-6 sm:px-7 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-all duration-150 shadow-xs active:scale-95 inline-flex items-center gap-1.5 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink hover:bg-brand text-white px-6 py-2 text-xs sm:text-sm font-bold transition-colors shadow-xs active:scale-95"
             >
-              <span>View All</span>
+              <span>View More Products</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -165,7 +159,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
       {/* 6. 🛡️ TRUST ASSURANCE FOOTER STRIP */}
       <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-2">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-xs">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-xl p-4 sm:p-5 border border-border-warm shadow-xs">
           {cms?.trustBadges && cms.trustBadges.length >= 4 ? (
             cms.trustBadges.slice(0, 4).map((badge, idx) => {
               const colors = [
