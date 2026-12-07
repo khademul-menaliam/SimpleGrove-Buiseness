@@ -55,6 +55,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -65,20 +66,36 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
   }, [slides.length]);
 
   useEffect(() => {
-    if (isHovered) return;
+    if (isHovered || slides.length <= 1) return;
     const timer = setInterval(() => {
       nextSlide();
     }, 5000);
     return () => clearInterval(timer);
-  }, [isHovered, nextSlide]);
+  }, [isHovered, nextSlide, slides.length]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null || slides.length <= 1) return;
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (diff > 40) nextSlide();
+    else if (diff < -40) prevSlide();
+    setTouchStartX(null);
+  };
 
   return (
     <div
-      className="relative w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-3 sm:pt-4"
+      className="relative w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-3 sm:pt-4 group/hero"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="relative w-full aspect-[16/8] sm:aspect-[21/8] md:aspect-[24/8] lg:aspect-[27/9] lg:h-[400px] xl:h-[430px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm bg-stone-900">
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative w-full min-h-[220px] sm:min-h-0 sm:aspect-[21/8] md:aspect-[24/8] lg:h-[380px] xl:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm bg-stone-900 select-none"
+      >
         {slides.map((slide, index) => {
           const isActive = index === currentSlide;
           return (
@@ -90,88 +107,73 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                   : "opacity-0 z-0 pointer-events-none"
               }`}
             >
-              {/* Background Image with Dark Gradient Overlay */}
-              <Image
-                src={slide.imageUrl}
-                alt={slide.title}
-                fill
-                priority={index === 0}
-                className="object-cover object-center"
-                sizes="(max-width: 768px) 100vw, 1680px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
+              {/* Clean Full-Bleed Clickable Banner Image (Minimal Overlay) */}
+              <Link
+                href={slide.ctaLink}
+                aria-label={slide.title || "Shop Now"}
+                className="block w-full h-full relative"
+              >
+                <Image
+                  src={slide.imageUrl}
+                  alt={slide.title || "Promotional Banner"}
+                  fill
+                  priority={index === 0}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  className="object-cover object-center"
+                  sizes="(max-width: 768px) 100vw, 1680px"
+                />
 
-              {/* Text & Action CTA Content */}
-              <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-20 max-w-2xl text-white">
-                <span
-                  className={`inline-block w-fit px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-wide uppercase mb-2 sm:mb-3 shadow-sm ${slide.badgeColor}`}
-                >
-                  {slide.badge}
-                </span>
-                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold leading-tight drop-shadow-sm line-clamp-2">
-                  {slide.title}
-                </h2>
-                <p className="text-xs sm:text-sm md:text-base text-gray-200 mt-1.5 sm:mt-2 line-clamp-2 max-w-lg">
-                  {slide.subtitle}
-                </p>
-                <div className="mt-3 sm:mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
-                  <Link
-                    href={slide.ctaLink}
-                    className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-white text-gray-900 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-transform active:scale-95 shadow-md shrink-0"
-                  >
-                    <span>{slide.ctaText}</span>
+                {/* Single Clean Action Pill at Bottom-Left */}
+                <div className="absolute bottom-3.5 left-4 sm:bottom-6 sm:left-8 z-10">
+                  <span className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-transform active:scale-95 shadow-lg">
+                    <span>{slide.ctaText || "Order Now"}</span>
                     <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  </Link>
-                  {slide.secondaryCtaText && (
-                    <Link
-                      href={slide.secondaryCtaLink || "/shop"}
-                      className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white/20 backdrop-blur-md text-white font-semibold text-xs sm:text-sm hover:bg-white/30 transition-colors shrink-0"
-                    >
-                      <span>{slide.secondaryCtaText}</span>
-                    </Link>
-                  )}
+                  </span>
                 </div>
-              </div>
+              </Link>
             </div>
           );
         })}
 
-        {/* Left Arrow Button */}
-        <button
-          type="button"
-          onClick={prevSlide}
-          aria-label="Previous Slide"
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
-        >
-          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-
-        {/* Right Arrow Button */}
-        <button
-          type="button"
-          onClick={nextSlide}
-          aria-label="Next Slide"
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
-        >
-          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-
-        {/* Slider Dots Indicator */}
-        <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
-          {slides.map((_, idx) => (
+        {/* Clean Navigation Arrows (Shown when multiple slides exist) */}
+        {slides.length > 1 && (
+          <>
             <button
-              key={idx}
               type="button"
-              onClick={() => setCurrentSlide(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                idx === currentSlide
-                  ? "w-6 bg-white"
-                  : "w-2 bg-white/50 hover:bg-white/80"
-              }`}
-            />
-          ))}
-        </div>
+              onClick={prevSlide}
+              aria-label="Previous Slide"
+              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-7.5 h-7.5 sm:w-9 sm:h-9 rounded-full bg-white/85 hover:bg-white text-ink shadow-md backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer sm:opacity-0 sm:group-hover/hero:opacity-100 active:scale-95"
+            >
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={nextSlide}
+              aria-label="Next Slide"
+              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-7.5 h-7.5 sm:w-9 sm:h-9 rounded-full bg-white/85 hover:bg-white text-ink shadow-md backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer sm:opacity-0 sm:group-hover/hero:opacity-100 active:scale-95"
+            >
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+
+            {/* Slider Dots Indicator */}
+            <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
+              {slides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setCurrentSlide(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === currentSlide
+                      ? "w-6 bg-white"
+                      : "w-1.5 sm:w-2 bg-white/50 hover:bg-white/80"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
