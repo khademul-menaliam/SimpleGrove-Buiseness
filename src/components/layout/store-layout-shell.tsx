@@ -1,15 +1,30 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartToast } from "@/components/cart/cart-toast";
 import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
-import { AuthModal } from "@/components/auth/auth-modal";
-import { AnalyticsScripts } from "@/components/analytics/analytics-scripts";
-import { CookieConsent } from "@/components/layout/cookie-consent";
+
+// Defer non-critical modals, cookie banner, and analytics scripts to shrink initial JS bundle
+const CartDrawer = dynamic(
+  () => import("@/components/cart/cart-drawer").then((m) => m.CartDrawer),
+  { ssr: false }
+);
+const AuthModal = dynamic(
+  () => import("@/components/auth/auth-modal").then((m) => m.AuthModal),
+  { ssr: false }
+);
+const AnalyticsScripts = dynamic(
+  () => import("@/components/analytics/analytics-scripts").then((m) => m.AnalyticsScripts),
+  { ssr: false }
+);
+const CookieConsent = dynamic(
+  () => import("@/components/layout/cookie-consent").then((m) => m.CookieConsent),
+  { ssr: false }
+);
 
 interface StoreLayoutShellProps {
   children: React.ReactNode;
