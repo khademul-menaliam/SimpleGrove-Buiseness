@@ -11,6 +11,7 @@ import { defaultCmsData } from "@/data/cms-defaults";
 import { FlashSaleCountdown } from "./flash-sale-countdown";
 import { HeroCarousel } from "./hero-carousel";
 import { CategoryIconBar } from "./category-icon-bar";
+import { sectionVariants } from "@/config/ui-variants";
 
 interface HomeViewProps {
   products: Product[];
@@ -35,23 +36,24 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
   }, [products]);
 
   return (
-    <div className="flex flex-col w-full bg-[#f8f9fa] pb-12 sm:pb-16 min-h-screen">
+    <div className="flex flex-col w-full bg-canvas pb-12 sm:pb-16 min-h-screen">
       {/* 1. FULL WIDTH HERO BANNER CAROUSEL */}
       <HeroCarousel cms={cms} />
 
       {/* 2. CIRCULAR CATEGORY QUICK ICONS */}
       <CategoryIconBar categories={categories} />
 
-      {/* 3. ⚡ FLASH SALE SECTION (MOTION VIEW STYLE) */}
+      {/* 3. ⚡ FLASH SALE SECTION (EVALY-INSPIRED URGENCY) */}
       {flashSaleProducts.length > 0 && (
         <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
-          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
+          <div className={sectionVariants.flash.container}>
             {/* Header with Title, Timer & View All */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-gray-100">
+            <div className={sectionVariants.flash.header}>
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5">
-                  <Flame className="w-6 h-6 text-secondary fill-secondary" />
-                  <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
+                <div className="flex items-center gap-2">
+                  <span className="w-1.5 h-6 rounded-full bg-brand shrink-0" />
+                  <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-brand fill-brand shrink-0" />
+                  <h2 className={sectionVariants.flash.title}>
                     Flash Sale & Special Deals
                   </h2>
                 </div>
@@ -66,7 +68,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 </div>
                 <Link
                   href="/flash-sale"
-                  className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1.5 shrink-0"
+                  className={sectionVariants.flash.viewAll}
                 >
                   <span>View All Deals</span>
                   <ArrowRight className="w-4 h-4" />
@@ -77,7 +79,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
               {flashSaleProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} variant="flash" />
               ))}
             </div>
           </div>
@@ -87,17 +89,18 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
       {/* 4. ⭐ BEST SELLERS / POPULAR PRODUCTS */}
       {bestSellerProducts.length > 0 && (
         <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
-          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
-            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100">
+          <div className={sectionVariants.default.container}>
+            <div className={sectionVariants.default.header}>
               <div className="flex items-center gap-2">
-                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-                <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
+                <span className="w-1.5 h-6 rounded-full bg-accent shrink-0" />
+                <Star className="w-5 h-5 text-accent fill-accent shrink-0" />
+                <h2 className={sectionVariants.default.title}>
                   Best Selling Products
                 </h2>
               </div>
               <Link
                 href="/best-sellers"
-                className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1.5"
+                className={sectionVariants.default.viewAll}
               >
                 <span>View All</span>
                 <ArrowRight className="w-4 h-4" />
@@ -107,7 +110,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
             {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
               {bestSellerProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} variant="default" />
               ))}
             </div>
           </div>
@@ -116,21 +119,24 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
       {/* 5. 📦 EXPLORE ALL PRODUCTS (CLEAN & DIRECT LINK TO SHOP PAGE) */}
       <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
-        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
+        <div className={sectionVariants.default.container}>
           {/* Simple Header with direct redirect to /shop */}
-          <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100">
-            <div>
-              <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900">
-                Explore All Products
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Handpicked premium quality essentials with nationwide cash on delivery.
-              </p>
+          <div className={sectionVariants.default.header}>
+            <div className="flex items-start gap-2.5">
+              <span className="w-1.5 h-6 rounded-full bg-ink shrink-0 mt-0.5" />
+              <div>
+                <h2 className={sectionVariants.default.title}>
+                  Explore All Products
+                </h2>
+                <p className={sectionVariants.default.subtitle}>
+                  Handpicked premium quality essentials with nationwide cash on delivery.
+                </p>
+              </div>
             </div>
 
             <Link
               href="/shop"
-              className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+              className={sectionVariants.default.viewAll}
             >
               <span>View All</span>
               <ArrowRight className="w-4 h-4" />
@@ -140,15 +146,15 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
           {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
             {trendingCatalogProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} variant="default" />
             ))}
           </div>
 
           {/* Bottom Direct CTA Button to Shop Page */}
-          <div className="flex justify-center mt-3 pt-2 border-t border-gray-100">
+          <div className="flex justify-center mt-4 pt-3 border-t border-gray-100">
             <Link
               href="/shop"
-              className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-xs sm:text-sm transition-all duration-150 shadow-xs active:scale-95 inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-6 sm:px-7 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-all duration-150 shadow-xs active:scale-95 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>View All</span>
               <ArrowRight className="w-4 h-4" />

@@ -534,7 +534,7 @@ export function ShopCatalogClient({
                 {/* Responsive Grid: 2 on Mobile, 3 on sm, 4 on Medium/Tablet (md:), 4 on Desktop (lg/xl:), 5 on wide screens */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
                   {filteredProducts.slice(0, visibleCount).map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard key={product.id} product={product} variant="compact" />
                   ))}
                 </div>
 
