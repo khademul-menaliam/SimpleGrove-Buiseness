@@ -3,9 +3,19 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { ProductImage } from "@/types/product";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Heart } from "lucide-react";
 
-export function ProductGallery({ images }: { images: ProductImage[] }) {
+export function ProductGallery({
+  images,
+  discountPercent = 0,
+  isWish = false,
+  onToggleWishlist,
+}: {
+  images: ProductImage[];
+  discountPercent?: number;
+  isWish?: boolean;
+  onToggleWishlist?: () => void;
+}) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
@@ -72,6 +82,30 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
               className="object-cover transition-transform duration-300 group-hover:scale-103"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
             />
+          )}
+
+          {/* Top-Left Discount Badge */}
+          {discountPercent > 0 && (
+            <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-brand text-white font-extrabold text-xs shadow-xs pointer-events-none z-10">
+              -{discountPercent}%
+            </span>
+          )}
+
+          {/* Top-Right Wishlist Button */}
+          {onToggleWishlist && (
+            <button
+              type="button"
+              aria-label={isWish ? "Remove from wishlist" : "Add to wishlist"}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleWishlist();
+              }}
+              className={`absolute top-3 right-3 w-8.5 h-8.5 rounded-full bg-white/95 border border-gray-200/90 shadow-xs flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer z-10 ${
+                isWish ? "text-brand border-blue-200" : "text-gray-400 hover:text-brand"
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isWish ? "fill-brand text-brand" : ""}`} />
+            </button>
           )}
 
           {/* Prev & Next Arrows (Shown when multiple images) */}
