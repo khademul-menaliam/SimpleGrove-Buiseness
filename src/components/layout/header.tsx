@@ -51,7 +51,20 @@ function HeaderContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      const hideAt = window.innerWidth < 640 ? 220 : 360;
+      const showAt = hideAt - 70;
+      setIsScrolled((prev) => (y > hideAt ? true : y < showAt ? false : prev));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
 
@@ -202,9 +215,15 @@ function HeaderContent() {
   return (
     <header className="sticky top-0 z-50 shadow-[0_2px_12px_rgba(0,0,0,0.06)] bg-surface w-full">
       {/* =========================================================================
-          TIER 1: SIMPLE TOP UTILITY BAR
+          TIER 1: SIMPLE TOP UTILITY BAR (collapses on scroll)
           ========================================================================= */}
-      <div className="bg-brand text-white py-1.5 border-b border-white/10">
+      <div
+        className={`bg-brand text-white overflow-hidden transition-all duration-200 ${
+          isScrolled
+            ? "max-h-0 py-0 opacity-0 border-b-0 pointer-events-none"
+            : "max-h-12 py-1.5 opacity-100 border-b border-white/10"
+        }`}
+      >
         <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between text-[11px] sm:text-xs">
           {/* Left: Helpline & FAQ */}
           <div className="flex items-center gap-2.5 sm:gap-3">
