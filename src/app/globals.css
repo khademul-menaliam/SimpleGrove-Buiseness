@@ -227,3 +227,29 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes marquee-rail {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-rail {
+  display: flex;
+  width: max-content;
+  animation: marquee-rail var(--marquee-duration, 28s) linear infinite;
+}
+
+.animate-marquee-rail:hover,
+.animate-marquee-rail:active {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-rail {
+    animation: none;
+  }
+}

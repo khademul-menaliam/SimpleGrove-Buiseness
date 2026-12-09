@@ -124,8 +124,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
-              {relatedProducts.slice(0, 5).map((p) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3">
+              {relatedProducts.slice(0, 6).map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
