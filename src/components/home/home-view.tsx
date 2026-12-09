@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { Flame, Star, ArrowRight, ShieldCheck, CreditCard, Truck, RotateCcw } from "lucide-react";
+import { Flame, Star, ArrowRight, ChevronRight, ShieldCheck, CreditCard, Truck, RotateCcw } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
@@ -11,6 +11,7 @@ import { defaultCmsData } from "@/data/cms-defaults";
 import { FlashSaleCountdown } from "./flash-sale-countdown";
 import { HeroCarousel } from "./hero-carousel";
 import { CategoryIconBar } from "./category-icon-bar";
+import { ProductRunningRail } from "./product-running-rail";
 import { sectionVariants } from "@/config/ui-variants";
 
 interface HomeViewProps {
@@ -32,7 +33,7 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
   }, [products]);
 
   const trendingCatalogProducts = useMemo(() => {
-    return products.slice(0, 10);
+    return products.slice(0, 12);
   }, [products]);
 
   return (
@@ -66,7 +67,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 href="/flash-sale"
                 className={sectionVariants.flash.viewAll}
               >
-                View All Deals
+                <span>View all</span>
+                <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
 
@@ -74,12 +76,8 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               <FlashSaleCountdown />
             </div>
 
-            {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
-              {flashSaleProducts.map((product) => (
-                <ProductCard key={product.id} product={product} variant="flash" />
-              ))}
-            </div>
+            {/* Interactive Auto-Running Product Rail (Mobile, Tablet & Desktop) */}
+            <ProductRunningRail products={flashSaleProducts} />
           </div>
         </section>
       )}
@@ -100,16 +98,13 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
                 href="/best-sellers"
                 className={sectionVariants.default.viewAll}
               >
-                View More
+                <span>View all</span>
+                <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
 
-            {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
-              {bestSellerProducts.map((product) => (
-                <ProductCard key={product.id} product={product} variant="default" />
-              ))}
-            </div>
+            {/* Interactive Auto-Running Product Rail (Mobile, Tablet & Desktop) */}
+            <ProductRunningRail products={bestSellerProducts} />
           </div>
         </section>
       )}
@@ -130,17 +125,18 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
               href="/shop"
               className={sectionVariants.default.viewAll}
             >
-              View More
+              <span>View all</span>
+              <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
           <p className={sectionVariants.default.subtitle}>
             Handpicked premium quality essentials with nationwide cash on delivery.
           </p>
 
-          {/* Product Grid: 2 cols on mobile, 4 on desktop, 5 on wide screens */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3 pt-4">
+          {/* Product Grid: 2 cols on mobile, 4 on tablet, 5-6 on desktop */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 pt-4">
             {trendingCatalogProducts.map((product) => (
-              <ProductCard key={product.id} product={product} variant="default" />
+              <ProductCard key={product.id} product={product} variant="compact" />
             ))}
           </div>
 

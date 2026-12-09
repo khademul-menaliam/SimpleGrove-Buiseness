@@ -171,15 +171,22 @@ export function ProductCard({
             )}
           </div>
 
-          {/* Pricing Row */}
-          <div className="flex items-baseline gap-1.5 mt-1.5">
+          {/* Pricing Row (single line) */}
+          <div className="flex items-baseline gap-1 flex-nowrap whitespace-nowrap overflow-hidden mt-1">
             <span className={styles.price}>
               {formatPrice(effective.price, { locale: "en" })}
             </span>
             {effective.originalPrice && effective.originalPrice > effective.price && (
-              <span className={styles.comparePrice}>
-                {formatPrice(effective.originalPrice, { locale: "en" })}
-              </span>
+              <>
+                <span className={styles.comparePrice}>
+                  {formatPrice(effective.originalPrice, { locale: "en" })}
+                </span>
+                {discountPercent > 0 && (
+                  <span className="text-[9.5px] sm:text-[10.5px] font-bold text-brand bg-brand-soft px-1 py-0.2 rounded shrink-0">
+                    -{discountPercent}%
+                  </span>
+                )}
+              </>
             )}
           </div>
         </div>

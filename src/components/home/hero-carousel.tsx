@@ -94,7 +94,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full min-h-[220px] sm:min-h-0 sm:aspect-[21/8] md:aspect-[24/8] lg:h-[380px] xl:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm bg-stone-900 select-none"
+        className="relative w-full aspect-[16/7] sm:aspect-[21/8] md:aspect-[24/8] lg:h-[380px] xl:h-[420px] rounded-xl sm:rounded-2xl overflow-hidden shadow-xs ring-1 ring-black/5 bg-surface-subtle select-none"
       >
         {slides.map((slide, index) => {
           const isActive = index === currentSlide;
@@ -149,7 +149,7 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
             </button>
 
             {/* Slider Dots Indicator */}
-            <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
+            <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-xs">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
@@ -158,8 +158,8 @@ export function HeroCarousel({ cms }: HeroCarouselProps) {
                   aria-label={`Go to slide ${idx + 1}`}
                   className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${
                     idx === currentSlide
-                      ? "w-6 bg-white"
-                      : "w-1.5 sm:w-2 bg-white/50 hover:bg-white/80"
+                      ? "w-5 sm:w-6 bg-white"
+                      : "w-1.5 sm:w-2 bg-white/55 hover:bg-white/85"
                   }`}
                 />
               ))}
