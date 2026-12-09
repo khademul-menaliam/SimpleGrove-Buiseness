@@ -338,22 +338,135 @@ export function CheckoutClient() {
           </Link>
         </div>
 
-        {/* 2-Column DPBL Cart & Checkout Grid */}
+        {/* 2-Column Checkout Grid: Product Details (1st) -> Contact & Payment (2nd) */}
         <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT COLUMN: 1. Contact & Delivery Details */}
-          <div className="lg:col-span-7 space-y-3.5">
+          {/* FIRST COLUMN: 1. Product Details / Order Summary (Top on Mobile, Left on Desktop) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-2xl p-4 sm:p-5 border border-border-warm shadow-2xs space-y-3.5">
+            <div className="flex items-center justify-between pb-2.5 border-b border-border-warm">
+              <h2 className="text-sm sm:text-base font-bold text-ink">Order Summary</h2>
+              <span className="text-xs font-medium text-ink-muted">
+                {items.length} {items.length === 1 ? "item" : "items"}
+              </span>
+            </div>
+
+            <div className="divide-y divide-border-warm max-h-72 overflow-y-auto pr-1">
+              {items.map((item) => (
+                <div key={item.id} className="py-3 first:pt-0 last:pb-0 flex items-center gap-3">
+                  <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-surface-subtle border border-border-warm shrink-0">
+                    <Image
+                      src={item.product.images[0]?.url || "/brand/logo.svg"}
+                      alt={item.product.name}
+                      fill
+                      className="object-cover"
+                      sizes="48px"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-semibold text-ink truncate">
+                      {item.product.name}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1.5">
+                      <div className="inline-flex items-center rounded-lg bg-surface-subtle border border-border-warm">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                          aria-label="Decrease quantity"
+                          className="w-6 h-6 flex items-center justify-center text-ink hover:text-brand cursor-pointer"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="px-2 text-xs font-bold text-ink">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                          aria-label="Increase quantity"
+                          className="w-6 h-6 flex items-center justify-center text-ink hover:text-brand cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.product.id)}
+                        aria-label="Remove item"
+                        className="text-ink-muted hover:text-red-500 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <span className="text-xs sm:text-sm font-bold text-ink shrink-0">
+                    {formatPrice(item.product.price * item.quantity, { locale: "en" })}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Promo Code Row */}
+            <div className="space-y-1.5 pt-2 border-t border-border-warm">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value)}
+                  placeholder="Promo code (if any)"
+                  className="flex-1 min-w-0 h-9.5 px-3 rounded-xl border border-border-warm bg-surface-subtle text-xs text-ink outline-none focus:border-brand focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  className="h-9.5 px-4 rounded-xl border border-border-warm bg-white hover:border-brand hover:text-brand text-xs font-bold text-ink transition-colors cursor-pointer shrink-0"
+                >
+                  Apply
+                </button>
+              </div>
+              {promoMessage && (
+                <p className={`text-[11px] font-medium ${promoMessage.type === "ok" ? "text-emerald-600" : "text-red-500"}`}>
+                  {promoMessage.text}
+                </p>
+              )}
+            </div>
+
+            {/* Totals */}
+            <div className="pt-2.5 border-t border-border-warm space-y-2 text-xs sm:text-sm">
+              <div className="flex justify-between text-ink-muted">
+                <span>Subtotal</span>
+                <span className="font-semibold text-ink">{formatPrice(subtotal, { locale: "en" })}</span>
+              </div>
+              <div className="flex justify-between text-ink-muted">
+                <span>
+                  Delivery ({deliveryArea === "inside_dhaka" ? "Inside Dhaka" : "Outside Dhaka"})
+                </span>
+                <span className="font-semibold text-ink">{formatPrice(deliveryFee, { locale: "en" })}</span>
+              </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-600 font-semibold">
+                  <span>Discount ({appliedCoupon})</span>
+                  <span>-{formatPrice(discountAmount, { locale: "en" })}</span>
+                </div>
+              )}
+              <div className="flex justify-between items-center pt-2.5 border-t border-border-warm text-sm sm:text-base font-extrabold">
+                <span className="text-ink">Total Payable</span>
+                <span className="text-brand">{formatPrice(total, { locale: "en" })}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* SECOND COLUMN: Contact, Delivery Details, Payment Method & Place Order (Unified Card) */}
+          <div className="lg:col-span-7">
             <div className="bg-white rounded-2xl p-4 sm:p-5 border border-border-warm shadow-2xs space-y-3.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border-warm">
                 <h2 className="text-sm sm:text-base font-bold text-ink">
-                  1. Contact &amp; Delivery Details
+                  Contact &amp; Delivery Details
                 </h2>
                 {isAuthenticated ? (
                   <span className="text-[11px] font-medium text-ink-muted">
                     Bangladesh Shipping
                   </span>
                 ) : (
-                  <span className="text-[11px] font-medium text-ink-muted">
-                    Guest •{" "}
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-soft/70 border border-brand/20 text-[11px] font-semibold text-ink">
+                    <span>Guest Mode</span>
+                    <span className="opacity-40">•</span>
                     <Link href="/login" className="text-brand font-bold hover:underline">
                       Log In
                     </Link>
@@ -491,158 +604,43 @@ export function CheckoutClient() {
                   className="w-full h-10 bg-surface-subtle text-ink px-3.5 rounded-xl text-xs sm:text-sm border border-border-warm outline-none focus:border-brand focus:bg-white transition-all"
                 />
               </div>
-            </div>
-          </div>
 
-          {/* RIGHT COLUMN: Payment Method + Order Summary */}
-          <div className="lg:col-span-5 lg:sticky lg:top-6 space-y-3.5">
-            {/* Payment Method (Top of Summary) */}
-            <div className="bg-white rounded-2xl p-4 border border-border-warm shadow-2xs space-y-2.5">
-              <h2 className="text-xs sm:text-sm font-bold text-ink">Payment Method</h2>
-              <div className="p-3 rounded-xl bg-brand-soft/40 border border-brand flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
-                    <Banknote className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-ink">Cash on Delivery (COD)</p>
-                    <p className="text-[11px] text-ink-muted">Pay in cash when your parcel arrives</p>
-                  </div>
-                </div>
-                <span className="w-4 h-4 rounded-full border border-brand flex items-center justify-center shrink-0">
-                  <span className="w-2 h-2 rounded-full bg-brand" />
-                </span>
-              </div>
-            </div>
-
-            {/* Order Summary Card */}
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-border-warm shadow-2xs space-y-3.5">
-            <div className="flex items-center justify-between pb-2.5 border-b border-border-warm">
-              <h2 className="text-sm sm:text-base font-bold text-ink">Order Summary</h2>
-              <span className="text-xs font-medium text-ink-muted">
-                {items.length} {items.length === 1 ? "item" : "items"}
-              </span>
-            </div>
-
-            <div className="divide-y divide-border-warm max-h-72 overflow-y-auto pr-1">
-              {items.map((item) => (
-                <div key={item.id} className="py-3 first:pt-0 last:pb-0 flex items-center gap-3">
-                  <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-surface-subtle border border-border-warm shrink-0">
-                    <Image
-                      src={item.product.images[0]?.url || "/brand/logo.svg"}
-                      alt={item.product.name}
-                      fill
-                      className="object-cover"
-                      sizes="48px"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-ink truncate">
-                      {item.product.name}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <div className="inline-flex items-center rounded-lg bg-surface-subtle border border-border-warm">
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                          aria-label="Decrease quantity"
-                          className="w-6 h-6 flex items-center justify-center text-ink hover:text-brand cursor-pointer"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <span className="px-2 text-xs font-bold text-ink">{item.quantity}</span>
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                          aria-label="Increase quantity"
-                          className="w-6 h-6 flex items-center justify-center text-ink hover:text-brand cursor-pointer"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.product.id)}
-                        aria-label="Remove item"
-                        className="text-ink-muted hover:text-red-500 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+              {/* Payment Method (Unified inside the same card after delivery info) */}
+              <div className="pt-2 border-t border-border-warm space-y-2">
+                <label className="block text-xs font-semibold text-ink">Payment Method</label>
+                <div className="p-3 rounded-xl bg-brand-soft/40 border border-brand flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
+                      <Banknote className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-ink">Cash on Delivery (COD)</p>
+                      <p className="text-[11px] text-ink-muted">Pay in cash when your parcel arrives</p>
                     </div>
                   </div>
-                  <span className="text-xs sm:text-sm font-bold text-ink shrink-0">
-                    {formatPrice(item.product.price * item.quantity, { locale: "en" })}
+                  <span className="w-4 h-4 rounded-full border border-brand flex items-center justify-center shrink-0">
+                    <span className="w-2 h-2 rounded-full bg-brand" />
                   </span>
                 </div>
-              ))}
-            </div>
+              </div>
 
-            {/* Promo Code Row */}
-            <div className="space-y-1.5 pt-2 border-t border-border-warm">
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder="Promo code (if any)"
-                  className="flex-1 min-w-0 h-9.5 px-3 rounded-xl border border-border-warm bg-surface-subtle text-xs text-ink outline-none focus:border-brand focus:bg-white"
-                />
-                <button
-                  type="button"
-                  onClick={handleApplyPromo}
-                  className="h-9.5 px-4 rounded-xl border border-border-warm bg-white hover:border-brand hover:text-brand text-xs font-bold text-ink transition-colors cursor-pointer shrink-0"
-                >
-                  Apply
-                </button>
-              </div>
-              {promoMessage && (
-                <p className={`text-[11px] font-medium ${promoMessage.type === "ok" ? "text-emerald-600" : "text-red-500"}`}>
-                  {promoMessage.text}
-                </p>
-              )}
-            </div>
-
-            {/* Totals */}
-            <div className="pt-2.5 border-t border-border-warm space-y-2 text-xs sm:text-sm">
-              <div className="flex justify-between text-ink-muted">
-                <span>Subtotal</span>
-                <span className="font-semibold text-ink">{formatPrice(subtotal, { locale: "en" })}</span>
-              </div>
-              <div className="flex justify-between text-ink-muted">
-                <span>
-                  Delivery ({deliveryArea === "inside_dhaka" ? "Inside Dhaka" : "Outside Dhaka"})
-                </span>
-                <span className="font-semibold text-ink">{formatPrice(deliveryFee, { locale: "en" })}</span>
-              </div>
-              {discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-600 font-semibold">
-                  <span>Discount ({appliedCoupon})</span>
-                  <span>-{formatPrice(discountAmount, { locale: "en" })}</span>
-                </div>
-              )}
-              <div className="flex justify-between items-center pt-2.5 border-t border-border-warm text-sm sm:text-base font-extrabold">
-                <span className="text-ink">Total Payable</span>
-                <span className="text-brand">{formatPrice(total, { locale: "en" })}</span>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-3.5 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Placing Your Order...</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Place Order • {formatPrice(total, { locale: "en" })}</span>
-                </>
-              )}
-            </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-3.5 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Placing Your Order...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Place Order • {formatPrice(total, { locale: "en" })}</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </form>
