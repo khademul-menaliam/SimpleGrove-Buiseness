@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
 import {
@@ -17,8 +16,6 @@ import {
 } from "lucide-react";
 
 export function CartDrawer() {
-  const router = useRouter();
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const {
     isCartOpen,
     setIsCartOpen,
@@ -174,28 +171,15 @@ export function CartDrawer() {
               </p>
 
               <div className="flex flex-col gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCheckingOut(true);
-                    setIsCartOpen(false);
-                    router.push("/checkout");
-                  }}
-                  disabled={isCheckingOut}
-                  className="w-full py-3.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-center transition-all flex items-center justify-center gap-2 shadow-xs active:scale-98 cursor-pointer disabled:opacity-85"
+                <Link
+                  href="/checkout"
+                  prefetch={true}
+                  onClick={() => setIsCartOpen(false)}
+                  className="w-full py-3.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-center transition-all flex items-center justify-center gap-2 shadow-xs active:scale-98"
                 >
-                  {isCheckingOut ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Loading Checkout...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <span>Proceed to Checkout</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
                 <Link
                   href="/cart"
                   onClick={() => setIsCartOpen(false)}
