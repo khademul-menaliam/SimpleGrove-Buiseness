@@ -245,7 +245,7 @@ function HeaderContent() {
             </Link>
             <span className="hidden sm:inline opacity-40">|</span>
             <Link
-              href="/account"
+              href="/track-order"
               onClick={closeAllMenus}
               className="hidden sm:inline-flex items-center gap-1 hover:text-blue-100 font-medium transition-colors"
             >
@@ -486,9 +486,9 @@ function HeaderContent() {
                 </span>
               </Link>
             ) : (
-              <button
-                type="button"
-                onClick={() => openAuthModal("login")}
+              <Link
+                href="/login"
+                onClick={closeAllMenus}
                 title="Sign in"
                 aria-label="Sign in"
                 className="group flex flex-col items-center justify-center gap-0.5 text-ink hover:text-brand transition-colors focus:outline-none cursor-pointer shrink-0"
@@ -499,7 +499,7 @@ function HeaderContent() {
                 <span className="hidden sm:block text-[11px] font-medium text-ink-muted group-hover:text-brand whitespace-nowrap">
                   Sign in
                 </span>
-              </button>
+              </Link>
             )}
 
             {/* Wishlist Link */}
@@ -1076,7 +1076,7 @@ function HeaderContent() {
                 </Link>
 
                 <Link
-                  href="/account"
+                  href="/track-order"
                   onClick={closeAllMenus}
                   className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/50 hover:bg-stone-100/70 transition-colors"
                 >

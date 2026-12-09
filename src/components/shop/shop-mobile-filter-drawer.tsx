@@ -77,8 +77,6 @@ export function ShopMobileFilterDrawer({
     }));
   };
 
-  if (!isOpen) return null;
-
   const isAllSelected = selectedCategories.length === 0 && selectedSubCategories.length === 0;
 
   const priceOptions = [
@@ -97,16 +95,27 @@ export function ShopMobileFilterDrawer({
   ];
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-hidden">
+    <div
+      aria-hidden={!isOpen}
+      className={`fixed inset-0 z-[100] overflow-hidden transition-all duration-300 ${
+        isOpen ? "pointer-events-auto visible" : "pointer-events-none invisible"
+      }`}
+    >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className={`absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300 ${
+          isOpen ? "opacity-100" : "opacity-0"
+        }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-300">
+      <div className="fixed inset-y-0 left-0 max-w-full flex pr-6 sm:pr-10">
+        <div
+          className={`w-screen max-w-sm bg-white shadow-2xl flex flex-col h-full transform transition-transform duration-300 ease-out ${
+            isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
           {/* Drawer Header */}
           <div className="p-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">

@@ -74,7 +74,7 @@ export function CartDrawer() {
                 <Link
                   href="/shop"
                   onClick={() => setIsCartOpen(false)}
-                  className="mt-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-success-leaf transition-colors"
+                  className="mt-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold transition-colors"
                 >
                   Explore Shop Catalog
                 </Link>
@@ -182,7 +182,7 @@ export function CartDrawer() {
                     router.push("/checkout");
                   }}
                   disabled={isCheckingOut}
-                  className="w-full py-3.5 px-4 rounded-xl bg-primary text-on-primary font-bold text-center hover:bg-success-leaf transition-all flex items-center justify-center gap-2 shadow-md active:scale-98 cursor-pointer disabled:opacity-85"
+                  className="w-full py-3.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-center transition-all flex items-center justify-center gap-2 shadow-xs active:scale-98 cursor-pointer disabled:opacity-85"
                 >
                   {isCheckingOut ? (
                     <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ export function CartDrawer() {
                 <Link
                   href="/cart"
                   onClick={() => setIsCartOpen(false)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-surface-subtle text-primary font-semibold text-center text-xs sm:text-sm hover:bg-surface-container transition-colors border border-border-warm"
+                  className="w-full py-2.5 px-4 rounded-xl bg-surface-subtle text-ink font-semibold text-center text-xs sm:text-sm hover:border-brand hover:text-brand transition-colors border border-border-warm"
                 >
                   View Full Cart
                 </Link>

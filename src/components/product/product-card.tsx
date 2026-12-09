@@ -210,13 +210,13 @@ export function ProductCard({
                 type="button"
                 onClick={handleQuickAdd}
                 title="Add to Cart"
-                className={`rounded-lg border text-center transition-all duration-150 cursor-pointer flex items-center justify-center whitespace-nowrap truncate ${styles.addBtn} ${
+                className={`min-w-0 overflow-hidden rounded-lg border text-center transition-all duration-150 cursor-pointer flex items-center justify-center whitespace-nowrap truncate ${styles.addBtn} ${
                   isAdded
                     ? "bg-ink text-white border-ink shadow-2xs"
                     : "bg-white hover:border-brand hover:text-brand text-ink border-gray-300 active:scale-95"
                 }`}
               >
-                {isAdded ? "Added!" : "Add to Cart"}
+                <span className="truncate">{isAdded ? "Added!" : "Add to Cart"}</span>
               </button>
 
               {/* Button 2: Solid Brand Order Now */}
@@ -224,12 +224,12 @@ export function ProductCard({
                 type="button"
                 onClick={handleDirectOrder}
                 disabled={isBuying}
-                className={`rounded-lg bg-brand hover:bg-brand-hover text-white transition-all duration-150 text-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80 flex items-center justify-center whitespace-nowrap truncate ${styles.orderBtn}`}
+                className={`min-w-0 overflow-hidden rounded-lg bg-brand hover:bg-brand-hover text-white transition-all duration-150 text-center shadow-2xs active:scale-95 cursor-pointer disabled:opacity-80 flex items-center justify-center whitespace-nowrap truncate ${styles.orderBtn}`}
               >
                 {isBuying ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  "Order Now"
+                  <span className="truncate">Order Now</span>
                 )}
               </button>
             </div>
