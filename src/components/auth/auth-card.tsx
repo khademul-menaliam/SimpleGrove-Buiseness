@@ -297,52 +297,42 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
   const targetEmailDisplay = regEmail.trim() || regPhone.trim();
 
   return (
-    <div className="w-full max-w-md mx-auto bg-surface-card rounded-3xl border border-border-warm shadow-xl overflow-hidden">
-      {/* Header Accent */}
-      <div className="bg-[#0f172a] text-white p-5 sm:p-6 text-center relative overflow-hidden">
-        <div className="relative z-10">
-          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mx-auto mb-2.5 text-secondary shadow-inner">
-            {mode === "login" ? (
-              <LogIn className="w-6 h-6 text-amber-400" />
-            ) : mode === "forgot_password" ? (
-              <KeyRound className="w-6 h-6 text-amber-400" />
-            ) : regStep === "otp" ? (
-              <MailCheck className="w-6 h-6 text-amber-400" />
-            ) : (
-              <UserPlus className="w-6 h-6 text-amber-400" />
-            )}
-          </div>
-          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-            {mode === "login"
-              ? "Customer Login"
-              : mode === "forgot_password"
-              ? "Reset Password"
-              : regStep === "otp"
-              ? "Verify OTP Code"
-              : "Create Account"}
-          </h2>
+    <div className="w-full max-w-[420px] mx-auto bg-white rounded-2xl border border-border-warm shadow-sm overflow-hidden">
+      {/* Clean Compact Brand Header */}
+      <div className="bg-white border-b border-border-warm px-5 pt-4 pb-3.5 text-center">
+        <div className="w-9 h-9 rounded-xl bg-brand-soft border border-brand/20 flex items-center justify-center mx-auto mb-2 text-brand">
           {mode === "login" ? (
-            <p className="text-xs text-neutral-300 mt-1 max-w-xs mx-auto">
-              Access order tracking, address book, and exclusive offers using your Phone or Email.
-            </p>
+            <LogIn className="w-4 h-4" />
           ) : mode === "forgot_password" ? (
-            <p className="text-xs text-neutral-300 mt-1 max-w-xs mx-auto">
-              Recover your account access by verifying a 6-digit OTP sent to your email.
-            </p>
+            <KeyRound className="w-4 h-4" />
           ) : regStep === "otp" ? (
-            <p className="text-xs text-neutral-300 mt-1 max-w-xs mx-auto">
-              Enter the 6-digit OTP code sent to {targetEmailDisplay}
-            </p>
-          ) : null}
+            <MailCheck className="w-4 h-4" />
+          ) : (
+            <UserPlus className="w-4 h-4" />
+          )}
         </div>
-
-        {/* Ambient background glow */}
-        <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-secondary/20 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-amber-500/10 blur-2xl pointer-events-none" />
+        <h2 className="text-base sm:text-lg font-extrabold text-ink tracking-tight">
+          {mode === "login"
+            ? "Welcome back"
+            : mode === "forgot_password"
+            ? "Reset your password"
+            : regStep === "otp"
+            ? "Verify your email"
+            : "Create your account"}
+        </h2>
+        <p className="text-[11px] text-ink-muted mt-0.5 max-w-xs mx-auto">
+          {mode === "login"
+            ? "Sign in with your phone number or email."
+            : mode === "forgot_password"
+            ? "Enter your email to receive a 6-digit reset code."
+            : regStep === "otp"
+            ? `Enter the 6-digit OTP code sent to ${targetEmailDisplay}`
+            : "Sign up for faster checkout and order tracking."}
+        </p>
       </div>
 
       {/* Mode Switch Tabs */}
-      <div className="flex border-b border-border-warm bg-surface-subtle/60 p-1.5 gap-1.5">
+      <div className="flex border-b border-border-warm bg-surface-subtle p-1 gap-1">
         <button
           type="button"
           onClick={() => {
@@ -350,14 +340,14 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             setErrorMessage("");
             setSuccessMessage("");
           }}
-          className={`flex-1 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             mode === "login"
-              ? "bg-primary text-white shadow-xs"
-              : "text-neutral-600 hover:text-neutral-900 hover:bg-white/60"
+              ? "bg-brand text-white shadow-xs"
+              : "text-ink-muted hover:text-ink hover:bg-white/80"
           }`}
         >
-          <Unlock className="w-4 h-4" />
-          <span>Log In</span>
+          <Unlock className="w-3.5 h-3.5" />
+          <span>Sign In</span>
         </button>
 
         <button
@@ -367,18 +357,18 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             setErrorMessage("");
             setSuccessMessage("");
           }}
-          className={`flex-1 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             mode === "register"
-              ? "bg-primary text-white shadow-xs"
-              : "text-neutral-600 hover:text-neutral-900 hover:bg-white/60"
+              ? "bg-brand text-white shadow-xs"
+              : "text-ink-muted hover:text-ink hover:bg-white/80"
           }`}
         >
-          <UserCheck className="w-4 h-4" />
-          <span>Register</span>
+          <UserCheck className="w-3.5 h-3.5" />
+          <span>Create Account</span>
         </button>
       </div>
 
-      <div className="p-5 sm:p-6 space-y-4">
+      <div className="p-4 sm:p-5 space-y-3">
         {/* Error Alert */}
         {errorMessage && (
           <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-start gap-2 animate-fade-in">
@@ -397,32 +387,25 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
         {/* ================= LOGIN FORM ================= */}
         {mode === "login" ? (
-          <form onSubmit={handleLoginSubmit} className="space-y-3.5">
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Mobile Number or Email
-                <span className="text-rose-500 ml-0.5">*</span>
+              <label className="block text-xs font-semibold text-ink mb-1.5">
+                Mobile Number or Email <span className="text-red-500">*</span>
               </label>
-              <div className="relative flex items-center">
-                <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                  <User className="w-4.5 h-4.5 text-gray-500" />
-                </div>
-                <input
-                  type="text"
-                  required
-                  placeholder="017xxxxxxxx or name@email.com"
-                  value={loginIdentifier}
-                  onChange={(e) => setLoginIdentifier(e.target.value)}
-                  className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
-                />
-              </div>
+              <input
+                type="text"
+                required
+                placeholder="017XXXXXXXX or name@email.com"
+                value={loginIdentifier}
+                onChange={(e) => setLoginIdentifier(e.target.value)}
+                className="w-full h-10.5 px-3.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
+              />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-bold text-primary">
-                  Password
-                  <span className="text-rose-500 ml-0.5">*</span>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-semibold text-ink">
+                  Password <span className="text-red-500">*</span>
                 </label>
                 <button
                   type="button"
@@ -432,34 +415,27 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                     setErrorMessage("");
                     setSuccessMessage("");
                   }}
-                  className="text-[11px] text-primary hover:underline font-semibold cursor-pointer"
+                  className="text-xs text-brand hover:underline font-semibold cursor-pointer"
                 >
-                  Forgot Password?
+                  Forgot password?
                 </button>
               </div>
               <div className="relative flex items-center">
-                <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                  <Lock className="w-4.5 h-4.5 text-gray-500" />
-                </div>
                 <input
                   type={showPassword ? "text" : "password"}
                   required
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full h-11 pl-11 pr-11 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                  className="w-full h-10.5 pl-3.5 pr-11 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-muted-olive hover:text-primary transition-colors cursor-pointer"
+                  className="absolute right-0 inset-y-0 w-10 flex items-center justify-center text-ink-muted hover:text-brand transition-colors cursor-pointer"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4.5 h-4.5 text-gray-500" />
-                  ) : (
-                    <Eye className="w-4.5 h-4.5 text-gray-500" />
-                  )}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -467,56 +443,40 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-2"
+              className="w-full h-11 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-1"
             >
               {isLoading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Logging in...</span>
+                  <span>Signing in...</span>
                 </>
               ) : (
-                <>
-                  <LogIn className="w-4.5 h-4.5" />
-                  <span>Log In to Account</span>
-                </>
+                <span>Sign In</span>
               )}
             </button>
-
           </form>
         ) : mode === "forgot_password" ? (
           /* ================= FORGOT / RESET PASSWORD FORM ================= */
           forgotStep === "email" ? (
             <form onSubmit={handleRequestForgotOtp} className="space-y-4 animate-fade-in">
-              <div className="p-3.5 rounded-2xl bg-surface-subtle border border-border-warm text-center space-y-1">
-                <p className="text-xs font-semibold text-neutral-800">
-                  Enter your registered email address to receive a 6-digit password reset code.
-                </p>
-              </div>
-
               <div>
-                <label className="block text-xs font-bold text-primary mb-1">
-                  Registered Email Address
-                  <span className="text-rose-500 ml-0.5">*</span>
+                <label className="block text-xs font-semibold text-ink mb-1.5">
+                  Registered Email Address <span className="text-red-500">*</span>
                 </label>
-                <div className="relative flex items-center">
-                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <Mail className="w-4.5 h-4.5 text-gray-500" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    placeholder="name@email.com"
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
-                  />
-                </div>
+                <input
+                  type="email"
+                  required
+                  placeholder="name@email.com"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  className="w-full h-10.5 px-3.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
+                />
               </div>
 
               <button
                 type="submit"
                 disabled={isSendingOtp}
-                className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full h-11 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isSendingOtp ? (
                   <>
@@ -524,14 +484,11 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                     <span>Sending Reset Code...</span>
                   </>
                 ) : (
-                  <>
-                    <Send className="w-4.5 h-4.5" />
-                    <span>Send Password Reset Code</span>
-                  </>
+                  <span>Send Reset Code</span>
                 )}
               </button>
 
-              <div className="text-center pt-2">
+              <div className="text-center pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -539,10 +496,10 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                     setErrorMessage("");
                     setSuccessMessage("");
                   }}
-                  className="text-xs text-muted-olive hover:text-primary font-semibold flex items-center justify-center gap-1 mx-auto cursor-pointer"
+                  className="text-xs text-ink-muted hover:text-brand font-semibold flex items-center justify-center gap-1 mx-auto cursor-pointer"
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Back to Log In</span>
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Sign In</span>
                 </button>
               </div>
             </form>
@@ -635,139 +592,102 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
           )
         ) : regStep === "details" ? (
           /* ================= REGISTER STEP 1: FILL DETAILS ================= */
-          <form onSubmit={handleRequestRegistrationOtp} className="space-y-3">
-            {/* Row 1: Full Name & Mobile Phone side-by-side on large screens */}
+          <form onSubmit={handleRequestRegistrationOtp} className="space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-primary mb-1">
-                  Full Name
-                  <span className="text-rose-500 ml-0.5">*</span>
+                <label className="block text-xs font-semibold text-ink mb-1.5">
+                  Full Name <span className="text-red-500">*</span>
                 </label>
-                <div className="relative flex items-center">
-                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <Badge className="w-4.5 h-4.5 text-gray-500" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Tanvir Hasan"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    className="w-full h-11 pl-11 pr-3 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  placeholder="Tanvir Hasan"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  className="w-full h-10.5 px-3.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-primary mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1.5">
                   Mobile Phone
                 </label>
-                <div className="relative flex items-center">
-                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <Phone className="w-4.5 h-4.5 text-gray-500" />
-                  </div>
-                  <input
-                    type="tel"
-                    placeholder="017xxxxxxxx"
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)}
-                    className="w-full h-11 pl-11 pr-3 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Row 2: Email Address in single row (Mandatory for OTP) */}
-            <div>
-              <label className="block text-xs font-bold text-primary mb-1">
-                Email Address
-                <span className="text-rose-500 ml-0.5">*</span>
-              </label>
-              <div className="relative flex items-center">
-                <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                  <Mail className="w-4.5 h-4.5 text-gray-500" />
-                </div>
                 <input
-                  type="email"
-                  required
-                  placeholder="name@email.com"
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                  type="tel"
+                  placeholder="017XXXXXXXX"
+                  value={regPhone}
+                  onChange={(e) => setRegPhone(e.target.value)}
+                  className="w-full h-10.5 px-3.5 bg-surface-subtle rounded-xl border border-border-warm text-sm font-mono text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
                 />
               </div>
             </div>
 
-            {/* Row 3: Passwords side-by-side on sm+ */}
+            <div>
+              <label className="block text-xs font-semibold text-ink mb-1.5">
+                Email Address <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                required
+                placeholder="name@email.com"
+                value={regEmail}
+                onChange={(e) => setRegEmail(e.target.value)}
+                className="w-full h-10.5 px-3.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-primary mb-1">
-                  Create Password
-                  <span className="text-rose-500 ml-0.5">*</span>
+                <label className="block text-xs font-semibold text-ink mb-1.5">
+                  Password <span className="text-red-500">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <Lock className="w-4.5 h-4.5 text-gray-500" />
-                  </div>
                   <input
                     type={showPassword ? "text" : "password"}
                     required
-                    placeholder="••••••••"
+                    placeholder="6+ characters"
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    className="w-full h-11 pl-11 pr-11 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
+                    className="w-full h-10.5 pl-3.5 pr-10 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-muted-olive hover:text-primary transition-colors cursor-pointer"
+                    className="absolute right-0 inset-y-0 w-9 flex items-center justify-center text-ink-muted hover:text-brand transition-colors cursor-pointer"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    {showPassword ? (
-                      <EyeOff className="w-4.5 h-4.5 text-gray-500" />
-                    ) : (
-                      <Eye className="w-4.5 h-4.5 text-gray-500" />
-                    )}
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-primary mb-1">
-                  Confirm Password
-                  <span className="text-rose-500 ml-0.5">*</span>
+                <label className="block text-xs font-semibold text-ink mb-1.5">
+                  Confirm Password <span className="text-red-500">*</span>
                 </label>
-                <div className="relative flex items-center">
-                  <div className="absolute left-0 inset-y-0 w-11 flex items-center justify-center pointer-events-none text-muted-olive">
-                    <KeyRound className="w-4.5 h-4.5 text-gray-500" />
-                  </div>
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    placeholder="••••••••"
-                    value={regConfirmPassword}
-                    onChange={(e) => setRegConfirmPassword(e.target.value)}
-                    className="w-full h-11 pl-11 pr-4 bg-surface-subtle rounded-xl border border-border-warm text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-neutral-400 leading-normal"
-                  />
-                </div>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  placeholder="Re-enter password"
+                  value={regConfirmPassword}
+                  onChange={(e) => setRegConfirmPassword(e.target.value)}
+                  className="w-full h-10.5 px-3.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
+                />
               </div>
             </div>
 
             <button
               type="submit"
               disabled={isSendingOtp}
-              className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-3"
+              className="w-full h-11 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-1"
             >
               {isSendingOtp ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Processing Registration...</span>
+                  <span>Sending Code...</span>
                 </>
               ) : (
-                <>
-                  <UserPlus className="w-4.5 h-4.5" />
-                  <span>Continue Registration</span>
-                </>
+                <span>Create Account</span>
               )}
             </button>
           </form>
@@ -828,7 +748,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
             <button
               type="submit"
               disabled={isLoading || otpCode.length !== 6}
-              className="w-full h-11 rounded-xl bg-primary hover:bg-forest-deep text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-3"
+              className="w-full h-11 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-3"
             >
               {isLoading ? (
                 <>

@@ -25,9 +25,9 @@ export default function WishlistPage() {
   };
 
   return (
-    <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-12 w-full pb-16">
+    <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 w-full pb-16">
       {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-olive mb-6">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-olive mb-4">
         <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1.5">
           <Home className="w-3.5 h-3.5" />
           <span>Home</span>

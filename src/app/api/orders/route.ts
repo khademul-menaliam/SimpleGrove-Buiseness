@@ -7,36 +7,19 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { customer, items, couponCode, paymentMethod, transactionId, senderNumber, userId } = body;
 
-    // 1. Strict Authentication Enforcement: Prevent Unauthenticated & Spam Orders
-    if (!userId) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Authentication required. Please sign in or register to securely place your order.",
-        },
-        { status: 401 }
-      );
-    }
-
-    const resolvedUser = await userService.getUserById(userId);
-    if (!resolvedUser) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Valid user account not found. Please log in again to place your order.",
-        },
-        { status: 401 }
-      );
-    }
-
-    if (resolvedUser.status === "suspended") {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Your account is currently suspended. Please contact customer support.",
-        },
-        { status: 403 }
-      );
+    // 1. Optional User Resolution: Support both Authenticated & Guest Checkout
+    let resolvedUser = null;
+    if (userId) {
+      resolvedUser = await userService.getUserById(userId);
+      if (resolvedUser?.status === "suspended") {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Your account is currently suspended. Please contact customer support.",
+          },
+          { status: 403 }
+        );
+      }
     }
 
     // 2. Validate Order Information
@@ -54,12 +37,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Server-side authoritative order creation linked to verified user
+    // 3. Server-side authoritative order creation (linked to user if signed in, or guest)
     const { order, success } = await orderService.createOrder({
-      userId: resolvedUser.id,
+      userId: resolvedUser?.id,
       customer: {
         ...customer,
-        email: customer.email || resolvedUser.email,
+        email: customer.email || resolvedUser?.email,
       },
       items,
       couponCode,
@@ -80,6 +63,40 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get("userId");
     const phone = searchParams.get("phone");
+    const orderNumber = searchParams.get("orderNumber");
+
+    // Safe single-order lookup for Track My Order & Customer Invoice
+    if (orderNumber) {
+      const cleanOrderNo = orderNumber.trim();
+      const matched =
+        (await orderService.getOrderByNumber(cleanOrderNo)) ||
+        (await orderService.getOrderById(cleanOrderNo));
+
+      if (!matched) {
+        return NextResponse.json(
+          { success: false, error: "Order not found. Please check your Order Number." },
+          { status: 404 }
+        );
+      }
+
+      if (phone) {
+        const normInput = phone.replace(/\D/g, "").slice(-11);
+        const normOrder = (matched.customer?.phone || "").replace(/\D/g, "").slice(-11);
+        if (!normInput || normInput !== normOrder) {
+          return NextResponse.json(
+            { success: false, error: "Phone number does not match this Order Number." },
+            { status: 403 }
+          );
+        }
+      } else {
+        return NextResponse.json(
+          { success: false, error: "Phone number is required to verify order access." },
+          { status: 400 }
+        );
+      }
+
+      return NextResponse.json({ success: true, order: matched });
+    }
 
     let orders;
     if (userId || phone) {

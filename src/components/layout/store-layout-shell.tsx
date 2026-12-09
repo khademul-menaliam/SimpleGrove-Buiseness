@@ -33,7 +33,11 @@ interface StoreLayoutShellProps {
 export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith("/secure-panel") || pathname?.startsWith("/admin");
-  const isAccountRoute = pathname?.startsWith("/account");
+  const isAccountRoute =
+    pathname?.startsWith("/account") ||
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/checkout";
 
   if (isAdminRoute) {
     return <div className="min-h-screen bg-surface w-full">{children}</div>;
