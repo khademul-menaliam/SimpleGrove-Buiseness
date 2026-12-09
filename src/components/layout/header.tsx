@@ -584,6 +584,7 @@ function HeaderContent() {
       {/* =========================================================================
           TIER 3: EVALY-STYLE CATEGORY & QUICK NAVIGATION BAR (DESKTOP)
           ========================================================================= */}
+      {pathname !== "/cart" && (
       <div className="hidden lg:block bg-white border-b border-border-warm/80">
         <div
           ref={tier3BarRef}
@@ -896,6 +897,7 @@ function HeaderContent() {
           </div>
         </div>
       </div>
+      )}
 
       {/* =========================================================================
           MOBILE OFF-CANVAS DRAWER MENU

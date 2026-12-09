@@ -3,15 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
 import { siteConfig } from "@/config/site";
 import { formatPrice } from "@/lib/utils";
 import { Home, ShoppingCart, Minus, Plus, Trash2, ArrowRight, ShieldCheck, Truck } from "lucide-react";
 
 export default function CartPage() {
-  const router = useRouter();
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const {
     items,
     removeItem,
@@ -233,27 +230,14 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCheckingOut(true);
-                  router.push("/checkout");
-                }}
-                disabled={isCheckingOut}
-                className="w-full py-3.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-all shadow-xs active:scale-98 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-85"
+              <Link
+                href="/checkout"
+                prefetch={true}
+                className="w-full py-3.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-all shadow-xs active:scale-98 flex items-center justify-center gap-2"
               >
-                {isCheckingOut ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Loading Checkout...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Proceed to Checkout</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
+                <span>Proceed to Checkout</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
 
               <div className="pt-1 flex items-center justify-center gap-4 text-[11px] text-ink-muted">
                 <span className="inline-flex items-center gap-1">
