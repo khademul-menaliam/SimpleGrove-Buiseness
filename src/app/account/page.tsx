@@ -1,8 +1,8 @@
 import React from "react";
 import { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { userService } from "@/services/user-service";
+import { getSessionFromCookies } from "@/lib/session";
 import { AccountDashboardClient } from "@/components/account/account-dashboard-client";
 
 export const metadata: Metadata = {
@@ -20,20 +20,12 @@ export const metadata: Metadata = {
 };
 
 export default async function AccountPage() {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("sg_customer_session")?.value;
+  const session = await getSessionFromCookies();
 
-  if (sessionCookie) {
-    try {
-      const parsed = JSON.parse(sessionCookie);
-      if (parsed.userId) {
-        const user = await userService.getUserById(parsed.userId);
-        if (user?.role === "admin") {
-          redirect("/secure-panel");
-        }
-      }
-    } catch {
-      // ignore
+  if (session?.userId) {
+    const user = await userService.getUserById(session.userId);
+    if (user?.role === "admin") {
+      redirect("/secure-panel");
     }
   }
 

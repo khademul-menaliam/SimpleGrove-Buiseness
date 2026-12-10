@@ -1,16 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { orderService } from "@/services/order-service";
 import { userService } from "@/services/user-service";
+import { getSessionFromRequest } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { customer, items, couponCode, paymentMethod, transactionId, senderNumber, userId } = body;
+    const { customer, items, couponCode, paymentMethod, transactionId, senderNumber } = body;
 
-    // 1. Optional User Resolution: Support both Authenticated & Guest Checkout
+    // 1. Optional User Resolution from signed session cookie (Authenticated or Guest Checkout)
+    const session = getSessionFromRequest(request);
     let resolvedUser = null;
-    if (userId) {
-      resolvedUser = await userService.getUserById(userId);
+    if (session?.userId) {
+      resolvedUser = await userService.getUserById(session.userId);
       if (resolvedUser?.status === "suspended") {
         return NextResponse.json(
           {
@@ -61,9 +63,8 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get("userId");
-    const phone = searchParams.get("phone");
     const orderNumber = searchParams.get("orderNumber");
+    const phone = searchParams.get("phone");
 
     // Safe single-order lookup for Track My Order & Customer Invoice
     if (orderNumber) {
@@ -98,12 +99,17 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, order: matched });
     }
 
-    let orders;
-    if (userId || phone) {
-      orders = await orderService.getOrdersByUser(userId || undefined, phone || undefined);
-    } else {
-      orders = await orderService.getAllOrders();
+    // Listing orders requires a valid signed session; never expose all orders publicly
+    const session = getSessionFromRequest(request);
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized: Please sign in to view your orders." },
+        { status: 401 }
+      );
     }
+
+    const user = await userService.getUserById(session.userId);
+    const orders = await orderService.getOrdersByUser(session.userId, user?.phone);
 
     return NextResponse.json({ success: true, orders });
   } catch {

@@ -1,27 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService } from "@/services/user-service";
 import { User } from "@/types/user";
+import { getSessionFromRequest } from "@/lib/session";
 
 export async function verifyAdminSession(req: NextRequest): Promise<{ authenticated: boolean; user?: User; error?: string }> {
   try {
-    const cookie = req.cookies.get("sg_customer_session")?.value;
-    if (!cookie) {
-      return { authenticated: false, error: "Unauthorized: Missing active session." };
+    const session = getSessionFromRequest(req);
+    if (!session) {
+      return { authenticated: false, error: "Unauthorized: Missing or invalid session." };
     }
 
-    let userId: string | null = null;
-    try {
-      const parsed = JSON.parse(cookie);
-      userId = parsed.userId;
-    } catch {
-      return { authenticated: false, error: "Unauthorized: Invalid session payload." };
-    }
-
-    if (!userId) {
-      return { authenticated: false, error: "Unauthorized: Missing user identity." };
-    }
-
-    const user = await userService.getUserById(userId);
+    const user = await userService.getUserById(session.userId);
     if (!user || user.role !== "admin" || user.status !== "active") {
       return { authenticated: false, error: "Forbidden: Administrator role required." };
     }

@@ -261,9 +261,10 @@ CREATE POLICY "Public can view product images" ON public.product_images FOR SELE
 CREATE POLICY "Public can view approved reviews" ON public.product_reviews FOR SELECT USING (status = 'approved');
 CREATE POLICY "Public can view site settings" ON public.site_settings FOR SELECT USING (true);
 
--- Public Order Placement
-CREATE POLICY "Public can insert orders" ON public.orders FOR INSERT WITH CHECK (true);
-CREATE POLICY "Public can insert order items" ON public.order_items FOR INSERT WITH CHECK (true);
+-- Order Placement & Access
+-- Orders and order_items are inserted exclusively server-side via service_role (/api/orders)
+DROP POLICY IF EXISTS "Public can insert orders" ON public.orders;
+DROP POLICY IF EXISTS "Public can insert order items" ON public.order_items;
 CREATE POLICY "Users can view own orders" ON public.orders FOR SELECT USING (auth.uid() = user_id OR auth.role() = 'service_role' OR auth.jwt() ->> 'role' = 'admin');
 
 -- Service Role & Admin Full Access
