@@ -1,24 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService } from "@/services/user-service";
+import { getSessionFromRequest } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   try {
-    let userId: string | null = null;
-    const cookie = req.cookies.get("sg_customer_session")?.value;
-    if (cookie) {
-      try {
-        const parsed = JSON.parse(cookie);
-        userId = parsed.userId;
-      } catch {
-        // ignore
-      }
-    }
-
-    if (!userId) {
+    const session = getSessionFromRequest(req);
+    if (!session) {
       return NextResponse.json({ authenticated: false, user: null });
     }
 
-    const user = await userService.getUserById(userId);
+    const user = await userService.getUserById(session.userId);
     if (!user) {
       return NextResponse.json({ authenticated: false, user: null });
     }
@@ -39,28 +30,14 @@ const passwordAttempts = new Map<string, PasswordAttemptState>();
 
 export async function PUT(req: NextRequest) {
   try {
-    let userId = req.headers.get("x-user-id");
-
-    if (!userId) {
-      const cookie = req.cookies.get("sg_customer_session")?.value;
-      if (cookie) {
-        try {
-          const parsed = JSON.parse(cookie);
-          userId = parsed.userId;
-        } catch {
-          // ignore
-        }
-      }
-    }
-
-    const body = await req.json();
-    if (!userId && body?.userId) {
-      userId = body.userId;
-    }
+    const session = getSessionFromRequest(req);
+    const userId = session?.userId;
 
     if (!userId) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
+
+    const body = await req.json();
 
     const { name, phone, email, defaultAddress, currentPassword, newPassword } = body;
 

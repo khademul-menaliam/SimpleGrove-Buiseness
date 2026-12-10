@@ -264,13 +264,17 @@ export const orderService = {
         ? siteConfig.shipping.outsideDhakaFee
         : siteConfig.shipping.insideDhakaFee;
 
-    // Resolve real product details
+    // Resolve real product details and enforce positive integer quantities
     const allProducts = await productService.getAllProducts();
     const orderItems: OrderItem[] = input.items.map((item, idx) => {
       const foundProduct = allProducts.find((p) => p.id === item.productId);
-      const price = foundProduct ? foundProduct.price : 990;
-      const productName = foundProduct ? foundProduct.name : "SimpleGrove Premium Product";
-      const productImage = foundProduct?.images[0]?.url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80";
+      if (!foundProduct) {
+        throw new Error(`Invalid product in order: ${item.productId}`);
+      }
+      const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
+      const price = foundProduct.price;
+      const productName = foundProduct.name;
+      const productImage = foundProduct.images[0]?.url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80";
 
       return {
         id: `item-${id}-${idx}`,
@@ -278,8 +282,8 @@ export const orderService = {
         productName,
         productImage,
         price,
-        quantity: item.quantity,
-        total: price * item.quantity,
+        quantity,
+        total: price * quantity,
       };
     });
 

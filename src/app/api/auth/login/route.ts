@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService } from "@/services/user-service";
 import { verifyPassword, generateToken } from "@/lib/auth-crypto";
+import { setSessionCookie, LEGACY_ADMIN_COOKIE_NAME } from "@/lib/session";
 
 // In-memory rate limiting map for login attempts: key -> { count: number, resetAt: number }
 interface LoginAttemptRecord {
@@ -117,25 +118,8 @@ export async function POST(req: NextRequest) {
       token,
     });
 
-    response.cookies.set("sg_customer_session", JSON.stringify({ userId: safeUser.id, token, role: safeUser.role }), {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      path: "/",
-    });
-
-    if (safeUser.role === "admin") {
-      response.cookies.set("sg_admin_session", "authenticated_admin_simplegrove", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 7, // 7 days
-        path: "/",
-      });
-    } else {
-      response.cookies.delete("sg_admin_session");
-    }
+    setSessionCookie(response, { userId: safeUser.id, role: safeUser.role });
+    response.cookies.delete(LEGACY_ADMIN_COOKIE_NAME);
 
     return response;
   } catch (err: unknown) {

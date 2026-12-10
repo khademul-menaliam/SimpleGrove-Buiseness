@@ -1,9 +1,9 @@
 import React from "react";
 import { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { orderService } from "@/services/order-service";
 import { userService } from "@/services/user-service";
+import { getSessionFromCookies } from "@/lib/session";
 import { AdminProvider } from "@/components/admin/admin-context";
 import { AdminLayoutShell } from "@/components/admin/admin-layout-shell";
 import { User } from "@/types/user";
@@ -23,19 +23,11 @@ export default async function SecurePanelLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("sg_customer_session")?.value;
+  const session = await getSessionFromCookies();
   let currentUser: User | null = null;
 
-  if (sessionCookie) {
-    try {
-      const parsed = JSON.parse(sessionCookie);
-      if (parsed.userId) {
-        currentUser = await userService.getUserById(parsed.userId);
-      }
-    } catch {
-      // ignore
-    }
+  if (session?.userId) {
+    currentUser = await userService.getUserById(session.userId);
   }
 
   // System-level authentication guard:

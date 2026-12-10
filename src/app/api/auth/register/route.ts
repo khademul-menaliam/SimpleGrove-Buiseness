@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService, normalizeEmail, normalizePhone } from "@/services/user-service";
 import { generateToken } from "@/lib/auth-crypto";
+import { setSessionCookie } from "@/lib/session";
 import { otpService } from "@/services/otp-service";
 
 export async function POST(req: NextRequest) {
@@ -62,14 +63,8 @@ export async function POST(req: NextRequest) {
       token,
     });
 
-    // Store auth session cookie
-    response.cookies.set("sg_customer_session", JSON.stringify({ userId: result.user.id, token }), {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      path: "/",
-    });
+    // Store signed HttpOnly auth session cookie
+    setSessionCookie(response, { userId: result.user.id, role: result.user.role });
 
     return response;
   } catch (err: unknown) {

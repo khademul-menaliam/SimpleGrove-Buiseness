@@ -1,25 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService } from "@/services/user-service";
+import { getSessionFromRequest, clearSessionCookies } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   try {
-    let userId: string | null = null;
-    const cookie = req.cookies.get("sg_customer_session")?.value;
-    if (cookie) {
-      try {
-        const parsed = JSON.parse(cookie);
-        userId = parsed.userId;
-      } catch {
-        // ignore
-      }
-    }
-
-    if (!userId) {
+    const session = getSessionFromRequest(req);
+    if (!session) {
       return NextResponse.json({ authenticated: false, message: "No active user session." });
     }
 
-    const user = await userService.getUserById(userId);
-    if (!user || user.role !== "admin" || user.status === "suspended") {
+    const user = await userService.getUserById(session.userId);
+    if (!user || user.role !== "admin" || user.status !== "active") {
       return NextResponse.json({
         authenticated: false,
         message: user ? "Your account does not have administrator privileges." : "User not found.",
@@ -35,7 +26,6 @@ export async function GET(req: NextRequest) {
 
 export async function DELETE() {
   const response = NextResponse.json({ success: true, message: "Logged out" });
-  response.cookies.set("sg_admin_session", "", { path: "/", maxAge: 0, expires: new Date(0) });
-  response.cookies.set("sg_customer_session", "", { path: "/", maxAge: 0, expires: new Date(0) });
+  clearSessionCookies(response);
   return response;
 }

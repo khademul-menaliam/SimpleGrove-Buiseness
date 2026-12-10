@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService } from "@/services/user-service";
+import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAdminSession(req);
+  if (!auth.authenticated) {
+    return unauthorizedResponse(auth.error);
+  }
+
   try {
     const { id } = await params;
     const customer = await userService.getUserDetails(id);
@@ -24,6 +30,11 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAdminSession(req);
+  if (!auth.authenticated) {
+    return unauthorizedResponse(auth.error);
+  }
+
   try {
     const { id } = await params;
     const body = await req.json();
