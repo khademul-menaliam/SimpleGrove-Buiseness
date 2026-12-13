@@ -17,6 +17,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
   const { showNotification } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialCms));
+  const [newlyAddedIds, setNewlyAddedIds] = useState<string[]>([]);
   const hasUnsavedChanges = JSON.stringify(cmsData) !== savedSnapshot;
   const [pageCmsSubTab, setPageCmsSubTab] = useState<
     "contact" | "delivery" | "return" | "terms" | "privacy" | "notfound"
@@ -38,6 +39,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
       if (data.success) {
         setCmsData(data.data);
         setSavedSnapshot(JSON.stringify(data.data));
+        setNewlyAddedIds([]);
         showNotification("success", "Pages & Policies CMS content saved and published!");
       } else {
         showNotification("error", data.error || "Failed to save CMS settings.");
@@ -51,10 +53,11 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
 
   // Generic Policy Section Helpers
   const addPolicySection = (policyKey: "termsPage" | "privacyPage" | "returnRefundPage") => {
+    const newId = `sec-${Date.now()}`;
     const newSec: PolicySectionItem = {
-      id: `sec-${Date.now()}`,
-      title: { en: "New Policy Section", bn: "New Policy Section" },
-      content: { en: "Enter policy details here...", bn: "Enter policy details here..." },
+      id: newId,
+      title: { en: "", bn: "" },
+      content: { en: "", bn: "" },
     };
     const currentSections = cmsData[policyKey]?.sections || [];
     setCmsData({
@@ -64,7 +67,8 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
         sections: [...currentSections, newSec],
       },
     });
-    showNotification("success", "Added new section. Click Save All Pages when done.");
+    setNewlyAddedIds((prev) => [...prev, newId]);
+    showNotification("success", "New section added (marked NEW). Click Save All Pages when done.");
   };
 
   const updatePolicySection = (

@@ -9,10 +9,9 @@ import {
   ShieldCheck,
   Star,
   Plus,
-  ArrowUp,
-  ArrowDown,
   Trash2,
   Upload,
+  GripVertical,
 } from "lucide-react";
 import { FullCmsData, HeroSlideItem, TrustBadgeItem, ReviewItem } from "@/types/cms";
 import { useAdmin } from "./admin-context";
@@ -31,6 +30,20 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
   >("hero");
   const [isSavingCms, setIsSavingCms] = useState(false);
   const [uploadingSlideIndex, setUploadingSlideIndex] = useState<number | null>(null);
+  const [expandedSlideIdx, setExpandedSlideIdx] = useState<number | null>(0);
+  const [draggedSlideIdx, setDraggedSlideIdx] = useState<number | null>(null);
+  const [dragOverSlideIdx, setDragOverSlideIdx] = useState<number | null>(null);
+  const [newlyAddedIds, setNewlyAddedIds] = useState<string[]>([]);
+  const [isAddSlideModalOpen, setIsAddSlideModalOpen] = useState(false);
+  const [isUploadingDraftSlide, setIsUploadingDraftSlide] = useState(false);
+  const [draftSlide, setDraftSlide] = useState({
+    badge: "",
+    title: "",
+    subtitle: "",
+    imageUrl: "",
+    ctaText: "Shop Now",
+    ctaLink: "/shop",
+  });
   const [reviewStarFilter, setReviewStarFilter] = useState<string>("all");
 
   // Ensure heroSlides exists
@@ -66,6 +79,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       if (data.success) {
         setCmsData(data.data);
         setSavedSnapshot(JSON.stringify(data.data));
+        setNewlyAddedIds([]);
         showNotification("success", "Homepage CMS content published live successfully!");
       } else {
         showNotification("error", data.error || "Failed to save CMS settings.");
@@ -88,6 +102,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       if (data.success) {
         setCmsData(data.data);
         setSavedSnapshot(JSON.stringify(data.data));
+        setNewlyAddedIds([]);
         showNotification("success", "CMS reset to factory defaults.");
       }
     } catch {
@@ -132,24 +147,63 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
     });
   };
 
-  const addHeroSlide = () => {
-    const newSlide: HeroSlideItem = {
-      id: `slide-${Date.now()}`,
-      badge: { en: "✨ NEW PROMO", bn: "✨ NEW PROMO" },
-      badgeColor: "bg-secondary text-white",
-      title: { en: "Exclusive New Deals", bn: "Exclusive New Deals" },
-      subtitle: { en: "Shop verified lifestyle essentials with fast nationwide delivery.", bn: "Shop verified lifestyle essentials with fast nationwide delivery." },
-      imageUrl: "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1800&q=80",
-      ctaText: { en: "Explore Now", bn: "Explore Now" },
+  const openAddSlideModal = () => {
+    setDraftSlide({
+      badge: "",
+      title: "",
+      subtitle: "",
+      imageUrl: "",
+      ctaText: "Shop Now",
       ctaLink: "/shop",
-      secondaryCtaText: { en: "Flash Deals", bn: "Flash Deals" },
+    });
+    setIsAddSlideModalOpen(true);
+  };
+
+  const handleDraftSlideImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingDraftSlide(true);
+    try {
+      const result = await uploadImage(file, "simplegrove/hero");
+      if (result.success && result.url) {
+        setDraftSlide((prev) => ({ ...prev, imageUrl: result.url! }));
+        showNotification("success", "Banner image uploaded!");
+      }
+    } catch {
+      showNotification("error", "Image upload failed.");
+    } finally {
+      setIsUploadingDraftSlide(false);
+    }
+  };
+
+  const handleConfirmAddSlide = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draftSlide.imageUrl.trim()) {
+      showNotification("error", "Please upload a banner image or paste an image URL.");
+      return;
+    }
+    const newId = `slide-${Date.now()}`;
+    const newSlide: HeroSlideItem = {
+      id: newId,
+      badge: { en: draftSlide.badge.trim(), bn: draftSlide.badge.trim() },
+      badgeColor: "bg-secondary text-white",
+      title: { en: draftSlide.title.trim(), bn: draftSlide.title.trim() },
+      subtitle: { en: draftSlide.subtitle.trim(), bn: draftSlide.subtitle.trim() },
+      imageUrl: draftSlide.imageUrl.trim(),
+      ctaText: { en: draftSlide.ctaText.trim() || "Shop Now", bn: draftSlide.ctaText.trim() || "Shop Now" },
+      ctaLink: draftSlide.ctaLink.trim() || "/shop",
+      secondaryCtaText: { en: "", bn: "" },
       secondaryCtaLink: "/flash-sale",
     };
+    const nextSlides = [...heroSlides, newSlide];
     setCmsData({
       ...cmsData,
-      heroSlides: [...heroSlides, newSlide],
+      heroSlides: nextSlides,
     });
-    showNotification("success", "Added new slide. Don't forget to publish changes!");
+    setNewlyAddedIds((prev) => [...prev, newId]);
+    setExpandedSlideIdx(nextSlides.length - 1);
+    setIsAddSlideModalOpen(false);
+    showNotification("success", "New slide added (marked NEW). Click Publish Changes when ready.");
   };
 
   const removeHeroSlide = (index: number) => {
@@ -164,18 +218,37 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
     });
   };
 
-  const moveSlide = (index: number, direction: "up" | "down") => {
-    if (direction === "up" && index === 0) return;
-    if (direction === "down" && index === heroSlides.length - 1) return;
-    const targetIdx = direction === "up" ? index - 1 : index + 1;
+  const moveSlideTo = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= heroSlides.length ||
+      toIndex >= heroSlides.length
+    ) {
+      return;
+    }
     const updatedSlides = [...heroSlides];
-    const temp = updatedSlides[index];
-    updatedSlides[index] = updatedSlides[targetIdx];
-    updatedSlides[targetIdx] = temp;
+    const [moved] = updatedSlides.splice(fromIndex, 1);
+    updatedSlides.splice(toIndex, 0, moved);
     setCmsData({
       ...cmsData,
       heroSlides: updatedSlides,
     });
+    if (expandedSlideIdx === fromIndex) {
+      setExpandedSlideIdx(toIndex);
+    } else if (expandedSlideIdx !== null) {
+      if (fromIndex < expandedSlideIdx && toIndex >= expandedSlideIdx) {
+        setExpandedSlideIdx(expandedSlideIdx - 1);
+      } else if (fromIndex > expandedSlideIdx && toIndex <= expandedSlideIdx) {
+        setExpandedSlideIdx(expandedSlideIdx + 1);
+      }
+    }
+  };
+
+  const moveSlide = (index: number, direction: "up" | "down") => {
+    const targetIdx = direction === "up" ? index - 1 : index + 1;
+    moveSlideTo(index, targetIdx);
   };
 
   // Filtered reviews
@@ -260,77 +333,144 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
       {/* 1. HERO BANNER CAROUSEL CMS */}
       {cmsSubTab === "hero" && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between bg-surface-card p-4 rounded-xl border border-border-warm">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-gray-200/80 shadow-2xs">
             <div>
-              <h3 className="text-sm font-bold text-primary">Carousel Slides ({heroSlides.length})</h3>
-              <p className="text-xs text-muted-olive">Add, edit, or reorder slides for the main homepage carousel.</p>
+              <h3 className="text-sm font-bold text-gray-900">Carousel Slides ({heroSlides.length})</h3>
+              <p className="text-xs text-gray-500">Click any slide to edit its image, heading, or button link.</p>
             </div>
             <button
               type="button"
-              onClick={addHeroSlide}
-              className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 transition-opacity flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              onClick={openAddSlideModal}
+              className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4 text-white" />
               <span>Add New Slide</span>
             </button>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-3">
             {heroSlides.map((slide, idx) => {
               const badgeText = typeof slide.badge === "string" ? slide.badge : slide.badge?.en || "";
               const titleText = typeof slide.title === "string" ? slide.title : slide.title?.en || "";
               const subtitleText = typeof slide.subtitle === "string" ? slide.subtitle : slide.subtitle?.en || "";
               const ctaText = typeof slide.ctaText === "string" ? slide.ctaText : slide.ctaText?.en || "Shop Now";
               const secCtaText = typeof slide.secondaryCtaText === "string" ? slide.secondaryCtaText : slide.secondaryCtaText?.en || "⚡ Flash Deals";
+              const isExpanded = expandedSlideIdx === idx;
 
               return (
                 <div
                   key={slide.id || idx}
-                  className="bg-surface-card rounded-2xl border border-border-warm p-5 sm:p-6 shadow-xs space-y-4 relative"
+                  draggable
+                  onDragStart={() => setDraggedSlideIdx(idx)}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (dragOverSlideIdx !== idx) setDragOverSlideIdx(idx);
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverSlideIdx === idx) setDragOverSlideIdx(null);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (draggedSlideIdx !== null && draggedSlideIdx !== idx) {
+                      moveSlideTo(draggedSlideIdx, idx);
+                    }
+                    setDraggedSlideIdx(null);
+                    setDragOverSlideIdx(null);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedSlideIdx(null);
+                    setDragOverSlideIdx(null);
+                  }}
+                  className={`bg-white rounded-xl border shadow-xs overflow-hidden transition-all ${
+                    dragOverSlideIdx === idx && draggedSlideIdx !== idx
+                      ? "border-blue-500 ring-2 ring-blue-200"
+                      : "border-gray-200/80"
+                  } ${draggedSlideIdx === idx ? "opacity-60" : ""}`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border-warm">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-primary text-white text-xs font-bold flex items-center justify-center">
+                  {/* Compact Clickable Slide Header */}
+                  <div
+                    onClick={() => setExpandedSlideIdx(isExpanded ? null : idx)}
+                    className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-gray-50/80 transition-colors ${
+                      isExpanded ? "border-b border-gray-200/80 bg-gray-50/50" : ""
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        title="Drag to reorder"
+                        className="text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing shrink-0"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </span>
+                      <span className="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
-                      <span className="text-xs font-bold text-primary">Slide #{idx + 1}</span>
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-semibold">
-                        {badgeText || "No Badge"}
-                      </span>
+                      <div className="relative w-14 h-9 rounded-md overflow-hidden bg-gray-100 border border-gray-200 shrink-0 hidden xs:block">
+                        {slide.imageUrl && (
+                          <Image src={slide.imageUrl} alt={titleText} fill className="object-cover" sizes="56px" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-gray-900 truncate">
+                            {titleText || `Slide #${idx + 1}`}
+                          </span>
+                          {newlyAddedIds.includes(slide.id) && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 font-bold uppercase tracking-wider shrink-0">
+                              NEW
+                            </span>
+                          )}
+                          {badgeText && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold shrink-0 hidden sm:inline">
+                              {badgeText}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-gray-500 truncate">
+                          {isExpanded ? "Click to collapse" : "Click to edit image & text"}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 self-end sm:self-auto">
-                      <button
-                        type="button"
-                        onClick={() => moveSlide(idx, "up")}
-                        disabled={idx === 0}
-                        aria-label="Move Slide Up"
-                        className="p-1.5 rounded-lg border border-border-warm hover:bg-surface-subtle disabled:opacity-30 cursor-pointer"
-                      >
-                        <ArrowUp className="w-4 h-4 text-primary" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveSlide(idx, "down")}
-                        disabled={idx === heroSlides.length - 1}
-                        aria-label="Move Slide Down"
-                        className="p-1.5 rounded-lg border border-border-warm hover:bg-surface-subtle disabled:opacity-30 cursor-pointer"
-                      >
-                        <ArrowDown className="w-4 h-4 text-primary" />
-                      </button>
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex items-center gap-1.5 shrink-0"
+                    >
+                      {heroSlides.length > 1 && (
+                        <select
+                          aria-label={`Set position for slide ${idx + 1}`}
+                          value={idx}
+                          onChange={(e) => moveSlideTo(idx, Number(e.target.value))}
+                          title="Move slide to position"
+                          className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 cursor-pointer hover:border-blue-400"
+                        >
+                          {heroSlides.map((_, posIdx) => (
+                            <option key={posIdx} value={posIdx}>
+                              Pos #{posIdx + 1}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                       <button
                         type="button"
                         onClick={() => removeHeroSlide(idx)}
                         aria-label="Delete Slide"
-                        className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 border border-destructive/20 cursor-pointer ml-2"
+                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer"
                       >
-                        <Trash2 className="w-4 h-4 text-destructive" />
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedSlideIdx(isExpanded ? null : idx)}
+                        className="ml-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer"
+                      >
+                        {isExpanded ? "Done" : "Edit"}
                       </button>
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  {isExpanded && (
+                  <div className="p-4 sm:p-5 space-y-4">
                     {/* Compact Image Preview & Controls */}
                     <div className="p-3.5 bg-surface-subtle/70 rounded-xl border border-border-warm flex flex-col sm:flex-row items-start sm:items-center gap-4">
                       {/* Small Thumbnail Preview */}
@@ -440,6 +580,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               );
             })}
@@ -640,9 +781,9 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                 onClick={() => {
                   const newReview: ReviewItem = {
                     id: `rev-${Date.now()}`,
-                    name: "Verified Customer",
+                    name: "",
                     rating: 5,
-                    comment: "Excellent product quality and very fast delivery!",
+                    comment: "",
                     isVerified: true,
                     date: new Date().toLocaleDateString(),
                   };
@@ -771,6 +912,142 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
           <span>Publish Changes</span>
         </button>
       </div>
+
+      {/* Add New Slide Modal */}
+      {isAddSlideModalOpen && (
+        <div
+          onClick={() => setIsAddSlideModalOpen(false)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl border border-gray-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-gray-100">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Add New Hero Slide</h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Upload a banner photo and add an optional heading or button.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddSlideModalOpen(false)}
+                className="px-2 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:bg-gray-100 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmAddSlide} className="space-y-4">
+              {/* Image Upload */}
+              <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-gray-800">Banner Image *</span>
+                  <label className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{isUploadingDraftSlide ? "Uploading..." : "Upload Image"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={isUploadingDraftSlide}
+                      onChange={handleDraftSlideImageUpload}
+                    />
+                  </label>
+                </div>
+
+                {draftSlide.imageUrl && (
+                  <div className="relative w-full h-32 rounded-lg overflow-hidden border border-gray-200 bg-white">
+                    <Image src={draftSlide.imageUrl} alt="Preview" fill className="object-cover" sizes="480px" />
+                  </div>
+                )}
+
+                <input
+                  type="text"
+                  value={draftSlide.imageUrl}
+                  onChange={(e) => setDraftSlide((prev) => ({ ...prev, imageUrl: e.target.value }))}
+                  placeholder="Or paste image URL (https://...)"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs text-gray-800"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Slide Title (Optional)</label>
+                  <input
+                    type="text"
+                    value={draftSlide.title}
+                    onChange={(e) => setDraftSlide((prev) => ({ ...prev, title: e.target.value }))}
+                    placeholder="e.g. Eid Mega Sale"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Top Badge (Optional)</label>
+                  <input
+                    type="text"
+                    value={draftSlide.badge}
+                    onChange={(e) => setDraftSlide((prev) => ({ ...prev, badge: e.target.value }))}
+                    placeholder="e.g. NEW ARRIVAL"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Subtitle (Optional)</label>
+                <input
+                  type="text"
+                  value={draftSlide.subtitle}
+                  onChange={(e) => setDraftSlide((prev) => ({ ...prev, subtitle: e.target.value }))}
+                  placeholder="Short description shown on the slide..."
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Button Text</label>
+                  <input
+                    type="text"
+                    value={draftSlide.ctaText}
+                    onChange={(e) => setDraftSlide((prev) => ({ ...prev, ctaText: e.target.value }))}
+                    placeholder="Shop Now"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Button Link</label>
+                  <input
+                    type="text"
+                    value={draftSlide.ctaLink}
+                    onChange={(e) => setDraftSlide((prev) => ({ ...prev, ctaLink: e.target.value }))}
+                    placeholder="/shop"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setIsAddSlideModalOpen(false)}
+                  className="px-4 py-2 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shadow-xs"
+                >
+                  Add Slide
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

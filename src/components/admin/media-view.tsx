@@ -28,6 +28,7 @@ export function MediaView({ initialAssets = [] }: MediaViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAsset, setSelectedAsset] = useState<MediaAsset | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [viewType, setViewType] = useState<"grid" | "list">("list");
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -207,12 +208,35 @@ export function MediaView({ initialAssets = [] }: MediaViewProps) {
           <select
             value={itemsPerPage}
             onChange={(e) => setItemsPerPage(Number(e.target.value))}
-            className="px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-xs font-semibold text-primary"
+            className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-xs font-semibold text-gray-700"
           >
             <option value={12}>12 / page</option>
             <option value={24}>24 / page</option>
             <option value={48}>48 / page</option>
           </select>
+
+          <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewType("list")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                viewType === "list" ? "bg-white text-blue-600 shadow-2xs" : "text-gray-500 hover:text-gray-800"
+              }`}
+              title="Spreadsheet List View"
+            >
+              List
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewType("grid")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                viewType === "grid" ? "bg-white text-blue-600 shadow-2xs" : "text-gray-500 hover:text-gray-800"
+              }`}
+              title="Thumbnail Grid View"
+            >
+              Grid
+            </button>
+          </div>
         </div>
       </div>
 
@@ -229,6 +253,90 @@ export function MediaView({ initialAssets = [] }: MediaViewProps) {
           <p className="text-xs text-muted-olive">
             {searchQuery ? "Try a different search query." : "Upload your first image to get started."}
           </p>
+        </div>
+      ) : viewType === "list" ? (
+        <div className="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Image Name</th>
+                  <th>Format</th>
+                  <th>Uploaded</th>
+                  <th className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedAssets.map((asset) => (
+                  <tr key={asset.id}>
+                    <td className="w-16">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAsset(asset)}
+                        className="relative w-14 h-10 rounded-md overflow-hidden border border-gray-200 bg-gray-50 block cursor-pointer"
+                        title="Click to preview"
+                      >
+                        <Image
+                          src={asset.url}
+                          alt={asset.name}
+                          fill
+                          className="object-cover"
+                          sizes="56px"
+                        />
+                      </button>
+                    </td>
+                    <td>
+                      <p className="font-semibold text-gray-900 truncate max-w-xs" title={asset.name}>
+                        {asset.name}
+                      </p>
+                    </td>
+                    <td>
+                      <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-mono text-[10px] uppercase font-bold">
+                        {asset.format || "IMG"}
+                      </span>
+                    </td>
+                    <td className="text-gray-500 text-[11px] whitespace-nowrap">
+                      {new Date(asset.uploadedAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </td>
+                    <td className="text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyUrl(asset)}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border cursor-pointer transition-colors ${
+                            copiedId === asset.id
+                              ? "bg-emerald-600 text-white border-emerald-600"
+                              : "bg-white hover:bg-blue-50 text-gray-700 hover:text-blue-600 border-gray-200"
+                          }`}
+                        >
+                          {copiedId === asset.id ? "Copied!" : "Copy URL"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAsset(asset)}
+                          className="px-2.5 py-1 rounded-md bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 text-[11px] font-semibold cursor-pointer"
+                        >
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAsset(asset)}
+                          className="px-2 py-1 rounded-md bg-white hover:bg-rose-50 border border-gray-200 hover:border-rose-200 text-rose-600 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
