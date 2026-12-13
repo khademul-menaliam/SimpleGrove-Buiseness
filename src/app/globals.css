@@ -253,3 +253,40 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   ADMIN PANEL: Clean Spreadsheet / Excel-Style Tables (Scoped to .admin-theme)
+   ========================================================================== */
+.admin-theme table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.admin-theme thead tr {
+  background-color: #f3f4f6 !important;
+}
+
+.admin-theme thead th {
+  padding: 0.625rem 0.75rem !important;
+  border: 1px solid #e5e7eb;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #374151 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.admin-theme tbody tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+.admin-theme tbody tr:hover {
+  background-color: #eff6ff !important;
+}
+
+.admin-theme tbody td {
+  padding: 0.625rem 0.75rem !important;
+  border: 1px solid #e5e7eb;
+  vertical-align: middle;
+}

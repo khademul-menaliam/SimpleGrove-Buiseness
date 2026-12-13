@@ -112,6 +112,10 @@ export async function PATCH(req: NextRequest) {
       revalidatePath("/");
       revalidatePath("/shop");
       if (updated.slug) revalidatePath(`/products/${updated.slug}`);
+      revalidatePath("/flash-sale");
+      revalidatePath("/combo-offers");
+      revalidatePath("/best-sellers");
+      revalidatePath("/trending");
     } catch {}
 
     return NextResponse.json({ success: true, product: updated });

@@ -22,6 +22,19 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteConfirmProduct, setDeleteConfirmProduct] = useState<Product | null>(null);
 
+  // Quick-Edit Modals for List View (No need to open full Edit page)
+  const [quickStockProduct, setQuickStockProduct] = useState<Product | null>(null);
+  const [quickStockQty, setQuickStockQty] = useState(0);
+  const [quickStockInStock, setQuickStockInStock] = useState(true);
+  const [quickFlashProduct, setQuickFlashProduct] = useState<Product | null>(null);
+  const [quickFlashEnabled, setQuickFlashEnabled] = useState(true);
+  const [quickFlashPrice, setQuickFlashPrice] = useState(0);
+  const [quickFlashEndsAt, setQuickFlashEndsAt] = useState("");
+  const [quickClearanceProduct, setQuickClearanceProduct] = useState<Product | null>(null);
+  const [quickClearanceEnabled, setQuickClearanceEnabled] = useState(true);
+  const [quickClearancePrice, setQuickClearancePrice] = useState(0);
+  const [isSavingQuick, setIsSavingQuick] = useState(false);
+
   // Search & Filters for List View
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -225,6 +238,196 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
     } catch {
       setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, inStock: current } : p)));
       showNotification("error", "Network error");
+    }
+  };
+
+  const handleQuickToggle = async (
+    id: string,
+    field: "isFlashSale" | "isFeatured" | "isClearance" | "isBestSeller",
+    current: boolean,
+    label: string
+  ) => {
+    const nextState = !current;
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: nextState } : p)));
+
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, [field]: nextState }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showNotification("success", nextState ? `Added to ${label}` : `Removed from ${label}`);
+      } else {
+        setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: current } : p)));
+        showNotification("error", `Failed to update ${label}`);
+      }
+    } catch {
+      setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: current } : p)));
+      showNotification("error", "Network error");
+    }
+  };
+
+  // --- Quick-Edit Modal Openers & Savers ---
+  const openQuickStock = (p: Product) => {
+    setQuickStockProduct(p);
+    setQuickStockQty(Number(p.stockQuantity) || 0);
+    setQuickStockInStock(p.inStock !== false);
+  };
+
+  const handleSaveQuickStock = async (overrideInStock?: boolean, overrideQty?: number) => {
+    if (!quickStockProduct) return;
+    const finalQty = Math.max(0, Math.floor(overrideQty !== undefined ? overrideQty : quickStockQty));
+    const finalInStock = overrideInStock !== undefined ? overrideInStock : (finalQty > 0 ? quickStockInStock : false);
+    const id = quickStockProduct.id;
+
+    setIsSavingQuick(true);
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, stockQuantity: finalQty, inStock: finalInStock }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, stockQuantity: finalQty, inStock: finalInStock } : p))
+        );
+        showNotification(
+          "success",
+          finalInStock ? `Stock updated to ${finalQty}` : "Product marked Out of Stock"
+        );
+        setQuickStockProduct(null);
+      } else {
+        showNotification("error", data.message || "Failed to update stock");
+      }
+    } catch {
+      showNotification("error", "Network error while updating stock");
+    } finally {
+      setIsSavingQuick(false);
+    }
+  };
+
+  const openQuickFlash = (p: Product) => {
+    const base = p.regularPrice || p.price || 0;
+    setQuickFlashProduct(p);
+    setQuickFlashEnabled(p.isFlashSale ? true : true);
+    setQuickFlashPrice(p.flashSalePrice || Math.round(base * 0.85));
+    setQuickFlashEndsAt(
+      p.flashSaleEndsAt ? new Date(p.flashSaleEndsAt).toISOString().slice(0, 16) : ""
+    );
+  };
+
+  const handleSaveQuickFlash = async (enabled: boolean) => {
+    if (!quickFlashProduct) return;
+    const id = quickFlashProduct.id;
+    const basePrice = quickFlashProduct.regularPrice || quickFlashProduct.price || 0;
+
+    if (enabled && (!quickFlashPrice || quickFlashPrice <= 0)) {
+      showNotification("error", "Please enter a valid Flash Sale price.");
+      return;
+    }
+    if (enabled && basePrice > 0 && quickFlashPrice >= basePrice) {
+      showNotification("error", "Flash Sale price should be lower than the regular price.");
+      return;
+    }
+
+    const payload: Record<string, unknown> = {
+      id,
+      isFlashSale: enabled,
+      flashSalePrice: enabled ? quickFlashPrice : undefined,
+      flashSaleEndsAt: enabled && quickFlashEndsAt ? new Date(quickFlashEndsAt).toISOString() : undefined,
+    };
+
+    setIsSavingQuick(true);
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.id === id
+              ? {
+                  ...p,
+                  isFlashSale: enabled,
+                  flashSalePrice: enabled ? quickFlashPrice : undefined,
+                  flashSaleEndsAt:
+                    enabled && quickFlashEndsAt ? new Date(quickFlashEndsAt).toISOString() : undefined,
+                }
+              : p
+          )
+        );
+        showNotification("success", enabled ? "Flash Sale updated!" : "Removed from Flash Sale");
+        setQuickFlashProduct(null);
+      } else {
+        showNotification("error", data.message || "Failed to update Flash Sale");
+      }
+    } catch {
+      showNotification("error", "Network error while updating Flash Sale");
+    } finally {
+      setIsSavingQuick(false);
+    }
+  };
+
+  const openQuickClearance = (p: Product) => {
+    const base = p.regularPrice || p.price || 0;
+    setQuickClearanceProduct(p);
+    setQuickClearanceEnabled(true);
+    setQuickClearancePrice(p.clearancePrice || Math.round(base * 0.75));
+  };
+
+  const handleSaveQuickClearance = async (enabled: boolean) => {
+    if (!quickClearanceProduct) return;
+    const id = quickClearanceProduct.id;
+    const basePrice = quickClearanceProduct.regularPrice || quickClearanceProduct.price || 0;
+
+    if (enabled && (!quickClearancePrice || quickClearancePrice <= 0)) {
+      showNotification("error", "Please enter a valid Clearance price.");
+      return;
+    }
+    if (enabled && basePrice > 0 && quickClearancePrice >= basePrice) {
+      showNotification("error", "Clearance price should be lower than the regular price.");
+      return;
+    }
+
+    setIsSavingQuick(true);
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          isClearance: enabled,
+          clearancePrice: enabled ? quickClearancePrice : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.id === id
+              ? {
+                  ...p,
+                  isClearance: enabled,
+                  clearancePrice: enabled ? quickClearancePrice : undefined,
+                }
+              : p
+          )
+        );
+        showNotification("success", enabled ? "Clearance deal updated!" : "Removed from Clearance");
+        setQuickClearanceProduct(null);
+      } else {
+        showNotification("error", data.message || "Failed to update Clearance");
+      }
+    } catch {
+      showNotification("error", "Network error while updating Clearance");
+    } finally {
+      setIsSavingQuick(false);
     }
   };
 
@@ -1504,18 +1707,55 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                           )}
                         </div>
                         <div className="min-w-0 max-w-xs">
-                          <p className="font-bold text-primary truncate hover:text-bamboo-tan transition-colors">
+                          <p className="font-bold text-gray-900 truncate">
                             {p.name}
                           </p>
-                          <div className="flex items-center gap-1.5 mt-0.5 text-[10px]">
+                          <div className="flex flex-wrap items-center gap-1 mt-1 text-[10px]">
                             {p.hasVariants && p.variants && p.variants.length > 0 && (
-                              <span className="font-semibold text-primary/80">
+                              <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-semibold">
                                 {p.variants.length} Variants
                               </span>
                             )}
-                            {p.isClearance && <span className="text-secondary font-bold">🏷️ Clearance</span>}
-                            {p.isFlashSale && <span className="text-error font-bold">⚡ Flash</span>}
-                            {p.isFeatured && <span className="text-amber-600 font-bold">★ Featured</span>}
+                            <button
+                              type="button"
+                              onClick={() => openQuickFlash(p)}
+                              title="Set Flash Sale price & timer"
+                              className={`px-1.5 py-0.5 rounded border font-semibold cursor-pointer transition-colors ${
+                                p.isFlashSale
+                                  ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+                                  : "bg-white text-gray-400 border-dashed border-gray-300 hover:text-rose-600 hover:border-rose-300"
+                              }`}
+                            >
+                              {p.isFlashSale
+                                ? `⚡ Flash${p.flashSalePrice ? ` · ${formatPrice(p.flashSalePrice)}` : ""}`
+                                : "+ Flash"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleQuickToggle(p.id, "isFeatured", !!p.isFeatured, "Featured")}
+                              title="Click to toggle Featured"
+                              className={`px-1.5 py-0.5 rounded border font-semibold cursor-pointer transition-colors ${
+                                p.isFeatured
+                                  ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                                  : "bg-white text-gray-400 border-dashed border-gray-300 hover:text-amber-600 hover:border-amber-300"
+                              }`}
+                            >
+                              {p.isFeatured ? "★ Featured" : "+ Featured"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openQuickClearance(p)}
+                              title="Set Clearance price"
+                              className={`px-1.5 py-0.5 rounded border font-semibold cursor-pointer transition-colors ${
+                                p.isClearance
+                                  ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+                                  : "bg-white text-gray-400 border-dashed border-gray-300 hover:text-blue-600 hover:border-blue-300"
+                              }`}
+                            >
+                              {p.isClearance
+                                ? `Clearance${p.clearancePrice ? ` · ${formatPrice(p.clearancePrice)}` : ""}`
+                                : "+ Clearance"}
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -1543,19 +1783,19 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                       </div>
                     </td>
 
-                    {/* Stock Pill */}
+                    {/* Stock Pill (Opens Quick Stock Manager) */}
                     <td className="py-3 px-3">
                       <button
                         type="button"
-                        onClick={() => handleToggleStock(p.id, inStock)}
-                        title="Click to toggle Stock"
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-all border ${
+                        onClick={() => openQuickStock(p)}
+                        title="Click to add/reduce stock or mark Out of Stock"
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-all border inline-flex items-center gap-1 ${
                           inStock
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
                             : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
                         }`}
                       >
-                        {inStock ? `In Stock (${p.stockQuantity})` : "Out of Stock"}
+                        <span>{inStock ? `In Stock (${p.stockQuantity})` : "Out of Stock"}</span>
                       </button>
                     </td>
 
@@ -1665,12 +1905,49 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     <p className="font-bold text-primary text-xs truncate mt-0.5">{p.name}</p>
 
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="font-bold text-primary text-xs">{formatPrice(effectivePrice)}</span>
+                      <span className="font-bold text-gray-900 text-xs">{formatPrice(effectivePrice)}</span>
                       {hasDiscount && (
-                        <span className="text-[10px] text-muted-olive line-through">
+                        <span className="text-[10px] text-gray-400 line-through">
                           {formatPrice(regular)}
                         </span>
                       )}
+                    </div>
+
+                    {/* Quick 1-Click Toggles (Mobile) */}
+                    <div className="flex flex-wrap items-center gap-1 mt-1.5 text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => openQuickFlash(p)}
+                        className={`px-1.5 py-0.5 rounded border font-semibold cursor-pointer ${
+                          p.isFlashSale
+                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                            : "bg-white text-gray-400 border-dashed border-gray-300"
+                        }`}
+                      >
+                        {p.isFlashSale ? `⚡ Flash${p.flashSalePrice ? ` · ${formatPrice(p.flashSalePrice)}` : ""}` : "+ Flash"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickToggle(p.id, "isFeatured", !!p.isFeatured, "Featured")}
+                        className={`px-1.5 py-0.5 rounded border font-semibold cursor-pointer ${
+                          p.isFeatured
+                            ? "bg-amber-50 text-amber-700 border-amber-200"
+                            : "bg-white text-gray-400 border-dashed border-gray-300"
+                        }`}
+                      >
+                        {p.isFeatured ? "★ Featured" : "+ Featured"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openQuickClearance(p)}
+                        className={`px-1.5 py-0.5 rounded border font-semibold cursor-pointer ${
+                          p.isClearance
+                            ? "bg-blue-50 text-blue-700 border-blue-200"
+                            : "bg-white text-gray-400 border-dashed border-gray-300"
+                        }`}
+                      >
+                        {p.isClearance ? `Clearance${p.clearancePrice ? ` · ${formatPrice(p.clearancePrice)}` : ""}` : "+ Clearance"}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1678,8 +1955,8 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                 <div className="flex items-center justify-between pt-2 border-t border-border-warm/60">
                   <button
                     type="button"
-                    onClick={() => handleToggleStock(p.id, inStock)}
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                    onClick={() => openQuickStock(p)}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer ${
                       inStock
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : "bg-red-50 text-red-700 border-red-200"
@@ -1730,6 +2007,288 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
           )}
         </div>
       </div>
+
+      {/* Quick Stock Adjustment Modal */}
+      {quickStockProduct && (
+        <div
+          onClick={() => setQuickStockProduct(null)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl border border-gray-200 max-w-sm w-full p-5 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-gray-100">
+              <div className="min-w-0">
+                <h4 className="font-bold text-gray-900 text-sm">Manage Stock</h4>
+                <p className="text-xs text-gray-500 truncate mt-0.5">{quickStockProduct.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuickStockProduct(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {/* Stepper + Input */}
+            <div className="space-y-3">
+              <label className="block text-xs font-semibold text-gray-700">Stock Quantity</label>
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = Math.max(0, quickStockQty - 1);
+                    setQuickStockQty(next);
+                    if (next === 0) setQuickStockInStock(false);
+                  }}
+                  className="w-10 h-10 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-lg font-bold text-gray-700 cursor-pointer"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  min={0}
+                  value={quickStockQty}
+                  onChange={(e) => {
+                    const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+                    setQuickStockQty(val);
+                    setQuickStockInStock(val > 0);
+                  }}
+                  className="w-24 h-10 text-center rounded-lg border border-gray-200 text-base font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = quickStockQty + 1;
+                    setQuickStockQty(next);
+                    setQuickStockInStock(true);
+                  }}
+                  className="w-10 h-10 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-lg font-bold text-gray-700 cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+
+              {/* Quick +/- Chips */}
+              <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                {[-10, -5, 5, 10, 25].map((delta) => (
+                  <button
+                    key={delta}
+                    type="button"
+                    onClick={() => {
+                      const next = Math.max(0, quickStockQty + delta);
+                      setQuickStockQty(next);
+                      setQuickStockInStock(next > 0);
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border cursor-pointer transition-colors ${
+                      delta < 0
+                        ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                    }`}
+                  >
+                    {delta > 0 ? `+${delta}` : delta}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2 pt-2 border-t border-gray-100">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSaveQuickStock(false, 0)}
+                  disabled={isSavingQuick}
+                  className="flex-1 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  Mark Out of Stock
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSaveQuickStock()}
+                  disabled={isSavingQuick}
+                  className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shadow-xs disabled:opacity-50"
+                >
+                  {isSavingQuick ? "Saving..." : "Save Stock"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Flash Sale Modal */}
+      {quickFlashProduct && (
+        <div
+          onClick={() => setQuickFlashProduct(null)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl border border-gray-200 max-w-sm w-full p-5 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-gray-100">
+              <div className="min-w-0">
+                <h4 className="font-bold text-gray-900 text-sm">⚡ Flash Sale Settings</h4>
+                <p className="text-xs text-gray-500 truncate mt-0.5">{quickFlashProduct.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuickFlashProduct(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div className="px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-between text-xs">
+              <span className="text-gray-500">Regular Price:</span>
+              <span className="font-bold text-gray-900">
+                {formatPrice(quickFlashProduct.regularPrice || quickFlashProduct.price || 0)}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-semibold text-gray-700">Flash Sale Price (৳) *</label>
+                  {(() => {
+                    const base = quickFlashProduct.regularPrice || quickFlashProduct.price || 0;
+                    const pct = base > 0 && quickFlashPrice > 0 && quickFlashPrice < base
+                      ? Math.round(((base - quickFlashPrice) / base) * 100)
+                      : 0;
+                    return pct > 0 ? (
+                      <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">
+                        -{pct}% OFF
+                      </span>
+                    ) : null;
+                  })()}
+                </div>
+                <input
+                  type="number"
+                  min={1}
+                  value={quickFlashPrice}
+                  onChange={(e) => setQuickFlashPrice(Number(e.target.value) || 0)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  Ends At <span className="font-normal text-gray-400">(Optional countdown)</span>
+                </label>
+                <input
+                  type="datetime-local"
+                  value={quickFlashEndsAt}
+                  onChange={(e) => setQuickFlashEndsAt(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+              {quickFlashProduct.isFlashSale && (
+                <button
+                  type="button"
+                  onClick={() => handleSaveQuickFlash(false)}
+                  disabled={isSavingQuick}
+                  className="px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  Remove
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleSaveQuickFlash(true)}
+                disabled={isSavingQuick}
+                className="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shadow-xs disabled:opacity-50"
+              >
+                {isSavingQuick ? "Saving..." : quickFlashProduct.isFlashSale ? "Update Flash Sale" : "Enable Flash Sale"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Clearance Modal */}
+      {quickClearanceProduct && (
+        <div
+          onClick={() => setQuickClearanceProduct(null)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl border border-gray-200 max-w-sm w-full p-5 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-gray-100">
+              <div className="min-w-0">
+                <h4 className="font-bold text-gray-900 text-sm">🏷️ Clearance Price</h4>
+                <p className="text-xs text-gray-500 truncate mt-0.5">{quickClearanceProduct.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuickClearanceProduct(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div className="px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-between text-xs">
+              <span className="text-gray-500">Regular Price:</span>
+              <span className="font-bold text-gray-900">
+                {formatPrice(quickClearanceProduct.regularPrice || quickClearanceProduct.price || 0)}
+              </span>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-gray-700">Clearance Price (৳) *</label>
+                {(() => {
+                  const base = quickClearanceProduct.regularPrice || quickClearanceProduct.price || 0;
+                  const pct = base > 0 && quickClearancePrice > 0 && quickClearancePrice < base
+                    ? Math.round(((base - quickClearancePrice) / base) * 100)
+                    : 0;
+                  return pct > 0 ? (
+                    <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">
+                      -{pct}% OFF
+                    </span>
+                  ) : null;
+                })()}
+              </div>
+              <input
+                type="number"
+                min={1}
+                value={quickClearancePrice}
+                onChange={(e) => setQuickClearancePrice(Number(e.target.value) || 0)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+              {quickClearanceProduct.isClearance && (
+                <button
+                  type="button"
+                  onClick={() => handleSaveQuickClearance(false)}
+                  disabled={isSavingQuick}
+                  className="px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  Remove
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleSaveQuickClearance(true)}
+                disabled={isSavingQuick}
+                className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shadow-xs disabled:opacity-50"
+              >
+                {isSavingQuick ? "Saving..." : quickClearanceProduct.isClearance ? "Update Clearance" : "Enable Clearance"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 4. Delete Confirmation Dialog */}
       {deleteConfirmProduct && (

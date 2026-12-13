@@ -146,7 +146,7 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
     .toUpperCase();
 
   return (
-    <div className="min-h-screen flex bg-[#f4f5f7] text-gray-900">
+    <div className="admin-theme min-h-screen flex bg-[#f4f5f7] text-gray-900">
       {/* Toast Notification Alert */}
       {statusMessage && (
         <div
