@@ -71,7 +71,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8">
+    <div className="w-full space-y-6 sm:space-y-8 pb-20 sm:pb-0">
       {/* Top Section: Gallery + Clean Reference-Style Product Details */}
       <div className="grid grid-cols-1 sm:grid-cols-[260px_1fr] md:grid-cols-[320px_1fr] lg:grid-cols-[360px_1fr] xl:grid-cols-[400px_1fr] gap-4 sm:gap-6 lg:gap-8 items-start">
         {/* Left: Full-width on mobile, fixed-track on tablet/desktop */}
@@ -211,7 +211,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 max-w-sm sm:max-w-md">
+            <div className="hidden sm:grid grid-cols-2 gap-2.5 max-w-sm sm:max-w-md">
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -255,8 +255,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
           )}
 
-          {/* Compact Single-Row Delivery & Trust Strip (1 Row on Mobile & Desktop) */}
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 max-w-md rounded-xl border border-border-warm bg-white px-2 sm:px-3 py-2">
+          {/* Compact Single-Row Delivery & Trust Strip (Hidden on Mobile, Shown on Tablet/Desktop) */}
+          <div className="hidden sm:grid grid-cols-3 gap-1.5 sm:gap-2 max-w-md rounded-xl border border-border-warm bg-white px-2 sm:px-3 py-2">
             <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-2 min-w-0">
               <Truck className="w-3.5 h-3.5 text-brand shrink-0" />
               <div className="min-w-0 leading-tight">
@@ -297,6 +297,54 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
       {/* Detailed Tabs Section */}
       <ProductTabs product={product} />
+
+      {/* Mobile Sticky Bottom Action Bar (Always visible on mobile product detail view) */}
+      {!product.isAffiliate && (
+        <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+          <div className="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isAdding}
+              className={`h-11 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-85 ${
+                isAdded
+                  ? "bg-emerald-600 text-white"
+                  : "bg-ink text-white hover:bg-ink/90"
+              }`}
+            >
+              {isAdding ? (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : isAdded ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  <span>Added!</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>Add to Cart</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDirectOrder}
+              disabled={isDirectOrdering}
+              className="h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-xs active:scale-95 cursor-pointer disabled:opacity-85 transition-all"
+            >
+              {isDirectOrdering ? (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <span>Order Now</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

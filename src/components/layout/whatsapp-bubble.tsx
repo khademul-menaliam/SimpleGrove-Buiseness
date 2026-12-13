@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
 import { MessageCircle, X, ArrowRight, PhoneCall, Headphones } from "lucide-react";
@@ -15,6 +16,8 @@ function WhatsAppIcon({ className = "w-6 h-6" }: { className?: string }) {
 
 export function WhatsAppBubble() {
   const isMounted = useIsMounted();
+  const pathname = usePathname();
+  const isProductDetail = pathname?.startsWith("/products/") ?? false;
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -69,7 +72,9 @@ export function WhatsAppBubble() {
   return (
     <aside
       ref={containerRef}
-      className="fixed bottom-5 right-5 z-50 flex flex-col items-end pointer-events-none select-none"
+      className={`fixed right-5 z-50 flex flex-col items-end pointer-events-none select-none ${
+        isProductDetail ? "bottom-20 sm:bottom-5" : "bottom-5"
+      }`}
       aria-label="Customer Support"
     >
       {/* Expanded Interactive Card Container */}
