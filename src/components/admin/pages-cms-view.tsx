@@ -16,6 +16,8 @@ interface PagesCmsViewProps {
 export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
   const { showNotification } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialCms));
+  const hasUnsavedChanges = JSON.stringify(cmsData) !== savedSnapshot;
   const [pageCmsSubTab, setPageCmsSubTab] = useState<
     "contact" | "delivery" | "return" | "terms" | "privacy" | "notfound"
   >("contact");
@@ -35,6 +37,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
 
       if (data.success) {
         setCmsData(data.data);
+        setSavedSnapshot(JSON.stringify(data.data));
         showNotification("success", "Pages & Policies CMS content saved and published!");
       } else {
         showNotification("error", data.error || "Failed to save CMS settings.");
@@ -1047,10 +1050,25 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
       )}
 
       {/* Sticky Bottom Save Bar */}
-      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs border border-gray-200 rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3">
-        <span className="text-xs text-gray-600 font-medium">
-          Finished editing? Click <strong className="text-gray-900">Save All Pages</strong> to publish updates live.
-        </span>
+      <div
+        className={`sticky bottom-4 z-20 backdrop-blur-xs border rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3 transition-colors ${
+          hasUnsavedChanges
+            ? "bg-amber-50/95 border-amber-300"
+            : "bg-white/95 border-gray-200"
+        }`}
+      >
+        <div className="flex items-center gap-2 text-xs font-medium">
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 ${
+              hasUnsavedChanges ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
+            }`}
+          />
+          <span className={hasUnsavedChanges ? "text-amber-900" : "text-gray-600"}>
+            {hasUnsavedChanges
+              ? "You have unsaved changes — click Save All Pages to publish updates."
+              : "All page edits are saved and live."}
+          </span>
+        </div>
         <button
           type="button"
           onClick={() => handleSaveCms()}

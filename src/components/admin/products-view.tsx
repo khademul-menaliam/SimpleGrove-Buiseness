@@ -591,23 +591,23 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
     return (
       <div className="space-y-4">
-        {/* Form Top Navigation Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-card p-4 rounded-2xl border border-border-warm shadow-xs sticky top-0 z-30">
+        {/* Form Top Navigation Bar (offset below admin top header) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs sticky top-16 z-20">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className="w-9 h-9 rounded-xl border border-border-warm bg-surface-subtle hover:bg-surface-warm flex items-center justify-center text-primary cursor-pointer transition-all"
+              className="w-9 h-9 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-700 cursor-pointer transition-all"
               title="Back to products list"
             >
               <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </button>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-primary">
+              <h2 className="text-base sm:text-lg font-bold text-gray-900">
                 {editingProduct ? `Edit: ${formData.name || "Product"}` : "Create New Product"}
               </h2>
-              <p className="text-xs text-muted-olive">
-                {editingProduct ? "Update pricing, stock, variants, and details." : "Add a new product to your online catalog."}
+              <p className="text-xs text-gray-500">
+                {editingProduct ? "Update pricing, stock, photos, and details." : "Add a new product to your online catalog."}
               </p>
             </div>
           </div>
@@ -616,7 +616,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className="px-3.5 py-2 rounded-xl border border-border-warm text-muted-olive hover:text-primary text-xs font-semibold cursor-pointer"
+              className="px-3.5 py-2 rounded-lg border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-50 text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
@@ -624,7 +624,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
               type="button"
               onClick={handleSaveProduct}
               disabled={isSaving}
-              className="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:bg-primary-container transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
               {isSaving ? (
                 <>
@@ -1367,11 +1367,11 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             </div>
 
             {/* Sticky Bottom Form Actions */}
-            <div className="sticky bottom-4 z-20 bg-surface-card/95 backdrop-blur-xs p-4 rounded-2xl border border-border-warm shadow-lg flex items-center gap-2">
+            <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs p-3.5 rounded-xl border border-gray-200 shadow-lg flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setViewMode("list")}
-                className="flex-1 py-2.5 rounded-xl border border-border-warm text-muted-olive hover:text-primary text-xs font-semibold cursor-pointer"
+                className="flex-1 py-2.5 rounded-lg border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-50 text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
@@ -1379,7 +1379,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                 type="button"
                 onClick={handleSaveProduct}
                 disabled={isSaving}
-                className="flex-1 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container shadow-xs cursor-pointer flex items-center justify-center gap-1 disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer flex items-center justify-center gap-1 disabled:opacity-50"
               >
                 {isSaving ? "Saving..." : (editingProduct ? "Save Changes" : "Publish")}
               </button>

@@ -24,6 +24,8 @@ interface HomepageCmsViewProps {
 export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialCms));
+  const hasUnsavedChanges = JSON.stringify(cmsData) !== savedSnapshot;
   const [cmsSubTab, setCmsSubTab] = useState<
     "hero" | "announcement" | "trust" | "reviews"
   >("hero");
@@ -63,6 +65,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
 
       if (data.success) {
         setCmsData(data.data);
+        setSavedSnapshot(JSON.stringify(data.data));
         showNotification("success", "Homepage CMS content published live successfully!");
       } else {
         showNotification("error", data.error || "Failed to save CMS settings.");
@@ -84,6 +87,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       const data = await res.json();
       if (data.success) {
         setCmsData(data.data);
+        setSavedSnapshot(JSON.stringify(data.data));
         showNotification("success", "CMS reset to factory defaults.");
       }
     } catch {
@@ -734,10 +738,25 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       )}
 
       {/* Sticky Bottom Save Bar */}
-      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs border border-gray-200 rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3">
-        <span className="text-xs text-gray-600 font-medium">
-          Changes are saved as drafts until you click <strong className="text-gray-900">Publish Changes</strong>.
-        </span>
+      <div
+        className={`sticky bottom-4 z-20 backdrop-blur-xs border rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3 transition-colors ${
+          hasUnsavedChanges
+            ? "bg-amber-50/95 border-amber-300"
+            : "bg-white/95 border-gray-200"
+        }`}
+      >
+        <div className="flex items-center gap-2 text-xs font-medium">
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 ${
+              hasUnsavedChanges ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
+            }`}
+          />
+          <span className={hasUnsavedChanges ? "text-amber-900" : "text-gray-600"}>
+            {hasUnsavedChanges
+              ? "You have unsaved changes — click Publish Changes to update the live store."
+              : "All homepage changes are published live."}
+          </span>
+        </div>
         <button
           type="button"
           onClick={() => handleSaveCms()}

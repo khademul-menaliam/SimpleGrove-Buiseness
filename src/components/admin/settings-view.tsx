@@ -42,6 +42,8 @@ function ToggleSwitch({
 export function SettingsView({ initialCms }: SettingsViewProps) {
   const { showNotification } = useAdmin();
   const [cmsData, setCmsData] = useState<FullCmsData>(initialCms);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialCms));
+  const hasUnsavedChanges = JSON.stringify(cmsData) !== savedSnapshot;
   const [isSavingCms, setIsSavingCms] = useState(false);
   const [activeTab, setActiveTab] = useState<"contact" | "delivery" | "seo" | "advanced">("contact");
 
@@ -57,6 +59,7 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
 
       if (data.success) {
         setCmsData(data.data);
+        setSavedSnapshot(JSON.stringify(data.data));
         showNotification("success", "Settings & Analytics updated successfully!");
       } else {
         showNotification("error", data.error || "Failed to save settings.");
@@ -937,10 +940,25 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
       )}
 
       {/* Sticky Bottom Save Bar */}
-      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs border border-gray-200 rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3">
-        <span className="text-xs text-gray-600 font-medium">
-          Remember to click <strong className="text-gray-900">Save Settings</strong> after making changes.
-        </span>
+      <div
+        className={`sticky bottom-4 z-20 backdrop-blur-xs border rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3 transition-colors ${
+          hasUnsavedChanges
+            ? "bg-amber-50/95 border-amber-300"
+            : "bg-white/95 border-gray-200"
+        }`}
+      >
+        <div className="flex items-center gap-2 text-xs font-medium">
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 ${
+              hasUnsavedChanges ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
+            }`}
+          />
+          <span className={hasUnsavedChanges ? "text-amber-900" : "text-gray-600"}>
+            {hasUnsavedChanges
+              ? "You have unsaved changes — click Save Settings to apply them."
+              : "All store settings are saved."}
+          </span>
+        </div>
         <button
           type="button"
           onClick={handleSaveSettings}

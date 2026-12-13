@@ -766,26 +766,28 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
       {/* Modal: Create / Edit Category */}
       {isCategoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-surface-card rounded-2xl border border-border-warm shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-border-warm mb-4">
-              <h3 className="font-headline-sm text-base font-bold text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[20px]">
-                  {editingCategory ? "edit" : "add_circle"}
-                </span>
-                <span>{editingCategory ? "Edit Category" : "Add New Category"}</span>
-              </h3>
+          <div className="bg-white rounded-xl border border-gray-200 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">
+                  {editingCategory ? "Edit Category" : "Add New Category"}
+                </h3>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  The URL link is created automatically from the category name.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="text-muted-olive hover:text-primary p-1 rounded-full hover:bg-surface-subtle cursor-pointer"
+                className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSaveCategory} className="space-y-3.5">
+            <form onSubmit={handleSaveCategory} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-primary mb-1">
+                <label className="block text-xs font-bold text-gray-800 mb-1">
                   Category Name *
                 </label>
                 <input
@@ -794,26 +796,13 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   placeholder="e.g. Baby Care & Feeding"
                   value={categoryForm.name}
                   onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-primary mb-1">
-                    Web Link Slug <span className="font-normal text-muted-olive">(Optional)</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Auto-generated from name"
-                    value={categoryForm.slug}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-primary mb-1">Status</label>
+                  <label className="block text-xs font-bold text-gray-800 mb-1">Status</label>
                   <select
                     value={categoryForm.status}
                     onChange={(e) =>
@@ -822,12 +811,25 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                         status: e.target.value as "active" | "upcoming" | "inactive",
                       })
                     }
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer font-medium"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer font-medium"
                   >
                     <option value="active">🟢 Active (Live on Store)</option>
                     <option value="upcoming">⏳ Upcoming (Coming Soon)</option>
                     <option value="inactive">⏸️ Inactive / Draft (Hidden from Store)</option>
                   </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-800 mb-1">
+                    Custom URL <span className="font-normal text-gray-400">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Auto from name"
+                    value={categoryForm.slug}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 font-mono"
+                  />
                 </div>
               </div>
 
@@ -905,17 +907,17 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border-warm">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => setIsCategoryModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-muted-olive hover:text-primary rounded-xl border border-border-warm cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary-container rounded-xl shadow-xs cursor-pointer transition-colors"
+                  className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs cursor-pointer transition-colors"
                 >
                   {editingCategory ? "Save Changes" : "Create Category"}
                 </button>

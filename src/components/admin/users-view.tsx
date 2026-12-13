@@ -37,6 +37,7 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
   // Selected customer for full drawer/modal details
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerWithStats | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [customerModalTab, setCustomerModalTab] = useState<"profile" | "orders">("profile");
 
   // Add customer modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -520,97 +521,123 @@ export function UsersView({ initialCustomers = [] }: UsersViewProps) {
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs sm:text-sm">
+            <div className="p-6 overflow-y-auto space-y-5 flex-1 text-xs sm:text-sm">
               {/* Quick metrics */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-2xl bg-surface-subtle border border-border-warm text-center">
-                  <p className="text-[11px] text-muted-olive font-semibold">Total Orders</p>
-                  <p className="text-base font-bold text-primary mt-0.5">{selectedCustomer.totalOrders}</p>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
+                  <p className="text-[11px] text-gray-500 font-semibold">Total Orders</p>
+                  <p className="text-base font-bold text-gray-900 mt-0.5">{selectedCustomer.totalOrders}</p>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-surface-subtle border border-border-warm text-center">
-                  <p className="text-[11px] text-muted-olive font-semibold">Total Spend</p>
-                  <p className="text-base font-bold text-emerald-700 font-price-md mt-0.5">
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
+                  <p className="text-[11px] text-gray-500 font-semibold">Total Spend</p>
+                  <p className="text-base font-bold text-emerald-600 font-price-md mt-0.5">
                     {formatPrice(selectedCustomer.totalSpend, { locale: "en" })}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-surface-subtle border border-border-warm text-center">
-                  <p className="text-[11px] text-muted-olive font-semibold">Status</p>
-                  <p className="text-base font-bold capitalize mt-0.5 text-primary">
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
+                  <p className="text-[11px] text-gray-500 font-semibold">Status</p>
+                  <p className="text-base font-bold capitalize mt-0.5 text-gray-900">
                     {selectedCustomer.status}
                   </p>
                 </div>
               </div>
 
-              {/* Customer Info Card */}
-              <div className="p-4 rounded-2xl bg-surface-subtle border border-border-warm space-y-2">
-                <div className="flex justify-between text-xs py-1 border-b border-border-warm/60">
-                  <span className="text-muted-olive">Account ID:</span>
-                  <span className="font-mono font-semibold text-primary">{selectedCustomer.id}</span>
-                </div>
-                <div className="flex justify-between text-xs py-1 border-b border-border-warm/60">
-                  <span className="text-muted-olive">Joined Date:</span>
-                  <span className="font-semibold text-primary">
-                    {new Date(selectedCustomer.createdAt).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </span>
-                </div>
-                <div className="flex justify-between text-xs py-1">
-                  <span className="text-muted-olive">Shipping Address:</span>
-                  <span className="font-semibold text-primary text-right max-w-xs">
-                    {selectedCustomer.defaultAddress || "No default address set"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Customer Orders History Section */}
-              <div>
-                <h4 className="font-bold text-sm text-primary mb-3 flex items-center gap-1.5">
-                  <Receipt className="w-4 h-4 text-primary" />
+              {/* Clean 2-Tab Switcher */}
+              <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
+                <button
+                  type="button"
+                  onClick={() => setCustomerModalTab("profile")}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    customerModalTab === "profile"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  Profile &amp; Details
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCustomerModalTab("orders")}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                    customerModalTab === "orders"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  <Receipt className="w-3.5 h-3.5" />
                   <span>Order History ({selectedCustomer.recentOrders?.length || 0})</span>
-                </h4>
-
-                {isLoadingDetails ? (
-                  <div className="py-6 text-center">
-                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                    <p className="text-xs text-muted-olive">Loading order history...</p>
-                  </div>
-                ) : !selectedCustomer.recentOrders || selectedCustomer.recentOrders.length === 0 ? (
-                  <div className="p-6 rounded-2xl bg-surface-subtle text-center text-muted-olive">
-                    No orders placed yet by this customer.
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {selectedCustomer.recentOrders.map((ord) => (
-                      <div
-                        key={ord.id}
-                        className="p-3.5 rounded-2xl bg-surface-subtle border border-border-warm flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-primary">{ord.orderNumber}</span>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary capitalize">
-                              {ord.orderStatus}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-muted-olive mt-1">
-                            {new Date(ord.createdAt).toLocaleDateString()} • {ord.items.length} items
-                          </p>
-                        </div>
-
-                        <div className="text-right">
-                          <p className="font-bold text-primary font-price-md">
-                            {formatPrice(ord.totalAmount, { locale: "en" })}
-                          </p>
-                          <span className="text-[10px] text-muted-olive capitalize">{ord.paymentMethod}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                </button>
               </div>
+
+              {/* Profile Tab */}
+              {customerModalTab === "profile" && (
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
+                  <div className="flex justify-between text-xs py-1 border-b border-gray-200/70">
+                    <span className="text-gray-500">Account ID:</span>
+                    <span className="font-mono font-semibold text-gray-900">{selectedCustomer.id}</span>
+                  </div>
+                  <div className="flex justify-between text-xs py-1 border-b border-gray-200/70">
+                    <span className="text-gray-500">Joined Date:</span>
+                    <span className="font-semibold text-gray-900">
+                      {new Date(selectedCustomer.createdAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs py-1">
+                    <span className="text-gray-500">Shipping Address:</span>
+                    <span className="font-semibold text-gray-900 text-right max-w-xs">
+                      {selectedCustomer.defaultAddress || "No default address set"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Order History Tab */}
+              {customerModalTab === "orders" && (
+                <div>
+                  {isLoadingDetails ? (
+                    <div className="py-6 text-center">
+                      <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                      <p className="text-xs text-gray-500">Loading order history...</p>
+                    </div>
+                  ) : !selectedCustomer.recentOrders || selectedCustomer.recentOrders.length === 0 ? (
+                    <div className="p-6 rounded-xl bg-gray-50 border border-gray-200 text-center text-gray-500 text-xs">
+                      No orders placed yet by this customer.
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {selectedCustomer.recentOrders.map((ord) => (
+                        <div
+                          key={ord.id}
+                          className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-bold text-gray-900">{ord.orderNumber}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 capitalize">
+                                {ord.orderStatus}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-gray-500 mt-1">
+                              {new Date(ord.createdAt).toLocaleDateString()} • {ord.items.length} items
+                            </p>
+                          </div>
+
+                          <div className="text-right">
+                            <p className="font-bold text-gray-900 font-price-md">
+                              {formatPrice(ord.totalAmount, { locale: "en" })}
+                            </p>
+                            <span className="text-[10px] text-gray-500 capitalize">{ord.paymentMethod}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Reset Password Form */}
               {isResettingPassword && (

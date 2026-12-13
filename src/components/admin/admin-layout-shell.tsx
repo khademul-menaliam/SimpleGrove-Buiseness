@@ -173,9 +173,9 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
         />
       )}
 
-      {/* Rocker-Style Collapsible Vertical Sidebar */}
+      {/* Rocker-Style Fixed Collapsible Vertical Sidebar */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 bg-white border-r border-gray-200/90 flex flex-col transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shadow-xs lg:shadow-none ${
+        className={`fixed top-0 bottom-0 left-0 z-50 bg-white border-r border-gray-200/90 flex flex-col transition-all duration-300 ease-in-out lg:translate-x-0 shadow-xs lg:shadow-none ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } ${isCollapsed ? "lg:w-[76px] w-64" : "w-64"}`}
       >
@@ -295,7 +295,11 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+      <div
+        className={`flex-1 flex flex-col min-w-0 min-h-screen transition-[padding] duration-300 ease-in-out ${
+          isCollapsed ? "lg:pl-[76px]" : "lg:pl-64"
+        }`}
+      >
         {/* Sticky Top Utility Bar */}
         <header className="sticky top-0 z-30 h-16 bg-white border-b border-gray-200/90 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
