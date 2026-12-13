@@ -266,11 +266,11 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs space-y-4">
+      <div className="bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs space-y-4">
         <div>
-          <h2 className="font-headline-sm text-lg font-bold text-primary">Orders Manager</h2>
-          <p className="text-xs text-muted-olive mt-0.5">
-            Filter orders by status, confirm or ship in one click, and open any order to print or save a customer invoice.
+          <h2 className="text-lg font-bold text-gray-900">Orders Manager</h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Track new orders, filter by status, confirm or ship in one click, and print customer invoices.
           </p>
         </div>
 
@@ -284,10 +284,10 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
                 key={st.key}
                 type="button"
                 onClick={() => setSelectedOrderFilter(st.key)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
                   isActive
-                    ? "bg-primary text-on-primary shadow-xs"
-                    : "bg-surface-subtle border border-border-warm text-primary hover:bg-surface-warm"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
                 }`}
               >
                 <span>{st.label}</span>

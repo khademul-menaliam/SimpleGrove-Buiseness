@@ -73,14 +73,11 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
   return (
     <div className="space-y-6">
       {/* Top Header with Save Button */}
-      <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-headline-sm text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[22px]">settings</span>
-            <span>Store & Marketing Settings</span>
-          </h2>
-          <p className="text-xs text-muted-olive mt-0.5">
-            Manage contact channels, tracking pixels (Meta & Google), and store shipping rates.
+          <h2 className="text-lg font-bold text-gray-900">Store & Marketing Settings</h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Update your phone/address, delivery charges, Google preview text, and optional ad tracking pixels.
           </p>
         </div>
 
@@ -88,7 +85,7 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
           type="button"
           onClick={handleSaveSettings}
           disabled={isSavingCms}
-          className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+          className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {isSavingCms ? (
             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -111,15 +108,26 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key as typeof activeTab)}
-            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === tab.key
-                ? "bg-primary text-on-primary shadow-xs"
-                : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "bg-white border border-gray-200/80 text-gray-700 hover:bg-gray-50 hover:text-blue-600"
             }`}
           >
             {tab.label}
           </button>
         ))}
+      </div>
+
+      {/* Plain-English Helper Tip */}
+      <div className="bg-blue-50/70 border border-blue-200/70 rounded-xl px-4 py-3 text-xs text-blue-900 flex items-start gap-2.5">
+        <span className="font-bold text-blue-600 shrink-0">Tip:</span>
+        <span>
+          {activeTab === "contact" && "These details appear in your website footer, Contact page, and customer order emails."}
+          {activeTab === "delivery" && "Set the shipping fee for inside Dhaka and outside Dhaka — checkout calculates totals automatically."}
+          {activeTab === "seo" && "Controls how your store title, description, and preview image look on Google and Facebook links."}
+          {activeTab === "advanced" && "Optional tools for marketing ads (Meta Pixel, Google Analytics). Leave blank if you don't use them."}
+        </span>
       </div>
 
       {/* 1. MARKETING, PIXELS & ANALYTICS SECTION */}
@@ -929,15 +937,15 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
       )}
 
       {/* Sticky Bottom Save Bar */}
-      <div className="sticky bottom-4 z-20 bg-surface-card/95 backdrop-blur-xs border border-border-warm rounded-2xl p-3.5 shadow-lg flex items-center justify-between gap-3">
-        <span className="text-xs text-muted-olive font-medium">
-          Remember to save after updating any store setting.
+      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs border border-gray-200 rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3">
+        <span className="text-xs text-gray-600 font-medium">
+          Remember to click <strong className="text-gray-900">Save Settings</strong> after making changes.
         </span>
         <button
           type="button"
           onClick={handleSaveSettings}
           disabled={isSavingCms}
-          className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+          className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {isSavingCms ? (
             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

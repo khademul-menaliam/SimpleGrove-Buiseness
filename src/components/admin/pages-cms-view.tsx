@@ -101,11 +101,11 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
   return (
     <div className="space-y-6">
       {/* Header Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs">
         <div>
-          <h2 className="font-headline-sm text-lg font-bold text-primary">Pages & Policies CMS</h2>
-          <p className="text-xs text-muted-olive mt-0.5">
-            Manage static informational pages, contact card wordings, FAQs, store policies, and 404 error page.
+          <h2 className="text-lg font-bold text-gray-900">Pages & Policies</h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Update the text on your Contact, Delivery, Return, Terms, Privacy, and 404 pages without touching any code.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
           type="button"
           onClick={() => handleSaveCms()}
           disabled={isSavingCms}
-          className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {isSavingCms ? (
             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -125,11 +125,11 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
       </div>
 
       {/* Sub Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         {[
-          { key: "contact", label: "Contact Us & FAQs", icon: "contact_support" },
+          { key: "contact", label: "Contact & FAQs", icon: "contact_support" },
           { key: "delivery", label: "Delivery & Payment", icon: "local_shipping" },
-          { key: "return", label: "Return & Refund Policy", icon: "assignment_return" },
+          { key: "return", label: "Return & Refund", icon: "assignment_return" },
           { key: "terms", label: "Terms & Conditions", icon: "gavel" },
           { key: "privacy", label: "Privacy Policy", icon: "security" },
           { key: "notfound", label: "404 Error Page", icon: "error" },
@@ -138,16 +138,29 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
             key={sub.key}
             type="button"
             onClick={() => setPageCmsSubTab(sub.key as any)}
-            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+            className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
               pageCmsSubTab === sub.key
-                ? "bg-primary text-on-primary shadow-xs"
-                : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "bg-white border border-gray-200/80 text-gray-700 hover:bg-gray-50 hover:text-blue-600"
             }`}
           >
             <span className="material-symbols-outlined text-[16px]">{sub.icon}</span>
             <span>{sub.label}</span>
           </button>
         ))}
+      </div>
+
+      {/* Friendly Helper Tip */}
+      <div className="bg-blue-50/70 border border-blue-200/70 rounded-xl px-4 py-3 text-xs text-blue-900 flex items-start gap-2.5">
+        <span className="font-bold text-blue-600 shrink-0">Tip:</span>
+        <span>
+          {pageCmsSubTab === "contact" && "Edit the heading, support response time, and frequently asked questions displayed on your Contact page."}
+          {pageCmsSubTab === "delivery" && "Explain shipping times, delivery charges, and accepted payment methods clearly for buyers."}
+          {pageCmsSubTab === "return" && "Let shoppers know how many days they have to return an item and how refunds are processed."}
+          {pageCmsSubTab === "terms" && "Update your store's rules and customer terms of service."}
+          {pageCmsSubTab === "privacy" && "Explain how customer phone numbers, addresses, and order details are kept safe."}
+          {pageCmsSubTab === "notfound" && "Customize the friendly message shown when a visitor opens a broken or old link."}
+        </span>
       </div>
 
       {/* 1. CONTACT PAGE CMS */}
@@ -1032,6 +1045,26 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
           </div>
         </div>
       )}
+
+      {/* Sticky Bottom Save Bar */}
+      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs border border-gray-200 rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3">
+        <span className="text-xs text-gray-600 font-medium">
+          Finished editing? Click <strong className="text-gray-900">Save All Pages</strong> to publish updates live.
+        </span>
+        <button
+          type="button"
+          onClick={() => handleSaveCms()}
+          disabled={isSavingCms}
+          className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {isSavingCms ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <span className="material-symbols-outlined text-[18px]">save</span>
+          )}
+          <span>Save All Pages</span>
+        </button>
+      </div>
     </div>
   );
 }

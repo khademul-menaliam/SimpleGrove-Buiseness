@@ -141,22 +141,22 @@ export function MediaView({ initialAssets = [] }: MediaViewProps) {
   return (
     <div className="space-y-6">
       {/* Header with Stats & Actions */}
-      <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="font-headline-sm text-lg font-bold text-primary">Media Asset Library</h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-success-leaf/10 text-success-leaf flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-success-leaf animate-pulse" />
-              {assets.length} Assets Available
+            <h2 className="text-lg font-bold text-gray-900">Media Library</h2>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {assets.length} Images
             </span>
           </div>
-          <p className="text-xs text-muted-olive mt-0.5">
-            Browse real catalog images, upload custom assets, copy CDN URLs for CMS, or preview full-size images.
+          <p className="text-xs text-gray-500 mt-0.5">
+            Upload photos once and reuse them anywhere across your products, banners, and pages.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+          <label className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
             {isUploading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (

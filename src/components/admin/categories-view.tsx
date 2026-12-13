@@ -436,21 +436,20 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
   return (
     <div className="space-y-5">
       {/* Top Header & Summary */}
-      <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-headline-sm text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[22px]">category</span>
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <span>Category Manager</span>
           </h2>
-          <p className="text-xs text-muted-olive mt-0.5">
-            Organize main product categories and child subcategories in a simple table view.
+          <p className="text-xs text-gray-500 mt-0.5">
+            Create and organize store categories and subcategories so shoppers can browse products easily.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAddCategory}
-          className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
+          className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span className="material-symbols-outlined text-[18px]">add_circle</span>
           <span>Add Category</span>

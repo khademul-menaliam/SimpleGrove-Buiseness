@@ -183,19 +183,19 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
   return (
     <div className="space-y-6">
       {/* Top Action Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-card p-5 rounded-2xl border border-border-warm shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs">
         <div>
-          <h2 className="font-headline-sm text-lg font-bold text-primary">Homepage Banners & Sections</h2>
-          <p className="text-xs text-muted-olive mt-0.5">
-            Upload homepage slider images, update store announcements, trust badges, and customer reviews.
+          <h2 className="text-lg font-bold text-gray-900">Homepage Banners & Sections</h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Easily update the main slider photos, top announcement strip, trust badges, and customer reviews shown on your homepage.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleResetCms}
-            className="px-3.5 py-2 rounded-xl border border-border-warm text-xs font-semibold text-muted-olive hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer"
           >
             Reset Defaults
           </button>
@@ -203,7 +203,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
             type="button"
             onClick={() => handleSaveCms()}
             disabled={isSavingCms}
-            className="px-5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow hover:bg-forest-deep transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {isSavingCms ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -216,23 +216,24 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
       </div>
 
       {/* CMS Section Sub-tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         {[
-          { key: "hero", label: "1. Hero Banner Carousel", icon: Layers },
-          { key: "announcement", label: "2. Announcement Bar", icon: Megaphone },
-          { key: "trust", label: "3. Trust Assurance Strip", icon: ShieldCheck },
-          { key: "reviews", label: "4. Customer Reviews", icon: Star },
+          { key: "hero", label: "1. Hero Slider", icon: Layers, tip: "These large sliding banners appear at the very top of your homepage. Upload wide landscape photos for best results." },
+          { key: "announcement", label: "2. Top Announcement", icon: Megaphone, tip: "The slim message bar shown above your site header — great for flash sales, free delivery offers, or holiday notices." },
+          { key: "trust", label: "3. Trust Badges", icon: ShieldCheck, tip: "Short promises like 'Fast Delivery' or 'Cash on Delivery' that help new shoppers trust your store." },
+          { key: "reviews", label: "4. Customer Reviews", icon: Star, tip: "Highlight positive feedback from real buyers to build confidence on your homepage." },
         ].map((sub) => {
           const SubIcon = sub.icon;
+          const isActive = cmsSubTab === sub.key;
           return (
             <button
               key={sub.key}
               type="button"
               onClick={() => setCmsSubTab(sub.key as any)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
-                cmsSubTab === sub.key
-                  ? "bg-primary text-on-primary shadow-xs"
-                  : "bg-surface-card border border-border-warm text-primary hover:bg-surface-warm"
+              className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                isActive
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "bg-white border border-gray-200/80 text-gray-700 hover:bg-gray-50 hover:text-blue-600"
               }`}
             >
               <SubIcon className="w-4 h-4 shrink-0" />
@@ -240,6 +241,17 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
             </button>
           );
         })}
+      </div>
+
+      {/* Plain-English Helper Tip for Active Tab */}
+      <div className="bg-blue-50/70 border border-blue-200/70 rounded-xl px-4 py-3 text-xs text-blue-900 flex items-start gap-2.5">
+        <span className="font-bold text-blue-600 shrink-0">Tip:</span>
+        <span>
+          {cmsSubTab === "hero" && "These large sliding banners appear at the very top of your homepage. Upload wide landscape photos (e.g. 1600×600px) and keep titles short."}
+          {cmsSubTab === "announcement" && "This slim bar appears at the very top of every page — ideal for promo codes, free delivery offers, or urgent notices."}
+          {cmsSubTab === "trust" && "These short badges reassure shoppers (e.g. Cash on Delivery, 7-Day Return, 100% Authentic)."}
+          {cmsSubTab === "reviews" && "Add or edit featured customer reviews shown on the homepage to boost buyer trust."}
+        </span>
       </div>
 
       {/* 1. HERO BANNER CAROUSEL CMS */}
@@ -720,6 +732,26 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
           </div>
         </div>
       )}
+
+      {/* Sticky Bottom Save Bar */}
+      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs border border-gray-200 rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3">
+        <span className="text-xs text-gray-600 font-medium">
+          Changes are saved as drafts until you click <strong className="text-gray-900">Publish Changes</strong>.
+        </span>
+        <button
+          type="button"
+          onClick={() => handleSaveCms()}
+          disabled={isSavingCms}
+          className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {isSavingCms ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <UploadCloud className="w-4 h-4" />
+          )}
+          <span>Publish Changes</span>
+        </button>
+      </div>
     </div>
   );
 }

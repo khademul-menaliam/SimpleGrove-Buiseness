@@ -1396,23 +1396,23 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
   return (
     <div className="space-y-4">
       {/* 1. Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-card p-4 rounded-2xl border border-border-warm shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-primary">Products</h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-border-warm text-xs font-bold text-muted-olive">
+            <h2 className="text-lg font-bold text-gray-900">Products</h2>
+            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700">
               {products.length} items
             </span>
           </div>
-          <p className="text-xs text-muted-olive mt-0.5">
-            Manage your store inventory, regular & sale pricing, clearance, and variants.
+          <p className="text-xs text-gray-500 mt-0.5">
+            Add new items, upload photos, update prices or stock, and manage product options easily.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAddForm}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:bg-primary-container transition-all cursor-pointer shrink-0"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
         >
           <span className="material-symbols-outlined text-[18px]">add</span>
           <span>Add Product</span>
