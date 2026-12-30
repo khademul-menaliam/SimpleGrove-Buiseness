@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
+import { getEffectivePrice } from "@/lib/pricing";
 import {
   ShoppingBag,
   X,
@@ -25,6 +26,15 @@ export function CartDrawer() {
     subtotal,
     itemCount,
   } = useCart();
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsCartOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isCartOpen, setIsCartOpen]);
 
   if (!isCartOpen) return null;
 
@@ -147,7 +157,7 @@ export function CartDrawer() {
                       {/* Price */}
                       <div className="text-right">
                         <span className="font-price-md text-sm font-bold text-primary">
-                          {formatPrice(item.product.price * item.quantity, { locale: "en" })}
+                          {formatPrice(getEffectivePrice(item.product).price * item.quantity, { locale: "en" })}
                         </span>
                       </div>
                     </div>

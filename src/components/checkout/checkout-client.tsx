@@ -7,6 +7,7 @@ import { siteConfig } from "@/config/site";
 import { useCart } from "@/context/cart-context";
 import { useAuth } from "@/context/auth-context";
 import { formatPrice } from "@/lib/utils";
+import { getEffectivePrice } from "@/lib/pricing";
 import { analytics } from "@/lib/analytics/events";
 import { CustomerShippingAddress, Order } from "@/types/order";
 import { BD_DISTRICTS } from "@/data/bd-locations";
@@ -22,7 +23,8 @@ import {
   Truck,
   UserPlus,
   Banknote,
-  ShieldCheck,
+  AlertCircle,
+  X,
 } from "lucide-react";
 
 export function CheckoutClient() {
@@ -42,26 +44,27 @@ export function CheckoutClient() {
   } = useCart();
   const { user, isAuthenticated } = useAuth();
 
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [fullName, setFullName] = useState(user?.name || "");
+  const [phone, setPhone] = useState(user?.phone || "");
   const [district, setDistrict] = useState("Dhaka");
   const [thana, setThana] = useState(BD_DISTRICTS[0].thanas[0]);
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(user?.defaultAddress || "");
   const [notes, setNotes] = useState("");
   const [promoInput, setPromoInput] = useState(appliedCoupon || "");
   const [promoMessage, setPromoMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const [formErrors, setFormErrors] = useState<{ fullName?: string; phone?: string; address?: string }>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [syncedUserId, setSyncedUserId] = useState<string | null>(user?.id || null);
 
-  useEffect(() => {
-    if (user) {
-      if (user.name && !fullName) setFullName(user.name);
-      if (user.phone && !phone) setPhone(user.phone);
-      if (user.defaultAddress && !address) setAddress(user.defaultAddress);
-    }
-  }, [user]);
+  if (user?.id && user.id !== syncedUserId) {
+    setSyncedUserId(user.id);
+    if (user.name && !fullName) setFullName(user.name);
+    if (user.phone && !phone) setPhone(user.phone);
+    if (user.defaultAddress && !address) setAddress(user.defaultAddress);
+  }
 
   useEffect(() => {
     setDeliveryArea(district === "Dhaka" ? "inside_dhaka" : "outside_dhaka");
@@ -90,12 +93,19 @@ export function CheckoutClient() {
       return;
     }
     const validCoupon = siteConfig.coupons?.find((c) => c.code.toUpperCase() === code);
-    if (validCoupon || code === "FREESHIP" || code === "ECOFREE") {
-      setAppliedCoupon(code);
-      setPromoMessage({ type: "ok", text: `Promo "${code}" applied!` });
-    } else {
+    if (!validCoupon) {
       setPromoMessage({ type: "err", text: "Invalid promo code." });
+      return;
     }
+    if (validCoupon.minOrderAmount && subtotal < validCoupon.minOrderAmount) {
+      setPromoMessage({
+        type: "err",
+        text: `Minimum order of ${formatPrice(validCoupon.minOrderAmount, { locale: "en" })} required for "${code}".`,
+      });
+      return;
+    }
+    setAppliedCoupon(code);
+    setPromoMessage({ type: "ok", text: `Promo "${code}" applied!` });
   };
 
   const validateForm = () => {
@@ -116,13 +126,15 @@ export function CheckoutClient() {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
 
     if (items.length === 0) {
-      alert("Your cart is empty! Please add products to cart first.");
+      setSubmitError("Your cart is empty. Please add products before placing an order.");
       return;
     }
 
     if (!validateForm()) {
+      setSubmitError("Please check the highlighted delivery fields below.");
       return;
     }
 
@@ -158,10 +170,10 @@ export function CheckoutClient() {
         setConfirmedOrder(data.order);
         clearCart();
       } else {
-        alert(data.error || "Error placing order. Please try again.");
+        setSubmitError(data.error || "Unable to place order. Please try again.");
       }
     } catch {
-      alert("Server error. Please contact us via phone or WhatsApp.");
+      setSubmitError("Network error while placing order. Please try again or contact support.");
     } finally {
       setIsSubmitting(false);
     }
@@ -244,20 +256,26 @@ export function CheckoutClient() {
             </a>
           </p>
 
-          <div className="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <Link
+              href="/account"
+              className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-1.5"
+            >
+              <span>My Orders &amp; Profile</span>
+            </Link>
             <Link
               href={trackHref}
-              className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-white border border-border-warm hover:border-brand text-ink hover:text-brand font-bold text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-1.5"
             >
               <Truck className="w-4 h-4" />
-              <span>Track My Order</span>
+              <span>Track Order</span>
             </Link>
             <Link
               href={invoiceHref}
-              className="px-5 py-2.5 rounded-xl bg-white border border-border-warm hover:border-brand text-ink hover:text-brand font-bold text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-white border border-border-warm hover:border-brand text-ink hover:text-brand font-bold text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-1.5"
             >
               <FileText className="w-4 h-4" />
-              <span>View / Print Invoice</span>
+              <span>View Invoice</span>
             </Link>
           </div>
 
@@ -317,29 +335,43 @@ export function CheckoutClient() {
   }
 
   return (
-    <div className="w-full pb-16 bg-canvas min-h-screen">
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7 space-y-5">
-        {/* Clean Back to Shopping + Page Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
-              Cart &amp; Checkout
-            </h1>
-            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
-              Complete your delivery details and confirm your order.
-            </p>
-          </div>
+    <div className="w-full pb-28 lg:pb-16 bg-canvas min-h-screen">
+      {/* Focused Checkout Top Bar */}
+      <header className="bg-white border-b border-border-warm">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <Link href="/" className="inline-flex items-center shrink-0" aria-label={`${siteConfig.name} Home`}>
+            <Image
+              src={siteConfig.logo.src}
+              alt={siteConfig.logo.alt}
+              width={siteConfig.logo.width}
+              height={siteConfig.logo.height}
+              priority
+              className="h-8 w-auto object-contain object-left"
+            />
+          </Link>
+
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-border-warm hover:border-brand text-xs sm:text-sm font-semibold text-ink hover:text-brand transition-colors shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-warm bg-white hover:border-brand text-xs font-semibold text-ink hover:text-brand transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Shopping</span>
           </Link>
         </div>
+      </header>
+
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7 space-y-5">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+            Cart &amp; Checkout
+          </h1>
+          <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
+            Complete your delivery details and confirm your Cash on Delivery order.
+          </p>
+        </div>
 
         {/* 2-Column Checkout Grid: Product Details (1st) -> Contact & Payment (2nd) */}
-        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <form id="checkout-form" onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* FIRST COLUMN: 1. Product Details / Order Summary (Top on Mobile, Left on Desktop) */}
           <div className="lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-2xl p-4 sm:p-5 border border-border-warm shadow-2xs space-y-3.5">
             <div className="flex items-center justify-between pb-2.5 border-b border-border-warm">
@@ -396,7 +428,7 @@ export function CheckoutClient() {
                     </div>
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-ink shrink-0">
-                    {formatPrice(item.product.price * item.quantity, { locale: "en" })}
+                    {formatPrice(getEffectivePrice(item.product).price * item.quantity, { locale: "en" })}
                   </span>
                 </div>
               ))}
@@ -624,10 +656,30 @@ export function CheckoutClient() {
                 </div>
               </div>
 
+              {submitError && (
+                <div
+                  role="alert"
+                  className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-800 flex items-start justify-between gap-2"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                    <span>{submitError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitError(null)}
+                    aria-label="Dismiss error"
+                    className="text-red-500 hover:text-red-700 cursor-pointer shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
+                className="w-full py-3.5 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -644,6 +696,36 @@ export function CheckoutClient() {
             </div>
           </div>
         </form>
+      </div>
+
+      {/* Mobile Sticky Bottom Place Order Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-border-warm px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+        <div className="flex items-center justify-between gap-3 max-w-xl mx-auto">
+          <div className="min-w-0">
+            <p className="text-[11px] text-ink-muted font-medium">Total Payable</p>
+            <p className="text-base font-bold text-brand leading-tight">
+              {formatPrice(total, { locale: "en" })}
+            </p>
+          </div>
+          <button
+            type="submit"
+            form="checkout-form"
+            disabled={isSubmitting}
+            className="h-11 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-60 shrink-0"
+          >
+            {isSubmitting ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span>Placing...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Place Order</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
