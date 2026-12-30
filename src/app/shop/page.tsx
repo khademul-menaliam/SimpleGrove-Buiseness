@@ -4,6 +4,7 @@ import { productService } from "@/services/product-service";
 import { ShopCatalogClient } from "@/components/shop/shop-catalog-client";
 
 import { cmsService } from "@/services/cms-service";
+import { serializeProductCards, serializeCategory } from "@/lib/serializers";
 import { siteConfig } from "@/config/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -62,7 +63,10 @@ export default async function ShopPage() {
         </div>
       }
     >
-      <ShopCatalogClient initialProducts={products} categories={categories} />
+      <ShopCatalogClient
+        initialProducts={serializeProductCards(products)}
+        categories={categories.map(serializeCategory)}
+      />
     </Suspense>
   );
 }
