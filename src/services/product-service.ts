@@ -8,6 +8,105 @@ import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
 // In-memory cache for instant zero-latency responses
 let cachedAllProducts: Product[] = [...fallbackProducts];
 let cachedCategories: Category[] = [...fallbackCategories];
+let lastDbProductsSync = 0;
+let lastDbCategoriesSync = 0;
+const DB_CACHE_TTL_MS = 30_000;
+
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  let timer: NodeJS.Timeout;
+  const timeoutPromise = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  try {
+    return await Promise.race([
+      promise.then((res) => {
+        clearTimeout(timer);
+        return res;
+      }),
+      timeoutPromise,
+    ]);
+  } catch {
+    return null;
+  }
+}
+
+async function getLiveProducts(): Promise<Product[]> {
+  if (!isDbConfigured()) {
+    return cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+  }
+  const now = Date.now();
+  if (now - lastDbProductsSync < DB_CACHE_TTL_MS && lastDbProductsSync > 0) {
+    return cachedAllProducts;
+  }
+  try {
+    const queryPromise = Promise.resolve(
+      supabaseServer
+        .from("products")
+        .select("*, product_images(*), product_variants(*)")
+        .order("created_at", { ascending: false })
+    );
+    const res = (await withTimeout(queryPromise, 2500)) as {
+      data?: Record<string, unknown>[] | null;
+      error?: unknown;
+    } | null;
+    if (res && !res.error && Array.isArray(res.data)) {
+      cachedAllProducts = res.data.map((row) =>
+        mapDbRowToProduct(
+          row,
+          (row.product_images as Record<string, unknown>[]) || [],
+          (row.product_variants as Record<string, unknown>[]) || []
+        )
+      );
+      lastDbProductsSync = now;
+      return cachedAllProducts;
+    }
+  } catch (err) {
+    console.error("Database query failed in getLiveProducts:", err);
+  }
+  return lastDbProductsSync > 0 ? cachedAllProducts : [];
+}
+
+async function getLiveCategories(): Promise<Category[]> {
+  if (!isDbConfigured()) {
+    return cachedCategories.length > 0 ? cachedCategories : fallbackCategories;
+  }
+  const now = Date.now();
+  if (now - lastDbCategoriesSync < DB_CACHE_TTL_MS && lastDbCategoriesSync > 0) {
+    return cachedCategories;
+  }
+  try {
+    const queryPromise = Promise.resolve(
+      supabaseServer
+        .from("categories")
+        .select("*")
+        .order("name", { ascending: true })
+    );
+    const res = (await withTimeout(queryPromise, 2500)) as {
+      data?: Record<string, unknown>[] | null;
+      error?: unknown;
+    } | null;
+    if (res && !res.error && Array.isArray(res.data)) {
+      cachedCategories = res.data.map((row) => ({
+        id: String(row.id ?? ""),
+        slug: String(row.slug ?? ""),
+        name: String(row.name ?? ""),
+        description: String(row.description ?? ""),
+        imageUrl: String(row.image_url ?? row.imageUrl ?? ""),
+        icon: String(row.icon ?? "category"),
+        itemCount: Number(row.item_count || 0),
+        featured: !!row.featured,
+        showInFooter: row.show_in_footer !== false,
+        status: (row.status as "active" | "inactive") || "active",
+        subcategories: Array.isArray(row.subcategories) ? row.subcategories : [],
+      }));
+      lastDbCategoriesSync = now;
+      return cachedCategories;
+    }
+  } catch (err) {
+    console.error("Database query failed in getLiveCategories:", err);
+  }
+  return lastDbCategoriesSync > 0 ? cachedCategories : [];
+}
 
 // Format database row to Product interface
 function mapDbRowToProduct(row: any, images: any[] = [], variants: any[] = []): Product {
@@ -119,7 +218,7 @@ export const productService = {
     sort?: string;
     search?: string;
   }): Promise<Product[]> {
-    let list = [...(cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts)];
+    let list = [...(await getLiveProducts())];
 
     if (!filters?.includeInactive) {
       list = list.filter((p) => p.isActive !== false);
@@ -176,7 +275,7 @@ export const productService = {
    * Get Featured Products instantly
    */
   async getFeaturedProducts(): Promise<Product[]> {
-    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    const list = await getLiveProducts();
     return list.filter((p) => p.isActive !== false && p.isFeatured);
   },
 
@@ -184,27 +283,27 @@ export const productService = {
    * Get Single Product by Slug instantly
    */
   async getProductBySlug(slug: string): Promise<Product | null> {
-    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    const list = await getLiveProducts();
     const found = list.find((p) => p.slug === slug);
     if (found) return found;
-    return affiliateProducts.find((p) => p.slug === slug) || null;
+    return isDbConfigured() ? null : affiliateProducts.find((p) => p.slug === slug) || null;
   },
 
   /**
    * Get Single Product by ID instantly
    */
   async getProductById(id: string): Promise<Product | null> {
-    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    const list = await getLiveProducts();
     const found = list.find((p) => p.id === id);
     if (found) return found;
-    return affiliateProducts.find((p) => p.id === id) || null;
+    return isDbConfigured() ? null : affiliateProducts.find((p) => p.id === id) || null;
   },
 
   /**
    * Get Related Products in same category instantly
    */
   async getRelatedProducts(categorySlug: string, currentProductId: string): Promise<Product[]> {
-    const list = cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    const list = await getLiveProducts();
     return list
       .filter((p) => p.isActive !== false && p.categorySlug === categorySlug && p.id !== currentProductId)
       .slice(0, 5);
@@ -214,7 +313,7 @@ export const productService = {
    * Get all categories instantly
    */
   async getAllCategories(): Promise<Category[]> {
-    return cachedCategories.length > 0 ? cachedCategories : fallbackCategories;
+    return getLiveCategories();
   },
 
   /**
@@ -469,10 +568,30 @@ export const productService = {
       subcategories: newCat.subcategories || [],
     };
 
+    if (isDbConfigured()) {
+      try {
+        await supabaseServer.from("categories").insert({
+          id: categoryItem.id,
+          slug: categoryItem.slug,
+          name: categoryItem.name,
+          description: categoryItem.description,
+          image_url: categoryItem.imageUrl,
+          icon: categoryItem.icon,
+          featured: categoryItem.featured,
+          show_in_footer: categoryItem.showInFooter,
+          status: categoryItem.status,
+          subcategories: categoryItem.subcategories,
+        });
+      } catch (err) {
+        console.error("Database insert failed in createCategory:", err);
+      }
+    }
+
     if (!cachedCategories) {
       cachedCategories = [...fallbackCategories];
     }
     cachedCategories.push(categoryItem);
+    lastDbCategoriesSync = Date.now();
 
     return categoryItem;
   },
@@ -481,12 +600,34 @@ export const productService = {
    * Update category
    */
   async updateCategory(id: string, updates: Partial<Category>): Promise<Category | null> {
+    if (isDbConfigured()) {
+      try {
+        const dbPatch: Record<string, unknown> = {};
+        if (updates.name !== undefined) dbPatch.name = updates.name;
+        if (updates.slug !== undefined) dbPatch.slug = updates.slug;
+        if (updates.description !== undefined) dbPatch.description = updates.description;
+        if (updates.imageUrl !== undefined) dbPatch.image_url = updates.imageUrl;
+        if (updates.icon !== undefined) dbPatch.icon = updates.icon;
+        if (updates.featured !== undefined) dbPatch.featured = updates.featured;
+        if (updates.showInFooter !== undefined) dbPatch.show_in_footer = updates.showInFooter;
+        if (updates.status !== undefined) dbPatch.status = updates.status;
+        if (updates.subcategories !== undefined) dbPatch.subcategories = updates.subcategories;
+
+        if (Object.keys(dbPatch).length > 0) {
+          await supabaseServer.from("categories").update(dbPatch).eq("id", id);
+        }
+      } catch (err) {
+        console.error("Database update failed in updateCategory:", err);
+      }
+    }
+
     if (!cachedCategories) {
       cachedCategories = [...fallbackCategories];
     }
     const idx = cachedCategories.findIndex((c) => c.id === id || c.slug === id);
     if (idx !== -1) {
       cachedCategories[idx] = { ...cachedCategories[idx], ...updates };
+      lastDbCategoriesSync = Date.now();
       return cachedCategories[idx];
     }
     return null;
@@ -496,10 +637,19 @@ export const productService = {
    * Delete category
    */
   async deleteCategory(id: string): Promise<boolean> {
+    if (isDbConfigured()) {
+      try {
+        await supabaseServer.from("categories").delete().eq("id", id);
+      } catch (err) {
+        console.error("Database deletion failed in deleteCategory:", err);
+      }
+    }
+
     if (!cachedCategories) {
       cachedCategories = [...fallbackCategories];
     }
     cachedCategories = cachedCategories.filter((c) => c.id !== id && c.slug !== id);
+    lastDbCategoriesSync = Date.now();
     return true;
   },
 };

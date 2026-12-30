@@ -2,6 +2,7 @@ import { Order, OrderItem, CustomerShippingAddress } from "@/types/order";
 import { siteConfig } from "@/config/site";
 import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
 import { productService } from "./product-service";
+import { getEffectivePrice } from "@/lib/pricing";
 
 export interface CreateOrderInput {
   userId?: string;
@@ -271,8 +272,11 @@ export const orderService = {
       if (!foundProduct) {
         throw new Error(`Invalid product in order: ${item.productId}`);
       }
+      if (foundProduct.inStock === false) {
+        throw new Error(`"${foundProduct.name}" is currently out of stock.`);
+      }
       const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
-      const price = foundProduct.price;
+      const price = getEffectivePrice(foundProduct).price;
       const productName = foundProduct.name;
       const productImage = foundProduct.images[0]?.url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80";
 
@@ -288,7 +292,23 @@ export const orderService = {
     });
 
     const subtotal = orderItems.reduce((sum, item) => sum + item.total, 0);
-    const totalAmount = subtotal + deliveryFee;
+
+    // Authoritative server-side coupon evaluation
+    let discountAmount = 0;
+    const cleanCoupon = input.couponCode?.trim().toUpperCase();
+    if (cleanCoupon) {
+      const matchedCoupon = siteConfig.coupons.find(
+        (c) => c.code.toUpperCase() === cleanCoupon
+      );
+      if (matchedCoupon && (!matchedCoupon.minOrderAmount || subtotal >= matchedCoupon.minOrderAmount)) {
+        discountAmount =
+          matchedCoupon.discountType === "percentage"
+            ? Math.round((subtotal * matchedCoupon.discountValue) / 100)
+            : Math.min(subtotal, matchedCoupon.discountValue);
+      }
+    }
+
+    const totalAmount = Math.max(0, subtotal - discountAmount + deliveryFee);
 
     const newOrder: Order = {
       id,
@@ -297,13 +317,13 @@ export const orderService = {
       customer: input.customer,
       items: orderItems,
       subtotal,
-      discountAmount: 0,
+      discountAmount,
       deliveryFee,
       totalAmount,
       paymentMethod: input.paymentMethod || "cash_on_delivery",
       paymentStatus: input.paymentMethod === "cash_on_delivery" ? "pending" : "paid",
       orderStatus: "pending",
-      appliedCoupon: input.couponCode,
+      appliedCoupon: discountAmount > 0 ? cleanCoupon : undefined,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
