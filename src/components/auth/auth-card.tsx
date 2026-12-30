@@ -6,21 +6,16 @@ import {
   KeyRound,
   MailCheck,
   UserPlus,
-  Lock,
   Unlock,
   UserCheck,
   AlertCircle,
   CheckCircle2,
-  User,
   Eye,
   EyeOff,
-  Send,
   ArrowLeft,
   Edit3,
   ShieldCheck,
-  Phone,
-  Mail,
-  Badge,
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
@@ -28,18 +23,21 @@ import { useAuth } from "@/context/auth-context";
 interface AuthCardProps {
   onSuccess?: () => void;
   defaultMode?: "login" | "register" | "forgot_password";
+  variant?: "card" | "split";
 }
 
-export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
+export function AuthCard({ onSuccess, defaultMode = "login", variant = "card" }: AuthCardProps) {
   const router = useRouter();
   const { login, register, sendOtp } = useAuth();
 
   const [mode, setMode] = useState<"login" | "register" | "forgot_password">(defaultMode);
+  const [prevDefaultMode, setPrevDefaultMode] = useState(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => {
+  if (defaultMode !== prevDefaultMode) {
+    setPrevDefaultMode(defaultMode);
     setMode(defaultMode);
-  }, [defaultMode]);
+  }
 
   // Login form state
   const [loginIdentifier, setLoginIdentifier] = useState("");
@@ -66,8 +64,11 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
   const [otpCooldown, setOtpCooldown] = useState(0);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+
+  const isBusy = isLoading || isSendingOtp || isRedirecting;
 
   // Countdown timer for OTP resend cooldown
   useEffect(() => {
@@ -101,6 +102,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
     if (result.success) {
       setSuccessMessage("Logged in successfully!");
+      setIsRedirecting(true);
       if (result.user?.role === "admin") {
         router.push("/secure-panel");
         return;
@@ -185,6 +187,7 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
     if (result.success) {
       setSuccessMessage("Account registered successfully!");
+      setIsRedirecting(true);
       if (onSuccess) onSuccess();
     } else {
       setErrorMessage(result.message || "Registration failed.");
@@ -295,92 +298,144 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
 
   const targetEmailDisplay = regEmail.trim() || regPhone.trim();
+  const isSplit = variant === "split";
 
   return (
-    <div className="w-full max-w-[420px] mx-auto bg-white rounded-2xl border border-border-warm shadow-sm overflow-hidden">
-      {/* Clean Compact Brand Header */}
-      <div className="bg-white border-b border-border-warm px-5 pt-4 pb-3.5 text-center">
-        <div className="w-9 h-9 rounded-xl bg-brand-soft border border-brand/20 flex items-center justify-center mx-auto mb-2 text-brand">
-          {mode === "login" ? (
-            <LogIn className="w-4 h-4" />
-          ) : mode === "forgot_password" ? (
-            <KeyRound className="w-4 h-4" />
-          ) : regStep === "otp" ? (
-            <MailCheck className="w-4 h-4" />
-          ) : (
-            <UserPlus className="w-4 h-4" />
-          )}
-        </div>
-        <h2 className="text-base sm:text-lg font-extrabold text-ink tracking-tight">
+    <div
+      className={
+        isSplit
+          ? "relative w-full"
+          : "relative w-full max-w-[420px] mx-auto bg-white rounded-2xl border border-border-warm shadow-sm overflow-hidden"
+      }
+    >
+
+      {/* Header */}
+      <div
+        className={
+          isSplit
+            ? "pb-4 text-left"
+            : "bg-white border-b border-border-warm px-5 pt-4 pb-3.5 text-center"
+        }
+      >
+        {!isSplit && (
+          <div className="w-9 h-9 rounded-xl bg-brand-soft border border-brand/20 flex items-center justify-center mx-auto mb-2 text-brand">
+            {mode === "login" ? (
+              <LogIn className="w-4 h-4" />
+            ) : mode === "forgot_password" ? (
+              <KeyRound className="w-4 h-4" />
+            ) : regStep === "otp" ? (
+              <MailCheck className="w-4 h-4" />
+            ) : (
+              <UserPlus className="w-4 h-4" />
+            )}
+          </div>
+        )}
+        <h2
+          className={
+            isSplit
+              ? "text-xl sm:text-2xl font-semibold text-ink tracking-tight"
+              : "text-base sm:text-lg font-semibold text-ink tracking-tight"
+          }
+        >
           {mode === "login"
-            ? "Welcome back"
+            ? "Sign in to SimpleGrove"
             : mode === "forgot_password"
             ? "Reset your password"
             : regStep === "otp"
             ? "Verify your email"
             : "Create your account"}
         </h2>
-        <p className="text-[11px] text-ink-muted mt-0.5 max-w-xs mx-auto">
+        <p
+          className={
+            isSplit
+              ? "text-xs sm:text-sm text-ink-muted mt-1"
+              : "text-[11px] text-ink-muted mt-0.5 max-w-xs mx-auto"
+          }
+        >
           {mode === "login"
-            ? "Sign in with your phone number or email."
+            ? "Enter your mobile number or email and password"
             : mode === "forgot_password"
-            ? "Enter your email to receive a 6-digit reset code."
+            ? "Enter your email to receive a 6-digit reset code"
             : regStep === "otp"
-            ? `Enter the 6-digit OTP code sent to ${targetEmailDisplay}`
-            : "Sign up for faster checkout and order tracking."}
+            ? `Enter the 6-digit code sent to ${targetEmailDisplay}`
+            : "Sign up for faster checkout and order tracking"}
         </p>
       </div>
 
       {/* Mode Switch Tabs */}
-      <div className="flex border-b border-border-warm bg-surface-subtle p-1 gap-1">
+      <div
+        className={
+          isSplit
+            ? "flex rounded-lg border border-border-warm bg-surface-subtle p-1 gap-1 mb-5"
+            : "flex border-b border-border-warm bg-surface-subtle p-1 gap-1"
+        }
+      >
         <button
           type="button"
+          disabled={isBusy}
           onClick={() => {
             setMode("login");
             setErrorMessage("");
             setSuccessMessage("");
           }}
-          className={`flex-1 py-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-2 rounded-md font-medium text-xs sm:text-[13px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 ${
             mode === "login"
-              ? "bg-brand text-white shadow-xs"
-              : "text-ink-muted hover:text-ink hover:bg-white/80"
+              ? "bg-white text-ink shadow-xs border border-border-warm/80"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
-          <Unlock className="w-3.5 h-3.5" />
-          <span>Sign In</span>
+          <Unlock className="w-3.5 h-3.5 stroke-[1.5]" />
+          <span>Sign in</span>
         </button>
 
         <button
           type="button"
+          disabled={isBusy}
           onClick={() => {
             setMode("register");
             setErrorMessage("");
             setSuccessMessage("");
           }}
-          className={`flex-1 py-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-2 rounded-md font-medium text-xs sm:text-[13px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 ${
             mode === "register"
-              ? "bg-brand text-white shadow-xs"
-              : "text-ink-muted hover:text-ink hover:bg-white/80"
+              ? "bg-white text-ink shadow-xs border border-border-warm/80"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
-          <UserCheck className="w-3.5 h-3.5" />
-          <span>Create Account</span>
+          <UserCheck className="w-3.5 h-3.5 stroke-[1.5]" />
+          <span>Create account</span>
         </button>
       </div>
 
-      <div className="p-4 sm:p-5 space-y-3">
+      <div className={isSplit ? "space-y-3.5" : "p-4 sm:p-5 space-y-3"}>
         {/* Error Alert */}
         {errorMessage && (
-          <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-start gap-2 animate-fade-in">
-            <AlertCircle className="w-4.5 h-4.5 shrink-0 text-rose-600" />
-            <span>{errorMessage}</span>
+          <div
+            role="alert"
+            className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-800 flex items-start justify-between gap-2.5 animate-fade-in"
+          >
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setErrorMessage("")}
+              aria-label="Dismiss error"
+              className="text-red-500 hover:text-red-700 p-0.5 rounded cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
 
         {/* Success Alert */}
         {successMessage && (
-          <div className="p-3.5 rounded-xl bg-secondary/10 border border-secondary/20 text-primary text-xs font-semibold flex items-start gap-2 animate-fade-in">
-            <CheckCircle2 className="w-4.5 h-4.5 shrink-0 text-secondary" />
+          <div
+            role="status"
+            className="rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-medium text-emerald-800 flex items-start gap-2 animate-fade-in"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
             <span>{successMessage}</span>
           </div>
         )}
@@ -395,10 +450,18 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
               <input
                 type="text"
                 required
+                disabled={isBusy}
                 placeholder="017XXXXXXXX or name@email.com"
                 value={loginIdentifier}
-                onChange={(e) => setLoginIdentifier(e.target.value)}
-                className="w-full h-10.5 px-3.5 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
+                onChange={(e) => {
+                  setLoginIdentifier(e.target.value);
+                  if (errorMessage) setErrorMessage("");
+                }}
+                className={`w-full h-10.5 px-3.5 bg-surface-subtle rounded-lg border text-sm text-ink focus:outline-none focus:bg-white placeholder:text-gray-400 transition-colors disabled:opacity-60 ${
+                  errorMessage
+                    ? "border-red-300 focus:border-red-500"
+                    : "border-border-warm focus:border-brand"
+                }`}
               />
             </div>
 
@@ -409,13 +472,14 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 </label>
                 <button
                   type="button"
+                  disabled={isBusy}
                   onClick={() => {
                     setMode("forgot_password");
                     setForgotStep("email");
                     setErrorMessage("");
                     setSuccessMessage("");
                   }}
-                  className="text-xs text-brand hover:underline font-semibold cursor-pointer"
+                  className="text-xs text-brand hover:underline font-semibold cursor-pointer disabled:opacity-60"
                 >
                   Forgot password?
                 </button>
@@ -424,10 +488,18 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
                 <input
                   type={showPassword ? "text" : "password"}
                   required
+                  disabled={isBusy}
                   placeholder="Enter your password"
                   value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full h-10.5 pl-3.5 pr-11 bg-surface-subtle rounded-xl border border-border-warm text-sm text-ink focus:outline-none focus:border-brand focus:bg-white placeholder:text-gray-400 transition-all"
+                  onChange={(e) => {
+                    setLoginPassword(e.target.value);
+                    if (errorMessage) setErrorMessage("");
+                  }}
+                  className={`w-full h-10.5 pl-3.5 pr-11 bg-surface-subtle rounded-lg border text-sm text-ink focus:outline-none focus:bg-white placeholder:text-gray-400 transition-colors disabled:opacity-60 ${
+                    errorMessage
+                      ? "border-red-300 focus:border-red-500"
+                      : "border-border-warm focus:border-brand"
+                  }`}
                 />
                 <button
                   type="button"
@@ -442,16 +514,16 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
             <button
               type="submit"
-              disabled={isLoading}
-              className="w-full h-11 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-1"
+              disabled={isBusy}
+              className="w-full h-10.5 rounded-lg bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed mt-1"
             >
-              {isLoading ? (
+              {isBusy ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Signing in...</span>
+                  <span>{isRedirecting ? "Redirecting..." : "Signing in..."}</span>
                 </>
               ) : (
-                <span>Sign In</span>
+                <span>Sign in</span>
               )}
             </button>
           </form>
@@ -678,16 +750,16 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
             <button
               type="submit"
-              disabled={isSendingOtp}
-              className="w-full h-11 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-1"
+              disabled={isBusy}
+              className="w-full h-10.5 rounded-lg bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed mt-1"
             >
-              {isSendingOtp ? (
+              {isBusy ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Sending Code...</span>
+                  <span>Sending code...</span>
                 </>
               ) : (
-                <span>Create Account</span>
+                <span>Create account</span>
               )}
             </button>
           </form>
@@ -747,18 +819,18 @@ export function AuthCard({ onSuccess, defaultMode = "login" }: AuthCardProps) {
 
             <button
               type="submit"
-              disabled={isLoading || otpCode.length !== 6}
-              className="w-full h-11 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-3"
+              disabled={isBusy || otpCode.length !== 6}
+              className="w-full h-10.5 rounded-lg bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-3"
             >
-              {isLoading ? (
+              {isBusy ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Verifying...</span>
+                  <span>{isRedirecting ? "Redirecting..." : "Verifying..."}</span>
                 </>
               ) : (
                 <>
                   <ShieldCheck className="w-4.5 h-4.5" />
-                  <span>Complete Registration</span>
+                  <span>Complete registration</span>
                 </>
               )}
             </button>
