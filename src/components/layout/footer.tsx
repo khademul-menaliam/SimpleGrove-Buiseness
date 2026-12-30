@@ -90,7 +90,7 @@ export function Footer() {
       : `${siteConfig.address.city}, ${siteConfig.address.country}`;
 
   return (
-    <footer className="w-full border-t border-border-warm bg-white text-[13.5px] sm:text-[14px] text-ink-muted pb-24 lg:pb-6">
+    <footer className="w-full border-t border-border-warm bg-white text-[13.5px] sm:text-[14px] text-ink-muted pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-8">
       <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10 pt-8 sm:pt-10 lg:pt-12 pb-8">
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 lg:grid-cols-[1.85fr_1fr_1fr_1fr_1fr] lg:gap-8 xl:gap-12">
           {/* Brand & Contact Column */}

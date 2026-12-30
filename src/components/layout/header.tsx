@@ -55,13 +55,20 @@ function HeaderContent() {
 
   useEffect(() => {
     const onScroll = () => {
-      if (!tier3WrapperRef.current) return;
-      const offsetTop = tier3WrapperRef.current.offsetTop;
-      setIsCategoryBarPinned(window.scrollY > offsetTop && offsetTop > 0);
+      if (!tier3WrapperRef.current || window.innerWidth < 1024) {
+        setIsCategoryBarPinned(false);
+        return;
+      }
+      const rect = tier3WrapperRef.current.getBoundingClientRect();
+      setIsCategoryBarPinned(rect.top <= 0);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
@@ -199,7 +206,7 @@ function HeaderContent() {
   }, [categoriesList, activeMegaCatId]);
 
   return (
-    <header className="relative z-40 bg-surface w-full">
+    <header className="sticky top-0 z-40 lg:relative bg-surface w-full">
       {/* =========================================================================
           MAIN BRAND, CENTRAL SEARCH & USER ACTIONS BAR
           ========================================================================= */}
@@ -370,17 +377,17 @@ function HeaderContent() {
               </span>
             </Link>
 
-            {/* Sign in / Customer Account (Desktop) */}
+            {/* Sign in / Customer Account (Mobile + Desktop) */}
             {isAuthenticated && user ? (
               <Link
                 href={user.role === "admin" ? "/secure-panel" : "/account"}
                 title={user.role === "admin" ? "Admin Control Panel" : `Account: ${user.name}`}
                 aria-label={user.role === "admin" ? "Admin Control Panel" : "My Account"}
                 onClick={closeAllMenus}
-                className="hidden lg:flex group flex-col items-center justify-center gap-0.5 text-ink hover:text-brand transition-colors focus:outline-none shrink-0"
+                className="flex group flex-col items-center justify-center gap-0.5 text-ink hover:text-brand transition-colors focus:outline-none shrink-0 p-1 lg:p-0"
               >
                 <User className="w-5 h-5 stroke-[1.75] text-brand" />
-                <span className="text-[11px] font-medium text-ink-muted group-hover:text-brand max-w-[72px] truncate">
+                <span className="hidden lg:block text-[11px] font-medium text-ink-muted group-hover:text-brand max-w-[72px] truncate">
                   {user.role === "admin" ? "Admin" : user.name.split(" ")[0]}
                 </span>
               </Link>
@@ -390,10 +397,10 @@ function HeaderContent() {
                 onClick={closeAllMenus}
                 title="Sign in"
                 aria-label="Sign in"
-                className="hidden lg:flex group flex-col items-center justify-center gap-0.5 text-ink hover:text-brand transition-colors focus:outline-none cursor-pointer shrink-0"
+                className="flex group flex-col items-center justify-center gap-0.5 text-ink hover:text-brand transition-colors focus:outline-none cursor-pointer shrink-0 p-1 lg:p-0"
               >
                 <User className="w-5 h-5 stroke-[1.75]" />
-                <span className="text-[11px] font-medium text-ink-muted group-hover:text-brand whitespace-nowrap">
+                <span className="hidden lg:block text-[11px] font-medium text-ink-muted group-hover:text-brand whitespace-nowrap">
                   Sign in
                 </span>
               </Link>
@@ -561,15 +568,15 @@ function HeaderContent() {
           className="relative max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 h-11.5 flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            {/* All Categories Dropdown Mega Trigger */}
+            {/* Compact Icon-Only All Categories Mega Trigger */}
             <div className="relative group/category-menu shrink-0">
               <button
                 type="button"
-                className="h-8.5 px-4 rounded-full bg-brand text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-2xs hover:bg-brand-hover transition-colors cursor-pointer"
+                aria-label="All Categories"
+                title="All Categories"
+                className="w-8.5 h-8 rounded-lg bg-brand text-white inline-flex items-center justify-center shadow-2xs hover:bg-brand-hover transition-colors cursor-pointer"
               >
-                <Menu className="w-4 h-4" />
-                <span>All Categories</span>
-                <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200 group-hover/category-menu:rotate-180" />
+                <Menu className="w-4 h-4 shrink-0" />
               </button>
 
               {/* Evaly-Style 3-Column Desktop Mega Menu */}
@@ -704,28 +711,39 @@ function HeaderContent() {
               </div>
             </div>
 
-            {/* Primary Storefront Categories (No Clipped Text, Clear Dropdown Cues) */}
+            {/* Primary Storefront Categories (Compact, Readable Font) */}
             <nav
               aria-label="Main Navigation"
-              className="flex-1 min-w-0 flex items-center gap-1 xl:gap-1.5 overflow-hidden"
+              className="flex-1 min-w-0 flex items-center gap-0.5 xl:gap-1 overflow-hidden"
             >
               <Link
                 href="/shop"
                 prefetch={true}
                 onMouseEnter={() => setHoveredNavCat(null)}
-                className={`h-8 px-2.5 rounded-lg text-[13px] font-semibold transition-colors whitespace-nowrap inline-flex items-center shrink-0 ${
+                className={`h-8 px-2 rounded-lg text-[12.5px] font-medium transition-colors whitespace-nowrap inline-flex items-center shrink-0 ${
                   isNavActive("/shop")
-                    ? "text-brand bg-brand-soft"
+                    ? "text-brand bg-brand-soft font-semibold"
                     : "text-ink/85 hover:text-brand hover:bg-surface-subtle"
                 }`}
               >
                 All Products
               </Link>
 
-              {categoriesList.slice(0, 5).map((cat, idx) => {
+              {categoriesList.slice(0, isCategoryBarPinned ? 4 : 5).map((cat, idx) => {
                 const catHref = `/shop?category=${cat.slug}`;
                 const active = isNavActive(catHref);
                 const hasSubs = cat.subcategories && cat.subcategories.length > 0;
+                const responsiveVis = isCategoryBarPinned
+                  ? idx >= 4
+                    ? "hidden 2xl:inline-flex"
+                    : idx >= 3
+                    ? "hidden xl:inline-flex"
+                    : "inline-flex"
+                  : idx >= 4
+                  ? "hidden 2xl:inline-flex"
+                  : idx >= 3
+                  ? "hidden xl:inline-flex"
+                  : "inline-flex";
                 return (
                   <Link
                     key={cat.id}
@@ -745,17 +763,15 @@ function HeaderContent() {
                       setHoveredNavCat({ cat, left });
                     }}
                     onClick={closeAllMenus}
-                    className={`h-8 px-2.5 rounded-lg text-[13px] font-semibold transition-colors whitespace-nowrap items-center gap-1 shrink-0 ${
-                      idx >= 4 ? "hidden xl:inline-flex" : "inline-flex"
-                    } ${
+                    className={`h-8 px-2 rounded-lg text-[12.5px] font-medium transition-colors whitespace-nowrap items-center gap-1 shrink-0 ${responsiveVis} ${
                       active || hoveredNavCat?.cat.id === cat.id
-                        ? "text-brand bg-brand-soft"
+                        ? "text-brand bg-brand-soft font-semibold"
                         : "text-ink/85 hover:text-brand hover:bg-surface-subtle"
                     }`}
                   >
                     <span>{cat.name}</span>
                     {hasSubs && (
-                      <ChevronDown className="w-3.5 h-3.5 opacity-55 shrink-0" />
+                      <ChevronDown className="w-3 h-3 opacity-55 shrink-0" />
                     )}
                   </Link>
                 );
@@ -800,25 +816,27 @@ function HeaderContent() {
             </div>
           )}
 
-          {/* Right: Pinned Promotional & Discovery Anchors (Always Visible) */}
-          <div className="flex items-center gap-1.5 text-[13px] font-semibold shrink-0">
-            <Link
-              href="/trending"
-              prefetch={true}
-              onMouseEnter={() => setHoveredNavCat(null)}
-              className={`hidden xl:inline-flex h-8 px-2.5 rounded-lg items-center transition-colors whitespace-nowrap ${
-                isNavActive("/trending")
-                  ? "text-brand bg-brand-soft"
-                  : "text-ink/80 hover:text-brand hover:bg-surface-subtle"
-              }`}
-            >
-              Trending
-            </Link>
+          {/* Right: Pinned Promotional Anchors + Scroll Quick Actions (Account & Cart) */}
+          <div className="flex items-center gap-1.5 text-[12.5px] font-medium shrink-0">
+            {!isCategoryBarPinned && (
+              <Link
+                href="/trending"
+                prefetch={true}
+                onMouseEnter={() => setHoveredNavCat(null)}
+                className={`hidden xl:inline-flex h-8 px-2 rounded-lg items-center transition-colors whitespace-nowrap ${
+                  isNavActive("/trending")
+                    ? "text-brand bg-brand-soft font-semibold"
+                    : "text-ink/80 hover:text-brand hover:bg-surface-subtle"
+                }`}
+              >
+                Trending
+              </Link>
+            )}
             <Link
               href="/flash-sale"
               prefetch={true}
               onMouseEnter={() => setHoveredNavCat(null)}
-              className={`h-8 px-3 rounded-full font-bold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
+              className={`h-8 px-2.5 rounded-full font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1 ${
                 isNavActive("/flash-sale")
                   ? "text-white bg-brand"
                   : "text-brand bg-brand-soft hover:bg-brand hover:text-white"
@@ -827,6 +845,45 @@ function HeaderContent() {
               <Zap className="w-3.5 h-3.5 fill-current" />
               <span>Flash Sale</span>
             </Link>
+
+            {isCategoryBarPinned && (
+              <div className="flex items-center gap-1.5 pl-2 ml-1 border-l border-border-warm">
+                <Link
+                  href={
+                    isAuthenticated && user
+                      ? user.role === "admin"
+                        ? "/secure-panel"
+                        : "/account"
+                      : "/login"
+                  }
+                  onClick={closeAllMenus}
+                  className="h-8 px-2.5 rounded-lg text-xs font-semibold text-ink hover:text-brand hover:bg-surface-subtle inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <User className="w-4 h-4 text-brand shrink-0" />
+                  <span>
+                    {isAuthenticated && user
+                      ? user.role === "admin"
+                        ? "Admin"
+                        : user.name.split(" ")[0]
+                      : "Sign in"}
+                  </span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setIsCartOpen(true)}
+                  aria-label="Open shopping cart"
+                  className="relative h-8 px-2.5 rounded-lg text-xs font-semibold text-ink hover:text-brand hover:bg-surface-subtle inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <ShoppingCart className="w-4 h-4 shrink-0" />
+                  {itemCount > 0 && (
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] flex items-center justify-center font-bold">
+                      {itemCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
