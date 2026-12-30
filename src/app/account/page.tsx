@@ -1,8 +1,5 @@
 import React from "react";
 import { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { userService } from "@/services/user-service";
-import { getSessionFromCookies } from "@/lib/session";
 import { AccountDashboardClient } from "@/components/account/account-dashboard-client";
 
 export const metadata: Metadata = {
@@ -19,16 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AccountPage() {
-  const session = await getSessionFromCookies();
-
-  if (session?.userId) {
-    const user = await userService.getUserById(session.userId);
-    if (user?.role === "admin") {
-      redirect("/secure-panel");
-    }
-  }
-
+export default function AccountPage() {
   return (
     <div className="min-h-[70vh] bg-surface-subtle">
       <AccountDashboardClient />

@@ -114,11 +114,6 @@ export function AccountDashboardClient() {
 
   useEffect(() => {
     if (!isAuthLoading && isAuthenticated && user) {
-      if (user.role === "admin") {
-        router.replace("/secure-panel");
-        return;
-      }
-
       setEditName(user.name || "");
       setEditEmail(user.email || "");
       setEditPhone(user.phone || "");
@@ -164,12 +159,7 @@ export function AccountDashboardClient() {
     setAuthSubmitting(true);
     const res = await login(authIdentifier, authPassword);
     setAuthSubmitting(false);
-    if (res.success) {
-      if (res.user?.role === "admin") {
-        router.push("/secure-panel");
-        return;
-      }
-    } else {
+    if (!res.success) {
       setAuthError(res.message || "Invalid credentials. Please check phone/email and password.");
     }
   };
@@ -458,16 +448,6 @@ export function AccountDashboardClient() {
     return (
       <div className="min-h-[70vh] bg-[#faf8f5] flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  // Only show redirect screen if verified authenticated as admin
-  if (isAuthenticated && user?.role === "admin") {
-    return (
-      <div className="min-h-[70vh] bg-[#faf8f5] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-sm font-semibold text-primary">Redirecting to Admin Control Panel...</p>
       </div>
     );
   }
@@ -875,6 +855,20 @@ export function AccountDashboardClient() {
                   </button>
                 );
               })}
+
+              {user?.role === "admin" && (
+                <Link
+                  href="/secure-panel"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-between p-3 rounded-xl text-left transition-colors bg-brand-soft text-brand hover:bg-brand hover:text-white mt-2"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span className="text-xs font-bold truncate">Admin Panel</span>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+              )}
             </div>
 
             <div className="p-4 border-t border-neutral-200 bg-neutral-50 space-y-2">
@@ -972,6 +966,19 @@ export function AccountDashboardClient() {
                   </button>
                 );
               })}
+
+              {user?.role === "admin" && (
+                <Link
+                  href="/secure-panel"
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors bg-brand-soft text-brand hover:bg-brand hover:text-white mt-1"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span className="truncate">Admin Panel</span>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+              )}
 
               <div className="pt-2.5 mt-2.5 border-t border-border-warm space-y-1">
                 <Link
