@@ -386,15 +386,15 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
             {/* Sign in / Customer Account (Mobile + Desktop) */}
             {isAuthenticated && user ? (
               <Link
-                href={user.role === "admin" ? "/secure-panel" : "/account"}
-                title={user.role === "admin" ? "Admin Control Panel" : `Account: ${user.name}`}
-                aria-label={user.role === "admin" ? "Admin Control Panel" : "My Account"}
+                href="/account"
+                title={`Account: ${user.name}`}
+                aria-label="My Account"
                 onClick={closeAllMenus}
                 className="flex group flex-col items-center justify-center gap-0.5 text-ink hover:text-brand transition-colors focus:outline-none shrink-0 p-1 lg:p-0"
               >
                 <User className="w-5 h-5 stroke-[1.75] text-brand" />
                 <span className="hidden lg:block text-[11px] font-medium text-ink-muted group-hover:text-brand max-w-[72px] truncate">
-                  {user.role === "admin" ? "Admin" : user.name.split(" ")[0]}
+                  {user.name.split(" ")[0]}
                 </span>
               </Link>
             ) : (
@@ -855,23 +855,13 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
             {isCategoryBarPinned && (
               <div className="flex items-center gap-1.5 pl-2 ml-1 border-l border-border-warm">
                 <Link
-                  href={
-                    isAuthenticated && user
-                      ? user.role === "admin"
-                        ? "/secure-panel"
-                        : "/account"
-                      : "/login"
-                  }
+                  href="/account"
                   onClick={closeAllMenus}
                   className="h-8 px-2.5 rounded-lg text-xs font-semibold text-ink hover:text-brand hover:bg-surface-subtle inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   <User className="w-4 h-4 text-brand shrink-0" />
                   <span>
-                    {isAuthenticated && user
-                      ? user.role === "admin"
-                        ? "Admin"
-                        : user.name.split(" ")[0]
-                      : "Sign in"}
+                    {isAuthenticated && user ? user.name.split(" ")[0] : "Sign in"}
                   </span>
                 </Link>
 
@@ -933,11 +923,11 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
                   {isAuthenticated && user ? `Hello, ${user.name.split(" ")[0]}!` : "Hello there!"}
                 </p>
                 <Link
-                  href={isAuthenticated && user ? (user.role === "admin" ? "/secure-panel" : "/account") : "/login"}
+                  href={isAuthenticated && user ? "/account" : "/login"}
                   onClick={closeAllMenus}
                   className="block text-[13px] text-white/90 hover:underline mt-0.5"
                 >
-                  {isAuthenticated && user ? (user.role === "admin" ? "Admin Panel" : "My account") : "Sign in"}
+                  {isAuthenticated && user ? "My account" : "Sign in"}
                 </Link>
               </div>
             </div>

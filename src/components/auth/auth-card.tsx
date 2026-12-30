@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 
 interface AuthCardProps {
@@ -27,7 +26,6 @@ interface AuthCardProps {
 }
 
 export function AuthCard({ onSuccess, defaultMode = "login", variant = "card" }: AuthCardProps) {
-  const router = useRouter();
   const { login, register, sendOtp } = useAuth();
 
   const [mode, setMode] = useState<"login" | "register" | "forgot_password">(defaultMode);
@@ -103,10 +101,6 @@ export function AuthCard({ onSuccess, defaultMode = "login", variant = "card" }:
     if (result.success) {
       setSuccessMessage("Logged in successfully!");
       setIsRedirecting(true);
-      if (result.user?.role === "admin") {
-        router.push("/secure-panel");
-        return;
-      }
       if (onSuccess) onSuccess();
     } else {
       setErrorMessage(result.message || "Invalid credentials. Please try again.");
