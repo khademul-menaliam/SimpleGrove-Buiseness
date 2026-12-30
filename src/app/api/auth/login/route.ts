@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
       loginAttemptStore.set(rateLimitKey, attempt);
 
       return NextResponse.json(
-        { success: false, message: "No account found with this email or mobile number." },
+        { success: false, message: "Invalid email/mobile number or password." },
         { status: 401 }
       );
     }
@@ -97,8 +97,8 @@ export async function POST(req: NextRequest) {
           success: false,
           message:
             remaining > 0
-              ? `Incorrect password. You have ${remaining} attempts remaining before temporary lockout.`
-              : "Incorrect password. Your account is temporarily locked out for 15 minutes.",
+              ? "Invalid email/mobile number or password."
+              : "Too many failed login attempts. Please try again in 15 minutes.",
         },
         { status: 401 }
       );
