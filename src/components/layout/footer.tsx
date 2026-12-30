@@ -16,30 +16,46 @@ import { footerNavigation } from "@/config/navigation";
 import { categories as defaultCategories } from "@/data/categories";
 import { Category } from "@/types/category";
 
-export function Footer() {
-  const [categories, setCategories] = useState<Category[]>(() =>
-    defaultCategories.filter((c) => c.showInFooter !== false)
+interface PublicSiteSettings {
+  streetAddress?: string;
+  city?: string;
+  country?: string;
+  address?: { en: string; bn: string };
+  hotline?: string;
+  whatsappNumber?: string;
+  email?: string;
+}
+
+interface FooterProps {
+  initialCategories?: Category[];
+  initialSiteSettings?: PublicSiteSettings | null;
+}
+
+export function Footer({ initialCategories, initialSiteSettings }: FooterProps) {
+  const [categories, setCategories] = useState<Category[]>(() => {
+    const source =
+      initialCategories && initialCategories.length > 0
+        ? initialCategories
+        : defaultCategories;
+    return source.filter((c) => c.showInFooter !== false);
+  });
+  const [siteSettings, setSiteSettings] = useState<PublicSiteSettings | null>(
+    initialSiteSettings ?? null
   );
-  const [siteSettings, setSiteSettings] = useState<{
-    streetAddress?: string;
-    city?: string;
-    country?: string;
-    address?: { en: string; bn: string };
-    hotline?: string;
-    whatsappNumber?: string;
-    email?: string;
-  } | null>(null);
 
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0 && initialSiteSettings) {
+      return;
+    }
     let isMounted = true;
     async function fetchFooterData() {
       try {
         const [catRes, cmsRes] = await Promise.all([
-          fetch("/api/categories"),
-          fetch("/api/cms"),
+          !initialCategories?.length ? fetch("/api/categories") : Promise.resolve(null),
+          !initialSiteSettings ? fetch("/api/cms") : Promise.resolve(null),
         ]);
 
-        if (catRes.ok) {
+        if (catRes && catRes.ok) {
           const catData = await catRes.json();
           if (catData.success && Array.isArray(catData.categories) && isMounted) {
             const footerCats = catData.categories.filter(
@@ -52,7 +68,7 @@ export function Footer() {
           }
         }
 
-        if (cmsRes.ok) {
+        if (cmsRes && cmsRes.ok) {
           const cmsData = await cmsRes.json();
           if (cmsData.success && cmsData.data?.siteSettings && isMounted) {
             setSiteSettings(cmsData.data.siteSettings);
@@ -66,7 +82,7 @@ export function Footer() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialCategories, initialSiteSettings]);
 
   const footerCategoryLinks =
     categories.length > 0

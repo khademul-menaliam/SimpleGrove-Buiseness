@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/footer";
 import { CartToast } from "@/components/cart/cart-toast";
 import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
 import { BackToTop } from "@/components/layout/back-to-top";
+import { Category } from "@/types/category";
 
 // Defer non-critical modals, cookie banner, and analytics scripts to shrink initial JS bundle
 const CartDrawer = dynamic(
@@ -27,11 +28,27 @@ const CookieConsent = dynamic(
   { ssr: false }
 );
 
-interface StoreLayoutShellProps {
-  children: React.ReactNode;
+interface PublicSiteSettings {
+  streetAddress?: string;
+  city?: string;
+  country?: string;
+  address?: { en: string; bn: string };
+  hotline?: string;
+  whatsappNumber?: string;
+  email?: string;
 }
 
-export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
+interface StoreLayoutShellProps {
+  children: React.ReactNode;
+  initialCategories?: Category[];
+  initialSiteSettings?: PublicSiteSettings | null;
+}
+
+export function StoreLayoutShell({
+  children,
+  initialCategories,
+  initialSiteSettings,
+}: StoreLayoutShellProps) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith("/secure-panel") || pathname?.startsWith("/admin");
   const isAccountRoute =
@@ -47,7 +64,7 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
   return (
     <>
       <AnalyticsScripts />
-      {!isAccountRoute && <Header />}
+      {!isAccountRoute && <Header initialCategories={initialCategories} />}
       <main className="flex-1 w-full max-w-full overflow-x-hidden">{children}</main>
       <CartDrawer />
       <CartToast />
@@ -55,7 +72,12 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
       {!isAccountRoute && <BackToTop />}
       {!isAccountRoute && <WhatsAppBubble />}
       <CookieConsent />
-      {!isAccountRoute && <Footer />}
+      {!isAccountRoute && (
+        <Footer
+          initialCategories={initialCategories}
+          initialSiteSettings={initialSiteSettings}
+        />
+      )}
     </>
   );
 }

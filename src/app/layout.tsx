@@ -15,6 +15,8 @@ const inter = Inter({
 });
 
 import { cmsService } from "@/services/cms-service";
+import { productService } from "@/services/product-service";
+import { serializeCategory, serializePublicSiteSettings } from "@/lib/serializers";
 import { siteConfig } from "@/config/site";
 
 export const viewport: Viewport = {
@@ -98,11 +100,18 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [categories, cmsData] = await Promise.all([
+    productService.getAllCategories(),
+    cmsService.getCmsData(),
+  ]);
+  const serializedCategories = categories.map(serializeCategory);
+  const publicSiteSettings = serializePublicSiteSettings(cmsData.siteSettings);
+
   return (
     <html
       lang="en"
@@ -123,7 +132,12 @@ export default function RootLayout({
         <LanguageProvider>
           <AuthProvider>
             <CartProvider>
-              <StoreLayoutShell>{children}</StoreLayoutShell>
+              <StoreLayoutShell
+                initialCategories={serializedCategories}
+                initialSiteSettings={publicSiteSettings}
+              >
+                {children}
+              </StoreLayoutShell>
             </CartProvider>
           </AuthProvider>
         </LanguageProvider>

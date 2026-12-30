@@ -31,16 +31,20 @@ import { categories as defaultCategories } from "@/data/categories";
 import { Category } from "@/types/category";
 import { useAuth } from "@/context/auth-context";
 
-function HeaderContent() {
+function HeaderContent({ initialCategories }: { initialCategories?: Category[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { itemCount, setIsCartOpen, wishlist } = useCart();
   const { user, isAuthenticated } = useAuth();
 
-  const [categoriesList, setCategoriesList] = useState<Category[]>(defaultCategories);
+  const [categoriesList, setCategoriesList] = useState<Category[]>(
+    initialCategories && initialCategories.length > 0 ? initialCategories : defaultCategories
+  );
   const [expandedMobileCatId, setExpandedMobileCatId] = useState<string | null>(null);
-  const [activeMegaCatId, setActiveMegaCatId] = useState<string | null>(defaultCategories[0]?.id || null);
+  const [activeMegaCatId, setActiveMegaCatId] = useState<string | null>(
+    (initialCategories && initialCategories[0]?.id) || defaultCategories[0]?.id || null
+  );
   const [hoveredNavCat, setHoveredNavCat] = useState<{ cat: Category; left: number } | null>(null);
   const tier3BarRef = useRef<HTMLDivElement>(null);
   const tier3WrapperRef = useRef<HTMLDivElement>(null);
@@ -73,7 +77,7 @@ function HeaderContent() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
 
-  // Load dynamic categories from backend API
+  // Load dynamic categories only if not provided by server layout, or on live update event
   useEffect(() => {
     let isMounted = true;
     async function loadDynamicCategories() {
@@ -89,7 +93,9 @@ function HeaderContent() {
         // Fallback is already initialized
       }
     }
-    loadDynamicCategories();
+    if (!initialCategories || initialCategories.length === 0) {
+      loadDynamicCategories();
+    }
 
     const handleCategoriesUpdated = () => {
       loadDynamicCategories();
@@ -100,7 +106,7 @@ function HeaderContent() {
       isMounted = false;
       window.removeEventListener("categories-updated", handleCategoriesUpdated);
     };
-  }, []);
+  }, [initialCategories]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -1139,10 +1145,10 @@ export function HeaderSkeleton() {
   );
 }
 
-export function Header() {
+export function Header({ initialCategories }: { initialCategories?: Category[] }) {
   return (
     <React.Suspense fallback={<HeaderSkeleton />}>
-      <HeaderContent />
+      <HeaderContent initialCategories={initialCategories} />
     </React.Suspense>
   );
 }
