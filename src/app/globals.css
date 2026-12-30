@@ -254,6 +254,31 @@
   }
 }
 
+/* Desktop category bar pinned to the top while scrolling */
+@keyframes hs-pin-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.hs-pinned {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 45;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  animation: hs-pin-in 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-pinned {
+    animation: none;
+  }
+}
+
 /* ==========================================================================
    ADMIN PANEL: Clean Spreadsheet / Excel-Style Tables (Scoped to .admin-theme)
    ========================================================================== */
