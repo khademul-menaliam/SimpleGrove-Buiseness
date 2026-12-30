@@ -565,7 +565,7 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
       {/* =========================================================================
           CATEGORY & QUICK NAVIGATION BAR (DESKTOP - PINS TO TOP ON SCROLL)
           ========================================================================= */}
-      {pathname !== "/cart" && (
+      {pathname !== "/checkout" && (
       <div ref={tier3WrapperRef} className="hidden lg:block h-11.5">
       <div className={`bg-white border-b border-border-warm/80 ${isCategoryBarPinned ? "hs-pinned" : ""}`}>
         <div

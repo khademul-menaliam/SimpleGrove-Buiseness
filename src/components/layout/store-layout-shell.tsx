@@ -54,8 +54,7 @@ export function StoreLayoutShell({
   const isAccountRoute =
     pathname?.startsWith("/account") ||
     pathname === "/login" ||
-    pathname === "/register" ||
-    pathname === "/checkout";
+    pathname === "/register";
 
   if (isAdminRoute) {
     return <div className="min-h-screen bg-surface w-full">{children}</div>;
@@ -70,7 +69,7 @@ export function StoreLayoutShell({
       <CartToast />
       <AuthModal />
       {!isAccountRoute && <BackToTop />}
-      {!isAccountRoute && <WhatsAppBubble />}
+      {!isAccountRoute && pathname !== "/checkout" && <WhatsAppBubble />}
       <CookieConsent />
       {!isAccountRoute && (
         <Footer
