@@ -49,3 +49,6 @@ temp_interactive_push.bat
 # Environment
 .env
 .env*.local
+
+/hellosquare-main
+/.agents/
