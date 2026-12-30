@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { cmsService } from "@/services/cms-service";
 import { verifyAdminSession, unauthorizedResponse } from "@/lib/admin-auth";
 
@@ -22,6 +23,8 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const updated = await cmsService.updateCmsData(body);
+    revalidatePath("/", "layout");
+    revalidatePath("/");
 
     return NextResponse.json({
       success: true,
@@ -40,6 +43,8 @@ export async function DELETE(req: NextRequest) {
     if (!auth.authenticated) return unauthorizedResponse(auth.error);
 
     const resetData = await cmsService.resetToDefaults();
+    revalidatePath("/", "layout");
+    revalidatePath("/");
     return NextResponse.json({
       success: true,
       message: "CMS reset to default brand configuration.",

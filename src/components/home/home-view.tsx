@@ -1,8 +1,7 @@
-"use client";
-
-import React, { useMemo } from "react";
+import React from "react";
 import Link from "next/link";
-import { Flame, Star, ArrowRight, ChevronRight, ShieldCheck, CreditCard, Truck, RotateCcw } from "lucide-react";
+import { Flame, Star, ArrowRight, ChevronRight, ShieldCheck, CreditCard, Truck, RotateCcw, Store, MessageCircle } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { ProductCard } from "@/components/product/product-card";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
@@ -22,19 +21,25 @@ interface HomeViewProps {
 
 export function HomeView({ products, categories, cms = defaultCmsData }: HomeViewProps) {
   // Group collections - sized for wide responsive grids
-  const flashSaleProducts = useMemo(() => {
-    const list = products.filter((p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge || p.isFlashSale);
-    return list.length >= 10 ? list.slice(0, 10) : list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
-  }, [products]);
+  const flashList = products.filter(
+    (p) => (p.compareAtPrice && p.compareAtPrice > p.price) || p.discountBadge || p.isFlashSale
+  );
+  const flashSaleProducts =
+    flashList.length >= 10
+      ? flashList.slice(0, 10)
+      : flashList.length >= 8
+      ? flashList.slice(0, 8)
+      : flashList.slice(0, 4);
 
-  const bestSellerProducts = useMemo(() => {
-    const list = products.filter((p) => p.isBestSeller || p.rating >= 4.8 || p.isFeatured);
-    return list.length >= 10 ? list.slice(0, 10) : list.length >= 8 ? list.slice(0, 8) : list.slice(0, 4);
-  }, [products]);
+  const bestList = products.filter((p) => p.isBestSeller || p.rating >= 4.8 || p.isFeatured);
+  const bestSellerProducts =
+    bestList.length >= 10
+      ? bestList.slice(0, 10)
+      : bestList.length >= 8
+      ? bestList.slice(0, 8)
+      : bestList.slice(0, 4);
 
-  const trendingCatalogProducts = useMemo(() => {
-    return products.slice(0, 12);
-  }, [products]);
+  const trendingCatalogProducts = products.slice(0, 12);
 
   return (
     <div className="flex flex-col w-full bg-canvas pb-12 sm:pb-16 min-h-screen">
@@ -43,6 +48,40 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
 
       {/* 2. CIRCULAR CATEGORY QUICK ICONS */}
       <CategoryIconBar categories={categories} />
+
+      {/* Friendly Empty / Updating Notice when catalog has no products yet */}
+      {products.length === 0 && (
+        <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-8">
+          <div className="rounded-2xl border border-border-warm bg-white p-8 sm:p-12 text-center shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center mx-auto mb-4">
+              <Store className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg sm:text-xl font-semibold text-ink">
+              Our catalog is currently being updated
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
+              We are adding new products to the store. Please check back in a few minutes or message us on WhatsApp for direct order assistance.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={siteConfig.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#20a564] text-white text-sm font-semibold hover:brightness-95 transition-all"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Message on WhatsApp</span>
+              </a>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-border-warm bg-white text-ink text-sm font-semibold hover:border-brand hover:text-brand transition-colors"
+              >
+                <span>Contact Support</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 3. ⚡ FLASH SALE SECTION (EVALY-INSPIRED URGENCY) */}
       {flashSaleProducts.length > 0 && (

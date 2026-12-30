@@ -27,7 +27,9 @@ export async function POST(req: NextRequest) {
     }
 
     const created = await productService.createCategory(body);
+    revalidatePath("/", "layout");
     revalidatePath("/");
+    revalidatePath("/shop");
     return NextResponse.json({ success: true, category: created });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
@@ -51,7 +53,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Category not found" }, { status: 404 });
     }
 
+    revalidatePath("/", "layout");
     revalidatePath("/");
+    revalidatePath("/shop");
     return NextResponse.json({ success: true, category: updated });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
@@ -71,7 +75,9 @@ export async function DELETE(req: NextRequest) {
     }
 
     const deleted = await productService.deleteCategory(id);
+    revalidatePath("/", "layout");
     revalidatePath("/");
+    revalidatePath("/shop");
     return NextResponse.json({ success: deleted });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
