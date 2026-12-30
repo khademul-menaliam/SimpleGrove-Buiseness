@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartToast } from "@/components/cart/cart-toast";
 import { WhatsAppBubble } from "@/components/layout/whatsapp-bubble";
+import { BackToTop } from "@/components/layout/back-to-top";
 
 // Defer non-critical modals, cookie banner, and analytics scripts to shrink initial JS bundle
 const CartDrawer = dynamic(
@@ -51,7 +52,8 @@ export function StoreLayoutShell({ children }: StoreLayoutShellProps) {
       <CartDrawer />
       <CartToast />
       <AuthModal />
-      <WhatsAppBubble />
+      {!isAccountRoute && <BackToTop />}
+      {!isAccountRoute && <WhatsAppBubble />}
       <CookieConsent />
       {!isAccountRoute && <Footer />}
     </>
