@@ -15,76 +15,10 @@ export interface CreateOrderInput {
 }
 
 // Fallback in-memory store if DB is temporarily empty
-let fallbackOrders: Order[] = [
-  {
-    id: "ord-498210",
-    orderNumber: "SG-498210",
-    userId: "f0000000-0000-0000-0000-000000000001",
-    customer: {
-      fullName: "Tanvir Hasan",
-      phone: "01712345678",
-      email: "tanvir.hasan@gmail.com",
-      fullAddress: "House #12, Road #4, Dhanmondi, Dhaka",
-      deliveryArea: "inside_dhaka",
-      specialNotes: "Please deliver in the afternoon",
-    },
-    items: [
-      {
-        id: "item-1",
-        productId: "b0000000-0000-0000-0000-000000000001",
-        productName: "Anti-Colic Thermal Glass Baby Feeding Bottle (240ml)",
-        productImage: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
-        price: 1250,
-        quantity: 2,
-        total: 2500,
-      },
-    ],
-    subtotal: 2500,
-    discountAmount: 0,
-    deliveryFee: 60,
-    totalAmount: 2560,
-    paymentMethod: "cash_on_delivery",
-    paymentStatus: "pending",
-    orderStatus: "confirmed",
-    createdAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "ord-498209",
-    orderNumber: "SG-498209",
-    userId: "f0000000-0000-0000-0000-000000000002",
-    customer: {
-      fullName: "Sadia Islam",
-      phone: "01812345678",
-      email: "sadia.islam@yahoo.com",
-      fullAddress: "Flat 4B, Banasree Block C, Rampura, Dhaka",
-      deliveryArea: "inside_dhaka",
-    },
-    items: [
-      {
-        id: "item-2",
-        productId: "b0000000-0000-0000-0000-000000000002",
-        productName: "Ergonomic Suction Baby Feeding Bowl with Spoon",
-        productImage: "https://images.unsplash.com/photo-1584839610506-57c517453dd0?auto=format&fit=crop&w=800&q=80",
-        price: 890,
-        quantity: 1,
-        total: 890,
-      },
-    ],
-    subtotal: 890,
-    discountAmount: 0,
-    deliveryFee: 60,
-    totalAmount: 950,
-    paymentMethod: "bkash",
-    paymentStatus: "paid",
-    orderStatus: "delivered",
-    createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
+let fallbackOrders: Order[] = [];
 
 // In-memory runtime cache for local fallback when DB is not configured
-let cachedOrders: Order[] = [...fallbackOrders];
+let cachedOrders: Order[] = [];
 let lastDbOrdersSync = 0;
 const ORDERS_CACHE_TTL_MS = 15_000;
 

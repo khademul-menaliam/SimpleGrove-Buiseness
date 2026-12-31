@@ -8,7 +8,6 @@ import { siteConfig } from "@/config/site";
 import { useCart } from "@/context/cart-context";
 import { useAuth } from "@/context/auth-context";
 import { formatPrice } from "@/lib/utils";
-import { products } from "@/data/products";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
 import { Order } from "@/types/order";
 import { Product } from "@/types/product";
@@ -385,7 +384,24 @@ export function AccountDashboardClient() {
       o.orderStatus === "pending"
   ) || orders[0];
 
-  const wishlistProducts = products.filter((p) => wishlist.includes(p.id));
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.products)) {
+          setLiveProducts(data.products);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const wishlistProducts = liveProducts.filter((p) => wishlist.includes(p.id));
 
   const handleAddToCart = (product: Product) => {
     addItem(product, 1);
@@ -400,7 +416,7 @@ export function AccountDashboardClient() {
 
   const handleReorder = (order: Order) => {
     order.items.forEach((item) => {
-      const matchProduct = products.find((p) => p.id === item.productId);
+      const matchProduct = liveProducts.find((p) => p.id === item.productId);
       if (matchProduct) {
         addItem(matchProduct, item.quantity);
       }

@@ -1,10 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/cart-context";
 import { Product } from "@/types/product";
-import { products as staticProducts } from "@/data/products";
 import { ProductCard } from "@/components/product/product-card";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
 import { Home, Heart, ShoppingCart, Trash2, Truck, ArrowRight } from "lucide-react";
@@ -12,10 +11,26 @@ import { Home, Heart, ShoppingCart, Trash2, Truck, ArrowRight } from "lucide-rea
 export default function WishlistPage() {
   const { wishlist, clearWishlist, addItem } = useCart();
   const isMounted = useIsMounted();
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.products)) {
+          setLiveProducts(data.products);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Filter products that are in the user's wishlist
   const wishlistProducts: Product[] = isMounted
-    ? staticProducts.filter((p) => wishlist.includes(p.id))
+    ? liveProducts.filter((p) => wishlist.includes(p.id))
     : [];
 
   const handleAddAllToCart = () => {

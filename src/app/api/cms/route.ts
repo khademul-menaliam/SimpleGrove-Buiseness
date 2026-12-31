@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cmsService } from "@/services/cms-service";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 300;
+export const revalidate = 0;
 
 export async function GET() {
   try {
@@ -11,7 +11,7 @@ export async function GET() {
       { success: true, data },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+          "Cache-Control": "no-store, must-revalidate",
         },
       }
     );

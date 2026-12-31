@@ -899,46 +899,6 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
       </div>
       )}
 
-      {/* 5. DATABASE SYNC & SEEDER */}
-      {activeTab === "advanced" && (
-      <div className="bg-surface-card p-5 sm:p-6 rounded-2xl border border-border-warm shadow-xs space-y-3">
-        <h3 className="font-headline-sm text-sm sm:text-base font-bold text-primary flex items-center gap-2">
-          <span className="material-symbols-outlined text-bamboo-tan text-[20px]">database</span>
-          <span>Database Synchronization & Catalog Reset</span>
-        </h3>
-        <p className="text-xs text-muted-olive">
-          Populate your database (Supabase / MySQL) with production products, categories, gallery photos, and bilingual CMS configurations.
-        </p>
-
-        <button
-          type="button"
-          onClick={async () => {
-            if (
-              !confirm(
-                "This will insert default products, categories, and CMS configuration into the connected database. Continue?"
-              )
-            )
-              return;
-            try {
-              const res = await fetch("/api/admin/seed", { method: "POST" });
-              const data = await res.json();
-              if (data.success) {
-                showNotification("success", data.message || "Database seeded successfully!");
-              } else {
-                showNotification("error", data.message || "Failed to seed database.");
-              }
-            } catch {
-              showNotification("error", "Error contacting database seeder.");
-            }
-          }}
-          className="px-4 py-2.5 rounded-xl bg-forest-deep text-white text-xs font-bold hover:bg-primary transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
-        >
-          <span className="material-symbols-outlined text-[18px]">database</span>
-          <span>Seed Database with Production Catalog</span>
-        </button>
-      </div>
-      )}
-
       {/* Sticky Bottom Save Bar */}
       <div
         className={`sticky bottom-4 z-20 backdrop-blur-xs border rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3 transition-colors ${

@@ -26,8 +26,7 @@ import {
 import { siteConfig } from "@/config/site";
 import { useCart } from "@/context/cart-context";
 import { formatPrice } from "@/lib/utils";
-import { products } from "@/data/products";
-import { categories as defaultCategories } from "@/data/categories";
+import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { useAuth } from "@/context/auth-context";
 
@@ -39,11 +38,12 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
   const { user, isAuthenticated } = useAuth();
 
   const [categoriesList, setCategoriesList] = useState<Category[]>(
-    initialCategories && initialCategories.length > 0 ? initialCategories : defaultCategories
+    initialCategories ?? []
   );
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [expandedMobileCatId, setExpandedMobileCatId] = useState<string | null>(null);
   const [activeMegaCatId, setActiveMegaCatId] = useState<string | null>(
-    (initialCategories && initialCategories[0]?.id) || defaultCategories[0]?.id || null
+    (initialCategories && initialCategories[0]?.id) || null
   );
   const [hoveredNavCat, setHoveredNavCat] = useState<{ cat: Category; left: number } | null>(null);
   const tier3BarRef = useRef<HTMLDivElement>(null);
@@ -166,10 +166,26 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
   };
 
   // Instant live suggestions as user types in search bar
+  useEffect(() => {
+    if ((!isSearchFocused && !mobileSearchOpen) || liveProducts.length > 0) return;
+    let active = true;
+    fetch("/api/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.products)) {
+          setLiveProducts(data.products);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isSearchFocused, mobileSearchOpen, liveProducts.length]);
+
   const liveSuggestions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q || q.length < 2) return [];
-    return products
+    return liveProducts
       .filter((p) => {
         return (
           p.name.toLowerCase().includes(q) ||
@@ -178,7 +194,7 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
         );
       })
       .slice(0, 5);
-  }, [searchQuery]);
+  }, [searchQuery, liveProducts]);
 
   const isNavActive = (href: string) => {
     if (href === "/") {

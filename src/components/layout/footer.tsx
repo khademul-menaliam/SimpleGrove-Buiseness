@@ -12,8 +12,6 @@ import {
   Video,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { footerNavigation } from "@/config/navigation";
-import { categories as defaultCategories } from "@/data/categories";
 import { Category } from "@/types/category";
 
 interface PublicSiteSettings {
@@ -33,15 +31,24 @@ interface FooterProps {
 
 export function Footer({ initialCategories, initialSiteSettings }: FooterProps) {
   const [categories, setCategories] = useState<Category[]>(() => {
-    const source =
-      initialCategories && initialCategories.length > 0
-        ? initialCategories
-        : defaultCategories;
+    const source = initialCategories ?? [];
     return source.filter((c) => c.showInFooter !== false);
   });
   const [siteSettings, setSiteSettings] = useState<PublicSiteSettings | null>(
     initialSiteSettings ?? null
   );
+
+  useEffect(() => {
+    if (initialCategories) {
+      setCategories(initialCategories.filter((c) => c.showInFooter !== false));
+    }
+  }, [initialCategories]);
+
+  useEffect(() => {
+    if (initialSiteSettings) {
+      setSiteSettings(initialSiteSettings);
+    }
+  }, [initialSiteSettings]);
 
   useEffect(() => {
     if (initialCategories && initialCategories.length > 0 && initialSiteSettings) {
@@ -84,13 +91,10 @@ export function Footer({ initialCategories, initialSiteSettings }: FooterProps) 
     };
   }, [initialCategories, initialSiteSettings]);
 
-  const footerCategoryLinks =
-    categories.length > 0
-      ? categories.slice(0, 7).map((cat) => ({
-          title: cat.name,
-          href: `/shop?category=${cat.slug}`,
-        }))
-      : footerNavigation.categories;
+  const footerCategoryLinks = categories.slice(0, 7).map((cat) => ({
+    title: cat.name,
+    href: `/shop?category=${cat.slug}`,
+  }));
 
   const hotline = siteSettings?.hotline || siteConfig.hotline;
   const whatsappDigits = (siteSettings?.whatsappNumber || siteConfig.whatsappNumber || hotline).replace(

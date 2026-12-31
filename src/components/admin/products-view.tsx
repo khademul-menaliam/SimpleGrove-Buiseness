@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Product, ProductOption, ProductVariant } from "@/types/product";
 import { Category } from "@/types/category";
-import { categories as defaultCategories } from "@/data/categories";
 import { formatPrice } from "@/lib/utils";
 import { useAdmin } from "./admin-context";
 
@@ -15,7 +14,7 @@ interface ProductsViewProps {
 export function ProductsView({ initialProducts }: ProductsViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [categoriesList, setCategoriesList] = useState<Category[]>(defaultCategories);
+  const [categoriesList, setCategoriesList] = useState<Category[]>([]);
 
   // View Mode: 'list' | 'form'
   const [viewMode, setViewMode] = useState<"list" | "form">("list");

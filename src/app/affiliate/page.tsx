@@ -1,6 +1,5 @@
 import React from "react";
 import { Metadata } from "next";
-import { affiliateProducts } from "@/data/affiliate-products";
 import { AffiliateShowcaseView } from "@/components/offers/affiliate-showcase-view";
 
 export const metadata: Metadata = {
@@ -19,5 +18,5 @@ export const metadata: Metadata = {
 };
 
 export default function AffiliatePage() {
-  return <AffiliateShowcaseView products={affiliateProducts} />;
+  return <AffiliateShowcaseView products={[]} />;
 }

@@ -1,22 +1,37 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Home, History, Trash2, SearchX } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { Product } from "@/types/product";
-import { products as staticProducts } from "@/data/products";
 import { ProductCard } from "@/components/product/product-card";
 import { useIsMounted } from "@/lib/hooks/use-is-mounted";
 
 export default function RecentlyViewedPage() {
   const { recentlyViewed, clearRecentlyViewed } = useCart();
   const isMounted = useIsMounted();
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.products)) {
+          setLiveProducts(data.products);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Map recently viewed product IDs to product objects maintaining latest-first order
   const recentProducts: Product[] = isMounted
     ? recentlyViewed
-        .map((id) => staticProducts.find((p) => p.id === id))
+        .map((id) => liveProducts.find((p) => p.id === id))
         .filter((p): p is Product => Boolean(p))
     : [];
 

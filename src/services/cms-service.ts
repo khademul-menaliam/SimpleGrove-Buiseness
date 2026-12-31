@@ -6,7 +6,8 @@ import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
  * In-memory runtime store for sub-millisecond response times
  */
 let dynamicCmsStore: FullCmsData = JSON.parse(JSON.stringify(defaultCmsData));
-let isInitialized = false;
+let lastDbCmsSync = 0;
+const CMS_CACHE_TTL_MS = 15_000;
 
 // Helper to run promise with strict timeout
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
@@ -32,8 +33,8 @@ export const cmsService = {
    * Fetch current CMS data instantly from in-memory cache
    */
   async getCmsData(): Promise<FullCmsData> {
-    if (!isInitialized && isDbConfigured()) {
-      isInitialized = true;
+    const now = Date.now();
+    if (isDbConfigured() && (lastDbCmsSync === 0 || now - lastDbCmsSync >= CMS_CACHE_TTL_MS)) {
       try {
         const queryPromise = Promise.resolve(
           supabaseServer
@@ -43,9 +44,10 @@ export const cmsService = {
             .single()
         );
 
-        const result: any = await withTimeout(queryPromise, 350);
+        const result: any = await withTimeout(queryPromise, 2500);
 
         if (result && result.data && result.data.value && !result.error) {
+          lastDbCmsSync = now;
           dynamicCmsStore = {
             ...defaultCmsData,
             ...dynamicCmsStore,
@@ -104,18 +106,21 @@ export const cmsService = {
       ...updates,
       updatedAt: new Date().toISOString(),
     };
+    lastDbCmsSync = Date.now();
 
     if (isDbConfigured()) {
-      Promise.resolve(
-        supabaseServer.from("site_settings").upsert(
+      try {
+        await supabaseServer.from("site_settings").upsert(
           {
             key: "cms_configuration",
             value: dynamicCmsStore,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "key" }
-        )
-      ).catch(() => {});
+        );
+      } catch (err) {
+        console.error("Failed to persist CMS update:", err);
+      }
     }
 
     return dynamicCmsStore;
@@ -127,18 +132,21 @@ export const cmsService = {
   async resetToDefaults(): Promise<FullCmsData> {
     dynamicCmsStore = JSON.parse(JSON.stringify(defaultCmsData));
     dynamicCmsStore.updatedAt = new Date().toISOString();
+    lastDbCmsSync = Date.now();
 
     if (isDbConfigured()) {
-      Promise.resolve(
-        supabaseServer.from("site_settings").upsert(
+      try {
+        await supabaseServer.from("site_settings").upsert(
           {
             key: "cms_configuration",
             value: dynamicCmsStore,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "key" }
-        )
-      ).catch(() => {});
+        );
+      } catch (err) {
+        console.error("Failed to persist CMS reset:", err);
+      }
     }
 
     return dynamicCmsStore;

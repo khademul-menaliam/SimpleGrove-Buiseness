@@ -16,55 +16,19 @@ interface DbUserRow {
   updated_at?: string;
 }
 
-// In-memory fallback user database with default seed accounts
+// In-memory fallback user database with admin account only
 const initialSeedUsers: DbUserRow[] = [
   {
     id: "f0000000-0000-0000-0000-000000000000",
     name: "Store Administrator",
     email: "admin@simplegrove.com",
     phone: "01700000000",
-    password_hash: hashPassword("admin123456"),
+    password_hash: hashPassword(process.env.ADMIN_SECRET_PASSWORD || "admin123456"),
     role: "admin",
     status: "active",
     default_address: "SimpleGrove HQ, Dhaka",
     created_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
     updated_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "f0000000-0000-0000-0000-000000000001",
-    name: "Tanvir Hasan",
-    email: "tanvir.hasan@gmail.com",
-    phone: "01712345678",
-    password_hash: hashPassword("tanvir123"),
-    role: "customer",
-    status: "active",
-    default_address: "House #12, Road #4, Dhanmondi, Dhaka",
-    created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "f0000000-0000-0000-0000-000000000002",
-    name: "Sadia Islam",
-    email: "sadia.islam@yahoo.com",
-    phone: "01812345678",
-    password_hash: hashPassword("sadia123"),
-    role: "customer",
-    status: "active",
-    default_address: "Flat 4B, Banasree Block C, Rampura, Dhaka",
-    created_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "f0000000-0000-0000-0000-000000000003",
-    name: "Mahmudur Rahman",
-    email: "mahmud.bd@gmail.com",
-    phone: "01912345678",
-    password_hash: hashPassword("mahmud123"),
-    role: "customer",
-    status: "active",
-    default_address: "GEC Circle, Nasirabad, Chattogram",
-    created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
   },
 ];
 

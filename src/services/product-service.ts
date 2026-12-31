@@ -1,13 +1,10 @@
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
-import { products as fallbackProducts } from "@/data/products";
-import { affiliateProducts } from "@/data/affiliate-products";
-import { categories as fallbackCategories } from "@/data/categories";
 import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
 
 // In-memory cache for instant zero-latency responses
-let cachedAllProducts: Product[] = [...fallbackProducts];
-let cachedCategories: Category[] = [...fallbackCategories];
+let cachedAllProducts: Product[] = [];
+let cachedCategories: Category[] = [];
 let lastDbProductsSync = 0;
 let lastDbCategoriesSync = 0;
 const DB_CACHE_TTL_MS = 30_000;
@@ -32,7 +29,7 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null
 
 async function getLiveProducts(): Promise<Product[]> {
   if (!isDbConfigured()) {
-    return cachedAllProducts.length > 0 ? cachedAllProducts : fallbackProducts;
+    return cachedAllProducts;
   }
   const now = Date.now();
   if (now - lastDbProductsSync < DB_CACHE_TTL_MS && lastDbProductsSync > 0) {
@@ -68,7 +65,7 @@ async function getLiveProducts(): Promise<Product[]> {
 
 async function getLiveCategories(): Promise<Category[]> {
   if (!isDbConfigured()) {
-    return cachedCategories.length > 0 ? cachedCategories : fallbackCategories;
+    return cachedCategories;
   }
   const now = Date.now();
   if (now - lastDbCategoriesSync < DB_CACHE_TTL_MS && lastDbCategoriesSync > 0) {
@@ -284,9 +281,7 @@ export const productService = {
    */
   async getProductBySlug(slug: string): Promise<Product | null> {
     const list = await getLiveProducts();
-    const found = list.find((p) => p.slug === slug);
-    if (found) return found;
-    return isDbConfigured() ? null : affiliateProducts.find((p) => p.slug === slug) || null;
+    return list.find((p) => p.slug === slug) || null;
   },
 
   /**
@@ -294,9 +289,7 @@ export const productService = {
    */
   async getProductById(id: string): Promise<Product | null> {
     const list = await getLiveProducts();
-    const found = list.find((p) => p.id === id);
-    if (found) return found;
-    return isDbConfigured() ? null : affiliateProducts.find((p) => p.id === id) || null;
+    return list.find((p) => p.id === id) || null;
   },
 
   /**
@@ -409,7 +402,7 @@ export const productService = {
 
     const createdProduct = mapDbRowToProduct(productRecord, newProd.images || [], newProd.variants || []);
     if (!cachedAllProducts) {
-      cachedAllProducts = [...fallbackProducts];
+      cachedAllProducts = [];
     }
     cachedAllProducts.unshift(createdProduct);
 
@@ -588,7 +581,7 @@ export const productService = {
     }
 
     if (!cachedCategories) {
-      cachedCategories = [...fallbackCategories];
+      cachedCategories = [];
     }
     cachedCategories.push(categoryItem);
     lastDbCategoriesSync = Date.now();
@@ -622,7 +615,7 @@ export const productService = {
     }
 
     if (!cachedCategories) {
-      cachedCategories = [...fallbackCategories];
+      cachedCategories = [];
     }
     const idx = cachedCategories.findIndex((c) => c.id === id || c.slug === id);
     if (idx !== -1) {
@@ -646,7 +639,7 @@ export const productService = {
     }
 
     if (!cachedCategories) {
-      cachedCategories = [...fallbackCategories];
+      cachedCategories = [];
     }
     cachedCategories = cachedCategories.filter((c) => c.id !== id && c.slug !== id);
     lastDbCategoriesSync = Date.now();
