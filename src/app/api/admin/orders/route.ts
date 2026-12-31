@@ -7,7 +7,9 @@ export async function GET(req: NextRequest) {
     const auth = await verifyAdminSession(req);
     if (!auth.authenticated) return unauthorizedResponse(auth.error);
 
-    const orders = await orderService.getAllOrders();
+    const { searchParams } = new URL(req.url);
+    const fresh = searchParams.get("fresh") === "1";
+    const orders = await orderService.getAllOrders({ forceRefresh: fresh });
     return NextResponse.json({ success: true, orders });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";

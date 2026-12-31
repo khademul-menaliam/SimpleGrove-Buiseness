@@ -8,12 +8,13 @@ export const metadata: Metadata = {
   title: "Dashboard Overview | SimpleGrove Admin",
 };
 
+export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function SecureAdminPanelPage() {
   const [products, orders] = await Promise.all([
-    productService.getAllProducts(),
-    orderService.getAllOrders(),
+    productService.getAllProducts({ includeInactive: true }),
+    orderService.getAllOrders({ forceRefresh: true }),
   ]);
 
   return <OverviewView products={products} orders={orders} />;

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { Search, FileText, Phone, MessageCircle, Printer, Check, Truck, PackageCheck, X } from "lucide-react";
+import { Search, FileText, Phone, MessageCircle, Printer, Check, Truck, PackageCheck, X, RefreshCw } from "lucide-react";
 import { Order } from "@/types/order";
 import { formatPrice } from "@/lib/utils";
 import { useAdmin } from "./admin-context";
@@ -26,7 +26,7 @@ function orderStatusColor(status: Order["orderStatus"]) {
     case "shipped":
       return "bg-primary/10 text-primary border border-primary/20";
     case "cancelled":
-      return "bg-destructive/10 text-destructive border border-destructive/20";
+      return "bg-rose-50 text-rose-700 border border-rose-200";
     case "delivered":
       return "bg-emerald-50 text-emerald-700 border border-emerald-200";
     default:
@@ -208,6 +208,26 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
   const [selectedOrderFilter, setSelectedOrderFilter] = useState<string>("all");
   const [orderSearch, setOrderSearch] = useState("");
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefreshOrders = async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch("/api/admin/orders?fresh=1");
+      const data = await res.json();
+      if (data.success && Array.isArray(data.orders)) {
+        setOrders(data.orders);
+        setPendingOrdersCount(
+          data.orders.filter((o: Order) => o.orderStatus === "pending").length
+        );
+        showNotification("success", "Orders synced with live database.");
+      }
+    } catch {
+      showNotification("error", "Failed to refresh orders.");
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     if (!activeOrder) return;
@@ -267,11 +287,22 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
     <div className="space-y-5">
       {/* Header */}
       <div className="bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs space-y-4">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">Orders Manager</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Track new orders, filter by status, confirm or ship in one click, and print customer invoices.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Orders Manager</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Track new orders, filter by status, confirm or ship in one click, and print customer invoices.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleRefreshOrders}
+            disabled={isRefreshing}
+            className="px-3.5 py-2 rounded-lg bg-gray-50 border border-gray-200 hover:bg-gray-100 text-gray-700 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-auto"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-blue-600" : ""}`} />
+            <span>{isRefreshing ? "Refreshing..." : "Refresh Orders"}</span>
+          </button>
         </div>
 
         {/* Status Filter Pills with Live Counts */}

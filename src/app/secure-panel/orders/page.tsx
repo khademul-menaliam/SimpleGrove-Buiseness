@@ -7,9 +7,10 @@ export const metadata: Metadata = {
   title: "Orders Manager | SimpleGrove Admin",
 };
 
+export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function OrdersPage() {
-  const orders = await orderService.getAllOrders();
+  const orders = await orderService.getAllOrders({ forceRefresh: true });
   return <OrdersView initialOrders={orders} />;
 }
