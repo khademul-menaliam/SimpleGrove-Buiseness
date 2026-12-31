@@ -74,13 +74,35 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
   const settings = cmsData.siteSettings;
 
   return (
-    <div className="space-y-6">
-      {/* Top Header with Save Button */}
-      <div className="bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">Store & Marketing Settings</h2>
+    <div className="space-y-4">
+      {/* Sticky Top Header with Save Button */}
+      <div
+        className={`sticky top-16 z-20 p-4 rounded-xl border shadow-xs backdrop-blur-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+          hasUnsavedChanges
+            ? "bg-amber-50/95 border-amber-300"
+            : "bg-white/95 border-gray-200"
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-gray-900">Store & Marketing Settings</h2>
+            <span
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                hasUnsavedChanges
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-emerald-50 text-emerald-700"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  hasUnsavedChanges ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
+                }`}
+              />
+              {hasUnsavedChanges ? "Unsaved changes" : "Saved"}
+            </span>
+          </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Update your phone/address, delivery charges, Google preview text, and optional ad tracking pixels.
+            Update phone/address, delivery charges, SEO preview, and tracking pixels, then click Save Settings.
           </p>
         </div>
 
@@ -88,14 +110,14 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
           type="button"
           onClick={handleSaveSettings}
           disabled={isSavingCms}
-          className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+          className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {isSavingCms ? (
             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
           ) : (
             <span className="material-symbols-outlined text-[18px]">save</span>
           )}
-          <span>Save Changes</span>
+          <span>Save Settings</span>
         </button>
       </div>
 
@@ -898,41 +920,6 @@ export function SettingsView({ initialCms }: SettingsViewProps) {
         </div>
       </div>
       )}
-
-      {/* Sticky Bottom Save Bar */}
-      <div
-        className={`sticky bottom-4 z-20 backdrop-blur-xs border rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3 transition-colors ${
-          hasUnsavedChanges
-            ? "bg-amber-50/95 border-amber-300"
-            : "bg-white/95 border-gray-200"
-        }`}
-      >
-        <div className="flex items-center gap-2 text-xs font-medium">
-          <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              hasUnsavedChanges ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
-            }`}
-          />
-          <span className={hasUnsavedChanges ? "text-amber-900" : "text-gray-600"}>
-            {hasUnsavedChanges
-              ? "You have unsaved changes — click Save Settings to apply them."
-              : "All store settings are saved."}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={handleSaveSettings}
-          disabled={isSavingCms}
-          className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
-        >
-          {isSavingCms ? (
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <span className="material-symbols-outlined text-[18px]">save</span>
-          )}
-          <span>Save Settings</span>
-        </button>
-      </div>
     </div>
   );
 }

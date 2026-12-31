@@ -106,13 +106,35 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-gray-200/80 border-l-4 border-l-blue-600 shadow-xs">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">Pages & Policies</h2>
+    <div className="space-y-4">
+      {/* Sticky Top Action Bar */}
+      <div
+        className={`sticky top-16 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border shadow-xs backdrop-blur-xs transition-colors ${
+          hasUnsavedChanges
+            ? "bg-amber-50/95 border-amber-300"
+            : "bg-white/95 border-gray-200"
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-gray-900">Pages & Policies</h2>
+            <span
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                hasUnsavedChanges
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-emerald-50 text-emerald-700"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  hasUnsavedChanges ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
+                }`}
+              />
+              {hasUnsavedChanges ? "Unsaved changes" : "Saved"}
+            </span>
+          </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Update the text on your Contact, Delivery, Return, Terms, Privacy, and 404 pages without touching any code.
+            Edit any page tab below, then click Save All Pages once to publish.
           </p>
         </div>
 
@@ -144,7 +166,7 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
           <button
             key={sub.key}
             type="button"
-            onClick={() => setPageCmsSubTab(sub.key as any)}
+            onClick={() => setPageCmsSubTab(sub.key as "contact" | "delivery" | "return" | "terms" | "privacy" | "notfound")}
             className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
               pageCmsSubTab === sub.key
                 ? "bg-blue-600 text-white shadow-xs"
@@ -1053,40 +1075,6 @@ export function PagesCmsView({ initialCms }: PagesCmsViewProps) {
         </div>
       )}
 
-      {/* Sticky Bottom Save Bar */}
-      <div
-        className={`sticky bottom-4 z-20 backdrop-blur-xs border rounded-xl p-3.5 shadow-lg flex items-center justify-between gap-3 transition-colors ${
-          hasUnsavedChanges
-            ? "bg-amber-50/95 border-amber-300"
-            : "bg-white/95 border-gray-200"
-        }`}
-      >
-        <div className="flex items-center gap-2 text-xs font-medium">
-          <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              hasUnsavedChanges ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
-            }`}
-          />
-          <span className={hasUnsavedChanges ? "text-amber-900" : "text-gray-600"}>
-            {hasUnsavedChanges
-              ? "You have unsaved changes — click Save All Pages to publish updates."
-              : "All page edits are saved and live."}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => handleSaveCms()}
-          disabled={isSavingCms}
-          className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
-        >
-          {isSavingCms ? (
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <span className="material-symbols-outlined text-[18px]">save</span>
-          )}
-          <span>Save All Pages</span>
-        </button>
-      </div>
     </div>
   );
 }
