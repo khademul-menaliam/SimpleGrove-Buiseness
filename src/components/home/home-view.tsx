@@ -192,7 +192,76 @@ export function HomeView({ products, categories, cms = defaultCmsData }: HomeVie
         </div>
       </section>
 
-      {/* 6. 🛡️ TRUST ASSURANCE FOOTER STRIP */}
+      {/* 6. 💬 CUSTOMER REVIEWS (CMS-DRIVEN) */}
+      {cms?.customerReviews && cms.customerReviews.length > 0 && (
+        <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
+          <div className={sectionVariants.default.container}>
+            <div className={sectionVariants.default.header}>
+              <div className="relative flex items-center gap-2">
+                <Star className="w-5 h-5 text-accent fill-accent shrink-0" />
+                <h2 className={sectionVariants.default.title}>Customer Reviews</h2>
+                <span aria-hidden="true" className={sectionVariants.default.underline} />
+              </div>
+              <span className="text-xs font-medium text-ink-muted">
+                Verified buyers across Bangladesh
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+              {[...cms.customerReviews]
+                .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+                .slice(0, 4)
+                .map((rev) => {
+                  const reviewerName =
+                    typeof rev.name === "string" ? rev.name : rev.name?.en || rev.name?.bn || "Customer";
+                  const reviewerLoc =
+                    typeof rev.location === "string"
+                      ? rev.location
+                      : rev.location?.en || rev.location?.bn || "";
+                  const reviewText =
+                    typeof rev.comment === "string"
+                      ? rev.comment
+                      : rev.comment?.en || rev.comment?.bn || "";
+                  const stars = Math.min(5, Math.max(1, Math.round(rev.rating || 5)));
+
+                  return (
+                    <div
+                      key={rev.id}
+                      className="rounded-xl border border-border-warm bg-surface-subtle/50 p-4 flex flex-col justify-between gap-3"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-0.5 text-amber-400">
+                            {Array.from({ length: stars }).map((_, i) => (
+                              <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                            ))}
+                          </div>
+                          {rev.isVerified && (
+                            <span className="text-[10.5px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
+                              Verified
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-ink leading-relaxed line-clamp-3">
+                          &ldquo;{reviewText}&rdquo;
+                        </p>
+                      </div>
+
+                      <div className="pt-2 border-t border-border-warm/60 flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-ink truncate">{reviewerName}</span>
+                        {reviewerLoc && (
+                          <span className="text-[11px] text-ink-muted truncate">{reviewerLoc}</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. 🛡️ TRUST ASSURANCE FOOTER STRIP */}
       <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-2">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white rounded-xl p-4 sm:p-5 border border-border-warm shadow-xs">
           {cms?.trustBadges && cms.trustBadges.length >= 4 ? (

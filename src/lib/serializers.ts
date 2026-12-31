@@ -1,6 +1,6 @@
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
-import { FullCmsData } from "@/types/cms";
+import { FullCmsData, AnnouncementBarConfig } from "@/types/cms";
 
 /**
  * Strip heavy detail-only fields from Product objects used in list/grid views
@@ -67,5 +67,19 @@ export function serializePublicSiteSettings(
     hotline: settings.hotline,
     whatsappNumber: settings.whatsappNumber,
     email: settings.email,
+  };
+}
+
+/**
+ * Pick public announcement bar config for StoreLayoutShell.
+ */
+export function serializeAnnouncementBar(bar?: AnnouncementBarConfig | null) {
+  if (!bar) return null;
+  return {
+    enabled: !!bar.enabled,
+    badge: bar.badge?.en || bar.badge?.bn || "",
+    text: bar.text?.en || bar.text?.bn || "",
+    linkText: bar.linkText?.en || bar.linkText?.bn || "",
+    linkUrl: bar.linkUrl || "",
   };
 }

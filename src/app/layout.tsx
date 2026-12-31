@@ -16,7 +16,7 @@ const inter = Inter({
 
 import { cmsService } from "@/services/cms-service";
 import { productService } from "@/services/product-service";
-import { serializeCategory, serializePublicSiteSettings } from "@/lib/serializers";
+import { serializeCategory, serializePublicSiteSettings, serializeAnnouncementBar } from "@/lib/serializers";
 import { siteConfig } from "@/config/site";
 
 export const viewport: Viewport = {
@@ -111,6 +111,7 @@ export default async function RootLayout({
   ]);
   const serializedCategories = categories.map(serializeCategory);
   const publicSiteSettings = serializePublicSiteSettings(cmsData.siteSettings);
+  const announcementBar = serializeAnnouncementBar(cmsData.announcementBar);
 
   return (
     <html
@@ -135,6 +136,7 @@ export default async function RootLayout({
               <StoreLayoutShell
                 initialCategories={serializedCategories}
                 initialSiteSettings={publicSiteSettings}
+                initialAnnouncementBar={announcementBar}
               >
                 {children}
               </StoreLayoutShell>
