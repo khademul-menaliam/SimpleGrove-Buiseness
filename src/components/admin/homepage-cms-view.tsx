@@ -7,13 +7,12 @@ import {
   Layers,
   Megaphone,
   ShieldCheck,
-  Star,
   Plus,
   Trash2,
   Upload,
   GripVertical,
 } from "lucide-react";
-import { FullCmsData, HeroSlideItem, TrustBadgeItem, ReviewItem } from "@/types/cms";
+import { FullCmsData, HeroSlideItem, TrustBadgeItem } from "@/types/cms";
 import { useAdmin } from "./admin-context";
 
 interface HomepageCmsViewProps {
@@ -26,7 +25,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialCms));
   const hasUnsavedChanges = JSON.stringify(cmsData) !== savedSnapshot;
   const [cmsSubTab, setCmsSubTab] = useState<
-    "hero" | "announcement" | "trust" | "reviews"
+    "hero" | "announcement" | "trust"
   >("hero");
   const [isSavingCms, setIsSavingCms] = useState(false);
   const [uploadingSlideIndex, setUploadingSlideIndex] = useState<number | null>(null);
@@ -44,7 +43,6 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
     ctaText: "Shop Now",
     ctaLink: "/shop",
   });
-  const [reviewStarFilter, setReviewStarFilter] = useState<string>("all");
 
   // Ensure heroSlides exists
   const heroSlides = (cmsData.heroSlides && cmsData.heroSlides.length > 0)
@@ -135,7 +133,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
     }
   };
 
-  const updateSlideField = (index: number, field: keyof HeroSlideItem, value: any) => {
+  const updateSlideField = (index: number, field: keyof HeroSlideItem, value: HeroSlideItem[keyof HeroSlideItem]) => {
     const updatedSlides = [...heroSlides];
     updatedSlides[index] = {
       ...updatedSlides[index],
@@ -251,12 +249,6 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
     moveSlideTo(index, targetIdx);
   };
 
-  // Filtered reviews
-  const filteredReviews = (cmsData.customerReviews || []).filter((rev) => {
-    if (reviewStarFilter === "all") return true;
-    return rev.rating === parseInt(reviewStarFilter);
-  });
-
   return (
     <div className="space-y-6">
       {/* Top Action Header */}
@@ -264,7 +256,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
         <div>
           <h2 className="text-lg font-bold text-gray-900">Homepage Banners & Sections</h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Easily update the main slider photos, top announcement strip, trust badges, and customer reviews shown on your homepage.
+            Easily update the main slider photos, top announcement strip, and trust badges shown on your homepage.
           </p>
         </div>
 
@@ -298,7 +290,6 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
           { key: "hero", label: "1. Hero Slider", icon: Layers, tip: "These large sliding banners appear at the very top of your homepage. Upload wide landscape photos for best results." },
           { key: "announcement", label: "2. Top Announcement", icon: Megaphone, tip: "The slim message bar shown above your site header — great for flash sales, free delivery offers, or holiday notices." },
           { key: "trust", label: "3. Trust Badges", icon: ShieldCheck, tip: "Short promises like 'Fast Delivery' or 'Cash on Delivery' that help new shoppers trust your store." },
-          { key: "reviews", label: "4. Customer Reviews", icon: Star, tip: "Highlight positive feedback from real buyers to build confidence on your homepage." },
         ].map((sub) => {
           const SubIcon = sub.icon;
           const isActive = cmsSubTab === sub.key;
@@ -306,7 +297,7 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
             <button
               key={sub.key}
               type="button"
-              onClick={() => setCmsSubTab(sub.key as any)}
+              onClick={() => setCmsSubTab(sub.key as "hero" | "announcement" | "trust")}
               className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
                 isActive
                   ? "bg-blue-600 text-white shadow-xs"
@@ -327,7 +318,6 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
           {cmsSubTab === "hero" && "These large sliding banners appear at the very top of your homepage. Upload wide landscape photos (e.g. 1600×600px) and keep titles short."}
           {cmsSubTab === "announcement" && "This slim bar appears at the very top of every page — ideal for promo codes, free delivery offers, or urgent notices."}
           {cmsSubTab === "trust" && "These short badges reassure shoppers (e.g. Cash on Delivery, 7-Day Return, 100% Authentic)."}
-          {cmsSubTab === "reviews" && "Add or edit featured customer reviews shown on the homepage to boost buyer trust."}
         </span>
       </div>
 
@@ -751,129 +741,6 @@ export function HomepageCmsView({ initialCms }: HomepageCmsViewProps) {
                 </div>
               );
             })}
-          </div>
-        </div>
-      )}
-
-      {/* 4. CUSTOMER REVIEWS */}
-      {cmsSubTab === "reviews" && (
-        <div className="bg-surface-card p-6 rounded-2xl border border-border-warm shadow-xs space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-warm pb-3">
-            <div>
-              <h3 className="font-headline-sm text-base font-bold text-primary">Customer Reviews Manager</h3>
-              <p className="text-xs text-muted-olive">Manage verified buyer testimonials and ratings.</p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <select
-                value={reviewStarFilter}
-                onChange={(e) => setReviewStarFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold"
-              >
-                <option value="all">All Ratings</option>
-                <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
-                <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
-                <option value="3">⭐⭐⭐ (3 Stars)</option>
-              </select>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const newReview: ReviewItem = {
-                    id: `rev-${Date.now()}`,
-                    name: "",
-                    rating: 5,
-                    comment: "",
-                    isVerified: true,
-                    date: new Date().toLocaleDateString(),
-                  };
-                  setCmsData({
-                    ...cmsData,
-                    customerReviews: [newReview, ...(cmsData.customerReviews || [])],
-                  });
-                  showNotification("success", "Added new review item.");
-                }}
-                className="px-3.5 py-1.5 rounded-xl bg-secondary text-white font-bold text-xs hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-2xs"
-              >
-                <Plus className="w-4 h-4 text-white" />
-                <span>Add Review</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {filteredReviews.map((review, idx) => {
-              const nameText = typeof review.name === "string" ? review.name : review.name?.en || "Customer";
-              const commentText = typeof review.comment === "string" ? review.comment : review.comment?.en || "";
-
-              return (
-                <div key={review.id || idx} className="p-4 rounded-xl bg-surface-subtle border border-border-warm space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={nameText}
-                        onChange={(e) => {
-                          const updated = [...(cmsData.customerReviews || [])];
-                          const actualIdx = (cmsData.customerReviews || []).findIndex((r) => r.id === review.id);
-                          if (actualIdx !== -1) {
-                            updated[actualIdx] = { ...updated[actualIdx], name: e.target.value };
-                            setCmsData({ ...cmsData, customerReviews: updated });
-                          }
-                        }}
-                        placeholder="Customer Name"
-                        className="px-3 py-1 rounded-lg border border-border-warm bg-white text-xs font-bold"
-                      />
-                      <select
-                        value={review.rating}
-                        onChange={(e) => {
-                          const updated = [...(cmsData.customerReviews || [])];
-                          const actualIdx = (cmsData.customerReviews || []).findIndex((r) => r.id === review.id);
-                          if (actualIdx !== -1) {
-                            updated[actualIdx] = { ...updated[actualIdx], rating: parseInt(e.target.value) };
-                            setCmsData({ ...cmsData, customerReviews: updated });
-                          }
-                        }}
-                        className="px-2 py-1 rounded-lg border border-border-warm bg-white text-xs font-semibold"
-                      >
-                        <option value="5">5 Stars</option>
-                        <option value="4">4 Stars</option>
-                        <option value="3">3 Stars</option>
-                      </select>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updated = (cmsData.customerReviews || []).filter((r) => r.id !== review.id);
-                        setCmsData({ ...cmsData, customerReviews: updated });
-                      }}
-                      className="text-destructive hover:bg-destructive/10 p-1.5 rounded-lg cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4 text-destructive" />
-                    </button>
-                  </div>
-
-                  <textarea
-                    rows={2}
-                    value={commentText}
-                    onChange={(e) => {
-                      const updated = [...(cmsData.customerReviews || [])];
-                      const actualIdx = (cmsData.customerReviews || []).findIndex((r) => r.id === review.id);
-                      if (actualIdx !== -1) {
-                        updated[actualIdx] = { ...updated[actualIdx], comment: e.target.value };
-                        setCmsData({ ...cmsData, customerReviews: updated });
-                      }
-                    }}
-                    placeholder="Customer review comment..."
-                    className="w-full px-3 py-2 rounded-lg border border-border-warm bg-white text-xs"
-                  />
-                </div>
-              );
-            })}
-            {filteredReviews.length === 0 && (
-              <p className="text-center text-xs text-muted-olive py-6">No customer reviews found in this filter.</p>
-            )}
           </div>
         </div>
       )}
