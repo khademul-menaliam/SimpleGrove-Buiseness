@@ -1,6 +1,17 @@
+import crypto from "crypto";
 import { Product } from "@/types/product";
 import { Category } from "@/types/category";
 import { supabaseServer, isDbConfigured } from "@/lib/supabase/server";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function ensureUuid(val?: string | null): string {
+  if (val && UUID_REGEX.test(val)) return val;
+  return crypto.randomUUID();
+}
+function nullableUuid(val?: string | null): string | null {
+  if (val && UUID_REGEX.test(val)) return val;
+  return null;
+}
 
 // In-memory cache for instant zero-latency responses
 let cachedAllProducts: Product[] = [];
@@ -83,19 +94,40 @@ async function getLiveCategories(): Promise<Category[]> {
       error?: unknown;
     } | null;
     if (res && !res.error && Array.isArray(res.data)) {
-      cachedCategories = res.data.map((row) => ({
-        id: String(row.id ?? ""),
-        slug: String(row.slug ?? ""),
-        name: String(row.name ?? ""),
-        description: String(row.description ?? ""),
-        imageUrl: String(row.image_url ?? row.imageUrl ?? ""),
-        icon: String(row.icon ?? "category"),
-        itemCount: Number(row.item_count || 0),
-        featured: !!row.featured,
-        showInFooter: row.show_in_footer !== false,
-        status: (row.status as "active" | "inactive") || "active",
-        subcategories: Array.isArray(row.subcategories) ? row.subcategories : [],
-      }));
+      const rows = res.data;
+      const childrenByParent = new Map<string, { id: string; name: string; slug: string; status: "active" | "inactive" }[]>();
+      for (const row of rows) {
+        if (row.parent_id) {
+          const pid = String(row.parent_id);
+          const list = childrenByParent.get(pid) || [];
+          list.push({
+            id: String(row.id ?? ""),
+            name: String(row.name ?? ""),
+            slug: String(row.slug ?? ""),
+            status: row.is_active !== false ? "active" : "inactive",
+          });
+          childrenByParent.set(pid, list);
+        }
+      }
+
+      cachedCategories = rows
+        .filter((row) => !row.parent_id && row.is_parent !== false)
+        .map((row) => {
+          const catId = String(row.id ?? "");
+          return {
+            id: catId,
+            slug: String(row.slug ?? ""),
+            name: String(row.name ?? ""),
+            description: String(row.description ?? ""),
+            imageUrl: String(row.image_url ?? row.imageUrl ?? ""),
+            icon: String(row.icon ?? "category"),
+            itemCount: Number(row.item_count || 0),
+            featured: true,
+            showInFooter: true,
+            status: row.is_active !== false ? "active" : "inactive",
+            subcategories: childrenByParent.get(catId) || [],
+          };
+        });
       lastDbCategoriesSync = now;
       return cachedCategories;
     }
@@ -313,7 +345,7 @@ export const productService = {
    * Create new product and insert into Database
    */
   async createProduct(newProd: Partial<Product>): Promise<Product> {
-    const id = newProd.id || `prod-${Date.now()}`;
+    const id = ensureUuid(newProd.id);
     const slug =
       newProd.slug ||
       (newProd.name || "item")
@@ -329,8 +361,8 @@ export const productService = {
       slug,
       sku: newProd.sku || `SG-${Math.floor(1000 + Math.random() * 9000)}`,
       name: newProd.name || "SimpleGrove Premium Product",
-      category_id: newProd.categoryId || null,
-      subcategory_id: newProd.subcategoryId || null,
+      category_id: nullableUuid(newProd.categoryId),
+      subcategory_id: nullableUuid(newProd.subcategoryId),
       short_description: newProd.shortDescription || "",
       description: newProd.description || "",
       care_guide: newProd.careGuide || "",
@@ -356,7 +388,6 @@ export const productService = {
       affiliate_button_text: newProd.affiliateButtonText || null,
       dimensions: newProd.dimensions || null,
       material: newProd.material || null,
-      holder_type: newProd.holderType || null,
       features: newProd.features || [],
       specifications: newProd.specifications || [],
       created_at: new Date().toISOString(),
@@ -364,40 +395,46 @@ export const productService = {
     };
 
     if (isDbConfigured()) {
-      try {
-        const { error } = await supabaseServer.from("products").insert(productRecord);
-        if (!error) {
-          if (newProd.images && newProd.images.length > 0) {
-            const imageRecords = newProd.images.map((img, idx) => ({
-              id: `img-${id}-${idx}`,
-              product_id: id,
-              url: img.url,
-              alt: img.alt || newProd.name || "Product Image",
-              is_primary: idx === 0,
-              sort_order: idx,
-            }));
-            await supabaseServer.from("product_images").insert(imageRecords);
-          }
-
-          if (newProd.hasVariants && newProd.variants && newProd.variants.length > 0) {
-            const variantRecords = newProd.variants.map((v, idx) => ({
-              id: v.id || `var-${id}-${idx}`,
-              product_id: id,
-              sku: v.sku || `${productRecord.sku}-${idx + 1}`,
-              name: v.name,
-              regular_price: v.regularPrice ? Number(v.regularPrice) : regularPrice,
-              sale_price: v.salePrice ? Number(v.salePrice) : salePrice,
-              stock_quantity: Number(v.stockQuantity) || 0,
-              image_url: v.imageUrl || null,
-              options: v.options || {},
-              is_active: v.isActive !== false,
-            }));
-            await supabaseServer.from("product_variants").insert(variantRecords);
-          }
-        }
-      } catch (err) {
-        console.error("Database product insertion failed:", err);
+      const { error } = await supabaseServer.from("products").insert(productRecord);
+      if (error) {
+        console.error("Database product insertion failed:", error);
+        throw new Error(error.message || "Failed to create product in database");
       }
+
+      if (newProd.images && newProd.images.length > 0) {
+        const imageRecords = newProd.images.map((img, idx) => ({
+          id: ensureUuid(img.id),
+          product_id: id,
+          url: img.url,
+          alt: img.alt || newProd.name || "Product Image",
+          is_primary: idx === 0,
+          sort_order: idx,
+        }));
+        const { error: imgError } = await supabaseServer.from("product_images").insert(imageRecords);
+        if (imgError) {
+          console.error("Product images insertion failed:", imgError);
+        }
+      }
+
+      if (newProd.hasVariants && newProd.variants && newProd.variants.length > 0) {
+        const variantRecords = newProd.variants.map((v, idx) => ({
+          id: ensureUuid(v.id),
+          product_id: id,
+          sku: v.sku || `${productRecord.sku}-${idx + 1}`,
+          name: v.name,
+          regular_price: v.regularPrice ? Number(v.regularPrice) : regularPrice,
+          sale_price: v.salePrice ? Number(v.salePrice) : salePrice,
+          stock_quantity: Number(v.stockQuantity) || 0,
+          image_url: v.imageUrl || null,
+          options: v.options || {},
+          is_active: v.isActive !== false,
+        }));
+        const { error: varError } = await supabaseServer.from("product_variants").insert(variantRecords);
+        if (varError) {
+          console.error("Product variants insertion failed:", varError);
+        }
+      }
+      lastDbProductsSync = Date.now();
     }
 
     const createdProduct = mapDbRowToProduct(productRecord, newProd.images || [], newProd.variants || []);
@@ -417,8 +454,8 @@ export const productService = {
       try {
         const dbUpdates: any = { updated_at: new Date().toISOString() };
         if (updates.name !== undefined) dbUpdates.name = updates.name;
-        if (updates.categoryId !== undefined) dbUpdates.category_id = updates.categoryId;
-        if (updates.subcategoryId !== undefined) dbUpdates.subcategory_id = updates.subcategoryId;
+        if (updates.categoryId !== undefined) dbUpdates.category_id = nullableUuid(updates.categoryId);
+        if (updates.subcategoryId !== undefined) dbUpdates.subcategory_id = nullableUuid(updates.subcategoryId);
         if (updates.regularPrice !== undefined) dbUpdates.regular_price = Number(updates.regularPrice);
         if (updates.salePrice !== undefined) dbUpdates.sale_price = updates.salePrice ? Number(updates.salePrice) : null;
         if (updates.flashSalePrice !== undefined) dbUpdates.flash_sale_price = updates.flashSalePrice ? Number(updates.flashSalePrice) : null;
@@ -449,14 +486,19 @@ export const productService = {
           .select("*, product_images(*), product_variants(*)")
           .single();
 
-        if (!error && data) {
+        if (error) {
+          console.error("Database update failed in updateProduct:", error);
+          throw new Error(error.message || "Failed to update product");
+        }
+
+        if (data) {
           // Sync images if updated
           let currentImages = data.product_images || [];
           if (updates.images && Array.isArray(updates.images)) {
             await supabaseServer.from("product_images").delete().eq("product_id", id);
             if (updates.images.length > 0) {
               const imageRecords = updates.images.map((img: any, idx: number) => ({
-                id: img.id || `img-${id}-${idx}`,
+                id: ensureUuid(img.id),
                 product_id: id,
                 url: typeof img === "string" ? img : img.url,
                 alt: (typeof img === "object" && img.alt) || data.name || "Product Image",
@@ -476,7 +518,7 @@ export const productService = {
             await supabaseServer.from("product_variants").delete().eq("product_id", id);
             if (updates.variants.length > 0) {
               const variantRecords = updates.variants.map((v, idx) => ({
-                id: v.id || `var-${id}-${idx}`,
+                id: ensureUuid(v.id),
                 product_id: id,
                 sku: v.sku || `${data.sku}-${idx + 1}`,
                 name: v.name,
@@ -499,11 +541,14 @@ export const productService = {
             const idx = cachedAllProducts.findIndex((p) => p.id === id);
             if (idx !== -1) cachedAllProducts[idx] = updatedProd;
           }
+          lastDbProductsSync = Date.now();
           return updatedProd;
         }
       } catch (err) {
         console.error("Database update failed in updateProduct:", err);
+        throw err;
       }
+      return null;
     }
 
     if (cachedAllProducts) {
@@ -522,11 +567,12 @@ export const productService = {
    */
   async deleteProduct(id: string): Promise<boolean> {
     if (isDbConfigured()) {
-      try {
-        await supabaseServer.from("products").delete().eq("id", id);
-      } catch (err) {
-        console.error("Database deletion failed in deleteProduct:", err);
+      const { error } = await supabaseServer.from("products").delete().eq("id", id);
+      if (error) {
+        console.error("Database deletion failed in deleteProduct:", error);
+        throw new Error(error.message || "Failed to delete product");
       }
+      lastDbProductsSync = Date.now();
     }
 
     if (cachedAllProducts) {
@@ -539,7 +585,7 @@ export const productService = {
    * Create new category
    */
   async createCategory(newCat: Partial<Category>): Promise<Category> {
-    const id = newCat.id || `cat-${Date.now()}`;
+    const id = ensureUuid(newCat.id);
     const slug =
       newCat.slug ||
       (newCat.name || "category")
@@ -555,28 +601,47 @@ export const productService = {
       imageUrl: newCat.imageUrl || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80",
       icon: newCat.icon || "category",
       itemCount: newCat.itemCount || 0,
-      featured: !!newCat.featured,
-      showInFooter: newCat.showInFooter !== undefined ? !!newCat.showInFooter : true,
+      featured: true,
+      showInFooter: true,
       status: newCat.status || "active",
-      subcategories: newCat.subcategories || [],
+      subcategories: (newCat.subcategories || []).map((s) => ({
+        ...s,
+        id: ensureUuid(s.id),
+      })),
     };
 
     if (isDbConfigured()) {
-      try {
-        await supabaseServer.from("categories").insert({
-          id: categoryItem.id,
-          slug: categoryItem.slug,
-          name: categoryItem.name,
-          description: categoryItem.description,
-          image_url: categoryItem.imageUrl,
-          icon: categoryItem.icon,
-          featured: categoryItem.featured,
-          show_in_footer: categoryItem.showInFooter,
-          status: categoryItem.status,
-          subcategories: categoryItem.subcategories,
-        });
-      } catch (err) {
-        console.error("Database insert failed in createCategory:", err);
+      const { error } = await supabaseServer.from("categories").insert({
+        id: categoryItem.id,
+        slug: categoryItem.slug,
+        name: categoryItem.name,
+        description: categoryItem.description,
+        image_url: categoryItem.imageUrl,
+        icon: categoryItem.icon,
+        parent_id: null,
+        is_parent: true,
+        sort_order: 0,
+        is_active: categoryItem.status === "active",
+      });
+      if (error) {
+        console.error("Database insert failed in createCategory:", error);
+        throw new Error(error.message || "Failed to create category in database");
+      }
+
+      if (categoryItem.subcategories && categoryItem.subcategories.length > 0) {
+        const subRows = categoryItem.subcategories.map((sub, idx) => ({
+          id: ensureUuid(sub.id),
+          slug: sub.slug || `${categoryItem.slug}-${sub.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+          name: sub.name,
+          parent_id: categoryItem.id,
+          is_parent: false,
+          sort_order: idx,
+          is_active: sub.status !== "inactive",
+        }));
+        const { error: subErr } = await supabaseServer.from("categories").insert(subRows);
+        if (subErr) {
+          console.error("Subcategory insert failed:", subErr);
+        }
       }
     }
 
@@ -594,23 +659,39 @@ export const productService = {
    */
   async updateCategory(id: string, updates: Partial<Category>): Promise<Category | null> {
     if (isDbConfigured()) {
-      try {
-        const dbPatch: Record<string, unknown> = {};
-        if (updates.name !== undefined) dbPatch.name = updates.name;
-        if (updates.slug !== undefined) dbPatch.slug = updates.slug;
-        if (updates.description !== undefined) dbPatch.description = updates.description;
-        if (updates.imageUrl !== undefined) dbPatch.image_url = updates.imageUrl;
-        if (updates.icon !== undefined) dbPatch.icon = updates.icon;
-        if (updates.featured !== undefined) dbPatch.featured = updates.featured;
-        if (updates.showInFooter !== undefined) dbPatch.show_in_footer = updates.showInFooter;
-        if (updates.status !== undefined) dbPatch.status = updates.status;
-        if (updates.subcategories !== undefined) dbPatch.subcategories = updates.subcategories;
+      const dbPatch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (updates.name !== undefined) dbPatch.name = updates.name;
+      if (updates.slug !== undefined) dbPatch.slug = updates.slug;
+      if (updates.description !== undefined) dbPatch.description = updates.description;
+      if (updates.imageUrl !== undefined) dbPatch.image_url = updates.imageUrl;
+      if (updates.icon !== undefined) dbPatch.icon = updates.icon;
+      if (updates.status !== undefined) dbPatch.is_active = updates.status === "active";
 
-        if (Object.keys(dbPatch).length > 0) {
-          await supabaseServer.from("categories").update(dbPatch).eq("id", id);
+      const { error } = await supabaseServer.from("categories").update(dbPatch).eq("id", id);
+      if (error) {
+        console.error("Database update failed in updateCategory:", error);
+        throw new Error(error.message || "Failed to update category");
+      }
+
+      if (updates.subcategories !== undefined) {
+        await supabaseServer.from("categories").delete().eq("parent_id", id);
+        if (updates.subcategories.length > 0) {
+          const parentSlug = updates.slug || cachedCategories.find((c) => c.id === id)?.slug || "cat";
+          const subRows = updates.subcategories.map((sub, idx) => ({
+            id: ensureUuid(sub.id),
+            slug: sub.slug || `${parentSlug}-${sub.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${idx}`,
+            name: sub.name,
+            parent_id: id,
+            is_parent: false,
+            sort_order: idx,
+            is_active: sub.status !== "inactive",
+          }));
+          const { error: subErr } = await supabaseServer.from("categories").insert(subRows);
+          if (subErr) {
+            console.error("Subcategory sync failed:", subErr);
+            throw new Error(subErr.message || "Failed to sync subcategories");
+          }
         }
-      } catch (err) {
-        console.error("Database update failed in updateCategory:", err);
       }
     }
 
@@ -623,7 +704,9 @@ export const productService = {
       lastDbCategoriesSync = Date.now();
       return cachedCategories[idx];
     }
-    return null;
+    lastDbCategoriesSync = 0;
+    const refreshed = await getLiveCategories();
+    return refreshed.find((c) => c.id === id || c.slug === id) || null;
   },
 
   /**
@@ -631,10 +714,11 @@ export const productService = {
    */
   async deleteCategory(id: string): Promise<boolean> {
     if (isDbConfigured()) {
-      try {
-        await supabaseServer.from("categories").delete().eq("id", id);
-      } catch (err) {
-        console.error("Database deletion failed in deleteCategory:", err);
+      await supabaseServer.from("categories").delete().eq("parent_id", id);
+      const { error } = await supabaseServer.from("categories").delete().eq("id", id);
+      if (error) {
+        console.error("Database deletion failed in deleteCategory:", error);
+        throw new Error(error.message || "Failed to delete category");
       }
     }
 
