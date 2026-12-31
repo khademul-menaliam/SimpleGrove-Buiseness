@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
     const auth = await verifyAdminSession(req);
     if (!auth.authenticated) return unauthorizedResponse(auth.error);
 
-    const categories = await productService.getAllCategories();
+    const categories = await productService.getAllCategories(true);
     return NextResponse.json({ success: true, categories });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
@@ -30,6 +30,8 @@ export async function POST(req: NextRequest) {
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/shop");
+    revalidatePath("/secure-panel/categories");
+    revalidatePath("/secure-panel/products");
     return NextResponse.json({ success: true, category: created });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
@@ -56,6 +58,8 @@ export async function PUT(req: NextRequest) {
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/shop");
+    revalidatePath("/secure-panel/categories");
+    revalidatePath("/secure-panel/products");
     return NextResponse.json({ success: true, category: updated });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";
@@ -78,6 +82,8 @@ export async function DELETE(req: NextRequest) {
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/shop");
+    revalidatePath("/secure-panel/categories");
+    revalidatePath("/secure-panel/products");
     return NextResponse.json({ success: deleted });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "An error occurred";

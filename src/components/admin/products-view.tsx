@@ -9,12 +9,13 @@ import { useAdmin } from "./admin-context";
 
 interface ProductsViewProps {
   initialProducts: Product[];
+  initialCategories?: Category[];
 }
 
-export function ProductsView({ initialProducts }: ProductsViewProps) {
+export function ProductsView({ initialProducts, initialCategories = [] }: ProductsViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [categoriesList, setCategoriesList] = useState<Category[]>([]);
+  const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories);
 
   // View Mode: 'list' | 'form'
   const [viewMode, setViewMode] = useState<"list" | "form">("list");
@@ -44,7 +45,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
     id: "",
     name: "",
     sku: "",
-    categorySlug: "baby-care",
+    categorySlug: initialCategories[0]?.slug || "",
     subCategorySlug: "",
     regularPrice: 1200,
     salePrice: 0,
@@ -80,10 +81,10 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
   // Fetch live categories
   useEffect(() => {
-    fetch("/api/admin/categories")
+    fetch("/api/admin/categories", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.categories) {
+        if (data.success && Array.isArray(data.categories)) {
           setCategoriesList(data.categories);
         }
       })
@@ -110,7 +111,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
     setFormData({
       ...initialFormState,
       sku: `SG-${Math.floor(1000 + Math.random() * 9000)}`,
-      categorySlug: categoriesList[0]?.slug || "baby-care",
+      categorySlug: categoriesList[0]?.slug || "",
       options: [
         { name: "Size", values: ["Small", "Large"] },
       ],
@@ -129,7 +130,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
       id: p.id,
       name: p.name || "",
       sku: p.sku || "",
-      categorySlug: p.categorySlug || "baby-care",
+      categorySlug: p.categorySlug || categoriesList[0]?.slug || "",
       subCategorySlug: p.subCategorySlug || "",
       regularPrice: p.regularPrice || p.price || 0,
       salePrice: p.salePrice || (p.compareAtPrice ? p.price : 0),
@@ -165,7 +166,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
       ...initialFormState,
       name: `${p.name} (Copy)`,
       sku: `SG-${Math.floor(1000 + Math.random() * 9000)}`,
-      categorySlug: p.categorySlug || "baby-care",
+      categorySlug: p.categorySlug || categoriesList[0]?.slug || "",
       subCategorySlug: p.subCategorySlug || "",
       regularPrice: p.regularPrice || p.price || 0,
       salePrice: p.salePrice || 0,

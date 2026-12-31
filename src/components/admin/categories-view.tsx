@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { Category, SubCategory } from "@/types/category";
 import { useAdmin } from "./admin-context";
@@ -12,6 +12,21 @@ interface CategoriesViewProps {
 export function CategoriesView({ initialCategories }: CategoriesViewProps) {
   const { showNotification, uploadImage } = useAdmin();
   const [categoriesList, setCategoriesList] = useState<Category[]>(initialCategories);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/categories", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.categories)) {
+          setCategoriesList(data.categories);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "upcoming" | "inactive">("all");
   const [searchTerm, setSearchTerm] = useState("");
 

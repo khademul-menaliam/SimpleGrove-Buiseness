@@ -74,12 +74,12 @@ async function getLiveProducts(): Promise<Product[]> {
   return lastDbProductsSync > 0 ? cachedAllProducts : [];
 }
 
-async function getLiveCategories(): Promise<Category[]> {
+async function getLiveCategories(forceFresh = false): Promise<Category[]> {
   if (!isDbConfigured()) {
     return cachedCategories;
   }
   const now = Date.now();
-  if (now - lastDbCategoriesSync < DB_CACHE_TTL_MS && lastDbCategoriesSync > 0) {
+  if (!forceFresh && now - lastDbCategoriesSync < DB_CACHE_TTL_MS && lastDbCategoriesSync > 0) {
     return cachedCategories;
   }
   try {
@@ -337,8 +337,8 @@ export const productService = {
   /**
    * Get all categories instantly
    */
-  async getAllCategories(): Promise<Category[]> {
-    return getLiveCategories();
+  async getAllCategories(forceFresh = false): Promise<Category[]> {
+    return getLiveCategories(forceFresh);
   },
 
   /**

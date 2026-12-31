@@ -7,9 +7,13 @@ export const metadata: Metadata = {
   title: "Products Catalog | SimpleGrove Admin",
 };
 
+export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function ProductsPage() {
-  const products = await productService.getAllProducts();
-  return <ProductsView initialProducts={products} />;
+  const [products, categories] = await Promise.all([
+    productService.getAllProducts({ includeInactive: true }),
+    productService.getAllCategories(true),
+  ]);
+  return <ProductsView initialProducts={products} initialCategories={categories} />;
 }
