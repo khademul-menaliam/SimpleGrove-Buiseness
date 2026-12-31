@@ -849,57 +849,57 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
           {/* LEFT / MAIN COLUMN (2 cols on large screens) */}
           <div className="lg:col-span-2 space-y-4">
             {/* 1. General Details */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs space-y-3.5">
-              <h3 className="font-bold text-sm text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-bamboo-tan text-[18px]">info</span>
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-200/80 shadow-xs space-y-3.5">
+              <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-blue-600 text-[18px]">info</span>
                 <span>Basic Details</span>
               </h3>
 
               <div>
-                <label className="block font-semibold text-primary text-xs mb-1">Product Title *</label>
+                <label className="block font-semibold text-gray-700 text-xs mb-1">Product Title *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. 100% Organic Bamboo Baby Swaddle Blanket"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs focus:ring-1 focus:ring-primary focus:outline-none"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs focus:bg-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-primary text-xs mb-1">Short Summary</label>
+                <label className="block font-semibold text-gray-700 text-xs mb-1">Short Summary</label>
                 <input
                   type="text"
                   placeholder="e.g. Ultra-soft breathable cotton swaddle for newborn comfort"
                   value={formData.shortDescription}
                   onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs focus:bg-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-primary text-xs mb-1">Full Description</label>
+                <label className="block font-semibold text-gray-700 text-xs mb-1">Full Description</label>
                 <textarea
                   rows={4}
                   placeholder="Detailed product information, usage guide, and material benefits..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs leading-relaxed"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs leading-relaxed focus:bg-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* 2. Simplified Pricing & Stock */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs space-y-4">
-              <h3 className="font-bold text-sm text-primary flex items-center gap-2">
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-200/80 shadow-xs space-y-4">
+              <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
                 <span className="material-symbols-outlined text-emerald-600 text-[18px]">payments</span>
                 <span>Pricing & Inventory</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-semibold text-primary text-xs mb-1">Regular MRP Price (৳) *</label>
+                  <label className="block font-semibold text-gray-700 text-xs mb-1">Regular MRP Price (৳) *</label>
                   <input
                     type="number"
                     required
@@ -907,40 +907,40 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                     placeholder="e.g. 1200"
                     value={formData.regularPrice || ""}
                     onChange={(e) => setFormData({ ...formData, regularPrice: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-primary focus:ring-1 focus:ring-primary"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs font-bold text-gray-900 focus:bg-white focus:border-blue-500 focus:outline-none"
                   />
-                  <p className="text-[10px] text-muted-olive mt-1">Default selling price</p>
+                  <p className="text-[10px] text-gray-500 mt-1">Default selling price</p>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-primary text-xs mb-1">Sale Offer Price (৳)</label>
+                  <label className="block font-semibold text-gray-700 text-xs mb-1">Sale Offer Price (৳)</label>
                   <input
                     type="number"
                     min="0"
                     placeholder="Optional offer price"
                     value={formData.salePrice || ""}
                     onChange={(e) => setFormData({ ...formData, salePrice: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-bold text-emerald-700 focus:ring-1 focus:ring-emerald-600"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs font-bold text-emerald-700 focus:bg-white focus:border-emerald-600 focus:outline-none"
                   />
-                  <p className="text-[10px] text-muted-olive mt-1">Shows discount badge if lower</p>
+                  <p className="text-[10px] text-gray-500 mt-1">Shows discount badge if lower</p>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-primary text-xs mb-1">Stock Quantity</label>
+                  <label className="block font-semibold text-gray-700 text-xs mb-1">Stock Quantity</label>
                   <input
                     type="number"
                     min="0"
                     value={formData.stockQuantity}
                     onChange={(e) => setFormData({ ...formData, stockQuantity: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs focus:bg-white focus:border-blue-500 focus:outline-none"
                   />
-                  <p className="text-[10px] text-muted-olive mt-1">Available in warehouse</p>
+                  <p className="text-[10px] text-gray-500 mt-1">Available in warehouse</p>
                 </div>
               </div>
 
               {/* Live Discount Calculator */}
               {discountPercent > 0 && (
-                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
+                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">local_offer</span>
                     <span>Regular Sale Discount:</span>
@@ -952,25 +952,25 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
               )}
 
               {formData.salePrice > 0 && formData.salePrice >= formData.regularPrice && (
-                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
                   Note: Sale Offer Price should be lower than Regular MRP Price to show a discount badge.
                 </div>
               )}
 
               {/* Stock Status Pill */}
-              <div className="flex items-center justify-between pt-2 border-t border-border-warm">
+              <div className="flex items-center justify-between pt-2 border-t border-gray-200">
                 <div>
-                  <span className="font-semibold text-primary text-xs block">Inventory Status</span>
-                  <span className="text-[11px] text-muted-olive">Allow customers to buy this product</span>
+                  <span className="font-semibold text-gray-800 text-xs block">Inventory Status</span>
+                  <span className="text-[11px] text-gray-500">Allow customers to buy this product</span>
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.inStock}
                     onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
-                    className="w-4 h-4 rounded text-primary"
+                    className="w-4 h-4 rounded text-blue-600"
                   />
-                  <span className="text-xs font-bold text-primary">
+                  <span className="text-xs font-bold text-gray-800">
                     {formData.inStock ? "In Stock" : "Out of Stock"}
                   </span>
                 </label>
@@ -978,9 +978,9 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             </div>
 
             {/* 3. Special Deals & Clearance (Fully Integrated) */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs space-y-3.5">
-              <h3 className="font-bold text-sm text-primary flex items-center gap-2">
-                <span className="material-symbols-outlined text-secondary text-[18px]">campaign</span>
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-200/80 shadow-xs space-y-3.5">
+              <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-blue-600 text-[18px]">campaign</span>
                 <span>Promos, Deals & Clearance</span>
               </h3>
 
@@ -1316,41 +1316,41 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
           {/* RIGHT / SIDE COLUMN (1 col on large screens) */}
           <div className="space-y-4">
             {/* 1. Status & Category Card */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs space-y-3.5">
-              <h3 className="font-bold text-sm text-primary">Organization & Status</h3>
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-200/80 shadow-xs space-y-3.5">
+              <h3 className="font-bold text-sm text-gray-900">Organization & Status</h3>
 
               {/* Live Status Switch */}
               <div>
-                <label className="block font-semibold text-primary text-xs mb-1">Catalog Status</label>
+                <label className="block font-semibold text-gray-700 text-xs mb-1">Catalog Status</label>
                 <select
                   value={formData.isActive ? "active" : "draft"}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.value === "active" })}
-                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs font-semibold cursor-pointer focus:bg-white focus:border-blue-500 focus:outline-none"
                 >
-                  <option value="active">🟢 Live (Visible on Store)</option>
-                  <option value="draft">🟡 Draft (Hidden)</option>
+                  <option value="active">Live (Visible on Store)</option>
+                  <option value="draft">Draft (Hidden)</option>
                 </select>
               </div>
 
               {/* SKU */}
               <div>
-                <label className="block font-semibold text-primary text-xs mb-1">SKU (Stock Code)</label>
+                <label className="block font-semibold text-gray-700 text-xs mb-1">SKU (Stock Code)</label>
                 <input
                   type="text"
                   placeholder="e.g. SG-8821"
                   value={formData.sku}
                   onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-mono"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs font-mono focus:bg-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
               {/* Category */}
               <div>
-                <label className="block font-semibold text-primary text-xs mb-1">Primary Category *</label>
+                <label className="block font-semibold text-gray-700 text-xs mb-1">Primary Category *</label>
                 <select
                   value={formData.categorySlug}
                   onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs font-semibold cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs font-semibold cursor-pointer focus:bg-white focus:border-blue-500 focus:outline-none"
                 >
                   {categoriesList.map((cat) => (
                     <option key={cat.id} value={cat.slug}>
@@ -1362,11 +1362,11 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
               {/* Subcategory */}
               <div>
-                <label className="block font-semibold text-primary text-xs mb-1">Subcategory (Optional)</label>
+                <label className="block font-semibold text-gray-700 text-xs mb-1">Subcategory (Optional)</label>
                 <select
                   value={formData.subCategorySlug}
                   onChange={(e) => setFormData({ ...formData, subCategorySlug: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-border-warm bg-surface-subtle text-xs cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs cursor-pointer focus:bg-white focus:border-blue-500 focus:outline-none"
                 >
                   <option value="">-- None / General --</option>
                   {availableSubcategories.map((sub) => (
@@ -1379,14 +1379,14 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             </div>
 
             {/* 2. Media & Images Card (Compact Cover + Multiple Gallery) */}
-            <div className="bg-surface-card p-4 sm:p-5 rounded-2xl border border-border-warm shadow-xs space-y-4">
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-200/80 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-bold text-sm text-primary flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[18px] text-bamboo-tan">photo_library</span>
+                  <h3 className="font-bold text-sm text-gray-900 flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[18px] text-blue-600">photo_library</span>
                     <span>Product Photos</span>
                   </h3>
-                  <p className="text-[11px] text-muted-olive">Cover image & multi-photo gallery</p>
+                  <p className="text-[11px] text-gray-500">Cover image & multi-photo gallery</p>
                 </div>
                 {formData.galleryImages.length > 0 && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-subtle border border-border-warm text-primary">
@@ -1623,10 +1623,10 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
       </div>
 
       {/* 2. Unified Search & Filter Toolbar */}
-      <div className="bg-surface-card p-3 rounded-xl border border-border-warm shadow-2xs flex flex-col sm:flex-row gap-2.5 items-center justify-between">
+      <div className="bg-white p-3 rounded-xl border border-gray-200/80 shadow-2xs flex flex-col sm:flex-row gap-2.5 items-center justify-between">
         {/* Search */}
         <div className="relative w-full sm:flex-1">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-muted-olive text-[18px]">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">
             search
           </span>
           <input
@@ -1634,7 +1634,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
             placeholder="Search products by title, SKU, or category..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-xs focus:ring-1 focus:ring-primary focus:outline-none placeholder:text-muted-olive/70"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-xs focus:bg-white focus:border-blue-500 focus:outline-none placeholder:text-gray-400"
           />
         </div>
 
@@ -1643,7 +1643,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="flex-1 sm:w-40 px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-xs font-medium cursor-pointer"
+            className="flex-1 sm:w-40 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-xs font-medium cursor-pointer focus:bg-white focus:border-blue-500 focus:outline-none"
           >
             <option value="all">All Categories</option>
             {categoriesList.map((c) => (
@@ -1655,8 +1655,8 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
 
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="flex-1 sm:w-36 px-2.5 py-1.5 rounded-lg border border-border-warm bg-surface-subtle text-xs font-medium cursor-pointer"
+            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+            className="flex-1 sm:w-36 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-xs font-medium cursor-pointer focus:bg-white focus:border-blue-500 focus:outline-none"
           >
             <option value="all">All Status</option>
             <option value="active">Live</option>
@@ -1669,11 +1669,11 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
       </div>
 
       {/* 3. Products List View */}
-      <div className="bg-surface-card rounded-2xl border border-border-warm shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
         {/* Desktop Data Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-surface-subtle border-b border-border-warm text-muted-olive font-semibold">
+            <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
               <tr>
                 <th className="py-2.5 px-4">Product</th>
                 <th className="py-2.5 px-3">SKU</th>
@@ -1684,7 +1684,7 @@ export function ProductsView({ initialProducts }: ProductsViewProps) {
                 <th className="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-warm">
+            <tbody className="divide-y divide-gray-200">
               {filteredProducts.map((p) => {
                 const isActive = p.isActive !== false;
                 const inStock = p.inStock !== false;

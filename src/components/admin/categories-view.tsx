@@ -458,73 +458,73 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
       {/* Quick Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+        <div className="bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">folder</span>
           </div>
           <div>
-            <span className="text-[11px] text-muted-olive font-semibold block">Total Categories</span>
-            <span className="text-base font-bold text-primary">{categoriesList.length}</span>
+            <span className="text-[11px] text-gray-500 font-semibold block">Total Categories</span>
+            <span className="text-base font-bold text-gray-900">{categoriesList.length}</span>
           </div>
         </div>
 
-        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
+        <div className="bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-2xs flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">check_circle</span>
           </div>
           <div>
-            <span className="text-[11px] text-muted-olive font-semibold block">Live on Store</span>
+            <span className="text-[11px] text-gray-500 font-semibold block">Live on Store</span>
             <span className="text-base font-bold text-emerald-700">{activeCount} Active</span>
           </div>
         </div>
 
-        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
+        <div className="bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-2xs flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">schedule</span>
           </div>
           <div>
-            <span className="text-[11px] text-muted-olive font-semibold block">Upcoming Soon</span>
+            <span className="text-[11px] text-gray-500 font-semibold block">Upcoming Soon</span>
             <span className="text-base font-bold text-amber-700">{upcomingCount} Soon</span>
           </div>
         </div>
 
-        <div className="bg-surface-card p-3.5 rounded-xl border border-border-warm shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-zinc-100 text-zinc-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">pause_circle</span>
           </div>
           <div>
-            <span className="text-[11px] text-muted-olive font-semibold block">Draft / Inactive</span>
-            <span className="text-base font-bold text-zinc-700">{inactiveCount} Inactive</span>
+            <span className="text-[11px] text-gray-500 font-semibold block">Draft / Inactive</span>
+            <span className="text-base font-bold text-gray-700">{inactiveCount} Inactive</span>
           </div>
         </div>
       </div>
 
       {/* Homepage Categories Counter Hint */}
-      <div className="bg-primary/5 border border-primary/15 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-primary font-semibold">
-          Homepage Showcase:{" "}
+      <div className="bg-blue-50/70 border border-blue-200/80 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-blue-900 font-semibold">
+          Homepage Carousel:{" "}
           <strong>
-            {categoriesList.filter((c) => (c.status || "active") === "active" && c.featured).length} of 6
+            {categoriesList.filter((c) => (c.status || "active") === "active" && c.featured).length}
           </strong>{" "}
-          featured categories selected
+          featured categories prioritized first
         </span>
-        <span className="text-[11px] text-muted-olive">
-          Click <strong>★ Homepage / ☆ Hidden</strong> in any row to choose which categories appear on the homepage.
+        <span className="text-[11px] text-blue-700/80">
+          Click <strong>★ Homepage / ☆ Hidden</strong> in any row to prioritize categories on the homepage.
         </span>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-surface-card p-3 rounded-xl border border-border-warm shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      <div className="bg-white p-3 rounded-xl border border-gray-200/80 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {(["all", "active", "upcoming", "inactive"] as const).map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setFilterStatus(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
                 filterStatus === st
-                  ? "bg-primary text-white shadow-2xs font-bold"
-                  : "bg-surface-subtle text-muted-olive hover:text-primary hover:bg-surface-subtle/80"
+                  ? "bg-blue-600 text-white shadow-2xs"
+                  : "bg-gray-50 text-gray-600 border border-gray-200 hover:text-gray-900 hover:bg-gray-100"
               }`}
             >
               {st === "all"
@@ -539,7 +539,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-muted-olive pointer-events-none">
+          <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-gray-400 pointer-events-none">
             search
           </span>
           <input
@@ -547,17 +547,17 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
             placeholder="Search by category or subcategory..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-subtle rounded-lg border border-border-warm focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50 rounded-lg border border-gray-200 focus:bg-white focus:border-blue-500 focus:outline-none"
           />
         </div>
       </div>
 
       {/* Modern Table List View */}
-      <div className="bg-surface-card rounded-2xl border border-border-warm shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200/80 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-surface-subtle/80 border-b border-border-warm text-muted-olive font-bold uppercase tracking-wider text-[10px]">
+              <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold uppercase tracking-wider text-[10px]">
                 <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Subcategories</th>
                 <th className="py-3 px-4 text-center">Status</th>
@@ -565,17 +565,17 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-warm">
+            <tbody className="divide-y divide-gray-200">
               {filteredCategories.length > 0 ? (
                 filteredCategories.map((cat) => {
                   const subCount = cat.subcategories?.length || 0;
                   const catStatus = cat.status || "active";
                   return (
-                    <tr key={cat.id} className="hover:bg-surface-subtle/40 transition-colors group">
+                    <tr key={cat.id} className="hover:bg-gray-50/70 transition-colors group">
                       {/* 1. Category Column (Thumbnail + Name + Slug) */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-border-warm bg-surface-subtle shrink-0">
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 shrink-0">
                             {cat.imageUrl ? (
                               <Image
                                 src={cat.imageUrl}
@@ -585,14 +585,14 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                                 className="object-cover"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-muted-olive">
+                              <div className="w-full h-full flex items-center justify-center text-gray-400">
                                 <span className="material-symbols-outlined text-[20px]">category</span>
                               </div>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-bold text-primary text-xs block truncate">{cat.name}</span>
-                            <span className="font-mono text-[10px] text-muted-olive">/{cat.slug}</span>
+                            <span className="font-bold text-gray-900 text-xs block truncate">{cat.name}</span>
+                            <span className="font-mono text-[10px] text-gray-500">/{cat.slug}</span>
                           </div>
                         </div>
                       </td>
@@ -813,9 +813,9 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                     }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer font-medium"
                   >
-                    <option value="active">🟢 Active (Live on Store)</option>
-                    <option value="upcoming">⏳ Upcoming (Coming Soon)</option>
-                    <option value="inactive">⏸️ Inactive / Draft (Hidden from Store)</option>
+                    <option value="active">Active (Live on Store)</option>
+                    <option value="upcoming">Upcoming (Coming Soon)</option>
+                    <option value="inactive">Inactive / Draft (Hidden from Store)</option>
                   </select>
                 </div>
 
@@ -835,9 +835,9 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
               {/* Image Banner Section with Upload & URL */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-primary">Category Banner Image</label>
+                <label className="block text-xs font-bold text-gray-800">Category Banner Image</label>
                 {categoryForm.imageUrl && (
-                  <div className="relative w-full h-24 rounded-xl overflow-hidden border border-border-warm bg-surface-subtle mb-1.5 flex items-center justify-center">
+                  <div className="relative w-full h-24 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 mb-1.5 flex items-center justify-center">
                     <img
                       src={categoryForm.imageUrl}
                       alt="Category banner"
@@ -846,7 +846,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <label className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container cursor-pointer flex items-center gap-1.5 shrink-0">
+                  <label className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 cursor-pointer flex items-center gap-1.5 shrink-0 transition-colors">
                     {isUploadingImage ? (
                       <>
                         <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -865,13 +865,13 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                     placeholder="Or enter image URL..."
                     value={categoryForm.imageUrl}
                     onChange={(e) => setCategoryForm({ ...categoryForm, imageUrl: e.target.value })}
-                    className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 font-mono"
+                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-blue-500 focus:outline-none font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-primary mb-1">
+                <label className="block text-xs font-bold text-gray-800 mb-1">
                   Description
                 </label>
                 <textarea
@@ -881,27 +881,27 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   onChange={(e) =>
                     setCategoryForm({ ...categoryForm, description: e.target.value })
                   }
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-border-warm bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
-              <div className="space-y-2 pt-1 border-t border-border-warm/60">
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-primary">
+              <div className="space-y-2 pt-2 border-t border-gray-200">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700">
                   <input
                     type="checkbox"
                     checked={categoryForm.featured}
                     onChange={(e) => setCategoryForm({ ...categoryForm, featured: e.target.checked })}
-                    className="w-4 h-4 rounded text-primary"
+                    className="w-4 h-4 rounded text-blue-600"
                   />
                   <span>Show in Homepage Categories Section</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-primary">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700">
                   <input
                     type="checkbox"
                     checked={categoryForm.showInFooter}
                     onChange={(e) => setCategoryForm({ ...categoryForm, showInFooter: e.target.checked })}
-                    className="w-4 h-4 rounded text-primary"
+                    className="w-4 h-4 rounded text-blue-600"
                   />
                   <span>Show in Store Footer Category Links</span>
                 </label>
@@ -930,14 +930,14 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
       {/* Modal: Subcategories Management with Full Edit Support */}
       {activeManagingCategory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-surface-card rounded-2xl border border-border-warm shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-border-warm mb-4">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-olive">
-                  Category Architecture
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                  Category Structure
                 </span>
-                <h3 className="font-headline-sm text-base font-bold text-primary flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[20px]">
+                <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-blue-600 text-[20px]">
                     account_tree
                   </span>
                   <span>{activeManagingCategory.name} — Subcategories</span>
@@ -950,7 +950,7 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
                   setActiveManagingCategory(null);
                   handleCancelEditSubCategory();
                 }}
-                className="text-muted-olive hover:text-primary p-1 rounded-full hover:bg-surface-subtle cursor-pointer"
+                className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
