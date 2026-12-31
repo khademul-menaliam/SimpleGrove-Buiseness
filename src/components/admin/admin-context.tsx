@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { User } from "@/types/user";
 
@@ -12,6 +12,7 @@ interface AdminContextType {
   pendingOrdersCount: number;
   setPendingOrdersCount: (count: number) => void;
   showNotification: (type: "success" | "error", text: string) => void;
+  clearNotification: () => void;
   logout: () => Promise<void>;
   uploadImage: (file: File, folder?: string) => Promise<{ success: boolean; url?: string; message?: string }>;
 }
@@ -35,6 +36,7 @@ export function AdminProvider({
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(!initialAuthenticated);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(initialPendingOrders);
+  const notificationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Check auth session on mount
   useEffect(() => {
@@ -61,9 +63,23 @@ export function AdminProvider({
     checkAuth();
   }, []);
 
+  const clearNotification = () => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current);
+      notificationTimerRef.current = null;
+    }
+    setStatusMessage(null);
+  };
+
   const showNotification = (type: "success" | "error", text: string) => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current);
+    }
     setStatusMessage({ type, text });
-    setTimeout(() => setStatusMessage(null), 4000);
+    notificationTimerRef.current = setTimeout(() => {
+      setStatusMessage(null);
+      notificationTimerRef.current = null;
+    }, 5000);
   };
 
   const logout = async () => {
@@ -115,6 +131,7 @@ export function AdminProvider({
         pendingOrdersCount,
         setPendingOrdersCount,
         showNotification,
+        clearNotification,
         logout,
         uploadImage,
       }}

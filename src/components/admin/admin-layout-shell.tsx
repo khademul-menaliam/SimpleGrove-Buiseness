@@ -47,7 +47,7 @@ interface NavGroup {
 
 export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
   const router = useRouter();
-  const { isAuthenticated, isLoadingAuth, adminUser, statusMessage, pendingOrdersCount, logout } = useAdmin();
+  const { isAuthenticated, isLoadingAuth, adminUser, statusMessage, clearNotification, pendingOrdersCount, logout } = useAdmin();
   const { user: currentAuthUser, logout: authLogout } = useAuth();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -150,18 +150,43 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
       {/* Toast Notification Alert */}
       {statusMessage && (
         <div
-          className={`fixed top-4 right-4 z-[60] px-4 py-3 rounded-xl border shadow-lg flex items-center gap-3 transition-all animate-in slide-in-from-top-2 ${
+          role="status"
+          aria-live="polite"
+          className={`fixed top-5 right-5 z-[70] max-w-sm w-[calc(100%-2.5rem)] bg-white rounded-xl border border-gray-200 border-l-4 shadow-xl p-3.5 flex items-start gap-3 transition-all animate-in slide-in-from-top-2 ${
             statusMessage.type === "success"
-              ? "bg-white text-emerald-700 border-emerald-200"
-              : "bg-white text-rose-700 border-rose-200"
+              ? "border-l-emerald-500"
+              : "border-l-rose-500"
           }`}
         >
-          {statusMessage.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
-          )}
-          <span className="text-xs font-semibold">{statusMessage.text}</span>
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+              statusMessage.type === "success"
+                ? "bg-emerald-50 text-emerald-600"
+                : "bg-rose-50 text-rose-600"
+            }`}
+          >
+            {statusMessage.type === "success" ? (
+              <CheckCircle2 className="w-4.5 h-4.5" />
+            ) : (
+              <AlertCircle className="w-4.5 h-4.5" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-gray-900">
+              {statusMessage.type === "success" ? "Success" : "Action Failed"}
+            </p>
+            <p className="text-xs text-gray-600 mt-0.5 leading-snug break-words">
+              {statusMessage.text}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={clearNotification}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
 

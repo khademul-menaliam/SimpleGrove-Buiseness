@@ -765,15 +765,15 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
 
       {/* Modal: Create / Edit Category */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl border border-gray-200 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200">
               <div>
-                <h3 className="text-base font-bold text-gray-900">
+                <h3 className="text-sm sm:text-base font-bold text-gray-900">
                   {editingCategory ? "Edit Category" : "Add New Category"}
                 </h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">
-                  The URL link is created automatically from the category name.
+                <p className="text-[11px] text-gray-500">
+                  URL slug is generated automatically from the category name.
                 </p>
               </div>
               <button
@@ -785,139 +785,161 @@ export function CategoriesView({ initialCategories }: CategoriesViewProps) {
               </button>
             </div>
 
-            <form onSubmit={handleSaveCategory} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-800 mb-1">
-                  Category Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Baby Care & Feeding"
-                  value={categoryForm.name}
-                  onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-gray-800 mb-1">Status</label>
-                  <select
-                    value={categoryForm.status}
-                    onChange={(e) =>
-                      setCategoryForm({
-                        ...categoryForm,
-                        status: e.target.value as "active" | "upcoming" | "inactive",
-                      })
-                    }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer font-medium"
-                  >
-                    <option value="active">Active (Live on Store)</option>
-                    <option value="upcoming">Upcoming (Coming Soon)</option>
-                    <option value="inactive">Inactive / Draft (Hidden from Store)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-800 mb-1">
-                    Custom URL <span className="font-normal text-gray-400">(Optional)</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Auto from name"
-                    value={categoryForm.slug}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 font-mono"
-                  />
-                </div>
-              </div>
-
-              {/* Image Banner Section with Upload & URL */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-gray-800">Category Banner Image</label>
-                {categoryForm.imageUrl && (
-                  <div className="relative w-full h-24 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 mb-1.5 flex items-center justify-center">
-                    <img
-                      src={categoryForm.imageUrl}
-                      alt="Category banner"
-                      className="w-full h-full object-cover"
+            <form onSubmit={handleSaveCategory} className="overflow-y-auto">
+              <div className="p-5 space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Category Name <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Baby Care & Feeding"
+                      value={categoryForm.name}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
+                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 text-gray-900 focus:bg-white focus:border-blue-500 focus:outline-none"
                     />
                   </div>
-                )}
-                <div className="flex gap-2">
-                  <label className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 cursor-pointer flex items-center gap-1.5 shrink-0 transition-colors">
-                    {isUploadingImage ? (
-                      <>
-                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Uploading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="material-symbols-outlined text-[16px]">upload</span>
-                        <span>Upload File</span>
-                      </>
-                    )}
-                    <input type="file" accept="image/*" className="hidden" onChange={handleCategoryImageUpload} />
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Status</label>
+                    <select
+                      value={categoryForm.status}
+                      onChange={(e) =>
+                        setCategoryForm({
+                          ...categoryForm,
+                          status: e.target.value as "active" | "upcoming" | "inactive",
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 text-gray-900 focus:bg-white focus:border-blue-500 focus:outline-none cursor-pointer font-medium"
+                    >
+                      <option value="active">Active (Live)</option>
+                      <option value="upcoming">Upcoming</option>
+                      <option value="inactive">Draft (Hidden)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Custom URL <span className="font-normal text-gray-400">(Optional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Auto from name"
+                      value={categoryForm.slug}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
+                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 text-gray-900 focus:bg-white focus:border-blue-500 focus:outline-none font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Short Description
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Brief summary of this category..."
+                      value={categoryForm.description}
+                      onChange={(e) =>
+                        setCategoryForm({ ...categoryForm, description: e.target.value })
+                      }
+                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 text-gray-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Compact Image Row */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-gray-700">Category Image</label>
+                  <div className="flex items-center gap-3">
+                    <div className="w-16 h-16 rounded-lg border border-gray-200 bg-gray-50 overflow-hidden flex items-center justify-center shrink-0">
+                      {categoryForm.imageUrl ? (
+                        <img
+                          src={categoryForm.imageUrl}
+                          alt="Category preview"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="material-symbols-outlined text-[22px] text-gray-300">image</span>
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-1.5">
+                      <div className="flex gap-2">
+                        <label className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 cursor-pointer flex items-center gap-1.5 shrink-0 transition-colors">
+                          {isUploadingImage ? (
+                            <>
+                              <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                              <span>Uploading...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="material-symbols-outlined text-[15px]">upload</span>
+                              <span>Upload</span>
+                            </>
+                          )}
+                          <input type="file" accept="image/*" className="hidden" onChange={handleCategoryImageUpload} />
+                        </label>
+                        <input
+                          type="url"
+                          placeholder="Or paste image URL..."
+                          value={categoryForm.imageUrl}
+                          onChange={(e) => setCategoryForm({ ...categoryForm, imageUrl: e.target.value })}
+                          className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none font-mono"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <label
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                      categoryForm.featured
+                        ? "bg-blue-50 border-blue-200 text-blue-700"
+                        : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={categoryForm.featured}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, featured: e.target.checked })}
+                      className="w-3.5 h-3.5 rounded text-blue-600"
+                    />
+                    <span>Show on Homepage</span>
                   </label>
-                  <input
-                    type="url"
-                    placeholder="Or enter image URL..."
-                    value={categoryForm.imageUrl}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, imageUrl: e.target.value })}
-                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-blue-500 focus:outline-none font-mono"
-                  />
+
+                  <label
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                      categoryForm.showInFooter
+                        ? "bg-blue-50 border-blue-200 text-blue-700"
+                        : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={categoryForm.showInFooter}
+                      onChange={(e) => setCategoryForm({ ...categoryForm, showInFooter: e.target.checked })}
+                      className="w-3.5 h-3.5 rounded text-blue-600"
+                    />
+                    <span>Show in Footer</span>
+                  </label>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-800 mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Brief description of products in this category..."
-                  value={categoryForm.description}
-                  onChange={(e) =>
-                    setCategoryForm({ ...categoryForm, description: e.target.value })
-                  }
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50/70 focus:bg-white focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-gray-200">
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700">
-                  <input
-                    type="checkbox"
-                    checked={categoryForm.featured}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, featured: e.target.checked })}
-                    className="w-4 h-4 rounded text-blue-600"
-                  />
-                  <span>Show in Homepage Categories Section</span>
-                </label>
-
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-700">
-                  <input
-                    type="checkbox"
-                    checked={categoryForm.showInFooter}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, showInFooter: e.target.checked })}
-                    className="w-4 h-4 rounded text-blue-600"
-                  />
-                  <span>Show in Store Footer Category Links</span>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
+              <div className="flex items-center justify-end gap-2 px-5 py-3 bg-gray-50 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => setIsCategoryModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer"
+                  className="px-4 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs cursor-pointer transition-colors"
+                  className="px-5 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs cursor-pointer transition-colors"
                 >
                   {editingCategory ? "Save Changes" : "Create Category"}
                 </button>
