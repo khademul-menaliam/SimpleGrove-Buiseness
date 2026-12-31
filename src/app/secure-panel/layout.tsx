@@ -1,11 +1,11 @@
 import React from "react";
 import { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { orderService } from "@/services/order-service";
 import { userService } from "@/services/user-service";
 import { getSessionFromCookies } from "@/lib/session";
 import { AdminProvider } from "@/components/admin/admin-context";
 import { AdminLayoutShell } from "@/components/admin/admin-layout-shell";
+import { AdminLoginView } from "@/components/admin/admin-login-view";
 import { User } from "@/types/user";
 
 export const metadata: Metadata = {
@@ -30,11 +30,9 @@ export default async function SecurePanelLayout({
     currentUser = await userService.getUserById(session.userId);
   }
 
-  // System-level authentication guard:
-  // If not logged in as admin, immediately redirect to storefront login.
-  // There is NO separate login portal on /secure-panel.
+  // Render dedicated Admin Login screen when not signed in as an active admin
   if (!currentUser || currentUser.role !== "admin" || currentUser.status !== "active") {
-    redirect("/account");
+    return <AdminLoginView />;
   }
 
   let pendingCount = 0;

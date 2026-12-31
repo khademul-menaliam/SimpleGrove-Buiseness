@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { userService } from "@/services/user-service";
-import { getSessionFromRequest, clearSessionCookies } from "@/lib/session";
+import { verifyPassword } from "@/lib/auth-crypto";
+import {
+  getSessionFromRequest,
+  setSessionCookie,
+  clearSessionCookies,
+  LEGACY_ADMIN_COOKIE_NAME,
+} from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   try {
@@ -21,6 +27,57 @@ export async function GET(req: NextRequest) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Authentication check failed";
     return NextResponse.json({ authenticated: false, message }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { identifier, password } = body;
+
+    if (!identifier || !String(identifier).trim() || !password) {
+      return NextResponse.json(
+        { success: false, message: "Email/phone and password are required." },
+        { status: 400 }
+      );
+    }
+
+    const userWithHash = await userService.getUserByIdentifier(String(identifier).trim());
+    if (!userWithHash) {
+      return NextResponse.json(
+        { success: false, message: "Invalid administrator credentials." },
+        { status: 401 }
+      );
+    }
+
+    const isPasswordValid = verifyPassword(String(password), userWithHash.passwordHash);
+    if (!isPasswordValid) {
+      return NextResponse.json(
+        { success: false, message: "Invalid administrator credentials." },
+        { status: 401 }
+      );
+    }
+
+    if (userWithHash.role !== "admin" || userWithHash.status !== "active") {
+      return NextResponse.json(
+        { success: false, message: "Access denied. Administrator account required." },
+        { status: 403 }
+      );
+    }
+
+    const { passwordHash: _omit, ...safeUser } = userWithHash;
+    void _omit;
+
+    const response = NextResponse.json({
+      success: true,
+      user: safeUser,
+    });
+    setSessionCookie(response, { userId: safeUser.id, role: safeUser.role });
+    response.cookies.delete(LEGACY_ADMIN_COOKIE_NAME);
+    return response;
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Admin login failed";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 

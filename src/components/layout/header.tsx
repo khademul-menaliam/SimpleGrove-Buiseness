@@ -403,8 +403,8 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
             {isAuthenticated && user ? (
               <Link
                 href="/account"
-                title={`Account: ${user.name}`}
-                aria-label="My Account"
+                title={`Profile: ${user.name}`}
+                aria-label="Profile"
                 onClick={closeAllMenus}
                 className="flex group flex-col items-center justify-center gap-0.5 text-ink hover:text-brand transition-colors focus:outline-none shrink-0 p-1 lg:p-0"
               >
@@ -943,7 +943,7 @@ function HeaderContent({ initialCategories }: { initialCategories?: Category[] }
                   onClick={closeAllMenus}
                   className="block text-[13px] text-white/90 hover:underline mt-0.5"
                 >
-                  {isAuthenticated && user ? "My account" : "Sign in"}
+                  {isAuthenticated && user ? "Profile" : "Sign in"}
                 </Link>
               </div>
             </div>

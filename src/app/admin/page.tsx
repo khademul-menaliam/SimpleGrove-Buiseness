@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
-export default function AdminRedirectPage() {
-  redirect("/secure-panel");
+export default function AdminDisabledPage() {
+  notFound();
 }

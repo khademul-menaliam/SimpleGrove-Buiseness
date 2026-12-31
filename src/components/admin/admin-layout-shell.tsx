@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAdmin } from "./admin-context";
+import { AdminLoginView } from "./admin-login-view";
 import { useAuth } from "@/context/auth-context";
 import {
   LayoutDashboard,
@@ -55,13 +56,6 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  // Redirect unauthenticated users to storefront login
-  useEffect(() => {
-    if (!isLoadingAuth && !isAuthenticated) {
-      router.replace("/account");
-    }
-  }, [isLoadingAuth, isAuthenticated, router]);
-
   // Close profile dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -73,15 +67,19 @@ export function AdminLayoutShell({ children }: AdminLayoutShellProps) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (isLoadingAuth || !isAuthenticated) {
+  if (isLoadingAuth) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-[#f4f5f7]">
         <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
         <p className="text-sm font-semibold text-primary">
-          {isLoadingAuth ? "Verifying Admin Authorization..." : "Redirecting to login..."}
+          Verifying Admin Authorization...
         </p>
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return <AdminLoginView />;
   }
 
   const handleLogout = async () => {
